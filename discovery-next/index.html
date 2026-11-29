@@ -1530,7 +1530,7 @@ function zoomHand(){if(!hand||phase!=='choose')return;if(!dealStart)dealStart=pe
  if(turn===1&&!fcSeen())showFc()}
 addEventListener('keydown',ev=>{if(fcOn()){ev.preventDefault();dismissFc();return}if(ev.key==='Escape'&&$('#zoom').style.display==='flex'){cardSnd();zoomClose()}});
 /* ---- placing and flipping ---- */
-function place(){if(sel==null||phase!=='choose')return;const dealtMs=try{window.ckAcct&&window.ckAcct.placed()}catch(e){}takeDealt();const c=hand;hand=null;clearT();
+function place(){if(sel==null||phase!=='choose')return;try{window.ckAcct&&window.ckAcct.placed()}catch(e){}const dealtMs=takeDealt();const c=hand;hand=null;clearT();
  const e={c,up:false,pending:true,dealtMs};tl.splice(sel,0,e);const i=sel;sel=null;lit=new Set();
  const pv=tl[i-1]&&tl[i-1].c,nx=tl[i+1]&&tl[i+1].c;
  const okP=(!pv||pv.period<=c.period)&&(!nx||c.period<=nx.period);
