@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auth spike (test only)</title>
+<style>body{font:16px/1.4 system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px}
+button{font:inherit;padding:10px 16px;margin:4px 6px 4px 0}pre{background:#f4f1ea;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-all}</style></head>
+<body>
+<h1>Wix login spike</h1>
+<p>Test page only. Not linked from the game. It proves member login from this origin and a token check.</p>
+<p><button id="login">Log in with Wix</button><button id="logout">Forget tokens</button></p>
+<pre id="log">ready</pre>
+<script>
+(function(){
+'use strict';
+var CLIENT_ID='95edbd75-02d8-4d6e-b9a4-d587bf5d1298';
+var REDIRECT=location.origin+'/solo-game/auth-spike/';
+var API='https://www.wixapis.com';
+var logEl=document.getElementById('log');
+function log(m){logEl.textContent+='\n'+m;}
+function b64url(buf){var s='';new Uint8Array(buf).forEach(function(b){s+=String.fromCharCode(b);});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function rand(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a);}
+function post(url,body,tok){var h={'Content-Type':'application/json'};if(tok)h.Authorization=tok;
+  return fetch(url,{method:'POST',headers:h,body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(r.status+' '+JSON.stringify(j));return j;});});}
+function getMe(tok){return fetch(API+'/members/v1/members/my',{headers:{Authorization:tok}}).then(function(r){return r.json().then(function(j){return {status:r.status,body:j};});});}
+function startLogin(){
+  var verifier=rand(48),state=rand(16);
+  localStorage.setItem('authSpike.verifier',verifier);localStorage.setItem('authSpike.state',state);
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)).then(function(d){
+    var challenge=b64url(d);
+    log('1. visitor token...');
+    return post(API+'/oauth2/token',{clientId:CLIENT_ID,grantType:'anonymous'}).then(function(v){
+      log('   visitor token ok (expires_in '+v.expires_in+')');
+      log('2. redirect session...');
+      return post(API+'/_api/redirects-api/v1/redirect-session',{auth:{authRequest:{redirectUri:REDIRECT,clientId:CLIENT_ID,codeChallenge:challenge,codeChallengeMethod:'S256',responseMode:'fragment',responseType:'code',scope:'offline_access',state:state}}},v.access_token);
+    });
+  }).then(function(rs){
+    var url=rs.redirectSession.fullUrl;log('   login URL: '+url.slice(0,90)+'...');
+    if(location.search.indexOf('dry')>-1){log('dry run: not redirecting');return;}
+    location.href=url;
+  }).catch(function(e){log('ERROR '+e.message);});
+}
+function handleCallback(){
+  var h=location.hash.replace(/^#/,'');if(!h)return false;
+  var p=new URLSearchParams(h);
+  if(p.get('error')){log('login error: '+p.get('error')+' '+(p.get('error_description')||''));return true;}
+  var code=p.get('code'),state=p.get('state');if(!code)return false;
+  if(state!==localStorage.getItem('authSpike.state')){log('STATE MISMATCH - stopping');return true;}
+  log('3. callback: code received, exchanging...');
+  post(API+'/oauth2/token',{clientId:CLIENT_ID,grantType:'authorization_code',redirectUri:REDIRECT,code:code,codeVerifier:localStorage.getItem('authSpike.verifier')}).then(function(t){
+    localStorage.setItem('authSpike.access',t.access_token);localStorage.setItem('authSpike.refresh',t.refresh_token);
+    history.replaceState(null,'',location.pathname);
+    log('   member token ok (expires_in '+t.expires_in+')');
+    log('4. GET /members/v1/members/my ...');
+    return getMe(t.access_token);
+  }).then(function(r){log('   status '+r.status);var m=(r.body&&r.body.member)||{};log('   member id: '+(m.id||'(none)')+'  nickname: '+((m.profile&&m.profile.nickname)||'(none)'));}).catch(function(e){log('ERROR '+e.message);});
+  return true;
+}
+document.getElementById('login').onclick=startLogin;
+document.getElementById('logout').onclick=function(){['verifier','state','access','refresh'].forEach(function(k){localStorage.removeItem('authSpike.'+k);});log('tokens cleared');};
+if(!handleCallback()){
+  var a=localStorage.getItem('authSpike.access');
+  if(a){log('stored member token found, checking /members/my ...');getMe(a).then(function(r){log('status '+r.status+' '+JSON.stringify(r.body).slice(0,200));});}
+  if(location.search.indexOf('dry')>-1)startLogin();
+}
+})();
+</script></body></html>
