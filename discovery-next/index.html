@@ -693,20 +693,23 @@ function pushProgress() {
 
 /* ---- hook called by the game when a run ends ---- */
 
-/* ---- anonymous play counter: random device code in localStorage only, no cookies, no personal data. Off when the browser says Do Not Track / Global Privacy Control. ---- */
-var DEV = null, TRACK_OK = false, runCounted = false;
-(function () {
+/* ---- anonymous play counter: random device code in localStorage only, no cookies, no personal data.
+   Off when the browser says Do Not Track / Global Privacy Control, or when the player switches on "Don't count my plays" (flag ckNoCount, checked on every event, so it stops at once and also removes the stored code). ---- */
+var runCounted = false;
+function optedOut() { try { return localStorage.getItem('ckNoCount') === '1'; } catch (e) { return false; } }
+function setOptOut(on) { try { if (on) { localStorage.setItem('ckNoCount', '1'); localStorage.removeItem('ckDevice'); } else { localStorage.removeItem('ckNoCount'); } } catch (e) {} }
+function deviceCode() {
   try {
-    if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
+    if (optedOut() || navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return null;
     localStorage.setItem('ckProbe', '1'); localStorage.removeItem('ckProbe');
     var d = localStorage.getItem('ckDevice');
     if (!/^[a-f0-9]{32}$/.test(d || '')) { var a = new Uint8Array(16); crypto.getRandomValues(a); d = ''; a.forEach(function (b) { d += ('0' + b.toString(16)).slice(-2); }); localStorage.setItem('ckDevice', d); }
-    DEV = d; TRACK_OK = true;
-  } catch (e) {}
-})();
+    return d;
+  } catch (e) { return null; }
+}
 function track(ev, extra) {
-  if (!TRACK_OK) return;
-  try { fetch(API + '/e', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ d: DEV, g: GAME, e: ev, x: extra || undefined }), keepalive: true }).catch(function () {}); } catch (e) {}
+  var d = deviceCode(); if (!d) return;
+  try { fetch(API + '/e', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ d: d, g: GAME, e: ev, x: extra || undefined }), keepalive: true }).catch(function () {}); } catch (e) {}
 }
 document.addEventListener('click', function (ev) {
   var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null; if (!a) return;
@@ -798,7 +801,14 @@ function mount() {
   ui.ov = el('div'); ui.ov.id = 'ckov'; ui.ov.addEventListener('click', function (e) { if (e.target === ui.ov) closeOv(); }); document.body.appendChild(ui.ov);
   var vol = document.getElementById('vol');
   ui.row = el('div'); ui.row.id = 'ckacct';
-  if (vol) { vol.appendChild(ui.row); ui.row.addEventListener('click', function (e) { e.stopPropagation(); }); }
+  ui.cnt = el('div', 'vol-row'); ui.cnt.id = 'ckcount';
+  ui.cnt.innerHTML = '<span class="vol-lab" id="ckcount-lab">Don\'t count my plays</span><button type="button" class="vol-tog" id="ck-nocount" role="switch" aria-labelledby="ckcount-lab"></button>';
+  var nc = ui.cnt.querySelector('#ck-nocount');
+  function showNc() { nc.setAttribute('aria-checked', optedOut() ? 'true' : 'false'); }
+  nc.addEventListener('click', function (e) { e.stopPropagation(); setOptOut(!optedOut()); showNc(); });
+  ui.cnt.addEventListener('click', function (e) { e.stopPropagation(); });
+  showNc();
+  if (vol) { vol.appendChild(ui.cnt); vol.appendChild(ui.row); ui.row.addEventListener('click', function (e) { e.stopPropagation(); }); }
   render();
   // returning from a full-page redirect login
   if (cbCode && cbState && !isPopupCb) {
