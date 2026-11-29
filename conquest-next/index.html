@@ -679,9 +679,34 @@ function pushProgress() {
 }
 
 /* ---- hook called by the game when a run ends ---- */
+
+/* ---- anonymous play counter: random device code in localStorage only, no cookies, no personal data. Off when the browser says Do Not Track / Global Privacy Control. ---- */
+var DEV = null, TRACK_OK = false;
+(function () {
+  try {
+    if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
+    localStorage.setItem('ckProbe', '1'); localStorage.removeItem('ckProbe');
+    var d = localStorage.getItem('ckDevice');
+    if (!/^[a-f0-9]{32}$/.test(d || '')) { var a = new Uint8Array(16); crypto.getRandomValues(a); d = ''; a.forEach(function (b) { d += ('0' + b.toString(16)).slice(-2); }); localStorage.setItem('ckDevice', d); }
+    DEV = d; TRACK_OK = true;
+  } catch (e) {}
+})();
+function track(ev, extra) {
+  if (!TRACK_OK) return;
+  try { fetch(API + '/e', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ d: DEV, g: GAME, e: ev, x: extra || undefined }), keepalive: true }).catch(function () {}); } catch (e) {}
+}
+document.addEventListener('click', function (ev) {
+  var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null; if (!a) return;
+  var h = a.getAttribute('href') || '';
+  if (h.indexOf('/product-page/bible-timeline-game') > -1) track('get_the_box_click');
+  else if (h.indexOf('leader-s-guide-preview') > -1) track('preview_download');
+}, true);
+
 window.ckAcct = {
   loggedIn: loggedIn,
+  runStarted: function () { track('run_start'); },
   runEnded: function (r) {
+    track('run_end', r && r.demoGate ? { gate: true } : undefined);
     if (!loggedIn()) return;
     clearTimeout(pushT);
     pushT = setTimeout(function () {
@@ -744,7 +769,7 @@ function openLb() {
   fetch(API + '/leaderboard', { headers: loggedIn() ? { Authorization: 'Bearer ' + S.tok.access } : {} }).then(function (r) { return r.json(); }).then(function (j) {
     var rows = (j.top || []).map(function (t) { var mine = j.me && j.me.listed && j.me.rank === t.rank && j.me.nickname === t.nickname; return '<tr' + (mine ? ' class="me"' : '') + '><td>' + t.rank + '</td><td>' + esc(t.nickname) + '</td><td class="n">' + t.score + '</td><td class="n">' + fmt(t.ms) + '</td></tr>'; }).join('');
     var meLine = j.me ? ('<p>' + (j.me.listed ? 'You are <b>#' + j.me.rank + '</b> with ' + j.me.score + ' points (' + fmt(j.me.ms) + ').' : 'Pick a nickname to appear on the leaderboard.') + '</p>') : (loggedIn() ? '<p>Finish a full Conquest run to get on the board.</p>' : '<p>Log in to save your scores and join the board.</p>');
-    ov('<h2>Conquest leaderboard</h2>' + (rows ? '<table><thead><tr><th>#</th><th>Player</th><th class="n">Score</th><th class="n">Time</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>No scores yet. Be the first!</p>') + meLine + '<small>Highest score wins. A tie goes to the faster time.</small><br><button type="button" class="ckb sec" id="ck-lc2">Close</button>');
+    ov('<h2>Conquest leaderboard</h2>' + (rows ? '<table><thead><tr><th>#</th><th>Player</th><th class="n">Score</th><th class="n">Time</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>No scores yet. Be the first!</p>') + meLine + '<p><a href="https://www.chroniclesofthekingdom.co.uk/product-page/bible-timeline-game?utm_source=solo-game&utm_medium=web-game&utm_campaign=conquest&utm_content=leaderboard" target="_blank" rel="noopener">Get the card game for game night</a></p><small>Highest score wins. A tie goes to the faster time.</small><br><button type="button" class="ckb sec" id="ck-lc2">Close</button>');
     ui.ov.querySelector('#ck-lc2').onclick = closeOv;
   }).catch(function () { ov('<h2>Conquest leaderboard</h2><p>Could not load the leaderboard.</p><button type="button" class="ckb sec" id="ck-lc3">Close</button>'); ui.ov.querySelector('#ck-lc3').onclick = closeOv; });
 }
@@ -958,7 +983,7 @@ function resetDecide(){decideStart=0;decideHold=0;decideOn=false;dealStart=0}
 function decideBlocked(){if(phase==='over'||phase==='review')return true;const v=$('#vol');if(v&&!v.hidden)return true;const h=$('#help');if(h&&h.style.display==='flex')return true;return false}   /* Luke t355u: pause only for rules/help and settings. Clock starts in newRun before phase is 'choose', so first-card reading counts. */
 function pauseDecide(){if(!decideOn||!decideStart){decideOn=false;return}decideHold+=Math.max(0,performance.now()-decideStart);decideStart=0;decideOn=false}
 function resumeDecide(){if(decideBlocked())return;if(!decideOn){decideStart=performance.now();decideOn=true}}
-function startRunClock(){decideHold=0;decideStart=0;decideOn=false;dealStart=0;placeLog=[];resumeDecide()}
+function startRunClock(){try{window.ckAcct&&window.ckAcct.runStarted()}catch(e){}decideHold=0;decideStart=0;decideOn=false;dealStart=0;placeLog=[];resumeDecide()}
 function onHandPlaceable(){if(phase!=='choose'||!hand)return;if(!dealStart)dealStart=performance.now();resumeDecide()}
 function bankCard(){}   /* speed is now awarded in correct() from dealt-to-Flip time */
 function flushPlay(){pauseDecide();runMs=Math.max(0,Math.round(decideHold))}
