@@ -559,7 +559,217 @@ header{position:relative;z-index:7}
 #cgate p{margin:0 0 16px;font-size:17px;line-height:1.4;color:var(--ink)}
 #cgate .btn{min-height:48px;padding:5px 22px 7px;border:2px solid var(--gold);border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.35);font-size:20px}
 #cgate .sec{display:inline-block;margin-top:10px;background:none;color:var(--burg);border:1.5px solid #cdb98a;box-shadow:none;font-size:17px;min-height:44px}
-</style></head><body>
+</style><!--ckacct:begin--><script>window.CK_GAME='conquest';</script><script>
+/* ck-account: optional Wix-member login + server save for Chronicles of the Kingdom (TEST BUILD).
+   Logged-out play is unchanged. Everything here is a no-op until the player taps "Log in to save". */
+(function () {
+'use strict';
+var GAME = window.CK_GAME || 'discovery';
+var API = 'https://cotk-game-api.chronicles-kingdom.workers.dev';
+var WIX = 'https://www.wixapis.com';
+var CLIENT_ID = '95edbd75-02d8-4d6e-b9a4-d587bf5d1298';
+var KEY = 'ckAcctV1', PEND = 'ckAcctPending';
+var REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+var inFrame = (function () { try { return window.top !== window; } catch (e) { return true; } })();
+var mem = {};
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+function jget(k, d) { try { var v = JSON.parse(lsGet(k)); return v == null ? d : v; } catch (e) { return d; } }
+function b64url(buf) { var s = ''; new Uint8Array(buf).forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); }
+function post(url, body, tok) { var h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = tok; return fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error('HTTP ' + r.status); e.body = j; throw e; } return j; }); }); }
+
+/* ---- popup callback: this page was opened by the login popup and Wix sent us back with #code=... ---- */
+var H = new URLSearchParams(location.hash.replace(/^#/, ''));
+var cbCode = H.get('code'), cbState = H.get('state'), cbErr = H.get('error');
+var isPopupCb = (cbCode || cbErr) && window.name === 'ckLogin';
+if (isPopupCb) {
+  document.documentElement.style.display = 'none'; try { window.stop(); } catch (e) {}
+  try { window.opener && window.opener.postMessage({ type: 'ckAuthCode', code: cbCode, state: cbState, error: cbErr }, location.origin); } catch (e) {}
+  if (cbCode && cbState) { try { fetch(API + '/auth/hand', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state: cbState, code: cbCode }), keepalive: true }).finally(function () { try { window.close(); } catch (e) {} }); } catch (e) { try { window.close(); } catch (e2) {} } }
+  else { try { window.close(); } catch (e) {} }
+  return;
+}
+
+var S = { tok: jget(KEY, null), nick: null, busy: false, msg: '' };
+var ui = {};
+function saveTok() { if (S.tok) lsSet(KEY, JSON.stringify(S.tok)); else lsDel(KEY); }
+function loggedIn() { return !!(S.tok && S.tok.access); }
+
+/* ---- Wix login (PKCE). Popup when embedded in an iframe, full-page redirect when top-level ---- */
+function startLogin() {
+  if (S.busy) return; S.busy = true; setMsg('Opening the login window...'); render();
+  var verifier = rand(48), state = rand(24), popup = null;
+  if (inFrame) { popup = window.open('about:blank', 'ckLogin', 'width=480,height=720'); if (!popup) { S.busy = false; setMsg('Your browser blocked the login window. Allow pop-ups, or open the game on its own page.'); ui.openFull = true; render(); return; } }
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (d) {
+    var challenge = b64url(d);
+    return post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'anonymous' }).then(function (v) {
+      return post(WIX + '/_api/redirects-api/v1/redirect-session', { auth: { authRequest: { redirectUri: REDIRECT, clientId: CLIENT_ID, codeChallenge: challenge, codeChallengeMethod: 'S256', responseMode: 'fragment', responseType: 'code', scope: 'offline_access', state: state } } }, v.access_token);
+    });
+  }).then(function (rs) {
+    var url = rs.redirectSession.fullUrl;
+    if (popup) { popup.location.href = url; waitForCode(verifier, state, popup); }
+    else { lsSet(PEND, JSON.stringify({ verifier: verifier, state: state, t: Date.now() })); location.href = url; }
+  }).catch(function (e) { S.busy = false; try { popup && popup.close(); } catch (x) {} setMsg('Could not start login. Please try again.'); render(); });
+}
+function waitForCode(verifier, state, popup) {
+  var done = false, t0 = Date.now();
+  function finish(code) { if (done) return; done = true; window.removeEventListener('message', onMsg); clearInterval(iv); exchange(code, verifier); }
+  function onMsg(ev) { if (ev.origin !== location.origin) return; var d = ev.data || {}; if (d.type === 'ckAuthCode' && d.state === state) { if (d.code) finish(d.code); else { done = true; S.busy = false; setMsg('Login was cancelled.'); render(); } } }
+  window.addEventListener('message', onMsg);
+  var iv = setInterval(function () { // fallback mailbox, for when the popup loses its opener (e.g. Google sign-in)
+    if (done) return;
+    if (Date.now() - t0 > 600000) { done = true; clearInterval(iv); S.busy = false; render(); return; }
+    fetch(API + '/auth/hand?state=' + encodeURIComponent(state)).then(function (r) { return r.json(); }).then(function (j) { if (j && j.code) finish(j.code); }).catch(function () {});
+    if (popup && popup.closed && Date.now() - t0 > 4000 && !done) { setTimeout(function () { if (!done) { done = true; window.removeEventListener('message', onMsg); clearInterval(iv); S.busy = false; setMsg(''); render(); } }, 3000); }
+  }, 1500);
+}
+function exchange(code, verifier) {
+  setMsg('Signing you in...'); render();
+  return post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'authorization_code', redirectUri: REDIRECT, code: code, codeVerifier: verifier }).then(function (t) {
+    S.tok = { access: t.access_token, refresh: t.refresh_token, exp: Date.now() + (t.expires_in || 14400) * 1000 - 60000 }; saveTok();
+    return afterLogin();
+  }).catch(function () { S.busy = false; setMsg('Login did not complete. Please try again.'); render(); });
+}
+function refresh() {
+  if (!S.tok || !S.tok.refresh) return Promise.reject(new Error('no refresh'));
+  return post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'refresh_token', refreshToken: S.tok.refresh }).then(function (t) {
+    S.tok = { access: t.access_token, refresh: t.refresh_token || S.tok.refresh, exp: Date.now() + (t.expires_in || 14400) * 1000 - 60000 }; saveTok();
+  });
+}
+function logout(keep) { S.tok = null; S.nick = null; saveTok(); if (!keep) setMsg('Logged out. Your progress stays saved on your account.'); render(); }
+
+/* ---- API with one automatic token refresh ---- */
+function api(method, path, body, retried) {
+  if (!loggedIn()) return Promise.reject(new Error('not logged in'));
+  var go = function () { return fetch(API + path, { method: method, headers: { Authorization: 'Bearer ' + S.tok.access, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); };
+  var pre = (S.tok.exp && Date.now() > S.tok.exp && !retried) ? refresh().catch(function () {}) : Promise.resolve();
+  return pre.then(go).then(function (r) {
+    if (r.status === 401 && !retried) return refresh().then(function () { return api(method, path, body, true); }).catch(function () { logout(true); setMsg('Please log in again.'); throw new Error('expired'); });
+    return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || r.status); e.body = j; e.status = r.status; throw e; } return j; });
+  });
+}
+
+/* ---- local state <-> server (union of cards, best of scores) ---- */
+var K = { discovery: { cards: 'ckDiscoveryUnlocked', hs: 'ckDiscoveryHighScore', best: 'ckDiscoveryBestSkill', ms: 'ckDiscoveryBestSkillTime' }, conquest: { cards: 'ckConquestUnlocked', best: 'ckConquestBestSkill', ms: 'ckConquestBestSkillTime' } };
+function localOf(g) { var k = K[g], c = jget(k.cards, null); var ids = (c && Array.isArray(c.ids)) ? c.ids : []; return { cards: ids, hs: +lsGet(k.hs || '_') || 0, best: +lsGet(k.best) || 0, bestMs: +lsGet(k.ms) || 0 }; }
+function better(s1, t1, s2, t2) { if (s1 !== s2) return s1 > s2; if (!t1) return false; return !t2 || t1 < t2; }
+function afterLogin() {
+  setMsg('Syncing your progress...'); render();
+  var d = localOf('discovery'), c = localOf('conquest');
+  return api('PUT', '/progress', { discovery: d, conquest: c }).then(function (p) {
+    S.nick = p.nickname; var changed = false;
+    function apply(g, srv) { var k = K[g], l = localOf(g);
+      var union = Array.from(new Set(l.cards.concat(srv.cards))); if (union.length !== l.cards.length) { lsSet(k.cards, JSON.stringify({ v: 1, ids: union })); changed = true; }
+      if (srv.best && better(srv.best, srv.bestMs, l.best, l.bestMs)) { lsSet(k.best, String(srv.best)); lsSet(k.ms, String(srv.bestMs || 0)); changed = true; }
+      if (k.hs && srv.hs > l.hs) { lsSet(k.hs, String(srv.hs)); changed = true; } }
+    apply('discovery', p.discovery); apply('conquest', p.conquest);
+    S.busy = false; setMsg(''); render();
+    if (!S.nick) openNick(true);
+    if (changed && !sessionStorage.getItem('ckReloaded')) { try { sessionStorage.setItem('ckReloaded', '1'); } catch (e) {} setMsg('Progress loaded. Refreshing...'); render(); setTimeout(function () { location.reload(); }, 600); }
+    else if (changed) { setMsg('Progress loaded. Reload to see it.'); render(); }
+    else toast('Saved to your account');
+  }).catch(function (e) { S.busy = false; setMsg(e && e.body && e.body.error === 'not_a_member' ? 'That login is not a member of this site.' : 'Could not sync. Your progress is still saved on this device.'); render(); });
+}
+var pushT = 0;
+function pushProgress() {
+  if (!loggedIn()) return Promise.resolve();
+  return api('PUT', '/progress', { discovery: localOf('discovery'), conquest: localOf('conquest') }).catch(function () {});
+}
+
+/* ---- hook called by the game when a run ends ---- */
+window.ckAcct = {
+  loggedIn: loggedIn,
+  runEnded: function (r) {
+    if (!loggedIn()) return;
+    clearTimeout(pushT);
+    pushT = setTimeout(function () {
+      pushProgress().then(function () {
+        if (GAME !== 'conquest' || !r || !r.placeLog || !r.placeLog.length) return;
+        return api('POST', '/score', { game: 'conquest', score: r.score, runMs: Math.round(r.runMs || 0), input: r.device === 'touch' ? 'touch' : 'mouse', log: r.placeLog.map(function (e) { return { id: e.id, ok: !!e.ok, dealtMs: Math.round(e.dealtMs || 0) }; }) }).then(function (j) {
+          if (!j.accepted) return toast('Practice run saved (only full runs reach the leaderboard)');
+          var me = j.me; toast(me && me.listed ? ('Score saved. You are #' + me.rank + ' on the leaderboard') : 'Score saved. Pick a nickname to join the leaderboard');
+          if (!S.nick) openNick(false);
+        }).catch(function (e) { toast('Score not saved' + (e && e.body && e.body.error ? ' (' + e.body.error + ')' : '')); });
+      });
+    }, 400);
+  }
+};
+
+/* ---- UI: a row in the Settings panel + one overlay ---- */
+function css() {
+  var s = document.createElement('style');
+  s.textContent = '#ckacct{margin-top:10px;padding-top:10px;border-top:2px solid var(--gold,#E9D29E);display:block;text-align:left}#ckacct .ckl{font-weight:700;display:block;margin-bottom:4px}#ckacct small{display:block;opacity:.8;font-size:14px;line-height:1.3;margin:4px 0}' +
+  '.ckb{font:inherit;font-weight:600;font-size:16px;background:var(--burg,#551309);color:var(--parch,#F4E8CB);border:0;border-radius:8px;min-height:40px;padding:0 14px;margin:3px 6px 3px 0;cursor:pointer}.ckb.sec{background:transparent;color:var(--burg,#551309);border:2px solid var(--burg,#551309)}' +
+  '#ckov{position:fixed;inset:0;z-index:99999;background:rgba(20,6,3,.72);display:none;align-items:center;justify-content:center;padding:12px}#ckov.on{display:flex}#ckov .ckc{background:var(--parch,#F4E8CB);color:var(--ink,#2b1a10);border:2px solid var(--gold,#E9D29E);border-radius:14px;max-width:420px;width:100%;max-height:92%;overflow:auto;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.45);font:inherit}' +
+  '#ckov h2{margin:0 0 8px;font-size:22px;color:var(--burg,#551309)}#ckov table{width:100%;border-collapse:collapse;font-size:16px}#ckov td,#ckov th{padding:3px 6px;text-align:left}#ckov td.n,#ckov th.n{text-align:right}#ckov tr.me{background:var(--gold,#E9D29E);font-weight:700}#ckov input{font:inherit;font-size:18px;width:100%;box-sizing:border-box;padding:8px;border:2px solid var(--burg,#551309);border-radius:8px;background:#fbf3de}#ckov .err{color:var(--red,#9c1c14);min-height:1.2em;font-size:15px}' +
+  '#cktoast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99998;background:var(--burg,#551309);color:var(--parch,#F4E8CB);border:2px solid var(--gold,#E9D29E);border-radius:999px;padding:8px 16px;font-size:16px;display:none;max-width:92%;text-align:center}#cktoast.on{display:block}';
+  document.head.appendChild(s);
+}
+function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function setMsg(m) { S.msg = m || ''; }
+var toastT = 0;
+function toast(m) { if (!ui.toast) return; ui.toast.textContent = m; ui.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { ui.toast.classList.remove('on'); }, 3500); }
+function render() {
+  if (!ui.row) return; var r = ui.row;
+  if (!loggedIn()) {
+    r.innerHTML = '<span class="ckl">Save your progress</span><button type="button" class="ckb" id="ck-login"' + (S.busy ? ' disabled' : '') + '>Log in to save</button>' + '<small>' + (S.msg ? esc(S.msg) : 'Log in with your Chronicles account to keep your cards and scores on every device.') + '</small>' + (ui.openFull ? '<button type="button" class="ckb sec" id="ck-full">Open the game on its own page</button>' : '') + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '');
+  } else {
+    r.innerHTML = '<span class="ckl">Saved to your account</span><small>' + (S.nick ? 'Nickname: <b>' + esc(S.nick) + '</b>' : 'No nickname yet') + (S.msg ? '<br>' + esc(S.msg) : '') + '</small><button type="button" class="ckb sec" id="ck-nick">' + (S.nick ? 'Change nickname' : 'Choose nickname') + '</button>' + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '') + '<button type="button" class="ckb sec" id="ck-out">Log out</button><button type="button" class="ckb sec" id="ck-del">Delete my saved data</button>';
+  }
+  var g = function (i) { return r.querySelector('#' + i); };
+  if (g('ck-login')) g('ck-login').onclick = function (e) { e.stopPropagation(); startLogin(); };
+  if (g('ck-full')) g('ck-full').onclick = function (e) { e.stopPropagation(); window.open(REDIRECT, '_blank'); };
+  if (g('ck-out')) g('ck-out').onclick = function (e) { e.stopPropagation(); logout(); };
+  if (g('ck-nick')) g('ck-nick').onclick = function (e) { e.stopPropagation(); openNick(false); };
+  if (g('ck-lb')) g('ck-lb').onclick = function (e) { e.stopPropagation(); openLb(); };
+  if (g('ck-del')) g('ck-del').onclick = function (e) { e.stopPropagation(); openDel(); };
+}
+function ov(html) { ui.ov.innerHTML = '<div class="ckc" role="dialog" aria-modal="true">' + html + '</div>'; ui.ov.classList.add('on'); }
+function closeOv() { ui.ov.classList.remove('on'); ui.ov.innerHTML = ''; }
+function openNick(first) {
+  ov('<h2>' + (first ? 'Choose a nickname' : 'Your nickname') + '</h2><p style="margin:0 0 8px">This is the name other players see on the leaderboard. Not your real name please.</p><input id="ck-ni" maxlength="16" autocomplete="off" value="' + esc(S.nick || '') + '" aria-label="Nickname"><div class="err" id="ck-ne"></div><button type="button" class="ckb" id="ck-ns">Save</button><button type="button" class="ckb sec" id="ck-nc">' + (first ? 'Later' : 'Cancel') + '</button>');
+  var i = ui.ov.querySelector('#ck-ni'), e = ui.ov.querySelector('#ck-ne');
+  ui.ov.querySelector('#ck-nc').onclick = closeOv;
+  ui.ov.querySelector('#ck-ns').onclick = function () { e.textContent = ''; api('PUT', '/nickname', { nickname: i.value }).then(function (j) { S.nick = j.nickname; closeOv(); render(); toast('Nickname saved'); }).catch(function (x) { e.textContent = (x.body && x.body.message) || 'Could not save'; }); };
+  ['keydown','keyup','keypress'].forEach(function (n) { i.addEventListener(n, function (ev) { ev.stopPropagation(); }); });
+  setTimeout(function () { try { i.focus(); } catch (x) {} }, 50);
+}
+function fmt(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function openLb() {
+  ov('<h2>Conquest leaderboard</h2><p>Loading...</p><button type="button" class="ckb sec" id="ck-lc">Close</button>');
+  ui.ov.querySelector('#ck-lc').onclick = closeOv;
+  fetch(API + '/leaderboard', { headers: loggedIn() ? { Authorization: 'Bearer ' + S.tok.access } : {} }).then(function (r) { return r.json(); }).then(function (j) {
+    var rows = (j.top || []).map(function (t) { var mine = j.me && j.me.listed && j.me.rank === t.rank && j.me.nickname === t.nickname; return '<tr' + (mine ? ' class="me"' : '') + '><td>' + t.rank + '</td><td>' + esc(t.nickname) + '</td><td class="n">' + t.score + '</td><td class="n">' + fmt(t.ms) + '</td></tr>'; }).join('');
+    var meLine = j.me ? ('<p>' + (j.me.listed ? 'You are <b>#' + j.me.rank + '</b> with ' + j.me.score + ' points (' + fmt(j.me.ms) + ').' : 'Pick a nickname to appear on the leaderboard.') + '</p>') : (loggedIn() ? '<p>Finish a full Conquest run to get on the board.</p>' : '<p>Log in to save your scores and join the board.</p>');
+    ov('<h2>Conquest leaderboard</h2>' + (rows ? '<table><thead><tr><th>#</th><th>Player</th><th class="n">Score</th><th class="n">Time</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>No scores yet. Be the first!</p>') + meLine + '<small>Highest score wins. A tie goes to the faster time.</small><br><button type="button" class="ckb sec" id="ck-lc2">Close</button>');
+    ui.ov.querySelector('#ck-lc2').onclick = closeOv;
+  }).catch(function () { ov('<h2>Conquest leaderboard</h2><p>Could not load the leaderboard.</p><button type="button" class="ckb sec" id="ck-lc3">Close</button>'); ui.ov.querySelector('#ck-lc3').onclick = closeOv; });
+}
+function openDel() {
+  ov('<h2>Delete my saved data</h2><p>This deletes your nickname, saved cards, scores and run history from our server. Your Wix account is not deleted. Cards and scores on this device stay.</p><button type="button" class="ckb" id="ck-dy">Delete my data</button><button type="button" class="ckb sec" id="ck-dn">Cancel</button>');
+  ui.ov.querySelector('#ck-dn').onclick = closeOv;
+  ui.ov.querySelector('#ck-dy').onclick = function () { api('DELETE', '/me').then(function () { S.nick = null; closeOv(); logout(true); setMsg('Your saved data was deleted.'); render(); }).catch(function () { toast('Could not delete. Try again.'); }); };
+}
+function mount() {
+  css(); ui.toast = el('div'); ui.toast.id = 'cktoast'; document.body.appendChild(ui.toast);
+  ui.ov = el('div'); ui.ov.id = 'ckov'; ui.ov.addEventListener('click', function (e) { if (e.target === ui.ov) closeOv(); }); document.body.appendChild(ui.ov);
+  var vol = document.getElementById('vol');
+  ui.row = el('div'); ui.row.id = 'ckacct';
+  if (vol) { vol.appendChild(ui.row); ui.row.addEventListener('click', function (e) { e.stopPropagation(); }); }
+  render();
+  // returning from a full-page redirect login
+  if (cbCode && cbState && !isPopupCb) {
+    var p = jget(PEND, null); history.replaceState(null, '', location.pathname + location.search);
+    if (p && p.state === cbState && Date.now() - p.t < 900000) { lsDel(PEND); S.busy = true; exchange(cbCode, p.verifier); } else { setMsg('Login could not be matched. Please try again.'); render(); }
+  } else if (loggedIn()) { api('GET', '/progress').then(function (p) { S.nick = p.nickname; render(); }).catch(function () {}); }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+
+</script><!--ckacct:end--></head><body>
 <div id="vs"></div>
 <div id="app">
 <header><div class="brand"><b>Game Mode: Conquest</b></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
@@ -1422,7 +1632,7 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  const oldScore=nRight+runBest;let oldPrevHS=0;try{oldPrevHS=Math.max(0,+localStorage.getItem(HSKEY)||0)}catch(e){}
  const oldNewHS=oldScore>oldPrevHS&&oldScore>0;if(oldNewHS&&!placedSession){try{localStorage.setItem(HSKEY,String(oldScore))}catch(e){}}
  const rowHits=placedSession?{}:markRowBests({correct:ptsC,roll:ptsRoll,speed:ptsSpeed,perfect:finish||0,score:score});
- lastRun={nRight,nWrong,runBest,total,score,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsRun,runMs,finish,maxRun,perfect,newHS,prevHS,unlockCard,oldScore,oldPrevHS,oldNewHS,stillLocked:lockedPlayable().length,owned:ownedDeck().length,cardMs:cardMs.slice(),placeLog:placeLog.slice(),longFlips:!!longFlips,device:playInput,prevHSTime,rowHits};
+ lastRun={nRight,nWrong,runBest,total,score,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsRun,runMs,finish,maxRun,perfect,newHS,prevHS,unlockCard,oldScore,oldPrevHS,oldNewHS,stillLocked:lockedPlayable().length,owned:ownedDeck().length,cardMs:cardMs.slice(),placeLog:placeLog.slice(),longFlips:!!longFlips,device:playInput,prevHSTime,rowHits};try{if(!placedSession&&window.ckAcct)window.ckAcct.runEnded(lastRun)}catch(e){}
  if(!placedSession)saveTiming({at:new Date().toISOString(),who:'Luke',totalMs:runMs,longFlips:!!longFlips,device:playInput,nRight,nWrong,total,score,ptsSpeed,ptsRun,ptsNew,ptsConq,cards:placeLog.slice()});
  window.__ev.push('over:'+nRight+'/'+nWrong+'/'+runBest+':pts'+score+(unlockCard?':unlock:'+unlockCard.id:''));
  renderEnd()}
