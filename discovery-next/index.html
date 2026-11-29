@@ -700,7 +700,7 @@ window.ckAcct = {
     pushT = setTimeout(function () {
       pushProgress().then(function () {
         if (GAME !== 'conquest' || !r || !r.placeLog || !r.placeLog.length) return;
-        return api('POST', '/score', { game: 'conquest', score: r.score, runMs: Math.round(r.runMs || 0), input: (typeof playInput !== 'undefined' && playInput === 'touch') ? 'touch' : 'mouse', log: r.placeLog.map(function (e) { return { id: e.id, ok: !!e.ok, dealtMs: Math.round(e.dealtMs || 0) }; }) }).then(function (j) {
+        return api('POST', '/score', { game: 'conquest', score: r.score, runMs: Math.round(r.runMs || 0), input: r.device === 'touch' ? 'touch' : 'mouse', log: r.placeLog.map(function (e) { return { id: e.id, ok: !!e.ok, dealtMs: Math.round(e.dealtMs || 0) }; }) }).then(function (j) {
           if (!j.accepted) return toast('Practice run saved (only full runs reach the leaderboard)');
           var me = j.me; toast(me && me.listed ? ('Score saved. You are #' + me.rank + ' on the leaderboard') : 'Score saved. Pick a nickname to join the leaderboard');
           if (!S.nick) openNick(false);
