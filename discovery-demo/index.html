@@ -566,6 +566,12 @@ header{position:relative;z-index:7}
 #end .ep.dsc .acts{display:flex;flex-direction:column;align-items:center;gap:4px}
 #end .ep.dsc .acts .btn{min-width:230px}
 .dsc .vtl{font-size:14px;color:var(--soft);line-height:1.2}
+/* Emily fixes 30 Nov 2026 (Luke via GB): quiet timeline link, Play again under the unlock line, tap-through score lines, tutorial line */
+.dsc .tlink{background:none;border:0;color:var(--soft);font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;min-height:40px;padding:0 10px}
+.dsc .playagain{width:100%;max-width:300px;margin:8px auto 2px;display:flex;justify-content:center}
+.dsc .tapn{min-height:18px;margin:-2px 0 6px;font-size:14px;line-height:18px;color:var(--soft);text-align:center;visibility:hidden}
+.dsc .tapn.on{visibility:visible}
+.s0box .tut{display:block;margin-top:6px;font-size:.92em}
 .dsc .lead a{color:inherit;text-decoration:underline}
 #dgate .dgcard{display:block;margin:0 auto 12px;max-width:100%;max-height:min(44vh,300px);width:auto;height:auto;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #dgate .dgb{position:relative}
@@ -1364,7 +1370,7 @@ function positionFc(){const f=$('#fc'),z=$('#zoom'),box=z&&z.querySelector('.z')
  f.style.left=(cr.left-zr.left)+'px';f.style.top=(cr.top-zr.top)+'px';f.style.width=cr.width+'px';f.style.height=cr.height+'px'}
 function dismissFc(){const f=$('#fc');if(!f||f.hidden)return;f.hidden=true;fcMark();const zb=$('#zoom .zb');zb.disabled=false;zb.removeAttribute('aria-disabled');if($('#zoom').style.display==='flex')zb.focus({preventScroll:true})}
 function showS0(){const s=$('#s0'),start=tl[0]&&tl[0].c;if(!start){s0Active=false;return}
- s.querySelector('p').innerHTML='This is your timeline. <b>'+start.title+'</b> is already on it. Your cards go left if earlier, right if later.';
+ s.querySelector('p').innerHTML='This is your timeline. <b>'+start.title+'</b> is already on it. Your cards go left if earlier, right if later.'+((!placedSession&&total===1)?'<span class="tut"><b>This is a short tutorial: just one card.</b> Get every card right and you unlock more.</span>':'');
  s.hidden=false;s.dataset.at=performance.now();positionS0();updatePill();$('#s0go').focus({preventScroll:true})}
 function positionS0(){const s=$('#s0');if(s.hidden)return;
  const sr=s.getBoundingClientRect(),card=$('#tl .slot .card')||$('#tl .slot');if(!card)return;
@@ -1689,7 +1695,7 @@ function cutScore(){scoreSrcs.forEach(s=>{try{s.stop(0)}catch(e){}});scoreSrcs=[
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>';
 const ICON_SCREEN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 /* end-of-run timers live in their own list so the test toggle (and Play again) can stop a sequence part-way */
-let endTimers=[],endTok=0,lastRun=null;
+let endTimers=[],endTok=0,lastRun=null,endShownAt=0;
 function endLater(f,ms){const t=setTimeout(f,ms);endTimers.push(t);return t}
 function clearEnd(){endTok++;endTimers.forEach(clearTimeout);endTimers=[];cutScore();hideUnlock();const nh=$('#nhs');if(nh)nh.remove();clearTimeout(highScore.t);clearTimeout(highScore.u)}
 function loadRowBests(){try{const r=JSON.parse(localStorage.getItem(ROWBESTKEY)||'null');if(r&&typeof r==='object'&&!Array.isArray(r))return r}catch(e){}return{}}
@@ -1782,27 +1788,39 @@ function endOld(r){const {nRight,nWrong,runBest,perfect,unlockCard,stillLocked}=
   '<div class="okn" data-v="'+nRight+'" data-k="correct"><small>Correct</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div>'+
   '<div class="bst" data-v="'+runBest+'" data-k="streak"><small>Best streak</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div>'+
   (r.ptsHard?'<div class="nconq" data-v="'+r.ptsHard+'" data-k="hard"><small>Hard cards (+'+HARD_PTS+' each)</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div>':'')+'</div>'+
-  '<div class="tot" data-v="'+score+'" data-k="score"><small>Total<br>correct + best streak'+(r.ptsHard?' + hard cards':'')+'</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div></div>'+
+  '<div class="tot" data-v="'+score+'" data-k="score"><small>Total<br>correct + best streak'+(r.ptsHard?' + hard cards':'')+'</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div></div>'+'<div class="tapn" id="tapn" aria-hidden="true">Tap anywhere for the next score</div>'+
   (perfect?'<div class="perf">Perfect!</div>':'')+
-  unlLine+
+  unlLine+(perfect?'<button type="button" class="btn gold playagain" id="again">Play again</button>':'')+
   (!stillLocked?'<a class="btn gold" id="conq" href="'+CONQUEST_URL+'">Unlock Conquest mode</a>':'')+
-  '</div><hr><div class="acts"><button class="btn gold" id="viewtl">See the right order</button><small class="vtl">then have another go</small></div>'+
+  '</div><hr><div class="acts">'+(perfect?'<button type="button" class="tlink" id="viewtl">View your timeline</button>':'<button class="btn gold" id="viewtl">See the right order</button>')+''+((loadUnlockState().ids||[]).length?'':'<small class="vtl">then have another go</small>')+'</div>'+
   '<div class="e2">'+
   '<a class="btn green" id="buy" href="'+BUY_D+'" target="_blank" rel="noopener">Get the full game</a>'+
   '<div class="sell"><img class="box" src="'+BOX+'" alt="The Chronicles of the Kingdom game box"><p>This web game uses '+r.owned+' of the 52 cards.<br><b>52</b> Bible Event Cards &middot; <b>1+</b> players &middot; <b>Age 9+</b></p></div>'+
   boxLine+'<p class="lead" id="leadline">Leading a group? <a href="'+LEADER_URL+'" target="_blank" rel="noopener">Free Leader\'s Guide preview</a></p>'+
   '</div></div>';
- end.style.display='flex';$('#viewtl').onclick=()=>{ui('tap');viewTimeline()};$('#buy').addEventListener('click',()=>ui('tap'));const cq=$('#conq');if(cq)cq.addEventListener('click',()=>ui('tap'));
+ end.style.display='flex';endShownAt=performance.now();$('#viewtl').onclick=()=>{ui('tap');viewTimeline()};const ag0=$('#again');if(ag0)ag0.onclick=()=>{ui('tap');newRun()};$('#buy').addEventListener('click',()=>ui('tap'));const cq=$('#conq');if(cq)cq.addEventListener('click',()=>ui('tap'));
  const eg=$('#endu');if(eg&&eg.classList.contains('gate')){eg.onclick=()=>{ui('tap');demoShowGate()};eg.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();demoShowGate()}}}
- $('#viewtl').focus({preventScroll:true});countUpOld()}
+ ($('#again')||$('#viewtl')).focus({preventScroll:true});countUpOld()}
 function countUpOld(){const tok=endTok,els=[...document.querySelectorAll('#end .sc>div'),$('#end .tot')],D=TEST?20:420,GAP=TEST?10:200;let t=TEST?0:350;
- const fin=()=>{if(tok!==endTok)return;const pers=$('#pers');if(pers)pers.classList.add('on');if(window.__disc){window.__disc.counted=true;window.__ev.push('counted');if(window.__disc.newHS)highScore();scheduleUnlock()}};
+ window.__ctNext=null;
+ const fin=()=>{if(tok!==endTok)return;window.__ctNext=null;const tn=$('#tapn');if(tn)tn.classList.remove('on');const pers=$('#pers');if(pers)pers.classList.add('on');if(window.__disc){window.__disc.counted=true;window.__ev.push('counted');if(window.__disc.newHS)highScore();scheduleUnlock()}};
  if(RM.matches){els.forEach(el=>{el.classList.add('on');el.querySelector('b').textContent=el.dataset.v});applyRowBests(true);fin();return}
+ if(!TEST||/[?&]ct=1/.test(location.search)){   /* Luke 30 Nov: one score line per tap, then the new-card reveal. The first line starts by itself so the board is never blank. ?test=1 keeps the old timed count unless &ct=1 */
+  let shown=0,anim=null;const tn=$('#tapn');
+  const reveal=()=>{if(tok!==endTok||phase!=='over')return;if(anim)anim.finish();if(shown>=els.length)return;
+   const i=shown++,el=els[i],v=+el.dataset.v,b=el.querySelector('b'),last=i===els.length-1;
+   el.classList.add('on');sfx('pop',1+i*.12);if(tn)tn.classList.toggle('on',!last);
+   const t0=performance.now(),dur=v?D:1;let done=false;
+   const end1=()=>{if(done)return;done=true;anim=null;b.textContent=v;rowBestFx(el);if(last){sfx(window.__disc&&window.__disc.perfect?'jingle':'tick');fin()}};
+   const step=()=>{if(done||tok!==endTok)return;const k=Math.min(1,(performance.now()-t0)/dur);b.textContent=Math.round(v*k);if(k<1)requestAnimationFrame(step);else end1()};
+   anim={finish:end1};step()};
+  window.__ctNext=reveal;endLater(reveal,TEST?0:350);return}
  els.forEach((el,i)=>{const v=+el.dataset.v,b=el.querySelector('b'),last=i===els.length-1;
   endLater(()=>{if(phase!=='over'||tok!==endTok)return;el.classList.add('on');const t0=performance.now(),dur=v?D:1;
    sfx('pop',1+i*.12);
    const step=()=>{if(tok!==endTok)return;const k=Math.min(1,(performance.now()-t0)/dur);b.textContent=Math.round(v*k);if(k<1)requestAnimationFrame(step);else{rowBestFx(el);if(last){sfx(window.__disc&&window.__disc.perfect?'jingle':'tick');fin()}}};step()},t);
   t+=D+GAP})}
+document.addEventListener('click',ev=>{if(!window.__ctNext||performance.now()-endShownAt<450)return;const u=$('#ulock');if(u&&!u.hidden)return;if(ev.target.closest&&ev.target.closest('a,button,[role=button],#ulock'))return;window.__ctNext()});
 /* Discovery v5 (Luke t212u): after the total counts up, a New high score! pop-up if this total beats the stored best (first game only if total > 0). About 1.5s, then fade. */
 function highScore(){clearWordFlashes();let o=$('#nhs');if(o)o.remove();o=document.createElement('div');o.id='nhs';o.className='gold';o.setAttribute('aria-live','assertive');
  o.innerHTML='<span class="ff st"><i>New high</i><i>score!</i></span>';document.body.appendChild(o);fitNHS(o);o.setAttribute('aria-label','New high score!');window.__ev.push('highScore');
