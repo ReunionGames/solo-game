@@ -606,6 +606,61 @@ if (isPopupCb) {
 }
 
 var S = { tok: jget(KEY, null), nick: null, busy: false, msg: '' };
+
+/* ---- free web game claim links (?claim=TOKEN, added 30 Nov 2026): kept in this browser until the player logs in, then claimed once ---- */
+var CLAIM = 'ckClaimPending', ACCESS = 'ckAccessV1';
+(function () { try { var q = new URLSearchParams(location.search), t = q.get('claim'); if (t === null) return;
+  lsSet(CLAIM, JSON.stringify({ t: /^[A-Za-z0-9_-]{32}\.[A-Za-z0-9_-]{16}$/.test(t) ? t : 'bad', at: Date.now() }));
+  q.delete('claim'); var qs = q.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) {} })();
+function pendingClaim() { var c = jget(CLAIM, null); return c && c.t && Date.now() - c.at < 86400000 ? c.t : null; }
+function hasAccess() { var a = jget(ACCESS, null); return !!(a && a.conquest); }
+function setAccess(a) { if (!a) return false; var before = hasAccess(); lsSet(ACCESS, JSON.stringify({ conquest: !!a.conquest, free_web_game: !!a.free_web_game, invite: !!a.invite, t: Date.now() })); return before !== hasAccess(); }
+function gateShown() { var g = document.getElementById('cgate'); return !!(g && !g.hidden); }
+var CLAIM_ERR = { claim_used: 'This link has already been used. If it was you, just log in and your access will be there.', claim_revoked: 'This link has been switched off. Email info@chroniclesofthekingdom.co.uk if you think that is a mistake.', claim_expired: 'This link has expired. Email info@chroniclesofthekingdom.co.uk and we will send you a new one.', claim_invalid: 'This link is not valid. Please check you copied the whole link from the email.' };
+function claimErr(code) { ov('<h2>We could not claim that link</h2><p>' + esc(CLAIM_ERR[code] || 'Something went wrong. Please try the link again in a minute.') + '</p><button type="button" class="ckb sec" id="ck-ce">Close</button>'); ui.ov.querySelector('#ck-ce').onclick = closeOv; }
+function claimThanks(kind) {
+  ov('<h2>Thank you!</h2>' + (kind === 'c' ? '<p>Your free access is unlocked. Conquest is now open on your account, on any device where you log in.</p>' : '<p>Your invite is linked to your account. Thanks for helping us test the web game.</p>') + '<p>The game is still being built, and we would love your feedback as we add new features and game modes.</p><button type="button" class="ckb" id="ck-ty">Play</button>');
+  ui.ov.querySelector('#ck-ty').onclick = closeOv;
+}
+/* After a claim: open the game's Settings panel with a short thank-you banner on top, the login email and an inline nickname field (Luke t547u) */
+function claimSettings(kind) {
+  var vol = document.getElementById('vol'), set = document.getElementById('set');
+  if (!vol || !set || gateShown()) return claimThanks(kind);
+  ui.claimKind = kind; ui.nickInline = !S.nick;
+  if (!ui.ban) { ui.ban = el('div'); ui.ban.id = 'ckban'; ui.ban.setAttribute('role', 'status'); ui.ban.addEventListener('click', function (e) { e.stopPropagation(); }); }
+  showBanner(); render(); loadEmail();
+  setTimeout(function () { if (vol.hidden) set.click(); try { vol.scrollTop = 0; } catch (e) {} var i = document.getElementById('ck-ni2'); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 80);
+}
+function showBanner() {
+  if (!ui.ban || !ui.claimKind) return; var vol = document.getElementById('vol'); if (!vol) return;
+  ui.ban.innerHTML = '<b>Thank you!</b> ' + (ui.claimKind === 'c' ? 'Your free access is unlocked. Conquest is open on your account.' : 'Your invite is linked to your account.') + '<br><span>' + (S.nick ? 'Check your details below.' : 'Check your details below and choose a nickname for the leaderboard.') + '</span>';
+  if (vol.firstChild !== ui.ban) vol.insertBefore(ui.ban, vol.firstChild);
+}
+function loadEmail() {
+  if (!loggedIn() || S.email) return;
+  fetch(WIX + '/members/v1/members/my?fieldsets=EXTENDED', { headers: { Authorization: S.tok.access } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.member && j.member.loginEmail) { S.email = j.member.loginEmail; render(); } }).catch(function () {});
+}
+function claimIntro() {
+  var t = pendingClaim(); if (!t) return;
+  if (t === 'bad') { lsDel(CLAIM); return claimErr('claim_invalid'); }
+  fetch(API + '/claim/check?t=' + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.valid) { lsDel(CLAIM); return claimErr('claim_' + (j.reason || 'invalid')); }
+    ov('<h2>Claim your free access</h2><p>Thank you for supporting Chronicles of the Kingdom. Log in, or create your free Chronicles account, to claim your access to the web game.</p><button type="button" class="ckb" id="ck-cl">Log in or sign up</button><button type="button" class="ckb sec" id="ck-cn">Not now</button><small style="display:block;margin-top:6px">Your link works once, on the account you log in with.</small>');
+    ui.ov.querySelector('#ck-cn').onclick = closeOv;
+    ui.ov.querySelector('#ck-cl').onclick = function () { closeOv(); startLogin(); };
+  }).catch(function () {});
+}
+function doClaim(changed) {
+  var t = pendingClaim(); if (!t) return Promise.resolve();
+  if (t === 'bad') { lsDel(CLAIM); claimErr('claim_invalid'); return Promise.resolve(); }
+  setMsg('Claiming your free access...'); render();
+  return api('POST', '/claim', { token: t }).then(function (j) {
+    lsDel(CLAIM); setAccess(j.access); setMsg(''); render();
+    var kind = j.access && j.access.conquest ? 'c' : 'i';
+    if ((kind === 'c' && gateShown()) || changed) { try { sessionStorage.setItem('ckClaimThanks', kind); } catch (e) {} location.reload(); return; }
+    claimSettings(kind);
+  }).catch(function (e) { var code = e && e.body && e.body.error; if (code && code.indexOf('claim_') === 0) lsDel(CLAIM); setMsg(''); render(); claimErr(code); });
+}
 var ui = {};
 function saveTok() { if (S.tok) lsSet(KEY, JSON.stringify(S.tok)); else lsDel(KEY); }
 function loggedIn() { return !!(S.tok && S.tok.access); }
@@ -678,7 +733,9 @@ function afterLogin() {
       if (srv.best && better(srv.best, srv.bestMs, l.best, l.bestMs)) { lsSet(k.best, String(srv.best)); lsSet(k.ms, String(srv.bestMs || 0)); changed = true; }
       if (k.hs && srv.hs > l.hs) { lsSet(k.hs, String(srv.hs)); changed = true; } }
     apply('discovery', p.discovery); apply('conquest', p.conquest);
+    if (setAccess(p.access)) changed = true;
     S.busy = false; setMsg(''); render();
+    if (pendingClaim()) return doClaim(changed);
     if (!S.nick) openNick(true);
     if (changed && !sessionStorage.getItem('ckReloaded')) { try { sessionStorage.setItem('ckReloaded', '1'); } catch (e) {} setMsg('Progress loaded. Refreshing...'); render(); setTimeout(function () { location.reload(); }, 600); }
     else if (changed) { setMsg('Progress loaded. Reload to see it.'); render(); }
@@ -720,6 +777,8 @@ document.addEventListener('click', function (ev) {
 
 window.ckAcct = {
   loggedIn: loggedIn,
+  hasAccess: hasAccess,
+  login: function () { startLogin(); },
   // a run counts as started when its first card is placed (not on page load or level pick); runStarted() re-arms for the next run
   runStarted: function () { runCounted = false; },
   placed: function () { if (!runCounted) { runCounted = true; track('run_start'); } },
@@ -747,12 +806,13 @@ function css() {
   '.ckb{font:inherit;font-weight:600;font-size:16px;background:var(--burg,#551309);color:var(--parch,#F4E8CB);border:0;border-radius:8px;min-height:40px;padding:0 14px;margin:3px 6px 3px 0;cursor:pointer}.ckb.sec{background:transparent;color:var(--burg,#551309);border:2px solid var(--burg,#551309)}' +
   '#ckov{position:fixed;inset:0;z-index:99999;background:rgba(20,6,3,.72);display:none;align-items:center;justify-content:center;padding:12px}#ckov.on{display:flex}#ckov .ckc{background:var(--parch,#F4E8CB);color:var(--ink,#2b1a10);border:2px solid var(--gold,#E9D29E);border-radius:14px;max-width:420px;width:100%;max-height:92%;overflow:auto;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.45);font:inherit}' +
   '#ckov h2{margin:0 0 8px;font-size:22px;color:var(--burg,#551309)}#ckov table{width:100%;border-collapse:collapse;font-size:16px}#ckov td,#ckov th{padding:3px 6px;text-align:left}#ckov td.n,#ckov th.n{text-align:right}#ckov tr.me{background:var(--gold,#E9D29E);font-weight:700}#ckov input{font:inherit;font-size:18px;width:100%;box-sizing:border-box;padding:8px;border:2px solid var(--burg,#551309);border-radius:8px;background:#fbf3de}#ckov .err{color:var(--red,#9c1c14);min-height:1.2em;font-size:15px}' +
+  '#ckban{background:var(--gold,#E9D29E);color:var(--ink,#2b1a10);border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.35}#ckban b{color:var(--burg,#551309)}#ckacct .ckin{font:inherit;font-size:17px;width:100%;box-sizing:border-box;padding:7px;border:2px solid var(--burg,#551309);border-radius:8px;background:#fbf3de;margin:2px 0}#ckacct .ckerr{color:var(--red,#9c1c14);font-size:14px;min-height:1em}' +
   '#cktoast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99998;background:var(--burg,#551309);color:var(--parch,#F4E8CB);border:2px solid var(--gold,#E9D29E);border-radius:999px;padding:8px 16px;font-size:16px;display:none;max-width:92%;text-align:center}#cktoast.on{display:block}';
   document.head.appendChild(s);
 }
 function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function setMsg(m) { S.msg = m || ''; }
+function setMsg(m) { S.msg = m || ''; if (m && gateShown()) toast(m); }
 var toastT = 0;
 function toast(m) { if (!ui.toast) return; ui.toast.textContent = m; ui.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { ui.toast.classList.remove('on'); }, 3500); }
 function render() {
@@ -760,7 +820,7 @@ function render() {
   if (!loggedIn()) {
     r.innerHTML = '<span class="ckl">Save your progress</span><button type="button" class="ckb" id="ck-login"' + (S.busy ? ' disabled' : '') + '>Log in to save</button>' + '<small>' + (S.msg ? esc(S.msg) : 'Log in with your Chronicles account to keep your cards and scores on every device.') + '</small>' + (ui.openFull ? '<button type="button" class="ckb sec" id="ck-full">Open the game on its own page</button>' : '') + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '');
   } else {
-    r.innerHTML = '<span class="ckl">Saved to your account</span><small>' + (S.nick ? 'Nickname: <b>' + esc(S.nick) + '</b>' : 'No nickname yet') + (S.msg ? '<br>' + esc(S.msg) : '') + '</small><button type="button" class="ckb sec" id="ck-nick">' + (S.nick ? 'Change nickname' : 'Choose nickname') + '</button>' + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '') + '<button type="button" class="ckb sec" id="ck-out">Log out</button><button type="button" class="ckb sec" id="ck-del">Delete my saved data</button>';
+    r.innerHTML = '<span class="ckl">Saved to your account</span><small>' + (S.email ? 'Logged in as <b>' + esc(S.email) + '</b><br>' : '') + (S.nick ? 'Nickname: <b>' + esc(S.nick) + '</b>' : 'No nickname yet') + (S.msg ? '<br>' + esc(S.msg) : '') + '</small>' + (ui.nickInline ? '<label for="ck-ni2" class="ckl" style="margin-top:6px">Choose a nickname</label><small>Other players see this on the leaderboard. Not your real name please.</small><input id="ck-ni2" class="ckin" maxlength="16" autocomplete="off"><div class="ckerr" id="ck-ne2"></div><button type="button" class="ckb" id="ck-ns2">Save nickname</button>' : '') + (ui.nickInline ? '' : '<button type="button" class="ckb sec" id="ck-nick">' + (S.nick ? 'Change nickname' : 'Choose nickname') + '</button>') + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '') + '<button type="button" class="ckb sec" id="ck-out">Log out</button><button type="button" class="ckb sec" id="ck-del">Delete my saved data</button>';
   }
   var g = function (i) { return r.querySelector('#' + i); };
   if (g('ck-login')) g('ck-login').onclick = function (e) { e.stopPropagation(); startLogin(); };
@@ -769,6 +829,8 @@ function render() {
   if (g('ck-nick')) g('ck-nick').onclick = function (e) { e.stopPropagation(); openNick(false); };
   if (g('ck-lb')) g('ck-lb').onclick = function (e) { e.stopPropagation(); openLb(); };
   if (g('ck-del')) g('ck-del').onclick = function (e) { e.stopPropagation(); openDel(); };
+  if (g('ck-ni2')) { var ni = g('ck-ni2'), ne = g('ck-ne2'); ['keydown','keyup','keypress'].forEach(function (n) { ni.addEventListener(n, function (ev) { ev.stopPropagation(); if (n === 'keydown' && ev.key === 'Enter') g('ck-ns2').click(); }); });
+    g('ck-ns2').onclick = function (e) { e.stopPropagation(); ne.textContent = ''; api('PUT', '/nickname', { nickname: ni.value }).then(function (j) { S.nick = j.nickname; ui.nickInline = false; render(); showBanner(); toast('Nickname saved'); }).catch(function (x) { ne.textContent = (x.body && x.body.message) || 'Could not save'; }); }; }
 }
 function ov(html) { ui.ov.innerHTML = '<div class="ckc" role="dialog" aria-modal="true">' + html + '</div>'; ui.ov.classList.add('on'); }
 function closeOv() { ui.ov.classList.remove('on'); ui.ov.innerHTML = ''; }
@@ -814,7 +876,15 @@ function mount() {
   if (cbCode && cbState && !isPopupCb) {
     var p = jget(PEND, null); history.replaceState(null, '', location.pathname + location.search);
     if (p && p.state === cbState && Date.now() - p.t < 900000) { lsDel(PEND); S.busy = true; exchange(cbCode, p.verifier); } else { setMsg('Login could not be matched. Please try again.'); render(); }
-  } else if (loggedIn()) { api('GET', '/progress').then(function (p) { S.nick = p.nickname; render(); }).catch(function () {}); }
+  }
+  var ty = null; try { ty = sessionStorage.getItem('ckClaimThanks'); sessionStorage.removeItem('ckClaimThanks'); } catch (e) {}
+  if (cbCode && cbState && !isPopupCb) {}
+  else if (loggedIn()) { api('GET', '/progress').then(function (p) { S.nick = p.nickname; var ch = setAccess(p.access); render(); if (ty) return claimSettings(ty); if (pendingClaim()) return doClaim(false); if (ch && hasAccess() && gateShown()) location.reload(); }).catch(function () { if (ty) claimThanks(ty); }); }
+  else if (pendingClaim()) claimIntro();
+  else if (ty) claimThanks(ty);
+  // Conquest lock screen: people with free access can log in from here (the Settings panel is hidden behind the lock)
+  var gb = document.querySelector('#cgate .box');
+  if (gb && gateShown() && !loggedIn()) { var lb = el('button', 'btn sec', 'Have a free access link? Log in'); lb.type = 'button'; lb.id = 'ck-gate-login'; lb.onclick = function () { startLogin(); }; gb.appendChild(lb); }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
