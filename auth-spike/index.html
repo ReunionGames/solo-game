@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Log in to play | Chronicles of the Kingdom</title>
 <style>
-html,body{margin:0}body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F4E8CB;color:#551309;font:19px/1.4 "EB Garamond",Georgia,serif;text-align:center;padding:16px;box-sizing:border-box}
+html,body{margin:0}*{box-sizing:border-box}body{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;background:#F4E8CB;color:#551309;font:19px/1.4 "EB Garamond",Georgia,serif;text-align:center;padding:clamp(24px,6vh,48px) 16px 16px}
 .box{max-width:420px;width:100%;border:2px solid #E9D29E;outline:2px solid #551309;border-radius:14px;background:#F4E8CB;padding:28px 22px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 h1{font-size:30px;line-height:1.15;margin:0 0 6px}.brand{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#7F5C4F;margin:0 0 14px}.sub{font-size:17px;margin:0 0 20px;color:#40110C}
 button{font:inherit;font-weight:600;font-size:20px;background:#551309;color:#F4E8CB;border:0;border-radius:8px;min-height:50px;padding:0 34px;cursor:pointer;width:100%;max-width:300px}button[disabled]{opacity:.55;cursor:default}
@@ -74,16 +74,35 @@ button{font:inherit;font-weight:600;font-size:20px;background:#551309;color:#F4E
     }).then(go).catch(function (e) { lsDel(KEY); show(String(e && e.message) === '401' ? 'That login is not a member of this site.' : 'Login did not complete. Please try again.'); });
     return true;
   }
-  function resume() {   /* already logged in? check the stored session is real, then carry on */
+  function locked(fn) { return (navigator.locks && navigator.locks.request) ? navigator.locks.request('ckRefresh', fn) : fn(); }
+  function doRefresh(old) {   /* {st:'ok',tok} | {st:'dead'} (Wix rejected it) | {st:'down'} (offline/5xx/429: keep the session) */
+    return locked(function () {
+      var cur = jget(KEY, null);
+      if (cur && cur.refresh && old.refresh && cur.refresh !== old.refresh && cur.exp > Date.now()) return { st: 'ok', tok: cur };
+      if (!old.refresh) return { st: 'dead' };
+      return fetch(WIX + '/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clientId: CLIENT_ID, grantType: 'refresh_token', refreshToken: old.refresh }) }).then(function (r) {
+        if (r.ok) return r.json().then(function (n) { return { st: 'ok', tok: saveTok(n, old) }; }, function () { return { st: 'down' }; });
+        if (r.status === 400 || r.status === 401 || r.status === 403) { var c2 = jget(KEY, null); return (c2 && c2.refresh && c2.refresh !== old.refresh) ? { st: 'ok', tok: c2 } : { st: 'dead' }; }
+        return { st: 'down' };
+      }, function () { return { st: 'down' }; });
+    });
+  }
+  function dead() { lsDel(KEY); lsDel(ACCESS); show(''); }
+  function offline() { show('We could not check your login. Check your connection and try again. You are still logged in.'); }
+  function resume() {   /* already logged in? renew if needed, check the session is real, then carry on */
     var t = jget(KEY, null);
     if (!t || !t.access) return show('');
     function chk(cur, retried) { return fetch(API + '/progress', { headers: { Authorization: 'Bearer ' + cur.access } }).then(function (r) {
       if (r.status === 200) return go();
-      if ((r.status === 401 || r.status === 403) && !retried && cur.refresh) return post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'refresh_token', refreshToken: cur.refresh }).then(function (n) { chk(saveTok(n, cur), true); }, function () { lsDel(KEY); lsDel(ACCESS); show(''); });
-      if (r.status === 401 || r.status === 403) { lsDel(KEY); lsDel(ACCESS); return show(''); }
-      show('We could not check your login. Check your connection and try again.');
-    }).catch(function () { show('We could not check your login. Check your connection and try again.'); }); }
-    chk(t, false);
+      if (r.status === 401 || r.status === 403) {
+        if (retried) return dead();
+        return doRefresh(cur).then(function (x) { if (x.st === 'ok') return chk(x.tok, true); if (x.st === 'dead') return dead(); offline(); });
+      }
+      offline();
+    }).catch(offline); }
+    var soon = t.exp && Date.now() > t.exp - 120000;
+    if (!soon) return chk(t, false);
+    doRefresh(t).then(function (x) { if (x.st === 'ok') chk(x.tok, false); else if (x.st === 'dead') dead(); else if (t.exp && Date.now() < t.exp) chk(t, false); else offline(); });
   }
   btn.onclick = startLogin;
   if (window.top !== window) { box.hidden = false; box.querySelector('.sub').innerHTML = 'Please open the game on its own page to log in.'; btn.textContent = 'Open the login page'; btn.onclick = function () { window.open(location.href, '_blank'); }; return; }
