@@ -6,7 +6,7 @@ html,body{margin:0}*{box-sizing:border-box}body{min-height:100vh;min-height:100d
 .box{max-width:420px;width:100%;border:2px solid #E9D29E;outline:2px solid #551309;border-radius:14px;background:#F4E8CB;padding:28px 22px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 h1{font-size:30px;line-height:1.15;margin:0 0 6px}.brand{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#7F5C4F;margin:0 0 14px}.sub{font-size:17px;margin:0 0 20px;color:#40110C}
 button{font:inherit;font-weight:600;font-size:20px;background:#551309;color:#F4E8CB;border:0;border-radius:8px;min-height:50px;padding:0 34px;cursor:pointer;width:100%;max-width:300px}button[disabled]{opacity:.55;cursor:default}
-#msg{min-height:22px;margin:14px 0 0;font-size:16px;color:#9c1c14}
+a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:14px 0 0;font-size:16px;color:#9c1c14}
 </style></head>
 <body>
 <div class="box" id="box" hidden>
@@ -15,6 +15,7 @@ button{font:inherit;font-weight:600;font-size:20px;background:#551309;color:#F4E
 <p class="sub">Log in with your free Chronicles account to play the web game. New here? You can create an account on the same screen.</p>
 <button type="button" id="login">Log in</button>
 <p id="msg" role="status"></p>
+<p class="own"><a id="ownpage" href="#" hidden>Open the game on its own page instead</a></p>
 </div>
 <script>
 (function () {
@@ -104,8 +105,56 @@ button{font:inherit;font-weight:600;font-size:20px;background:#551309;color:#F4E
     if (!soon) return chk(t, false);
     doRefresh(t).then(function (x) { if (x.st === 'ok') chk(x.tok, false); else if (x.st === 'dead') dead(); else if (t.exp && Date.now() < t.exp) chk(t, false); else offline(); });
   }
-  btn.onclick = startLogin;
-  if (window.top !== window) { box.hidden = false; box.querySelector('.sub').innerHTML = 'Please open the game on its own page to log in.'; btn.textContent = 'Open the login page'; btn.onclick = function () { window.open(location.href, '_blank'); }; return; }
+  /* ---- embedded (e.g. the Wix /game-portal page): log in through a popup so the visitor stays on our website.
+     Storage in an iframe under another site is partitioned, so the popup (first-party) cannot share it: the popup posts the one-time code
+     back (postMessage, same origin only, plus the API mailbox as a fallback for Google sign-in that drops window.opener) and THIS frame
+     does the PKCE exchange and keeps the tokens in its own storage. ---- */
+  var inFrame = (function () { try { return window.top !== window; } catch (e) { return true; } })();
+  function popupLogin() {
+    if (btn.disabled) return;
+    var popup = window.open('about:blank', 'ckLogin', 'width=480,height=720');   /* must be opened inside the click */
+    if (!popup) { show('Your browser blocked the login window. Allow pop-ups for this site, then tap Log in again.'); ownPage.hidden = false; return; }
+    btn.disabled = true; setMsg('Opening the login window...');
+    var verifier = rand(48), state = rand(24), done = false, t0 = Date.now(), iv = 0;
+    function stop() { done = true; window.removeEventListener('message', onMsg); clearInterval(iv); }
+    function fail(m) { stop(); try { popup.close(); } catch (e) {} show(m); }
+    function finish(code) {
+      if (done) return; stop(); setMsg('Signing you in...'); btn.disabled = true;
+      post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'authorization_code', redirectUri: REDIRECT, code: code, codeVerifier: verifier }).then(function (t) {
+        var v = saveTok(t, null); return sync(v.access);
+      }).then(go).catch(function (e) { lsDel(KEY); show(String(e && e.message) === '401' ? 'That login is not a member of this site.' : 'Login did not complete. Please try again.'); });
+    }
+    function onMsg(ev) { if (ev.origin !== location.origin) return; var d = ev.data || {}; if (d.type !== 'ckAuthCode' || d.state !== state) return; if (d.code) finish(d.code); else fail('Login was cancelled or did not complete. Please try again.'); }
+    window.addEventListener('message', onMsg);
+    iv = setInterval(function () {
+      if (done) return;
+      if (Date.now() - t0 > 600000) return fail('The login window timed out. Please try again.');
+      fetch(API + '/auth/hand?state=' + encodeURIComponent(state)).then(function (r) { return r.json(); }).then(function (j) { if (j && j.code) finish(j.code); }).catch(function () {});
+      if (popup.closed && Date.now() - t0 > 4000) setTimeout(function () { if (!done) fail(''); }, 3000);
+    }, 1500);
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (d) {
+      var challenge = b64url(d);
+      return post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'anonymous' }).then(function (v) {
+        return post(WIX + '/_api/redirects-api/v1/redirect-session', { auth: { authRequest: { redirectUri: REDIRECT, clientId: CLIENT_ID, codeChallenge: challenge, codeChallengeMethod: 'S256', responseMode: 'fragment', responseType: 'code', scope: 'offline_access', state: state } } }, v.access_token);
+      });
+    }).then(function (rs) { popup.location.href = rs.redirectSession.fullUrl; })
+      .catch(function () { fail('Could not open the login page. Please try again.'); });
+  }
+  var ownPage = document.getElementById('ownpage');
+  ownPage.href = location.href; 
+  /* this page was opened as the login popup and Wix sent us back with the code: hand it to the page that opened us, then close */
+  var H0 = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (window.name === 'ckLogin' && (H0.get('code') || H0.get('error'))) {
+    var c0 = H0.get('code'), s0 = H0.get('state'), e0 = H0.get('error');
+    history.replaceState(null, '', location.pathname);
+    box.hidden = false; btn.hidden = true; box.querySelector('.sub').textContent = 'You are logged in. You can close this window.'; setMsg('');
+    try { window.opener && window.opener.postMessage({ type: 'ckAuthCode', code: c0, state: s0, error: e0 }, location.origin); } catch (e) {}
+    if (c0 && s0) { fetch(API + '/auth/hand', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state: s0, code: c0 }), keepalive: true }).catch(function () {}).then(function () { setTimeout(function () { try { window.close(); } catch (e) {} }, 400); }); }
+    else { setTimeout(function () { try { window.close(); } catch (e) {} }, 400); }
+    return;
+  }
+  btn.onclick = inFrame ? popupLogin : startLogin;
+  if (inFrame) { ownPage.setAttribute('target', '_blank'); }
   if (!callback()) resume();
 })();
 </script>
