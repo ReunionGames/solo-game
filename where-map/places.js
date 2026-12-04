@@ -110,8 +110,8 @@ window.MAP_PLACES = [
   {
     "town": "Bury",
     "country": "GB",
-    "lat": 53.6051,
-    "lon": -2.3279,
+    "lat": 52.246,
+    "lon": 0.7125,
     "label": "Bury",
     "popup": "Bury",
     "size": "s"
@@ -216,10 +216,19 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Fort St John",
+    "country": "CA",
+    "lat": 56.2528,
+    "lon": -120.8472,
+    "label": "Fort St John",
+    "popup": "Fort St John",
+    "size": "s"
+  },
+  {
     "town": "Glandwr",
     "country": "GB",
-    "lat": 51.852,
-    "lon": -4.6191,
+    "lat": 51.6428,
+    "lon": -3.9369,
     "label": "Glandwr",
     "popup": "Glandwr",
     "size": "s"
@@ -267,6 +276,15 @@ window.MAP_PLACES = [
     "lon": -0.9821,
     "label": "Havant",
     "popup": "Havant",
+    "size": "s"
+  },
+  {
+    "town": "Haverfordwest",
+    "country": "GB",
+    "lat": 51.8021,
+    "lon": -4.9684,
+    "label": "Haverfordwest",
+    "popup": "Haverfordwest",
     "size": "s"
   },
   {
@@ -326,8 +344,8 @@ window.MAP_PLACES = [
   {
     "town": "Llanteg",
     "country": "GB",
-    "lat": 51.759,
-    "lon": -4.647,
+    "lat": 51.7616,
+    "lon": -4.6362,
     "label": "Llanteg",
     "popup": "Llanteg",
     "size": "l"
@@ -549,12 +567,12 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
-    "town": "Staines-upon-Thames",
+    "town": "Staines-upon-thames",
     "country": "GB",
     "lat": 51.434,
     "lon": -0.511,
-    "label": "Staines-upon-Thames",
-    "popup": "Staines-upon-Thames",
+    "label": "Staines-upon-thames",
+    "popup": "Staines-upon-thames",
     "size": "s"
   },
   {
@@ -605,8 +623,8 @@ window.MAP_PLACES = [
   {
     "town": "Treorchy",
     "country": "GB",
-    "lat": 51.6575,
-    "lon": -3.5079,
+    "lat": 51.6611,
+    "lon": -3.5042,
     "label": "Treorchy",
     "popup": "Treorchy",
     "size": "xl"
