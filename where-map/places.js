@@ -612,6 +612,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Speedway",
+    "country": "US",
+    "lat": 39.7881,
+    "lon": -86.2407,
+    "label": "Speedway",
+    "popup": "Speedway",
+    "size": "s"
+  },
+  {
     "town": "Springfield",
     "country": "US",
     "lat": 38.775,
