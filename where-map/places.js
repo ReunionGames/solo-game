@@ -63,6 +63,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Bradford",
+    "country": "GB",
+    "lat": 53.795,
+    "lon": -1.759,
+    "label": "Bradford",
+    "popup": "Bradford",
+    "size": "s"
+  },
+  {
     "town": "Bridgend",
     "country": "GB",
     "lat": 51.505,
