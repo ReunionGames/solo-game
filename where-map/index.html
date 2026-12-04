@@ -39,20 +39,38 @@
     .map-toolbar {
       flex: 0 0 auto;
       display: flex;
-      gap: 8px;
       flex-wrap: wrap;
+      gap: 8px;
       justify-content: center;
+      align-items: center;
       padding: 10px 8px 12px;
       background: var(--cream);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .map-toolbar button {
-      font-family: "IBM Plex Sans", sans-serif;
-      font-size: 13px;
+      font-family: "EB Garamond", "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 1.2;
       background: var(--cream);
       color: var(--brown);
       border: 1px solid var(--brown);
       padding: 6px 10px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .map-toolbar button[aria-pressed="true"] {
+      background: var(--brown);
+      color: var(--cream);
+    }
+    .map-toolbar button .flag {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      font-size: 16px;
+      line-height: 1;
     }
     .pin {
       border-radius: 50%;
@@ -83,15 +101,13 @@
   <div class="map-wrap">
     <div id="map" role="img" aria-label="Map of places where Chronicles of the Kingdom has reached"></div>
   </div>
-  <div class="map-toolbar">
-    <button type="button" id="btn-world">See the whole world</button>
-    <button type="button" id="btn-uk">Look closer at the UK</button>
-  </div>
+  <div class="map-toolbar" role="toolbar" aria-label="Zoom the map to a country or the whole world"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="places.js"></script>
   <script>
     (function () {
       const sizes = { s: 12, m: 16, l: 22, xl: 30 };
+      const COUNTRY_MAX_ZOOM = 7;
       const map = L.map('map', {
         scrollWheelZoom: false,
         worldCopyJump: true
@@ -102,8 +118,28 @@
         referrerPolicy: 'strict-origin-when-cross-origin'
       }).addTo(map);
 
+      const regionNames = (typeof Intl !== 'undefined' && Intl.DisplayNames)
+        ? new Intl.DisplayNames(['en'], { type: 'region' })
+        : null;
+
+      function flagEmoji(iso) {
+        const code = String(iso || '').toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code)) return '';
+        return String.fromCodePoint(...[...code].map(function (c) {
+          return 0x1F1E6 + c.charCodeAt(0) - 65;
+        }));
+      }
+
+      function countryName(iso) {
+        try {
+          return (regionNames && regionNames.of(iso)) || iso;
+        } catch (e) {
+          return iso;
+        }
+      }
+
       const bounds = [];
-      const ukBounds = [];
+      const countryBounds = {};
       (window.MAP_PLACES || []).forEach(function (p) {
         if (typeof p.lat !== 'number' || typeof p.lon !== 'number') return;
         const size = sizes[p.size] || sizes.s;
@@ -118,8 +154,53 @@
         marker.bindPopup(p.popup || p.town);
         marker.addTo(map);
         bounds.push([p.lat, p.lon]);
-        if (p.country === 'GB' || p.country === 'GG') ukBounds.push([p.lat, p.lon]);
+        const code = (p.country || '').toUpperCase();
+        if (/^[A-Z]{2}$/.test(code)) {
+          if (!countryBounds[code]) countryBounds[code] = [];
+          countryBounds[code].push([p.lat, p.lon]);
+        }
       });
+
+      const countries = Object.keys(countryBounds).map(function (code) {
+        return {
+          code: code,
+          count: countryBounds[code].length,
+          name: countryName(code)
+        };
+      }).sort(function (a, b) {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.name.localeCompare(b.name, 'en');
+      });
+
+      const toolbar = document.querySelector('.map-toolbar');
+
+      function addButton(id, label, flag, onClick, aria) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = id;
+        btn.setAttribute('aria-label', aria);
+        btn.setAttribute('aria-pressed', 'false');
+        if (flag) {
+          const f = document.createElement('span');
+          f.className = 'flag';
+          f.setAttribute('aria-hidden', 'true');
+          f.textContent = flag;
+          btn.appendChild(f);
+        }
+        const t = document.createElement('span');
+        t.className = 'label';
+        t.textContent = label;
+        btn.appendChild(t);
+        btn.addEventListener('click', onClick);
+        toolbar.appendChild(btn);
+        return btn;
+      }
+
+      function setPressed(activeId) {
+        toolbar.querySelectorAll('button').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.id === activeId ? 'true' : 'false');
+        });
+      }
 
       let viewMode = 'world';
       let lastSizeX = 0;
@@ -137,29 +218,42 @@
 
       function showWorld() {
         viewMode = 'world';
+        setPressed('btn-world');
         map.invalidateSize({ animate: false });
         if (bounds.length) map.fitBounds(bounds, fitPadding());
         else map.setView([30, 0], 2);
       }
-      function showUk() {
-        viewMode = 'uk';
+
+      function showCountry(code) {
+        viewMode = 'country:' + code;
+        setPressed('btn-country-' + code);
         map.invalidateSize({ animate: false });
         const opts = fitPadding();
-        opts.maxZoom = 7;
-        if (ukBounds.length) map.fitBounds(ukBounds, opts);
+        opts.maxZoom = COUNTRY_MAX_ZOOM;
+        const b = countryBounds[code];
+        if (b && b.length) map.fitBounds(b, opts);
       }
+
       function applyView() {
         map.invalidateSize({ animate: false });
         const size = map.getSize();
         if (size.x === lastSizeX && size.y === lastSizeY) return;
         lastSizeX = size.x;
         lastSizeY = size.y;
-        if (viewMode === 'uk') showUk();
+        if (viewMode.indexOf('country:') === 0) showCountry(viewMode.slice(8));
         else showWorld();
       }
 
-      document.getElementById('btn-world').addEventListener('click', showWorld);
-      document.getElementById('btn-uk').addEventListener('click', showUk);
+      addButton('btn-world', 'Whole world', '\uD83C\uDF0D', showWorld, 'Whole world');
+      countries.forEach(function (c) {
+        addButton(
+          'btn-country-' + c.code,
+          c.name,
+          flagEmoji(c.code),
+          function () { showCountry(c.code); },
+          c.name
+        );
+      });
 
       map.getContainer().addEventListener('click', function () {
         map.scrollWheelZoom.enable();
@@ -186,7 +280,8 @@
 
       window.__whereMap = map;
       window.__whereBounds = bounds;
-      window.__whereUkBounds = ukBounds;
+      window.__whereCountries = countries;
+      window.__whereCountryBounds = countryBounds;
     })();
   </script>
 </body>
