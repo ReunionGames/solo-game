@@ -198,6 +198,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Cross Hands",
+    "country": "GB",
+    "lat": 51.795,
+    "lon": -4.0859,
+    "label": "Cross Hands",
+    "popup": "Cross Hands",
+    "size": "s"
+  },
+  {
     "town": "Esher",
     "country": "GB",
     "lat": 51.3694,
