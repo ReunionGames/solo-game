@@ -68,17 +68,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 10px;
+      gap: 6px 10px;
       padding: 8px 10px;
       background: var(--cream);
-      overflow: visible;
-    }
-    .flag-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      flex: 1 1 200px;
       overflow: visible;
     }
     .toolbar-heading {
@@ -86,46 +78,70 @@
       font-size: 16px;
       font-weight: 600;
       color: var(--brown);
-      margin: 0 0 0 auto;
+      margin: 0 4px 0 0;
       padding: 0 2px;
       line-height: 1.2;
       white-space: nowrap;
       flex: 0 0 auto;
     }
+    .flag-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 4px;
+      flex: 1 1 200px;
+      overflow: visible;
+    }
     .map-toolbar button {
       position: relative;
       overflow: visible;
-      font-family: "EB Garamond", "Times New Roman", serif;
-      background: var(--cream);
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+      background: transparent;
       color: var(--brown);
-      border: 1px solid var(--brown);
-      padding: 4px;
-      width: 34px;
-      height: 28px;
+      border: 0;
+      box-shadow: none;
+      padding: 2px 3px;
+      margin: 0;
+      width: auto;
+      height: auto;
+      min-width: 28px;
+      min-height: 28px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
+      border-radius: 3px;
+    }
+    .map-toolbar button:hover {
+      transform: scale(1.18);
+      z-index: 2;
     }
     .map-toolbar button[aria-pressed="true"] {
-      background: var(--brown);
+      transform: scale(1.18);
     }
-    .map-toolbar button[aria-pressed="true"] .globe {
-      filter: invert(1) sepia(0.2) hue-rotate(330deg) brightness(1.6);
+    .map-toolbar button:focus {
+      outline: none;
+    }
+    .map-toolbar button:focus-visible {
+      outline: 2px solid var(--brown);
+      outline-offset: 2px;
+      z-index: 2;
+    }
+    .map-toolbar button .flag,
+    .map-toolbar button .globe {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+      font-size: 26px;
+      line-height: 1;
+      display: block;
+      pointer-events: none;
     }
     .map-toolbar button img.flag {
-      width: 24px;
-      height: 16px;
+      width: 26px;
+      height: 18px;
       object-fit: cover;
       display: block;
-      border-radius: 1px;
-    }
-    .map-toolbar button img.globe {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-      display: block;
+      pointer-events: none;
     }
     .map-toolbar button .flag-fallback {
       font-family: "IBM Plex Sans", sans-serif;
@@ -183,8 +199,8 @@
     <div id="view-label" hidden></div>
   </div>
   <div class="map-toolbar">
-    <div class="flag-row" role="toolbar" aria-label="Zoom the map to a country or the whole world"></div>
     <p class="toolbar-heading">View country</p>
+    <div class="flag-row" role="toolbar" aria-label="Zoom the map to a country or the whole world"></div>
   </div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="places.js"></script>
@@ -254,10 +270,54 @@
         return a.name.localeCompare(b.name, 'en');
       });
 
+      function flagEmoji(iso) {
+        const code = String(iso || '').toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code)) return '';
+        return String.fromCodePoint(...[...code].map(function (c) {
+          return 0x1F1E6 + c.charCodeAt(0) - 65;
+        }));
+      }
+
+      function isWindows() {
+        const ua = navigator.userAgent || '';
+        const plat = (navigator.userAgentData && navigator.userAgentData.platform)
+          ? navigator.userAgentData.platform
+          : (navigator.platform || '');
+        return /Windows/i.test(ua) || /^Win/i.test(plat);
+      }
+
+      function flagEmojiSupported() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 64;
+          canvas.height = 32;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return false;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, 64, 32);
+          ctx.font = '28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
+          ctx.textBaseline = 'top';
+          ctx.fillText('\uD83C\uDDEC\uD83C\uDDE7', 0, 0);
+          const data = ctx.getImageData(0, 0, 64, 32).data;
+          let colourful = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] < 32) continue;
+            if (Math.abs(data[i] - data[i + 1]) > 25 || Math.abs(data[i] - data[i + 2]) > 25 || Math.abs(data[i + 1] - data[i + 2]) > 25) {
+              colourful++;
+            }
+          }
+          return colourful > 20;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      const useSvgFlags = isWindows() || !flagEmojiSupported();
+
       const flagRow = document.querySelector('.flag-row');
       const viewLabel = document.getElementById('view-label');
 
-      function addButton(id, tooltip, iconClass, src, onClick) {
+      function addButton(id, tooltip, kind, iso, onClick) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.id = id;
@@ -265,19 +325,33 @@
         btn.setAttribute('title', tooltip);
         btn.setAttribute('data-tooltip', tooltip);
         btn.setAttribute('aria-pressed', 'false');
-        const img = document.createElement('img');
-        img.className = iconClass;
-        img.src = src;
-        img.alt = '';
-        img.decoding = 'async';
-        img.addEventListener('error', function () {
-          img.remove();
-          const fallback = document.createElement('span');
-          fallback.className = 'flag-fallback';
-          fallback.textContent = tooltip;
-          btn.appendChild(fallback);
-        });
-        btn.appendChild(img);
+        if (kind === 'globe') {
+          const span = document.createElement('span');
+          span.className = 'globe';
+          span.setAttribute('aria-hidden', 'true');
+          span.textContent = '\uD83C\uDF0D';
+          btn.appendChild(span);
+        } else if (useSvgFlags) {
+          const img = document.createElement('img');
+          img.className = 'flag';
+          img.src = 'flags/' + String(iso).toLowerCase() + '.svg';
+          img.alt = '';
+          img.decoding = 'async';
+          img.addEventListener('error', function () {
+            img.remove();
+            const fallback = document.createElement('span');
+            fallback.className = 'flag-fallback';
+            fallback.textContent = iso;
+            btn.appendChild(fallback);
+          });
+          btn.appendChild(img);
+        } else {
+          const span = document.createElement('span');
+          span.className = 'flag';
+          span.setAttribute('aria-hidden', 'true');
+          span.textContent = flagEmoji(iso);
+          btn.appendChild(span);
+        }
         btn.addEventListener('click', onClick);
         flagRow.appendChild(btn);
         return btn;
@@ -365,13 +439,13 @@
         else showWorld(false);
       }
 
-      addButton('btn-world', 'Whole world', 'globe', 'flags/globe.svg', function () { showWorld(true); });
+      addButton('btn-world', 'Whole world', 'globe', null, function () { showWorld(true); });
       countries.forEach(function (c) {
         addButton(
           'btn-country-' + c.code,
           c.name,
           'flag',
-          'flags/' + c.code.toLowerCase() + '.svg',
+          c.code,
           function () { showCountry(c.code, true); }
         );
       });
@@ -404,6 +478,7 @@
       window.__whereCountries = countries;
       window.__whereCountryBounds = countryBounds;
       window.__whereViewLabel = viewLabel;
+      window.__whereUseSvgFlags = useSvgFlags;
     })();
   </script>
 </body>
