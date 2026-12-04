@@ -342,6 +342,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Herrnhut",
+    "country": "DE",
+    "lat": 51.017,
+    "lon": 14.744,
+    "label": "Herrnhut",
+    "popup": "Herrnhut",
+    "size": "s"
+  },
+  {
     "town": "Lancaster",
     "country": "GB",
     "lat": 54.0488,
