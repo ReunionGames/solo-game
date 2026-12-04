@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where in the world? map</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root {
+      --cream: #F4E8CB;
+      --brown: #40110C;
+      --ink: #40110C;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--cream);
+      color: var(--ink);
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      font-family: "EB Garamond", "Times New Roman", serif;
+    }
+    .map-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      border: 1px solid rgba(64,17,12,0.18);
+      background: #d9d3c5;
+    }
+    #map { height: 100%; width: 100%; background: #d9d3c5; }
+    .map-toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 10px 8px 12px;
+      background: var(--cream);
+    }
+    .map-toolbar button {
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 13px;
+      background: var(--cream);
+      color: var(--brown);
+      border: 1px solid var(--brown);
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .pin {
+      border-radius: 50%;
+      background: #40110C;
+      border: 2px solid #F4E8CB;
+      box-shadow: 0 0 0 1px rgba(64,17,12,0.45), 0 1px 3px rgba(0,0,0,0.35);
+    }
+    .pin.s { width: 12px; height: 12px; }
+    .pin.m { width: 16px; height: 16px; }
+    .pin.l { width: 22px; height: 22px; }
+    .pin.xl { width: 30px; height: 30px; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #FFFBF2;
+      color: var(--ink);
+      font-family: "EB Garamond", serif;
+      font-size: 17px;
+      border-radius: 0;
+      box-shadow: 0 2px 10px rgba(64,17,12,0.2);
+    }
+    .leaflet-popup-content { margin: 12px 14px; }
+    .leaflet-control-attribution {
+      font-size: 11px;
+      background: rgba(244,232,203,0.9);
+    }
+  </style>
+</head>
+<body>
+  <div class="map-wrap">
+    <div id="map" role="img" aria-label="Map of places where Chronicles of the Kingdom has reached"></div>
+  </div>
+  <div class="map-toolbar">
+    <button type="button" id="btn-world">See the whole world</button>
+    <button type="button" id="btn-uk">Look closer at the UK</button>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="places.js"></script>
+  <script>
+    (function () {
+      const sizes = { s: 12, m: 16, l: 22, xl: 30 };
+      const map = L.map('map', { scrollWheelZoom: true, worldCopyJump: true });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        referrerPolicy: 'strict-origin-when-cross-origin'
+      }).addTo(map);
+
+      const bounds = [];
+      const ukBounds = [];
+      (window.MAP_PLACES || []).forEach(function (p) {
+        if (typeof p.lat !== 'number' || typeof p.lon !== 'number') return;
+        const size = sizes[p.size] || sizes.s;
+        const icon = L.divIcon({
+          className: '',
+          html: '<div class="pin ' + (p.size || 's') + '"></div>',
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+          popupAnchor: [0, -size / 2]
+        });
+        const marker = L.marker([p.lat, p.lon], { icon: icon, title: p.label || p.town, keyboard: true });
+        marker.bindPopup(p.popup || p.town);
+        marker.addTo(map);
+        bounds.push([p.lat, p.lon]);
+        if (p.country === 'GB' || p.country === 'GG') ukBounds.push([p.lat, p.lon]);
+      });
+
+      function showWorld() {
+        if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 3 });
+        else map.setView([30, 0], 2);
+        map.invalidateSize();
+      }
+      function showUk() {
+        if (ukBounds.length) map.fitBounds(ukBounds, { padding: [40, 40], maxZoom: 7 });
+        map.invalidateSize();
+      }
+
+      document.getElementById('btn-world').addEventListener('click', showWorld);
+      document.getElementById('btn-uk').addEventListener('click', showUk);
+
+      showWorld();
+      setTimeout(function () { map.invalidateSize(); showWorld(); }, 200);
+      window.addEventListener('resize', function () {
+        map.invalidateSize();
+      });
+    })();
+  </script>
+</body>
+</html>

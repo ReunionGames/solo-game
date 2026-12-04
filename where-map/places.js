@@ -1,0 +1,677 @@
+window.MAP_PLACES = [
+  {
+    "town": "Accokeek",
+    "country": "US",
+    "lat": 38.6623,
+    "lon": -76.991,
+    "label": "Accokeek",
+    "popup": "Accokeek",
+    "size": "s"
+  },
+  {
+    "town": "Allschwil",
+    "country": "CH",
+    "lat": 47.5511,
+    "lon": 7.5366,
+    "label": "Allschwil",
+    "popup": "Allschwil",
+    "size": "s"
+  },
+  {
+    "town": "Apple Valley",
+    "country": "US",
+    "lat": 34.5008,
+    "lon": -117.1859,
+    "label": "Apple Valley",
+    "popup": "Apple Valley",
+    "size": "s"
+  },
+  {
+    "town": "Arvada",
+    "country": "US",
+    "lat": 39.8006,
+    "lon": -105.0812,
+    "label": "Arvada",
+    "popup": "Arvada",
+    "size": "s"
+  },
+  {
+    "town": "Bath",
+    "country": "GB",
+    "lat": 51.3814,
+    "lon": -2.3597,
+    "label": "Bath",
+    "popup": "Bath",
+    "size": "s"
+  },
+  {
+    "town": "Bigfork",
+    "country": "US",
+    "lat": 48.0679,
+    "lon": -114.0967,
+    "label": "Bigfork",
+    "popup": "Bigfork",
+    "size": "s"
+  },
+  {
+    "town": "Birmingham",
+    "country": "GB",
+    "lat": 52.4949,
+    "lon": -1.8518,
+    "label": "Birmingham",
+    "popup": "Birmingham",
+    "size": "s"
+  },
+  {
+    "town": "Bridgend",
+    "country": "GB",
+    "lat": 51.505,
+    "lon": -3.5757,
+    "label": "Bridgend",
+    "popup": "Bridgend",
+    "size": "s"
+  },
+  {
+    "town": "Bristol",
+    "country": "GB",
+    "lat": 51.443,
+    "lon": -2.5817,
+    "label": "Bristol",
+    "popup": "Bristol",
+    "size": "m"
+  },
+  {
+    "town": "Budapest",
+    "country": "HU",
+    "lat": 47.4818,
+    "lon": 19.1449,
+    "label": "Budapest",
+    "popup": "Budapest",
+    "size": "s"
+  },
+  {
+    "town": "Buffalo",
+    "country": "US",
+    "lat": 42.8864,
+    "lon": -78.8781,
+    "label": "Buffalo",
+    "popup": "Buffalo",
+    "size": "s"
+  },
+  {
+    "town": "Burton on Trent",
+    "country": "GB",
+    "lat": 52.8027,
+    "lon": -1.6299,
+    "label": "Burton on Trent",
+    "popup": "Burton on Trent",
+    "size": "l"
+  },
+  {
+    "town": "Bury",
+    "country": "GB",
+    "lat": 53.6051,
+    "lon": -2.3279,
+    "label": "Bury",
+    "popup": "Bury",
+    "size": "s"
+  },
+  {
+    "town": "Cadillac",
+    "country": "US",
+    "lat": 44.252,
+    "lon": -85.4012,
+    "label": "Cadillac",
+    "popup": "Cadillac",
+    "size": "s"
+  },
+  {
+    "town": "Cardiff",
+    "country": "GB",
+    "lat": 51.4817,
+    "lon": -3.1792,
+    "label": "Cardiff",
+    "popup": "Cardiff",
+    "size": "s"
+  },
+  {
+    "town": "Carmarthen",
+    "country": "GB",
+    "lat": 51.8591,
+    "lon": -4.3116,
+    "label": "Carmarthen",
+    "popup": "Carmarthen",
+    "size": "s"
+  },
+  {
+    "town": "Carnforth",
+    "country": "GB",
+    "lat": 54.1282,
+    "lon": -2.7701,
+    "label": "Carnforth",
+    "popup": "Carnforth",
+    "size": "s"
+  },
+  {
+    "town": "Cawood",
+    "country": "GB",
+    "lat": 53.8314,
+    "lon": -1.1304,
+    "label": "Cawood",
+    "popup": "Cawood",
+    "size": "s"
+  },
+  {
+    "town": "Chesham",
+    "country": "GB",
+    "lat": 51.705,
+    "lon": -0.6111,
+    "label": "Chesham",
+    "popup": "Chesham",
+    "size": "s"
+  },
+  {
+    "town": "Clunderwen",
+    "country": "GB",
+    "lat": 51.8416,
+    "lon": -4.7292,
+    "label": "Clunderwen",
+    "popup": "Clunderwen",
+    "size": "s"
+  },
+  {
+    "town": "Coulsdon",
+    "country": "GB",
+    "lat": 51.32,
+    "lon": -0.1394,
+    "label": "Coulsdon",
+    "popup": "Coulsdon",
+    "size": "s"
+  },
+  {
+    "town": "Esher",
+    "country": "GB",
+    "lat": 51.3694,
+    "lon": -0.3654,
+    "label": "Esher",
+    "popup": "Esher",
+    "size": "xl"
+  },
+  {
+    "town": "Exeter",
+    "country": "GB",
+    "lat": 50.7256,
+    "lon": -3.5269,
+    "label": "Exeter",
+    "popup": "Exeter",
+    "size": "s"
+  },
+  {
+    "town": "Fareham",
+    "country": "GB",
+    "lat": 50.8527,
+    "lon": -1.1783,
+    "label": "Fareham",
+    "popup": "Fareham",
+    "size": "s"
+  },
+  {
+    "town": "Glandwr",
+    "country": "GB",
+    "lat": 51.852,
+    "lon": -4.6191,
+    "label": "Glandwr",
+    "popup": "Glandwr",
+    "size": "s"
+  },
+  {
+    "town": "Gloucester",
+    "country": "GB",
+    "lat": 51.8654,
+    "lon": -2.2458,
+    "label": "Gloucester",
+    "popup": "Gloucester",
+    "size": "s"
+  },
+  {
+    "town": "Groningen",
+    "country": "NL",
+    "lat": 53.2191,
+    "lon": 6.568,
+    "label": "Groningen",
+    "popup": "Groningen",
+    "size": "s"
+  },
+  {
+    "town": "Guelph",
+    "country": "CA",
+    "lat": 43.5461,
+    "lon": -80.2493,
+    "label": "Guelph",
+    "popup": "Guelph",
+    "size": "s"
+  },
+  {
+    "town": "Hailsham",
+    "country": "GB",
+    "lat": 50.8628,
+    "lon": 0.2731,
+    "label": "Hailsham",
+    "popup": "Hailsham",
+    "size": "m"
+  },
+  {
+    "town": "Havant",
+    "country": "GB",
+    "lat": 50.8519,
+    "lon": -0.9821,
+    "label": "Havant",
+    "popup": "Havant",
+    "size": "s"
+  },
+  {
+    "town": "Hedge End",
+    "country": "GB",
+    "lat": 50.9136,
+    "lon": -1.3089,
+    "label": "Hedge End",
+    "popup": "Hedge End",
+    "size": "l"
+  },
+  {
+    "town": "Lancaster",
+    "country": "GB",
+    "lat": 54.0488,
+    "lon": -2.8013,
+    "label": "Lancaster",
+    "popup": "Lancaster",
+    "size": "s"
+  },
+  {
+    "town": "Lancaster",
+    "country": "US",
+    "lat": 40.038,
+    "lon": -76.3057,
+    "label": "Lancaster",
+    "popup": "Lancaster",
+    "size": "s"
+  },
+  {
+    "town": "Linesville",
+    "country": "US",
+    "lat": 41.6562,
+    "lon": -80.424,
+    "label": "Linesville",
+    "popup": "Linesville",
+    "size": "s"
+  },
+  {
+    "town": "Liverpool",
+    "country": "GB",
+    "lat": 53.3933,
+    "lon": -2.9166,
+    "label": "Liverpool",
+    "popup": "Liverpool",
+    "size": "s"
+  },
+  {
+    "town": "Llandysul",
+    "country": "GB",
+    "lat": 52.0428,
+    "lon": -4.3118,
+    "label": "Llandysul",
+    "popup": "Llandysul",
+    "size": "s"
+  },
+  {
+    "town": "Llanteg",
+    "country": "GB",
+    "lat": 51.759,
+    "lon": -4.647,
+    "label": "Llanteg",
+    "popup": "Llanteg",
+    "size": "l"
+  },
+  {
+    "town": "London",
+    "country": "GB",
+    "lat": 51.5074,
+    "lon": -0.1278,
+    "label": "London",
+    "popup": "London",
+    "size": "s"
+  },
+  {
+    "town": "Maidenhead",
+    "country": "GB",
+    "lat": 51.5227,
+    "lon": -0.7197,
+    "label": "Maidenhead",
+    "popup": "Maidenhead",
+    "size": "s"
+  },
+  {
+    "town": "Marco Island",
+    "country": "US",
+    "lat": 25.9373,
+    "lon": -81.7157,
+    "label": "Marco Island",
+    "popup": "Marco Island",
+    "size": "s"
+  },
+  {
+    "town": "Middlesbrough",
+    "country": "GB",
+    "lat": 54.576,
+    "lon": -1.2344,
+    "label": "Middlesbrough",
+    "popup": "Middlesbrough",
+    "size": "s"
+  },
+  {
+    "town": "Milford Haven",
+    "country": "GB",
+    "lat": 51.7131,
+    "lon": -5.0359,
+    "label": "Milford Haven",
+    "popup": "Milford Haven",
+    "size": "s"
+  },
+  {
+    "town": "Motherwell",
+    "country": "GB",
+    "lat": 55.7894,
+    "lon": -3.9904,
+    "label": "Motherwell",
+    "popup": "Motherwell",
+    "size": "s"
+  },
+  {
+    "town": "Narberth",
+    "country": "GB",
+    "lat": 51.798,
+    "lon": -4.7427,
+    "label": "Narberth",
+    "popup": "Narberth",
+    "size": "m"
+  },
+  {
+    "town": "New Milton",
+    "country": "GB",
+    "lat": 50.7531,
+    "lon": -1.6551,
+    "label": "New Milton",
+    "popup": "New Milton",
+    "size": "s"
+  },
+  {
+    "town": "Newcastle upon Tyne",
+    "country": "GB",
+    "lat": 54.9738,
+    "lon": -1.6132,
+    "label": "Newcastle upon Tyne",
+    "popup": "Newcastle upon Tyne",
+    "size": "s"
+  },
+  {
+    "town": "Nottingham",
+    "country": "GB",
+    "lat": 52.9534,
+    "lon": -1.1496,
+    "label": "Nottingham",
+    "popup": "Nottingham",
+    "size": "s"
+  },
+  {
+    "town": "Overland Park",
+    "country": "US",
+    "lat": 38.9743,
+    "lon": -94.6852,
+    "label": "Overland Park",
+    "popup": "Overland Park",
+    "size": "s"
+  },
+  {
+    "town": "Pembroke",
+    "country": "GB",
+    "lat": 51.6754,
+    "lon": -4.9145,
+    "label": "Pembroke",
+    "popup": "Pembroke",
+    "size": "s"
+  },
+  {
+    "town": "Pembroke Dock",
+    "country": "GB",
+    "lat": 51.6938,
+    "lon": -4.9411,
+    "label": "Pembroke Dock",
+    "popup": "Pembroke Dock",
+    "size": "s"
+  },
+  {
+    "town": "Perry",
+    "country": "US",
+    "lat": 32.4587,
+    "lon": -83.732,
+    "label": "Perry",
+    "popup": "Perry",
+    "size": "s"
+  },
+  {
+    "town": "Plymouth",
+    "country": "GB",
+    "lat": 50.3714,
+    "lon": -4.1425,
+    "label": "Plymouth",
+    "popup": "Plymouth",
+    "size": "s"
+  },
+  {
+    "town": "Portishead",
+    "country": "GB",
+    "lat": 51.4853,
+    "lon": -2.7683,
+    "label": "Portishead",
+    "popup": "Portishead",
+    "size": "s"
+  },
+  {
+    "town": "Potters Bar",
+    "country": "GB",
+    "lat": 51.6959,
+    "lon": -0.1849,
+    "label": "Potters Bar",
+    "popup": "Potters Bar",
+    "size": "l"
+  },
+  {
+    "town": "Redberth",
+    "country": "GB",
+    "lat": 51.7033,
+    "lon": -4.7772,
+    "label": "Redberth",
+    "popup": "Redberth",
+    "size": "s"
+  },
+  {
+    "town": "Richland",
+    "country": "US",
+    "lat": 42.3762,
+    "lon": -85.455,
+    "label": "Richland",
+    "popup": "Richland",
+    "size": "s"
+  },
+  {
+    "town": "Shrewsbury",
+    "country": "GB",
+    "lat": 52.7078,
+    "lon": -2.7541,
+    "label": "Shrewsbury",
+    "popup": "Shrewsbury",
+    "size": "s"
+  },
+  {
+    "town": "Sierra Vista",
+    "country": "US",
+    "lat": 31.5648,
+    "lon": -110.2743,
+    "label": "Sierra Vista",
+    "popup": "Sierra Vista",
+    "size": "s"
+  },
+  {
+    "town": "South Bunbury",
+    "country": "AU",
+    "lat": -33.3493,
+    "lon": 115.6317,
+    "label": "South Bunbury",
+    "popup": "South Bunbury",
+    "size": "s"
+  },
+  {
+    "town": "Southampton",
+    "country": "GB",
+    "lat": 50.9025,
+    "lon": -1.4042,
+    "label": "Southampton",
+    "popup": "Southampton",
+    "size": "s"
+  },
+  {
+    "town": "Springfield",
+    "country": "US",
+    "lat": 38.775,
+    "lon": -77.1804,
+    "label": "Springfield",
+    "popup": "Springfield",
+    "size": "s"
+  },
+  {
+    "town": "Staines-upon-Thames",
+    "country": "GB",
+    "lat": 51.434,
+    "lon": -0.511,
+    "label": "Staines-upon-Thames",
+    "popup": "Staines-upon-Thames",
+    "size": "s"
+  },
+  {
+    "town": "Stroud",
+    "country": "GB",
+    "lat": 51.7455,
+    "lon": -2.2181,
+    "label": "Stroud",
+    "popup": "Stroud",
+    "size": "m"
+  },
+  {
+    "town": "Swansea",
+    "country": "GB",
+    "lat": 51.6196,
+    "lon": -3.9459,
+    "label": "Swansea",
+    "popup": "Swansea",
+    "size": "s"
+  },
+  {
+    "town": "Swanwick",
+    "country": "GB",
+    "lat": 53.0762,
+    "lon": -1.3993,
+    "label": "Swanwick",
+    "popup": "Swanwick",
+    "size": "m"
+  },
+  {
+    "town": "Tenby",
+    "country": "GB",
+    "lat": 51.6726,
+    "lon": -4.705,
+    "label": "Tenby",
+    "popup": "Tenby",
+    "size": "s"
+  },
+  {
+    "town": "Thatcham",
+    "country": "GB",
+    "lat": 51.4024,
+    "lon": -1.2574,
+    "label": "Thatcham",
+    "popup": "Thatcham",
+    "size": "s"
+  },
+  {
+    "town": "Treorchy",
+    "country": "GB",
+    "lat": 51.6575,
+    "lon": -3.5079,
+    "label": "Treorchy",
+    "popup": "Treorchy",
+    "size": "xl"
+  },
+  {
+    "town": "Union Mills",
+    "country": "US",
+    "lat": 41.4932,
+    "lon": -86.7777,
+    "label": "Union Mills",
+    "popup": "Union Mills",
+    "size": "s"
+  },
+  {
+    "town": "Upper Marlboro",
+    "country": "US",
+    "lat": 38.8162,
+    "lon": -76.7517,
+    "label": "Upper Marlboro",
+    "popup": "Upper Marlboro",
+    "size": "s"
+  },
+  {
+    "town": "Vale",
+    "country": "GG",
+    "lat": 49.4955,
+    "lon": -2.5225,
+    "label": "Vale",
+    "popup": "Vale",
+    "size": "s"
+  },
+  {
+    "town": "Walsall",
+    "country": "GB",
+    "lat": 52.5848,
+    "lon": -1.9823,
+    "label": "Walsall",
+    "popup": "Walsall",
+    "size": "s"
+  },
+  {
+    "town": "Waterlooville",
+    "country": "GB",
+    "lat": 50.8798,
+    "lon": -1.0315,
+    "label": "Waterlooville",
+    "popup": "Waterlooville",
+    "size": "s"
+  },
+  {
+    "town": "Whitland",
+    "country": "GB",
+    "lat": 51.8179,
+    "lon": -4.6098,
+    "label": "Whitland",
+    "popup": "Whitland",
+    "size": "s"
+  },
+  {
+    "town": "Winnipeg",
+    "country": "CA",
+    "lat": 49.8955,
+    "lon": -97.1385,
+    "label": "Winnipeg",
+    "popup": "Winnipeg",
+    "size": "s"
+  }
+];
