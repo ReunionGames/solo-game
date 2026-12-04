@@ -56,8 +56,8 @@ window.MAP_PLACES = [
   {
     "town": "Birmingham",
     "country": "GB",
-    "lat": 52.4949,
-    "lon": -1.8518,
+    "lat": 52.4798,
+    "lon": -1.8235,
     "label": "Birmingham",
     "popup": "Birmingham",
     "size": "s"
@@ -74,8 +74,8 @@ window.MAP_PLACES = [
   {
     "town": "Bristol",
     "country": "GB",
-    "lat": 51.443,
-    "lon": -2.5817,
+    "lat": 51.432,
+    "lon": -2.5919,
     "label": "Bristol",
     "popup": "Bristol",
     "size": "m"
@@ -110,8 +110,8 @@ window.MAP_PLACES = [
   {
     "town": "Bury",
     "country": "GB",
-    "lat": 52.246,
-    "lon": 0.7125,
+    "lat": 53.6051,
+    "lon": -2.3279,
     "label": "Bury",
     "popup": "Bury",
     "size": "s"
@@ -150,6 +150,15 @@ window.MAP_PLACES = [
     "lon": -2.7701,
     "label": "Carnforth",
     "popup": "Carnforth",
+    "size": "s"
+  },
+  {
+    "town": "Castlemartin",
+    "country": "GB",
+    "lat": 51.6448,
+    "lon": -5.0152,
+    "label": "Castlemartin",
+    "popup": "Castlemartin",
     "size": "s"
   },
   {
@@ -227,8 +236,8 @@ window.MAP_PLACES = [
   {
     "town": "Glandwr",
     "country": "GB",
-    "lat": 51.6428,
-    "lon": -3.9369,
+    "lat": 51.852,
+    "lon": -4.6191,
     "label": "Glandwr",
     "popup": "Glandwr",
     "size": "s"
@@ -281,10 +290,19 @@ window.MAP_PLACES = [
   {
     "town": "Haverfordwest",
     "country": "GB",
-    "lat": 51.8021,
-    "lon": -4.9684,
+    "lat": 51.8028,
+    "lon": -4.9668,
     "label": "Haverfordwest",
     "popup": "Haverfordwest",
+    "size": "s"
+  },
+  {
+    "town": "Hebron",
+    "country": "GB",
+    "lat": 51.9179,
+    "lon": -4.6462,
+    "label": "Hebron",
+    "popup": "Hebron",
     "size": "s"
   },
   {
@@ -295,6 +313,15 @@ window.MAP_PLACES = [
     "label": "Hedge End",
     "popup": "Hedge End",
     "size": "l"
+  },
+  {
+    "town": "Herbrandston",
+    "country": "GB",
+    "lat": 51.7288,
+    "lon": -5.085,
+    "label": "Herbrandston",
+    "popup": "Herbrandston",
+    "size": "s"
   },
   {
     "town": "Lancaster",
@@ -326,8 +353,8 @@ window.MAP_PLACES = [
   {
     "town": "Liverpool",
     "country": "GB",
-    "lat": 53.3933,
-    "lon": -2.9166,
+    "lat": 53.4072,
+    "lon": -2.9917,
     "label": "Liverpool",
     "popup": "Liverpool",
     "size": "s"
@@ -353,8 +380,8 @@ window.MAP_PLACES = [
   {
     "town": "London",
     "country": "GB",
-    "lat": 51.5074,
-    "lon": -0.1278,
+    "lat": 51.5154,
+    "lon": -0.1923,
     "label": "London",
     "popup": "London",
     "size": "s"
@@ -452,20 +479,20 @@ window.MAP_PLACES = [
   {
     "town": "Pembroke",
     "country": "GB",
-    "lat": 51.6754,
-    "lon": -4.9145,
+    "lat": 51.674,
+    "lon": -4.9087,
     "label": "Pembroke",
     "popup": "Pembroke",
-    "size": "s"
+    "size": "m"
   },
   {
     "town": "Pembroke Dock",
     "country": "GB",
-    "lat": 51.6938,
-    "lon": -4.9411,
+    "lat": 51.6935,
+    "lon": -4.9392,
     "label": "Pembroke Dock",
     "popup": "Pembroke Dock",
-    "size": "s"
+    "size": "m"
   },
   {
     "town": "Perry",
@@ -488,10 +515,19 @@ window.MAP_PLACES = [
   {
     "town": "Portishead",
     "country": "GB",
-    "lat": 51.4853,
-    "lon": -2.7683,
+    "lat": 51.4946,
+    "lon": -2.7736,
     "label": "Portishead",
     "popup": "Portishead",
+    "size": "s"
+  },
+  {
+    "town": "Portland",
+    "country": "US",
+    "lat": 45.5202,
+    "lon": -122.6742,
+    "label": "Portland",
+    "popup": "Portland",
     "size": "s"
   },
   {
@@ -502,6 +538,15 @@ window.MAP_PLACES = [
     "label": "Potters Bar",
     "popup": "Potters Bar",
     "size": "l"
+  },
+  {
+    "town": "Princes Gate",
+    "country": "GB",
+    "lat": 51.7818,
+    "lon": -4.7061,
+    "label": "Princes Gate",
+    "popup": "Princes Gate",
+    "size": "s"
   },
   {
     "town": "Redberth",
@@ -519,6 +564,15 @@ window.MAP_PLACES = [
     "lon": -85.455,
     "label": "Richland",
     "popup": "Richland",
+    "size": "s"
+  },
+  {
+    "town": "Saundersfoot",
+    "country": "GB",
+    "lat": 51.7109,
+    "lon": -4.6998,
+    "label": "Saundersfoot",
+    "popup": "Saundersfoot",
     "size": "s"
   },
   {
@@ -659,8 +713,8 @@ window.MAP_PLACES = [
   {
     "town": "Walsall",
     "country": "GB",
-    "lat": 52.5848,
-    "lon": -1.9823,
+    "lat": 52.5773,
+    "lon": -1.9756,
     "label": "Walsall",
     "popup": "Walsall",
     "size": "s"
@@ -690,6 +744,15 @@ window.MAP_PLACES = [
     "lon": -97.1385,
     "label": "Winnipeg",
     "popup": "Winnipeg",
+    "size": "s"
+  },
+  {
+    "town": "Wolf's Castle",
+    "country": "GB",
+    "lat": 51.8985,
+    "lon": -4.9707,
+    "label": "Wolf's Castle",
+    "popup": "Wolf's Castle",
     "size": "s"
   }
 ];
