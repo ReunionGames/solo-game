@@ -236,8 +236,8 @@ window.MAP_PLACES = [
   {
     "town": "Glandwr",
     "country": "GB",
-    "lat": 51.852,
-    "lon": -4.6191,
+    "lat": 51.9261,
+    "lon": -4.6323,
     "label": "Glandwr",
     "popup": "Glandwr",
     "size": "s"
