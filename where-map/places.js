@@ -288,6 +288,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Gyeongju",
+    "country": "KR",
+    "lat": 35.856,
+    "lon": 129.225,
+    "label": "Gyeongju",
+    "popup": "Gyeongju",
+    "size": "s"
+  },
+  {
     "town": "Hailsham",
     "country": "GB",
     "lat": 50.8628,
@@ -727,6 +736,15 @@ window.MAP_PLACES = [
     "label": "Treorchy",
     "popup": "Treorchy",
     "size": "xl"
+  },
+  {
+    "town": "Ulsan",
+    "country": "KR",
+    "lat": 35.539,
+    "lon": 129.311,
+    "label": "Ulsan",
+    "popup": "Ulsan",
+    "size": "s"
   },
   {
     "town": "Union Mills",
