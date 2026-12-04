@@ -594,6 +594,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Seaford",
+    "country": "GB",
+    "lat": 50.772,
+    "lon": 0.101,
+    "label": "Seaford",
+    "popup": "Seaford",
+    "size": "s"
+  },
+  {
     "town": "Shrewsbury",
     "country": "GB",
     "lat": 52.7078,
