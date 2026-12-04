@@ -68,7 +68,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 10px;
+      gap: 2px 4px;
       padding: 8px 10px;
       background: var(--cream);
       overflow: visible;
@@ -78,19 +78,11 @@
       font-size: 16px;
       font-weight: 600;
       color: var(--brown);
-      margin: 0 4px 0 0;
+      margin: 0 6px 0 0;
       padding: 0 2px;
       line-height: 1.2;
       white-space: nowrap;
       flex: 0 0 auto;
-    }
-    .flag-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 2px 4px;
-      flex: 1 1 200px;
-      overflow: visible;
     }
     .map-toolbar button {
       position: relative;
@@ -198,9 +190,8 @@
     <div id="map" role="img" aria-label="Map of places where Chronicles of the Kingdom has reached"></div>
     <div id="view-label" hidden></div>
   </div>
-  <div class="map-toolbar">
+  <div class="map-toolbar" role="toolbar" aria-label="Zoom the map to a country or the whole world">
     <p class="toolbar-heading">View country</p>
-    <div class="flag-row" role="toolbar" aria-label="Zoom the map to a country or the whole world"></div>
   </div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="places.js"></script>
@@ -314,7 +305,7 @@
 
       const useSvgFlags = isWindows() || !flagEmojiSupported();
 
-      const flagRow = document.querySelector('.flag-row');
+      const flagRow = document.querySelector('.map-toolbar');
       const viewLabel = document.getElementById('view-label');
 
       function addButton(id, tooltip, kind, iso, onClick) {
