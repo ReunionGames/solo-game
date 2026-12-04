@@ -19,6 +19,7 @@
       margin: 0;
       padding: 0;
       height: 100%;
+      overflow: hidden;
       background: var(--cream);
       color: var(--ink);
     }
@@ -91,7 +92,10 @@
   <script>
     (function () {
       const sizes = { s: 12, m: 16, l: 22, xl: 30 };
-      const map = L.map('map', { scrollWheelZoom: true, worldCopyJump: true });
+      const map = L.map('map', {
+        scrollWheelZoom: false,
+        worldCopyJump: true
+      });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -117,24 +121,72 @@
         if (p.country === 'GB' || p.country === 'GG') ukBounds.push([p.lat, p.lon]);
       });
 
+      let viewMode = 'world';
+      let lastSizeX = 0;
+      let lastSizeY = 0;
+
+      function fitPadding() {
+        const size = map.getSize();
+        const padX = Math.min(28, Math.max(8, Math.floor(size.x * 0.06)));
+        const padY = Math.min(28, Math.max(8, Math.floor(size.y * 0.06)));
+        if (padX * 2 >= size.x || padY * 2 >= size.y) {
+          return { padding: [4, 4], animate: false };
+        }
+        return { padding: [padX, padY], animate: false };
+      }
+
       function showWorld() {
-        if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 3 });
+        viewMode = 'world';
+        map.invalidateSize({ animate: false });
+        if (bounds.length) map.fitBounds(bounds, fitPadding());
         else map.setView([30, 0], 2);
-        map.invalidateSize();
       }
       function showUk() {
-        if (ukBounds.length) map.fitBounds(ukBounds, { padding: [40, 40], maxZoom: 7 });
-        map.invalidateSize();
+        viewMode = 'uk';
+        map.invalidateSize({ animate: false });
+        const opts = fitPadding();
+        opts.maxZoom = 7;
+        if (ukBounds.length) map.fitBounds(ukBounds, opts);
+      }
+      function applyView() {
+        map.invalidateSize({ animate: false });
+        const size = map.getSize();
+        if (size.x === lastSizeX && size.y === lastSizeY) return;
+        lastSizeX = size.x;
+        lastSizeY = size.y;
+        if (viewMode === 'uk') showUk();
+        else showWorld();
       }
 
       document.getElementById('btn-world').addEventListener('click', showWorld);
       document.getElementById('btn-uk').addEventListener('click', showUk);
 
-      showWorld();
-      setTimeout(function () { map.invalidateSize(); showWorld(); }, 200);
-      window.addEventListener('resize', function () {
-        map.invalidateSize();
+      map.getContainer().addEventListener('click', function () {
+        map.scrollWheelZoom.enable();
       });
+      map.getContainer().addEventListener('focusin', function () {
+        map.scrollWheelZoom.enable();
+      });
+      map.getContainer().addEventListener('mouseleave', function () {
+        map.scrollWheelZoom.disable();
+      });
+
+      showWorld();
+      map.whenReady(function () {
+        lastSizeX = 0;
+        lastSizeY = 0;
+        applyView();
+      });
+      setTimeout(applyView, 200);
+      setTimeout(applyView, 600);
+      if (window.ResizeObserver) {
+        new ResizeObserver(function () { applyView(); }).observe(map.getContainer());
+      }
+      window.addEventListener('resize', applyView);
+
+      window.__whereMap = map;
+      window.__whereBounds = bounds;
+      window.__whereUkBounds = ukBounds;
     })();
   </script>
 </body>
