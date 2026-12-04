@@ -2,6 +2,7 @@
    Loaded first in <head> on every game page except /discovery-demo/ (the free demo) and the login page itself.
    Client-side only: the files on GitHub Pages are still fetchable, but the server API already needs a login.
    Session = Wix member token in localStorage (ckAcctV1). Access token lasts 4 h; the refresh token (365 days, rotated on each use) renews it silently: on load when expired, on a 401, and in the background before expiry (Luke t618u: stay logged in until sign-out).
+   4 Dec 2026 (Luke t664u/t665u): also keeps the Discovery cards on the player's ACCOUNT. On every gated page load it merges the server's cards with this browser's (nobody loses cards), then reloads once if the account had cards this browser lacked. window.ckSync.discoveryRun() saves progress at the end of a Discovery run and asks the server to record a perfect run, which is what opens Conquest.
    Only a refresh token Wix itself rejects (400/401/403) logs the user out. Offline, 429 or 5xx never clear anything: the page shows a Try again button instead. */
 (function () {
   'use strict';
@@ -35,9 +36,52 @@
         }, function () { return { st: 'down' }; });
     });
   }
+  /* ---- account-level Discovery progress (4 Dec 2026) ---- */
+  var lastProg = null, curAccess = null, DK = { cards: 'ckDiscoveryUnlocked', hs: 'ckDiscoveryHighScore', best: 'ckDiscoveryBestSkill', ms: 'ckDiscoveryBestSkillTime' };
+  function jget(k) { try { return JSON.parse(ls(k)); } catch (e) { return null; } }
+  function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function better(s1, t1, s2, t2) { if (s1 !== s2) return s1 > s2; if (!t1) return false; return !t2 || t1 < t2; }
+  function localDisc() { var c = jget(DK.cards), ids = (c && Array.isArray(c.ids)) ? c.ids.filter(function (x) { return typeof x === 'string'; }) : []; return { cards: ids, hs: +ls(DK.hs) || 0, best: +ls(DK.best) || 0, bestMs: +ls(DK.ms) || 0 }; }
+  function setAccess(a) { if (a) lset(ACCESS, JSON.stringify({ conquest: !!a.conquest, free_web_game: !!a.free_web_game, invite: !!a.invite, t: Date.now() })); }
+  function api(method, path, body, retried) {
+    var cur = tok(); if (!cur) return Promise.reject(new Error('no session'));
+    return fetch(API + path, { method: method, headers: { Authorization: 'Bearer ' + cur.access, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
+      if ((r.status === 401 || r.status === 403) && !retried) return doRefresh(cur).then(function (x) { if (x.st !== 'ok') throw new Error('expired'); return api(method, path, body, true); });
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.error || r.status); return j; });
+    });
+  }
+  /* merge the account's Discovery progress into this browser, and push anything the account lacks. Returns true when this browser gained something (the page then reloads once). */
+  function syncDisc(p) {
+    if (!p) return false;
+    curAccess = p.access || null;   /* held in memory only: the game page (Conquest) compares the server's answer with its own cached copy, so the cache must not be touched here */
+    var l = localDisc(), sv = p.discovery || { cards: [], hs: 0, best: 0, bestMs: 0 }, svCards = Array.isArray(sv.cards) ? sv.cards : [];
+    var union = l.cards.slice(); svCards.forEach(function (id) { if (union.indexOf(id) < 0) union.push(id); });
+    var changed = false;
+    if (union.length > l.cards.length) { lset(DK.cards, JSON.stringify({ v: 1, ids: union })); changed = true; }
+    if (sv.best && better(sv.best, sv.bestMs, l.best, l.bestMs)) { lset(DK.best, String(sv.best)); lset(DK.ms, String(sv.bestMs || 0)); changed = true; }
+    if ((sv.hs || 0) > l.hs) { lset(DK.hs, String(sv.hs)); changed = true; }
+    var push = l.cards.some(function (id) { return svCards.indexOf(id) < 0; }) || l.hs > (sv.hs || 0) || (l.best && better(l.best, l.bestMs, sv.best || 0, sv.bestMs || 0));
+    if (push) api('PUT', '/progress', { discovery: { cards: union, hs: Math.max(l.hs, sv.hs || 0), best: l.best, bestMs: l.bestMs } }).catch(function () {});
+    return changed;
+  }
+  /* called by Discovery when a run ends. info = { owned: [ids], allOwned, qualifies, log: [{id,ok,dealtMs}], runMs, input }.
+     Saves progress to the account; when the run was a full run with all 52 cards owned and no mistakes, asks the server to record it. Resolves { earned } or null. */
+  window.ckSync = {
+    access: function () { return curAccess || jget(ACCESS); },
+    discoveryRun: function (info) {
+      if (!tok() || !info) return Promise.resolve(null);
+      var l = localDisc(), cards = l.cards.slice();
+      if (info.allOwned && Array.isArray(info.owned)) info.owned.forEach(function (id) { if (cards.indexOf(id) < 0) cards.push(id); });
+      return api('PUT', '/progress', { discovery: { cards: cards, hs: l.hs, best: l.best, bestMs: l.bestMs } }).then(function (p) {
+        curAccess = p.access || curAccess; setAccess(p.access);
+        if (!info.qualifies) return { earned: !!(p.access && p.access.conquest) };
+        return api('POST', '/discovery/perfect', { log: info.log, runMs: Math.round(info.runMs || 0), input: info.input === 'touch' ? 'touch' : 'mouse' }).then(function (j) { curAccess = j.access || curAccess; setAccess(j.access); return { earned: !!j.earned, reason: j.reason || null }; });
+      }).catch(function () { return null; });
+    }
+  };
   function check(cur, retried) {
     return fetch(API + '/progress', { headers: { Authorization: 'Bearer ' + cur.access } }).then(function (r) {
-      if (r.status === 200) return 'ok';
+      if (r.status === 200) return r.json().then(function (j) { lastProg = j; return 'ok'; }, function () { return 'ok'; });
       if (r.status === 401 || r.status === 403) {
         if (retried) return 'bad';   /* a brand-new token was still refused */
         return doRefresh(cur).then(function (x) { return x.st === 'ok' ? check(x.tok, true) : (x.st === 'dead' ? 'bad' : 'down'); });
@@ -62,6 +106,10 @@
     return check(x.tok, false);
   }).then(function (res) {
     if (res === 'ok') {
+      var gained = false; try { gained = syncDisc(lastProg); } catch (e) {}
+      var SYNCFLAG = 'ckDiscSync', doneBefore = null; try { doneBefore = sessionStorage.getItem(SYNCFLAG); } catch (e) {}
+      if (gained && !doneBefore) { try { sessionStorage.setItem(SYNCFLAG, '1'); } catch (e) {} location.reload(); return; }   /* the account had cards this browser lacked: reload once so the game starts with them */
+      try { sessionStorage.removeItem(SYNCFLAG); } catch (e) {}
       document.documentElement.classList.remove('ckg-wait');
       setInterval(function () { if (!tok()) toHub(); }, 1500);   /* signed out from the cog (or another tab): back to the login page */
       setInterval(keep, 300000);

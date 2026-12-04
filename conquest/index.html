@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><script src="/solo-game/gate.js?v=2"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
+<html lang="en-GB"><head><script src="/solo-game/gate.js?v=3"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Game Mode: Conquest</title>
@@ -549,7 +549,7 @@ header{position:relative;z-index:7}
 #tpanel .tacts button{font:inherit;font-size:13px;background:#F4E8CB;color:#551309;border:0;border-radius:6px;padding:6px 10px;cursor:pointer}
 
 
-/* Luke t496u: Conquest is locked until all 52 Discovery cards are owned */
+/* Luke t496u: Conquest is locked until all 52 Discovery cards are owned. Luke t664u: and then a perfect Discovery run, recorded on the account */
 #cgate{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:var(--parch);color:var(--ink);text-align:center}
 #cgate[hidden]{display:none}
 #cgate .box{width:min(94%,480px);background:#fbf3de;border:2px solid var(--burg);border-radius:14px;box-shadow:0 0 0 2px var(--gold);padding:22px 18px 20px}
@@ -911,10 +911,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg></div>
 <h1 id="cgateTitle">Conquest is locked</h1>
 <p id="cgateMsg">The full timeline, against the clock. All 52 cards, streak and speed bonuses, and +50 for a perfect run. Climb the leaderboard and see if you can finish on top.</p>
-<p>Unlock all 52 cards in Discovery to open it. If you bought the game box direct from us, it is free: email <a href="mailto:info@chroniclesofthekingdom.co.uk">info@chroniclesofthekingdom.co.uk</a> from your order email and we will switch it on for your account.</p>
+<p>Conquest is the last unlock in Discovery. Unlock all 52 cards, then finish a full Discovery run with every card placed correctly, and Conquest opens on your account, on any device. If you bought the game box direct from us, it is free: email <a href="mailto:info@chroniclesofthekingdom.co.uk">info@chroniclesofthekingdom.co.uk</a> from your order email and we will switch it on for your account.</p>
 <p class="chkmsg" role="status">Checking your access&hellip;</p>
 <a class="btn" href="../portal/">Back to the dashboard</a>
-<a class="btn sec" href="../discovery-demo/">Play Discovery</a>
+<a class="btn sec" href="../discovery/">Play Discovery</a>
 </div>
 </div>
 <script>
@@ -1899,7 +1899,7 @@ function showConquestGate(){
  try{document.title='Chronicles of the Kingdom: Conquest locked'}catch(e){}
  window.__ev&&window.__ev.push('conquestLocked');
 }
-if(!(discoveryAllOwned()||(window.ckAcct&&window.ckAcct.hasAccess&&window.ckAcct.hasAccess()))){showConquestGate()}
+if(!(window.ckAcct&&window.ckAcct.hasAccess&&window.ckAcct.hasAccess())){showConquestGate()}   /* Luke t664u (4 Dec 2026): Conquest opens only from the account: a perfect Discovery run with all 52 cards (conquest_earned) or a manual/claim grant (free_web_game). Cards owned on this device no longer open it by themselves. */
 else{
 newRun();
 if(UNLOCKTEST){nRight=total;nWrong=0;ptsC=total*10;ptsRoll=rollTotal(total);ptsSpeed=0;runMs=0;later(over,40)}
