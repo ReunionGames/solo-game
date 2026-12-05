@@ -654,7 +654,7 @@ window.MAP_PLACES = [
     "lon": -1.4042,
     "label": "Southampton",
     "popup": "Southampton",
-    "size": "s"
+    "size": "m"
   },
   {
     "town": "Speedway",
