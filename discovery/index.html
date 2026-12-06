@@ -5,6 +5,7 @@
 <title>Chronicles of the Kingdom: Game Mode: Discovery</title>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
 <style>
+/* v5.9.7 (6 Dec 2026) Luke t721u: box image + 'This web game uses N of the 52 cards' come off the normal end panel (missed and perfect). In /discovery-demo/ only, they return with the green Get the full game button at the demo end: the perfect-run panel when the 14th owned card would be unlocked (demoIsGate / r.demoGate), which is also when the log-in-to-claim gate appears. Leader's Guide stays off. Full Discovery does not show the buy block on a normal end panel. BUILD bumped. */
 /* v5.9.6 (6 Dec 2026) Luke t720u (Matthew testing Discovery on phone): on a missed run the end panel had no way to start again. Try again (burgundy, same as header Restart / doRestart) is now the main button above See the right order. Get the full game and the Leader's Guide preview line are removed. Box image and its text stay. Same change in /discovery/, /discovery-demo/ and /discovery-next/. Conquest left alone. BUILD bumped. */
 /* v5.9.5 (23 Nov 2026, beta) Luke's sound pick: one card sound (existing clack) and one button sound (uitap = select_001) for every action that had no sound in v5.9.2; open/close/toggle sounds removed. */
 /* v5.9.4 (23 Nov 2026, beta) rebuilt from v5.9.2 + the v5.9.3 quiet sounds, ui() deferred to after the unlock path; iPhone silent switch inside the Wix iframe: silent <audio> loop now also runs there. */
@@ -418,10 +419,10 @@ header{position:relative;z-index:7}
 .short .dsc .sc b{font-size:24px}.short .dsc .tot b{font-size:30px}.short .dsc .theme{font-size:17px;margin-bottom:5px}
 .short .dsc .sc>div,.short .dsc .tot{padding:3px 10px}
 @media (min-width:700px){
- #end .ep.dsc{max-width:860px;grid-template-columns:1.1fr 1fr}
- #end .ep.dsc .e1{grid-row:1/3}
- #end .ep.dsc .acts{grid-column:2;grid-row:1;margin-top:0;margin-bottom:10px}
- #end .ep.dsc .e2{grid-row:2}
+ #end .ep.dsc.with-e2{max-width:860px;grid-template-columns:1.1fr 1fr}
+ #end .ep.dsc.with-e2 .e1{grid-row:1/3}
+ #end .ep.dsc.with-e2 .acts{grid-column:2;grid-row:1;margin-top:0;margin-bottom:10px}
+ #end .ep.dsc.with-e2 .e2{grid-row:2}
 }
 
 /* Scoreboard v1 (Luke t329u; Oholiab layout): one big burgundy total, Your best, 3 small rows, Play again, two distinct calls to action, one italic line */
@@ -708,7 +709,7 @@ function grantUnlock(c){if(!c||!c.id||starterIds().indexOf(c.id)>=0)return false
 function pickUnlockFrom(left){if(!left||!left.length)return null;const have=ownedIds(),tot={},own={};playableDeck().forEach(c=>{const p=c.period;tot[p]=(tot[p]||0)+1;if(have.has(c.id))own[p]=(own[p]||0)+1});const open={};left.forEach(c=>open[c.period]=1);let bestO=0,bestT=1,cands=[];Object.keys(open).forEach(k=>{const p=+k,o=own[p]||0,n=tot[p]||0;if(!n)return;if(!cands.length||o*bestT<bestO*n){bestO=o;bestT=n;cands=[p]}else if(o*bestT===bestO*n)cands.push(p)});const period=cands[Math.floor(Math.random()*cands.length)],pool=left.filter(c=>c.period===period);return pool[Math.floor(Math.random()*pool.length)]||null} /* unlock the period with the lowest owned/total ratio among those still incomplete; ties at random, then a random locked card in that period (Luke t298u/t299u) */
 function pickUnlock(){const left=lockedPlayable();if(!left.length)return null;if(isEasy()){const promoLeft=left.filter(c=>STARTER_ALL.indexOf(c.id)>=0);if(promoLeft.length)return pickUnlockFrom(promoLeft)}return pickUnlockFrom(left)}
 /* TEST ONLY (Luke t247u/t263u/t264u/t287u/t296u/t301u/t304u/t306u/t307u): bump BUILD on every Discovery commit so testers get a fresh high score (and a fresh best streak on reload; best streak is session-only, no storage key) and cleared card unlocks. Struggle flags are also cleared so a previous build's auto-marked hard card does not linger; new builds no longer mark a random hard card (Luke t296u). ?hard=N still marks N owned cards, then strips the flag and plays a normal game. ?test=1&unlock=1 jumps a run to a perfect end so the unlock reveal can be checked quickly. ?placed=N is a session-only mid-game test: it plays the full 52-card set in memory with N cards already placed correctly, then deals the rest as a live game, and writes nothing to localStorage (no unlocks, high score or struggle flags). Try again returns to the saved pool. The flag is then stripped. Leave BUILD unchanged when shipping only this test-state so testers' saved data is not reset. Remove this auto-reset, the unlock clear, ?hard=, ?placed= and ?test=1&unlock=1 before Discovery goes on the Wix site. */
-const BUILD='2026-12-06-0948',BUILDKEY='ckDiscoveryBuild';
+const BUILD='2026-12-06-0959',BUILDKEY='ckDiscoveryBuild';
 function seedHardCards(n){n=+n;if(!(n>0)||!DECK_ALL||!DECK_ALL.length)return;try{const raw=JSON.parse(localStorage.getItem(STRUGKEY)||'{}'),m=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};const pool=ownedDeck(),ids=(pool.length?pool:DECK_ALL).map(c=>c.id);const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a};const pick=sh(ids.filter(id=>!m[id])).concat(sh(ids.filter(id=>m[id]&&!m[id].flagged)));pick.slice(0,Math.min(n,pick.length)).forEach(id=>{m[id]={miss:3,flagged:true,viaMiss:true}});localStorage.setItem(STRUGKEY,JSON.stringify(m))}catch(e){}}
 /* demo: the test-BUILD progress reset is removed here. In /discovery/ it throws on every load (GAMESKEY is declared further down) and wipes unlocked cards and best scores each time; the demo must keep progress, so it never resets. BUILD itself is unchanged. */
 (function(){const h=location.search.match(/[?&]hard=(\d+)/);if(!h)return;seedHardCards(+h[1]);try{const u=new URL(location.href);u.searchParams.delete('hard');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}})();
@@ -1549,7 +1550,7 @@ function endOld(r){const {nRight,nWrong,runBest,perfect,unlockCard,stillLocked}=
  const scl=perfect?'<p class="scl"><b>All '+total+' right!</b></p>':'<p class="scl"><b>'+nRight+' of '+total+' right.</b>'+(stillLocked?' Place all '+total+' correctly to unlock a new card.':(earned?'':' Place all '+total+' correctly to unlock Conquest.'))+'</p>';
  const boxLine=(gamesPlayed()>=5&&new Date()<new Date(2026,11,19))?'<p class="lead" id="boxline"><a href="'+BUY+'?utm_source=discovery&utm_content=run5" target="_blank" rel="noopener">Enjoying it? Play it round the table: get the box in time for Christmas</a></p>':'';   /* from the 5th finished game (every game after too); off after the Christmas posting date, 18 Dec 2026 */
  const end=$('#end');
- end.innerHTML='<div class="ep dsc" role="dialog" aria-label="Your result"><div class="e1">'+scl+
+  const e2=boxLine; end.innerHTML='<div class="ep dsc'+(e2?' with-e2':'')+'" role="dialog" aria-label="Your result"><div class="e1">'+scl+
   '<div class="slist"><div class="sc">'+
   '<div class="inc" data-v="'+nWrong+'"><small>Incorrect</small><span class="rval"><b>0</b></span></div>'+
   '<div class="okn" data-v="'+nRight+'" data-k="correct"><small>Correct</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div>'+
@@ -1560,10 +1561,7 @@ function endOld(r){const {nRight,nWrong,runBest,perfect,unlockCard,stillLocked}=
   unlLine+(perfect?'<button type="button" class="btn playagain" id="again">Play next round</button>':'')+
   ((!stillLocked&&earned)?conqBtnHtml():'')+
   '</div><hr><div class="acts">'+(perfect?'':'<button type="button" class="btn" id="again">Try again</button>')+(perfect?'<button type="button" class="tlink" id="viewtl">View your timeline</button>':'<button class="btn gold" id="viewtl">See the right order</button>')+''+((loadUnlockState().ids||[]).length?'':'<small class="vtl">then have another go</small>')+'</div>'+
-  '<div class="e2">'+
-  '<div class="sell"><img class="box" src="'+BOX+'" alt="The Chronicles of the Kingdom game box"><p>This web game uses '+r.owned+' of the 52 cards.<br><b>52</b> Bible Event Cards &middot; <b>1+</b> players &middot; <b>Age 9+</b></p></div>'+
-  boxLine+
-  '</div></div>';
+  (e2?'<div class="e2">'+e2+'</div>':'')+'</div>';
  end.style.display='flex';endShownAt=performance.now();$('#viewtl').onclick=()=>{ui('tap');viewTimeline()};const ag0=$('#again');if(ag0)ag0.onclick=()=>doRestart();const buy=$('#buy');if(buy)buy.addEventListener('click',()=>ui('tap'));const cq=$('#conq');if(cq)cq.addEventListener('click',()=>ui('tap'));
  const eg=$('#endu');if(eg&&eg.classList.contains('gate')){eg.onclick=()=>{ui('tap');demoShowGate()};eg.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();demoShowGate()}}}
  ($('#again')||$('#viewtl')).focus({preventScroll:true});countUpOld()}
