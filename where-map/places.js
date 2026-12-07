@@ -468,6 +468,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Mt. Vernon",
+    "country": "US",
+    "lat": 40.3934,
+    "lon": -82.4857,
+    "label": "Mt. Vernon",
+    "popup": "Mt. Vernon",
+    "size": "s"
+  },
+  {
     "town": "Narberth",
     "country": "GB",
     "lat": 51.798,
