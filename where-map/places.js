@@ -288,6 +288,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Guildford",
+    "country": "GB",
+    "lat": 51.2356,
+    "lon": -0.5732,
+    "label": "Guildford",
+    "popup": "Guildford",
+    "size": "s"
+  },
+  {
     "town": "Gyeongju",
     "country": "KR",
     "lat": 35.856,
@@ -456,6 +465,15 @@ window.MAP_PLACES = [
     "lon": -5.0359,
     "label": "Milford Haven",
     "popup": "Milford Haven",
+    "size": "s"
+  },
+  {
+    "town": "Morecambe",
+    "country": "GB",
+    "lat": 54.0721,
+    "lon": -2.8651,
+    "label": "Morecambe",
+    "popup": "Morecambe",
     "size": "s"
   },
   {
@@ -664,6 +682,15 @@ window.MAP_PLACES = [
     "label": "Southampton",
     "popup": "Southampton",
     "size": "m"
+  },
+  {
+    "town": "Southend-on-sea",
+    "country": "GB",
+    "lat": 51.5388,
+    "lon": 0.7128,
+    "label": "Southend-on-sea",
+    "popup": "Southend-on-sea",
+    "size": "s"
   },
   {
     "town": "Speedway",
