@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=1"></script><meta charset="utf-8">
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=2"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Discovery demo</title>
@@ -1805,7 +1805,7 @@ function endOld(r){const {nRight,nWrong,runBest,perfect,unlockCard,stillLocked}=
   '<div class="tot" data-v="'+score+'" data-k="score"><small>Total<br>correct + best streak'+(r.ptsHard?' + hard cards':'')+'</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div></div>'+'<div class="tapn" id="tapn" aria-hidden="true">Tap to skip</div>'+
   (perfect?'<div class="perf">Perfect!</div>':'')+
   unlLine+(perfect?'<button type="button" class="btn playagain" id="again">Play next round</button>':'')+
-  (!stillLocked?'<a class="btn gold" id="conq" href="'+CONQUEST_URL+'">Unlock Conquest mode</a>':'')+
+  ((!stillLocked||(window.ckStore&&window.ckStore.conquest&&window.ckStore.conquest()))?'<a class="btn gold" id="conq" href="'+CONQUEST_URL+'">Play Conquest mode</a>':'')   /* 8 Dec 2026 (Luke t746u): also for accounts with Conquest access */+
   '</div><hr><div class="acts">'+(perfect?'':'<button type="button" class="btn" id="again">Try again</button>')+(perfect?'<button type="button" class="tlink" id="viewtl">View your timeline</button>':'<button class="btn gold" id="viewtl">See the right order</button>')+''+((loadUnlockState().ids||[]).length?'':'<small class="vtl">then have another go</small>')+'</div>'+
   (e2?'<div class="e2">'+e2+'</div>':'')+'</div>';
  end.style.display='flex';endShownAt=performance.now();$('#viewtl').onclick=()=>{ui('tap');viewTimeline()};const ag0=$('#again');if(ag0)ag0.onclick=()=>doRestart();const buy=$('#buy');if(buy)buy.addEventListener('click',()=>ui('tap'));const cq=$('#conq');if(cq)cq.addEventListener('click',()=>ui('tap'));

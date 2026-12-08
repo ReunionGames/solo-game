@@ -13,7 +13,7 @@
   var SYNCED = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime)$/;
   var ls = null; try { ls = window.localStorage; void ls.length; } catch (e) { return; }
   var P = Storage.prototype, g0 = P.getItem, s0 = P.setItem, r0 = P.removeItem, k0 = P.key;
-  var mem = {}, seeded = false, dirty = false, pushT = 0, lastPut = '';
+  var mem = {}, seeded = false, acc = null, dirty = false, pushT = 0, lastPut = '';
   /* 1. delete old device copies */
   try { var old = []; for (var i = 0; i < ls.length; i++) { var k = k0.call(ls, i); if (k && RX.test(k)) old.push(k); } old.forEach(function (k) { r0.call(ls, k); }); } catch (e) {}
   /* 2. memory-only keys */
@@ -37,6 +37,7 @@
       if (o.best) { mem['ck' + g + 'BestSkill'] = String(o.best); mem['ck' + g + 'BestSkillTime'] = String(o.bestMs || 0); }
     }
     one('Discovery', d, true); one('Conquest', c, false);
+    if (p.access) acc = { conquest: !!p.access.conquest, free_web_game: !!p.access.free_web_game, invite: !!p.access.invite };
     lastPut = body();
   }
   /* 3. blocking load from the server, before the game scripts run */
@@ -65,6 +66,9 @@
   window.ckStore = {
     /* the server's answer arrived after the page started (no valid token at load): fill memory; true = the page should reload once */
     late: function (p) { if (seeded) return false; seeded = true; fill(p); return true; },
-    seeded: function () { return seeded; }
+    seeded: function () { return seeded; },
+    /* 8 Dec 2026 (Luke t746u): Conquest access as the account says it, read from the server on this load (null = not known yet). Not cached on the device. */
+    access: function () { return acc ? { conquest: acc.conquest, free_web_game: acc.free_web_game, invite: acc.invite } : null; },
+    conquest: function () { return !!(acc && acc.conquest); }
   };
 })();
