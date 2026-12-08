@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8">
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=1"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Discovery demo</title>
@@ -834,7 +834,7 @@ function mount() {
   if (cbCode && cbState && !isPopupCb) {
     var p = jget(PEND, null); history.replaceState(null, '', location.pathname + location.search);
     if (p && p.state === cbState && Date.now() - p.t < 900000) { lsDel(PEND); S.busy = true; exchange(cbCode, p.verifier); } else { setMsg('Login could not be matched. Please try again.'); render(); }
-  } else if (loggedIn()) { api('GET', '/progress').then(function (p) { S.nick = p.nickname; render(); }).catch(function () {}); }
+  } else if (loggedIn()) { api('GET', '/progress').then(function (p) { S.nick = p.nickname; if (window.ckStore && window.ckStore.late(p)) { try { if (!sessionStorage.getItem('ckStoreLate')) { sessionStorage.setItem('ckStoreLate', '1'); location.reload(); return; } } catch (e) {} } else { try { sessionStorage.removeItem('ckStoreLate'); } catch (e) {} } render(); }).catch(function () {}); }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

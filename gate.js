@@ -3,6 +3,7 @@
    Client-side only: the files on GitHub Pages are still fetchable, but the server API already needs a login.
    Session = Wix member token in localStorage (ckAcctV1). Access token lasts 4 h; the refresh token (365 days, rotated on each use) renews it silently: on load when expired, on a 401, and in the background before expiry (Luke t618u: stay logged in until sign-out).
    4 Dec 2026 (Luke t664u/t665u): also keeps the Discovery cards on the player's ACCOUNT. On every gated page load it merges the server's cards with this browser's (nobody loses cards), then reloads once if the account had cards this browser lacked. window.ckSync.discoveryRun() saves progress at the end of a Discovery run and asks the server to record a perfect run, which is what opens Conquest.
+   8 Dec 2026 (Luke t744u): the device keeps no progress any more. progress-store.js (loaded before this file) holds cards and scores in memory, filled from the server; the merge below is then a no-op on an up-to-date page.
    Only a refresh token Wix itself rejects (400/401/403) logs the user out. Offline, 429 or 5xx never clear anything: the page shows a Try again button instead. */
 (function () {
   'use strict';
@@ -106,6 +107,8 @@
     return check(x.tok, false);
   }).then(function (res) {
     if (res === 'ok') {
+      /* 8 Dec 2026 (Luke t744u): progress lives on the account only (progress-store.js). No valid token at load = nothing was loaded yet: fill from the server's answer and reload once. */
+      try { if (window.ckStore && lastProg && window.ckStore.late(lastProg)) { if (!sessionStorage.getItem('ckStoreLate')) { sessionStorage.setItem('ckStoreLate', '1'); location.reload(); return; } } else sessionStorage.removeItem('ckStoreLate'); } catch (e) {}
       var gained = false; try { gained = syncDisc(lastProg); } catch (e) {}
       var SYNCFLAG = 'ckDiscSync', doneBefore = null; try { doneBefore = sessionStorage.getItem(SYNCFLAG); } catch (e) {}
       if (gained && !doneBefore) { try { sessionStorage.setItem(SYNCFLAG, '1'); } catch (e) {} location.reload(); return; }   /* the account had cards this browser lacked: reload once so the game starts with them */
