@@ -792,6 +792,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Uphall",
+    "country": "GB",
+    "lat": 55.919,
+    "lon": -3.5019,
+    "label": "Uphall",
+    "popup": "Uphall",
+    "size": "s"
+  },
+  {
     "town": "Upper Marlboro",
     "country": "US",
     "lat": 38.8162,
