@@ -1760,8 +1760,9 @@ function showUnlock(){const c=window.__disc&&window.__disc.unlockCard;if(!c||pha
  const tit=s.querySelector('.ultitle');if(tit)tit.textContent='';
  s.hidden=false;s.dataset.at=performance.now();positionUnlock();requestAnimationFrame(positionUnlock);window.__ev.push('unlock:'+c.id);s.focus&&s.focus({preventScroll:true})}
 function revealUnlock(){const s=$('#ulock'),c=window.__disc&&window.__disc.unlockCard;if(!s||!s.classList.contains('pre'))return;s.classList.remove('pre');ui('tap');
+ const playUnlockFx=()=>{sfx('jingle');const d=bufs.jingle?Math.max(400,Math.round(bufs.jingle.duration*1000)-60):1010;endLater(()=>{if(typeof playDing==='function')playDing()},d)};
  const fin=()=>{if(s.hidden||s.classList.contains('shown'))return;s.classList.add('shown');const msg=s.querySelector('.ulbox p');if(msg)msg.textContent=UL_DONE;const tit=s.querySelector('.ultitle');if(tit)tit.textContent=(c&&c.title)||'';
-  s.dataset.at=performance.now();positionUnlock();sfx('conquer');window.__ev.push('unlockReveal');s.focus&&s.focus({preventScroll:true})};
+  s.dataset.at=performance.now();positionUnlock();if(RM.matches)playUnlockFx();window.__ev.push('unlockReveal');s.focus&&s.focus({preventScroll:true})};
  const old=s.querySelector('.ulfx');if(old)old.remove();
  const fx=document.createElement('div');fx.className='ulfx';fx.setAttribute('aria-hidden','true');fx.innerHTML='<div class="ulglow"></div>';
  const spot=s.querySelector('.ulspot');s.insertBefore(fx,spot||null);
@@ -1776,7 +1777,7 @@ function revealUnlock(){const s=$('#ulock'),c=window.__disc&&window.__disc.unloc
  const cols=['#FFF6D6','#FFE07D','#F2B81C','#E5A415'],rx=cr.width*0.44,ry=cr.height*0.44;
  for(let i=0;i<32;i++){const star=i<18,el=document.createElement('i');el.className=star?'ulsp':'uldot';const a=(i/(star?18:14))*Math.PI*2+(Math.random()-.5)*.28,j=0.78+Math.random()*.32,sx=cx+Math.cos(a)*rx*j,sy=cy+Math.sin(a)*ry*j,dist=(star?42:32)+Math.random()*(star?68:58),sz=star?(9+Math.round(Math.random()*10)):(4+Math.round(Math.random()*4)),dur=(0.78+Math.random()*.42).toFixed(2),dl=(0.11+Math.random()*.12).toFixed(2),col=cols[i%cols.length];el.style.cssText='left:'+Math.round(sx)+'px;top:'+Math.round(sy)+'px;--tx:'+Math.round(Math.cos(a)*dist)+'px;--ty:'+Math.round(Math.sin(a)*dist)+'px;--sz:'+sz+'px;--col:'+col+';--d:'+dur+'s;--dl:'+dl+'s';glit.appendChild(el)}
  endLater(()=>{if(glit.parentNode)glit.remove()},1600)
- s.classList.add('spin');endLater(fin,TEST?60:380);endLater(fin,2500)}   /* Luke t494u: failsafe, the reveal always finishes even if a timer or animation is skipped */
+ s.classList.add('spin');endLater(playUnlockFx,TEST?10:120);endLater(fin,TEST?60:380);endLater(fin,2500)}   /* Luke t494u: failsafe, the reveal always finishes even if a timer or animation is skipped */
 function scheduleUnlock(){if(!(window.__disc&&window.__disc.unlockCard))return;
  const wait=window.__disc.newHS?(TEST?1200:2000):(TEST?250:700);endLater(showUnlock,wait)}
 function unlockReady(){const s=$('#ulock');return s&&!s.hidden&&performance.now()-(+s.dataset.at||0)>=400}
