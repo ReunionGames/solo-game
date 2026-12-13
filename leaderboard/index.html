@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=2"></script><script src="/solo-game/gate.js?v=4"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Chronicles of the Kingdom: Conquest Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Conquest Leaderboard (13 Dec 2026, Luke pt777u-pt783u). Full ranked Conquest leaderboard, opened from the Conquest leaderboard box on the Game Dashboard. Reads the game server's GET /leaderboard. Read only. */
+:root{--parch:#F4E8CB;--burg:#551309;--gold:#E9D29E;--red:#9c1c14;--ink:#2b1a10;--lab:#40110C;--soft:#7F5C4F;--panel:#fbf3de}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--parch);color:var(--ink);font-family:'EB Garamond',Georgia,serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{min-height:100vh}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:10px 14px 28px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0 10px;border-bottom:2px solid var(--gold)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 16px 5px;border:2px solid var(--gold);border-radius:999px;background:var(--burg);color:var(--parch);font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3);white-space:nowrap}
+.back:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.brand{min-width:0;flex:1 1 200px}
+.brand small{display:block;font-size:14px;letter-spacing:.06em;font-variant:small-caps;color:var(--soft);line-height:1.1}
+.brand h1{margin:0;font-size:26px;font-variant:small-caps;color:var(--burg);line-height:1.15}
+.summary{margin:12px 0 16px;padding:10px 14px 12px;background:var(--panel);border:2px solid var(--burg);border-radius:14px;box-shadow:0 0 0 2px var(--gold)}
+.summary p{margin:0;font-size:17px;line-height:1.35;color:var(--ink)}
+.summary p+p{margin-top:6px;font-size:16px;color:var(--soft)}
+.board{background:var(--panel);border:2px solid var(--burg);border-radius:14px;box-shadow:0 0 0 2px var(--gold);padding:10px 12px 12px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 8px}
+.bhead h2{margin:0;font-size:21px;font-variant:small-caps;letter-spacing:.03em;color:var(--lab);line-height:1.15}
+.ex{flex:none;font-size:13px;font-style:italic;color:var(--soft)}
+.ex[hidden]{display:none}
+table{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:18px}
+th{font-variant:small-caps;letter-spacing:.03em;font-weight:700;color:var(--soft);font-size:16px;text-align:left;padding:2px 10px 4px}
+td{padding:7px 10px;background:rgba(233,210,158,.28);vertical-align:baseline}
+td:first-child,th:first-child{border-radius:8px 0 0 8px;width:3.4em;font-weight:700;color:var(--burg);font-variant-numeric:tabular-nums}
+td:last-child,th:last-child{border-radius:0 8px 8px 0}
+tbody tr:nth-child(even) td{background:rgba(233,210,158,.48)}
+tbody tr.me td{background:rgba(233,210,158,.85);box-shadow:inset 0 2px 0 var(--burg),inset 0 -2px 0 var(--burg);font-weight:700}
+tbody tr.me td:first-child{box-shadow:inset 2px 0 0 var(--burg),inset 0 2px 0 var(--burg),inset 0 -2px 0 var(--burg)}
+tbody tr.me td:last-child{box-shadow:inset -2px 0 0 var(--burg),inset 0 2px 0 var(--burg),inset 0 -2px 0 var(--burg)}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+td.nm{overflow-wrap:anywhere}
+td.sc{font-weight:700;color:var(--burg)}
+.you{display:inline-block;margin-left:6px;padding:0 7px 1px;border-radius:999px;background:var(--burg);color:var(--parch);font-size:13px;font-weight:700;line-height:1.35;vertical-align:1px}
+.msg{margin:4px 2px;padding:14px 10px;text-align:center;font-size:17px;color:var(--soft);line-height:1.35}
+.msg[hidden],table[hidden]{display:none}
+.meline{margin:10px 2px 0;font-size:17px;color:var(--lab);line-height:1.35}
+.meline[hidden]{display:none}
+.foot{margin:12px 0 0;font-size:14px;color:var(--soft);text-align:center;line-height:1.35}
+@media (max-width:420px){.wrap{padding:8px 10px 22px}.brand h1{font-size:22px}.back{font-size:16px;padding:4px 12px 5px}.summary{padding:9px 11px 10px}.summary p{font-size:16px}table{font-size:17px}th,td{padding-left:7px;padding-right:7px}.board{padding:8px 8px 10px}}
+</style></head><body>
+<div class="wrap">
+ <header class="top">
+  <a class="back" href="../portal/" id="backDash">&larr; Back to Dashboard</a>
+  <div class="brand"><small>Chronicles of the Kingdom</small><h1>Conquest Leaderboard</h1></div>
+ </header>
+ <section class="summary" aria-label="How Conquest scores work">
+  <p>Conquest is the full timeline, all 52 cards against the clock. Your run score grows with streak and speed bonuses, and a perfect run earns +50.</p>
+  <p>Highest score wins. A tie goes to the faster time.</p>
+ </section>
+ <section class="board" aria-labelledby="bh">
+  <div class="bhead"><h2 id="bh">Rankings</h2><span class="ex" id="exTag" hidden>Example scores</span></div>
+  <table id="tbl" hidden>
+   <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col" class="n">Score</th><th scope="col" class="n">Time</th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table>
+  <p class="msg" id="msg">Loading the leaderboard...</p>
+  <p class="meline" id="meLine" hidden></p>
+ </section>
+ <p class="foot" id="footNote">Only full Conquest runs with a nickname reach the leaderboard.</p>
+</div>
+<script>
+(function(){
+'use strict';
+/* ===== Conquest leaderboard (Luke pt777u-pt783u, 13 Dec 2026). GET https://cotk-game-api.chronicles-kingdom.workers.dev/leaderboard returns {ok,game:'conquest',top:[{rank,nickname,score,ms}] (top 20), me:{rank,score,ms,nickname,listed}|null}. The Bearer token from ckAcctV1 is sent when present so the server can fill "me". While the live board has fewer than 5 runs, Luke asked for example rows (pt783u), marked "Example scores"; real scores replace them automatically once 5 or more runs are listed. ===== */
+var API='https://cotk-game-api.chronicles-kingdom.workers.dev',MIN_REAL=5;
+function $(id){return document.getElementById(id)}
+function rd(k){try{return window.localStorage.getItem(k)}catch(e){return null}}
+function fmt(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+':'+(s<0?'00':('0'+(s%60)).slice(-2))}
+function myName(){var n=(rd('ckPlayerName')||'').replace(/\s+/g,' ').trim();return n?n.slice(0,24):'You'}
+function exampleRows(){
+ /* Example data only (Luke pt783u). Scores follow Conquest's scale (max 1023). */
+ var ex=[['BibleBuff',612,402000],['TimelineTom',571,455000],['ArkAficionado',548,431000],['ScrollSeeker',503,470000],['MannaMuncher',466,449000],['PsalmsAndSuch',431,488000],['CardShark99',397,462000],['OliveBranch',362,501000],['LionTamer',328,479000],['FigTreeFan',291,520000],['RiverRunner',255,498000],['StarGazer7',219,533000],['TentMaker',184,511000],['QuietQuill',149,540000],['DawnPatrol',113,526000]];
+ var list=ex.map(function(e){return {nickname:e[0],score:e[1],ms:e[2],me:false}});
+ var mine=+rd('ckConquestBestSkill');mine=(mine>0&&isFinite(mine))?Math.floor(mine):0;
+ var at;if(mine>0){at=list.findIndex(function(r){return r.score<mine});if(at<0)at=list.length}else at=8;
+ list.splice(at,0,{nickname:myName(),score:mine,ms:+rd('ckConquestBestSkillTime')||0,me:true});
+ list.forEach(function(r,i){r.rank=i+1});
+ return list;
+}
+function draw(list,isExample,me){
+ var tb=$('tb'),tbl=$('tbl'),msg=$('msg');
+ $('exTag').hidden=!isExample;
+ tb.innerHTML='';
+ if(!list.length){tbl.hidden=true;msg.hidden=false;msg.textContent='No Conquest runs on the leaderboard yet. Complete a Conquest run to claim the top spot.';return}
+ list.forEach(function(r){
+  var tr=document.createElement('tr');if(r.me)tr.className='me';
+  var a=document.createElement('td');a.textContent=r.rank;
+  var b=document.createElement('td');b.className='nm';b.textContent=String(r.nickname==null?'':r.nickname);
+  if(r.me&&r.nickname!=='You'){var y=document.createElement('span');y.className='you';y.textContent='You';b.appendChild(y)}
+  var c=document.createElement('td');c.className='n sc';c.textContent=(+r.score||0).toLocaleString('en-GB');
+  var d=document.createElement('td');d.className='n';d.textContent=(+r.ms>0)?fmt(+r.ms):'\u2013';
+  tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);tr.appendChild(d);tb.appendChild(tr);
+ });
+ tbl.hidden=false;msg.hidden=true;
+ var ml=$('meLine');ml.hidden=true;
+ if(isExample){$('footNote').textContent='These are example scores for now. Real Conquest scores will replace them as players finish full runs.'}
+ else if(me&&me.listed&&!list.some(function(r){return r.me})){ml.hidden=false;ml.textContent='You are #'+me.rank+' with '+(+me.score||0)+' points.'}
+}
+function fromLive(j){
+ var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;
+ var list=top.map(function(t){return {rank:+t.rank,nickname:t.nickname,score:+t.score,ms:+t.ms,me:!!(me&&me.listed&&me.rank===t.rank&&me.nickname===t.nickname)}});
+ if(list.length>=MIN_REAL)draw(list,false,me);else draw(exampleRows(),true,null);
+}
+var hdr={};try{var t=JSON.parse(rd('ckAcctV1'));if(t&&t.access)hdr.Authorization='Bearer '+t.access}catch(e){}
+fetch(API+'/leaderboard',{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(fromLive).catch(function(){draw(exampleRows(),true,null)});
+})();
+</script>
+</body></html>

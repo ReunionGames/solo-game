@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Chronicles of the Kingdom: Your Collection</title>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* Your Collection (13 Dec 2026, Luke pt771u). All 52 Bible Event Cards grouped by the seven periods. Unlocked cards (same rule as the Game Dashboard and Discovery) show face up and open the in-game zoom + flip; locked cards are a black silhouette with a ?. Reads the games' progress only, never writes it. */
 :root{--parch:#F4E8CB;--burg:#551309;--gold:#E9D29E;--red:#9c1c14;--ink:#2b1a10;--lab:#40110C;--soft:#7F5C4F;--panel:#fbf3de}
@@ -33,8 +33,9 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0
 .cbtn{-webkit-appearance:none;appearance:none;display:block;width:100%;padding:0;margin:0;border:0;background:none;cursor:zoom-in;border-radius:4.7619% / 3.4090909%;touch-action:manipulation;transition:transform .12s ease}
 .cbtn:hover{transform:translateY(-2px)}
 .cbtn img{display:block;width:100%;height:auto;aspect-ratio:600/838;border-radius:4.7619% / 3.4090909%;filter:drop-shadow(0 2px 5px rgba(40,20,14,.35))}
-.locked{position:relative;width:100%;aspect-ratio:600/838;border-radius:4.7619% / 3.4090909%;background:#0b0b0b;box-shadow:inset 0 0 0 2px rgba(233,210,158,.35),0 2px 5px rgba(40,20,14,.3);display:flex;align-items:center;justify-content:center}
-.locked span{font-family:'Fredoka','EB Garamond',sans-serif;font-weight:700;color:var(--gold);font-size:clamp(34px,6vw,58px);line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.6);user-select:none}
+/* Luke pt779u (13 Dec 2026): locked cards match the mystery unlock silhouette in Discovery (.ulq), with a warm gold rim */
+.locked{position:relative;width:100%;aspect-ratio:600/838;border-radius:4.7619% / 3.4090909%;background:#141010;border:2px solid var(--gold);box-shadow:0 2px 6px rgba(40,20,14,.35);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.locked span{font-family:'EB Garamond',Georgia,serif;font-weight:700;color:var(--parch);font-size:clamp(44px,9vw,84px);line-height:1;user-select:none}
 .cap{font-size:13px;line-height:1.15;text-align:center;color:var(--soft);max-width:100%;overflow-wrap:anywhere}
 .slot.own .cap{color:var(--lab)}
 .foot{margin:6px 0 0;font-size:14px;color:var(--soft);text-align:center;line-height:1.35}

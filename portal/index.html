@@ -89,11 +89,6 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .soon{text-align:center;padding:6px 4px 4px;color:var(--soft)}
 .soon p{margin:4px 0 0;font-size:16px;line-height:1.3}
 .soon .pill{display:inline-block;padding:2px 12px 3px;border:2px dashed var(--gold);border-radius:999px;color:var(--burg);font-weight:700;font-size:16px;background:rgba(233,210,158,.3)}
-.c-lb{margin:0 0 10px;padding:9px 10px 11px;border:1.5px solid #d5bd84;border-radius:12px;background:rgba(233,210,158,.24)}
-.c-lb .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 6px}
-.c-lb .ch{font-variant:small-caps;letter-spacing:.03em;font-weight:700;font-size:17px;color:var(--lab)}
-.c-lb .soon{padding:6px 4px 2px}
-.c-lb .soon p{font-size:15px}
 .foot{margin:14px 0 0;font-size:14px;color:var(--soft);line-height:1.35}
 #nostore{display:none;margin:0 0 10px;padding:8px 12px;border:2px solid var(--red);border-radius:12px;background:#fdf0e8;color:var(--red);font-size:16px;line-height:1.3}
 @media (max-width:420px){
@@ -122,6 +117,33 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .coll-link .viewc span{text-decoration:underline;text-underline-offset:2px}
 .coll-link:hover .viewc span{color:var(--red)}
 .coll-note{margin:6px 0 0;font-size:14px;color:var(--soft);line-height:1.3}
+/* 13 Dec 2026 (Luke pt777u/pt778u): Conquest leaderboard moves into the Conquest panel, styled like Your collection, and opens the full leaderboard page */
+.lb-link{display:block;margin:0;padding:8px 10px 10px;border:2px solid rgba(85,19,9,.28);border-radius:12px;background:rgba(233,210,158,.22);text-decoration:none;color:inherit;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
+.lb-link:hover{background:rgba(233,210,158,.5);border-color:var(--burg);box-shadow:0 2px 8px rgba(64,17,12,.18)}
+.lb-link:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-color:var(--burg)}
+.lb-link:active{background:rgba(233,210,158,.65)}
+.lb-link .ch{display:block;margin:0 0 5px;font-weight:700;font-variant:small-caps;letter-spacing:.03em;font-size:19px;color:var(--lab);line-height:1.2}
+.lb-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 5px}
+.lb-head .ch{margin:0}
+.lb-ex{flex:none;font-size:12px;line-height:1.2;color:var(--soft);font-style:italic}
+.lb-ex[hidden]{display:none}
+.lb-win{display:block;--rh:28px;position:relative;overflow:hidden;border-radius:8px}
+.lb-win[hidden]{display:none}
+.lb-rows{list-style:none;margin:0;padding:0;transition:transform .3s ease}
+.lb-rows li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:6px;align-items:center;height:var(--rh);padding:0 8px;border-radius:7px;font-size:16px;line-height:1;color:var(--ink)}
+.lb-rows li:nth-child(odd){background:rgba(233,210,158,.38)}
+.lb-rows li.me{background:rgba(233,210,158,.75);box-shadow:inset 0 0 0 2px var(--burg);font-weight:700}
+.lb-rows .rk{font-weight:700;color:var(--burg);font-variant-numeric:tabular-nums}
+.lb-rows .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-rows .sc{font-weight:700;color:var(--burg);font-variant-numeric:tabular-nums}
+.lb-win:before,.lb-win:after{content:"";position:absolute;left:0;right:0;height:calc(var(--rh) * .5);pointer-events:none;opacity:0;z-index:1}
+.lb-win:before{top:0;background:linear-gradient(180deg,rgba(246,236,210,.92),rgba(246,236,210,0))}
+.lb-win:after{bottom:0;background:linear-gradient(0deg,rgba(246,236,210,.92),rgba(246,236,210,0))}
+.lb-win.has-above:before,.lb-win.has-below:after{opacity:1}
+.lb-msg{margin:2px 0 0;padding:4px 2px;font-size:15px;color:var(--soft);line-height:1.3}
+.lb-link .viewc{display:block;margin:7px 0 0;text-align:right;font-size:16px;font-weight:700;color:var(--burg)}
+.lb-link .viewc span{text-decoration:underline;text-underline-offset:2px}
+.lb-link:hover .viewc span{color:var(--red)}
 </style></head><body>
 <div class="wrap">
  <header class="top">
@@ -182,10 +204,12 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
      <div class="st"><b id="cPts">0</b><span>Best points total</span></div>
      <div class="st"><b id="cGames">0</b><span>Games played</span></div>
     </div>
-    <div class="c-lb" aria-labelledby="hL">
-     <div class="row"><span class="ch" id="hL">Conquest leaderboard</span></div>
-     <div class="soon"><span class="pill">Coming soon</span><p>See how your best Conquest runs compare with other players.</p></div>
-    </div>
+    <a href="../leaderboard/" class="lb-link" id="lbLink" aria-labelledby="hL">
+     <span class="lb-head"><span class="ch" id="hL">Conquest leaderboard</span><span class="lb-ex" id="lbEx" hidden>Example scores</span></span>
+     <div class="lb-win" id="lbWin" hidden><ol class="lb-rows" id="lbRows" aria-live="polite"></ol></div>
+     <p class="lb-msg" id="lbMsg">Loading the leaderboard...</p>
+     <span class="viewc"><span>View full leaderboard</span> &rsaquo;</span>
+    </a>
    </div>
    <button type="button" class="btn locked" id="playC" disabled aria-disabled="true"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg>Play Conquest</button>
   </section>
@@ -386,6 +410,57 @@ paintName();render();
 window.addEventListener('pageshow',render);
 window.addEventListener('focus',render);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+/* ===== Conquest leaderboard preview (Luke pt777u-pt783u, 13 Dec 2026). Reads the game server's GET /leaderboard (same endpoint and shape as Conquest's own leaderboard: {top:[{rank,nickname,score,ms}], me:{rank,score,ms,nickname,listed}}). The server returns the top 20 only, so a player ranked below 20 sees the top rows. While the live board has fewer than 5 runs, Luke asked for example rows (pt783u), clearly marked "Example scores"; real scores take over automatically once 5 or more runs are listed. Nicknames are shown as text, never as HTML. ===== */
+(function(){
+ var API='https://cotk-game-api.chronicles-kingdom.workers.dev',MIN_REAL=5;
+ var rows=$('lbRows'),msg=$('lbMsg'),win=$('lbWin'),exTag=$('lbEx');
+ function say(t){rows.innerHTML='';win.hidden=true;msg.textContent=t;msg.hidden=false}
+ function myName(){var n='';try{n=displayName()}catch(e){}return (!n||n==='Guest')?'You':n}
+ function exampleRows(){
+  /* Example data only (Luke pt783u). Scores follow Conquest's scale (max 1023). */
+  var ex=[['BibleBuff',612,402000],['TimelineTom',571,455000],['ArkAficionado',548,431000],['ScrollSeeker',503,470000],['MannaMuncher',466,449000],['PsalmsAndSuch',431,488000],['CardShark99',397,462000],['OliveBranch',362,501000],['LionTamer',328,479000],['FigTreeFan',291,520000],['RiverRunner',255,498000],['StarGazer7',219,533000],['TentMaker',184,511000],['QuietQuill',149,540000],['DawnPatrol',113,526000]];
+  var list=ex.map(function(e){return {nickname:e[0],score:e[1],ms:e[2],me:false}});
+  var mine=num(K.C.best),me={nickname:myName(),score:mine,ms:0,me:true},at;
+  if(mine>0){at=list.findIndex(function(r){return r.score<mine});if(at<0)at=list.length}
+  else at=8;   /* no Conquest score yet: place in the middle so the rows above and below show */
+  list.splice(at,0,me);
+  list.forEach(function(r,i){r.rank=i+1});
+  return list;
+ }
+ function draw(list,isExample){
+  if(!list.length){say('No Conquest runs on the leaderboard yet. Complete a Conquest run to claim the top spot.');return}
+  var N=list.length,p=-1;
+  list.forEach(function(r,i){if(r.me)p=i});
+  rows.innerHTML='';
+  list.forEach(function(r){
+   var li=document.createElement('li');if(r.me)li.className='me';
+   var rk=document.createElement('span');rk.className='rk';rk.textContent='#'+r.rank;
+   var nm=document.createElement('span');nm.className='nm';nm.textContent=String(r.nickname==null?'':r.nickname)+((r.me&&r.nickname!=='You')?' (you)':'');
+   var sc=document.createElement('span');sc.className='sc';sc.textContent=fmt(+r.score||0);
+   li.appendChild(rk);li.appendChild(nm);li.appendChild(sc);rows.appendChild(li);
+  });
+  /* window: 3 full rows around the player (top 3 if not listed), plus a half-row peek where more rows exist */
+  var first,last;
+  if(p<0){first=0;last=Math.min(N-1,2)}
+  else{first=Math.max(0,p-1);last=Math.min(N-1,p+1);if(first===0)last=Math.min(N-1,2);else if(last===N-1)first=Math.max(0,N-3)}
+  var above=first>0,below=last<N-1;
+  win.hidden=false;msg.hidden=true;
+  var rh=rows.children[0].getBoundingClientRect().height||28;
+  win.style.setProperty('--rh',rh+'px');
+  win.style.height=((last-first+1)+(above?.5:0)+(below?.5:0))*rh+'px';
+  rows.style.transform='translateY('+(-(first*rh)+(above?rh/2:0))+'px)';
+  win.classList.toggle('has-above',above);win.classList.toggle('has-below',below);
+  exTag.hidden=!isExample;
+  win.setAttribute('aria-label','Showing ranks '+list[first].rank+' to '+list[last].rank+' of '+N+(isExample?' (example scores)':''));
+ }
+ function fromLive(j){
+  var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;
+  var list=top.map(function(t){return {rank:+t.rank,nickname:t.nickname,score:+t.score,ms:+t.ms,me:!!(me&&me.listed&&me.rank===t.rank&&me.nickname===t.nickname)}});
+  if(list.length>=MIN_REAL)draw(list,false);else draw(exampleRows(),true);
+ }
+ var hdr={};try{var t=JSON.parse(rd('ckAcctV1'));if(t&&t.access)hdr.Authorization='Bearer '+t.access}catch(e){}
+ fetch(API+'/leaderboard',{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(fromLive).catch(function(){draw(exampleRows(),true)});
+})();
 /* tell a parent page we are ready, so it can send the member name (no data sent) */
 try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'ck-portal-ready'},'*')}catch(e){}
 })();
