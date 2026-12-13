@@ -335,7 +335,6 @@ header{position:relative;z-index:7}
 #chip{position:relative;z-index:9}
 /* Luke t339u: a short one-off gold flash when a hard card is first placed (opacity on a pseudo-element, no animated box-shadow or filter), then a static gold border for the rest of the run. The old #cfx overlay kept an infinite glowpulse plus spinning rays and stacked drop-shadows on cloned images, which lagged on iPhone. */
 .slot.conquered{z-index:3}
-.slot.conquered .card:before{content:"";position:absolute;inset:0;border:3px solid #F2B81C;border-radius:var(--card-rx)/var(--card-ry);box-sizing:border-box;pointer-events:none;z-index:5}
 .slot.conquered .card:after{content:"";position:absolute;inset:-5px;border-radius:calc(var(--card-rx) + 5px)/calc(var(--card-ry) + 5px);pointer-events:none;z-index:4;background:radial-gradient(circle,rgba(255,214,90,.55) 0%,rgba(242,184,28,.35) 58%,transparent 78%);opacity:0}
 .slot.conquered.fresh .card:after{animation:hardflash 1.3s ease-out forwards}
 @keyframes hardflash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
