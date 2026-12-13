@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=2"></script><script src="/solo-game/gate.js?v=4"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=3"></script><script src="/solo-game/gate.js?v=4"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Chronicles of the Kingdom: Game Dashboard</title>
@@ -31,6 +31,9 @@ button.name-tap:hover,button.edit-link:hover,button.name-tap:focus-visible,butto
 button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .name-box{margin:12px 0 4px}
 .name-box[hidden]{display:none}
+.name-status{margin:6px 0 0;font-size:15px;color:var(--soft);line-height:1.3}
+.name-status[hidden]{display:none}
+.name-status.bad{color:var(--red)}
 .name-box label{display:block;font-size:16px;color:var(--soft);line-height:1.2;margin:0 0 6px}
 .name-row{display:flex;gap:8px;align-items:center;min-width:0}
 .name-row input[type=text]{flex:1 1 140px;min-width:0;max-width:260px;min-height:48px;padding:6px 16px;border:2px solid var(--burg);border-radius:999px;background:var(--panel);color:var(--ink);font-family:inherit;font-size:18px;line-height:1.2;box-shadow:0 0 0 2px var(--gold)}
@@ -155,6 +158,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   </div>
   <button type="button" class="edit-link" id="nameCancel" hidden>Cancel</button>
  </form>
+ <p class="name-status" id="nameStatus" role="status" aria-live="polite" hidden></p>
  <p class="note">Pick up where you left off, or start a new run.</p>
  <div id="nostore" role="alert">Your browser is not sharing saved game progress with this page, so the numbers below show as zero. Your progress is still safe in the games themselves.</div>
 
@@ -370,6 +374,7 @@ function paintName(){
 }
 function startEdit(){
  editingName=true;
+ sayStatus('');
  $('nameInput').value=displayName();
  paintName();
  try{$('nameInput').focus();$('nameInput').select()}catch(e){}
@@ -378,11 +383,28 @@ function cancelEdit(){
  editingName=false;
  paintName();
 }
+/* 13 Dec 2026 (Luke pt787u): the username is saved on the device AND on the Chronicles account (progress-store.js ckStore.saveName -> PUT /nickname), so every signed-in device shows the same one. */
+function sayStatus(t,bad){
+ var el=$('nameStatus');if(!el)return;
+ el.textContent=t||'';el.hidden=!t;el.className='name-status'+(bad?' bad':'');
+}
 function saveName(ev){
  if(ev)ev.preventDefault();
- wrName(cleanName($('nameInput').value));
+ var v=cleanName($('nameInput').value);
+ wrName(v);
  editingName=false;
  paintName();
+ if(window.ckDrawLb)window.ckDrawLb();
+ var signedIn=false;try{var t=JSON.parse(rd('ckAcctV1'));signedIn=!!(t&&t.access)}catch(e){}
+ if(!v){sayStatus('');return}
+ if(!signedIn||!(window.ckStore&&window.ckStore.saveName)){sayStatus('Saved on this device. Log in to use this name on all your devices.');return}
+ sayStatus('Saving to your account…');
+ window.ckStore.saveName(v).then(function(r){
+  if(r&&r.ok){sayStatus('Saved to your account. This name is now used on all your devices.');paintName();if(window.ckDrawLb)window.ckDrawLb();return}
+  if(r&&r.reason==='signedout'){sayStatus('Saved on this device. Log in to use this name on all your devices.');return}
+  if(r&&(r.reason==='invalid'||r.reason==='rejected')){sayStatus('Saved on this device, but not to your account: '+((r.message)||'that name can\'t be used as a username')+'. So it won\'t show on your other devices.',true);return}
+  sayStatus('Saved on this device, but we couldn\'t reach your account, so it isn\'t on your other devices yet. Try Save again in a moment.',true);
+ }).catch(function(){sayStatus('Saved on this device, but we couldn\'t reach your account, so it isn\'t on your other devices yet. Try Save again in a moment.',true)});
 }
 $('nameForm').addEventListener('submit',saveName);
 $('nameEdit').addEventListener('click',startEdit);
@@ -398,6 +420,8 @@ window.addEventListener('message',function(ev){
  paintName();
 });
 paintName();render();
+/* account username arrived or changed after this page drew (late login check, or a local name pushed up): redraw the name and leaderboard */
+window.addEventListener('ck-username',function(){if(!editingName)paintName();if(window.ckDrawLb)window.ckDrawLb()});
 window.addEventListener('pageshow',render);
 window.addEventListener('focus',render);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
@@ -450,7 +474,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
   if(list.length>=MIN_REAL)draw(list,false);else draw(exampleRows(),true);
  }
  var hdr={};try{var t=JSON.parse(rd('ckAcctV1'));if(t&&t.access)hdr.Authorization='Bearer '+t.access}catch(e){}
- fetch(API+'/leaderboard',{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(fromLive).catch(function(){draw(exampleRows(),true)});
+ function loadLb(){fetch(API+'/leaderboard',{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(fromLive).catch(function(){draw(exampleRows(),true)})}
+ window.ckDrawLb=loadLb;loadLb();
 })();
 /* tell a parent page we are ready, so it can send the member name (no data sent) */
 try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'ck-portal-ready'},'*')}catch(e){}

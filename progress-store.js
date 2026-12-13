@@ -39,6 +39,32 @@
     one('Discovery', d, true); one('Conquest', c, false);
     if (p.access) acc = { conquest: !!p.access.conquest, free_web_game: !!p.access.free_web_game, invite: !!p.access.invite };
     lastPut = body();
+    syncNick(p);
+  }
+  /* 5. username (Luke pt787u, 13 Dec 2026: one username on every device). The account nickname (players.nickname, PUT /nickname, returned by GET /progress, shown on the leaderboard) is the one username.
+     On load: the account has a nickname -> it wins and is copied to this device's ckPlayerName. The account has none but this device has a saved ckPlayerName -> that name is pushed up (only if it fits the nickname rules).
+     An explicit Save on the Game Dashboard calls ckStore.saveName(name), which overwrites the account nickname; other devices pick it up on their next load. */
+  var NICK_RE = /^[A-Za-z0-9][A-Za-z0-9 _.'-]{1,14}[A-Za-z0-9]$/;
+  var acctNick = null;
+  function cleanLocal(v) { return (typeof v === 'string' ? v : '').replace(/[\u0000-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+  function localName() { try { return cleanLocal(g0.call(ls, 'ckPlayerName')); } catch (e) { return ''; } }
+  function setLocalName(v) { try { if (v) s0.call(ls, 'ckPlayerName', v); } catch (e) {} }
+  function tell() { try { setTimeout(function () { window.dispatchEvent(new CustomEvent('ck-username', { detail: { name: acctNick || localName() } })); }, 0); } catch (e) {} }
+  function putNick(name) {
+    var t = tok(); if (!t) return Promise.resolve({ ok: false, reason: 'signedout' });
+    return window.fetch(API + '/nickname', { method: 'PUT', headers: { Authorization: 'Bearer ' + t.access, 'Content-Type': 'application/json' }, body: JSON.stringify({ nickname: name }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok && j && j.nickname) { acctNick = j.nickname; setLocalName(j.nickname); return { ok: true, nickname: j.nickname }; }
+        return { ok: false, reason: r.status === 401 ? 'signedout' : (r.status >= 500 || r.status === 429 ? 'network' : 'rejected'), status: r.status, message: (j && j.message) || '' };
+      }); }).catch(function () { return { ok: false, reason: 'network' }; });
+  }
+  function syncNick(p) {
+    if (!p || !Object.prototype.hasOwnProperty.call(p, 'nickname')) return;
+    var n = typeof p.nickname === 'string' ? p.nickname.trim() : '';
+    if (n) { acctNick = n; if (localName() !== n) setLocalName(n); tell(); return; }
+    acctNick = null;
+    var l = localName();
+    if (l && NICK_RE.test(l)) putNick(l).then(function (r) { if (r.ok) tell(); });
   }
   /* 3. blocking load from the server, before the game scripts run */
   (function seed() {
@@ -66,6 +92,16 @@
   window.ckStore = {
     /* the server's answer arrived after the page started (no valid token at load): fill memory; true = the page should reload once */
     late: function (p) { if (seeded) return false; seeded = true; fill(p); return true; },
+    /* username sync (Luke pt787u). nickname(): the account nickname seen on this load (null = none or not known). */
+    nickname: function () { return acctNick; },
+    /* explicit Save: writes the account nickname. -> {ok:true,nickname} | {ok:false,reason:'signedout'|'empty'|'invalid'|'rejected'|'network',message} */
+    saveName: function (name) {
+      var n = cleanLocal(name);
+      if (!tok()) return Promise.resolve({ ok: false, reason: 'signedout' });
+      if (!n) return Promise.resolve({ ok: false, reason: 'empty' });
+      if (!NICK_RE.test(n)) return Promise.resolve({ ok: false, reason: 'invalid', message: "Use 3-16 letters, numbers, spaces, . _ ' or -" });
+      return putNick(n);
+    },
     seeded: function () { return seeded; },
     /* 8 Dec 2026 (Luke t746u): Conquest access as the account says it, read from the server on this load (null = not known yet). Not cached on the device. */
     access: function () { return acc ? { conquest: acc.conquest, free_web_game: acc.free_web_game, invite: acc.invite } : null; },
