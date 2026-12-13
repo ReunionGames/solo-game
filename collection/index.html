@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=2"></script><script src="/solo-game/gate.js?v=4"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Chronicles of the Kingdom: Your Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Your Collection (13 Dec 2026, Luke pt771u). All 52 Bible Event Cards grouped by the seven periods. Unlocked cards (same rule as the Game Dashboard and Discovery) show face up and open the in-game zoom + flip; locked cards are a black silhouette with a ?. Reads the games' progress only, never writes it. */
+:root{--parch:#F4E8CB;--burg:#551309;--gold:#E9D29E;--red:#9c1c14;--ink:#2b1a10;--lab:#40110C;--soft:#7F5C4F;--panel:#fbf3de}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--parch);color:var(--ink);font-family:'EB Garamond',Georgia,serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{min-height:100vh}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:10px 14px 28px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0 10px;border-bottom:2px solid var(--gold)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 16px 5px;border:2px solid var(--gold);border-radius:999px;background:var(--burg);color:var(--parch);font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3);white-space:nowrap}
+.back:focus-visible,.cbtn:focus-visible,#zoom .zb:focus-visible,#zoom .zx:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.brand{min-width:0;flex:1 1 200px}
+.brand small{display:block;font-size:14px;letter-spacing:.06em;font-variant:small-caps;color:var(--soft);line-height:1.1}
+.brand h1{margin:0;font-size:26px;font-variant:small-caps;color:var(--burg);line-height:1.15}
+.summary{margin:12px 0 16px;padding:10px 14px 12px;background:var(--panel);border:2px solid var(--burg);border-radius:14px;box-shadow:0 0 0 2px var(--gold)}
+.summary .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:20px;color:var(--lab)}
+.summary .row b{font-variant-numeric:tabular-nums;color:var(--burg)}
+.bar{height:14px;margin:6px 0 6px;border:2px solid var(--burg);border-radius:999px;background:#f1e3bd;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--burg),#7a2a1a);transition:width .6s ease}
+.summary p{margin:2px 0 0;font-size:16px;color:var(--soft);line-height:1.3}
+.period{--c:#551309;scroll-margin-top:16px;margin:0 0 18px;border:3px solid var(--c);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) 9%,#FAF1DA);box-shadow:0 0 0 2px var(--gold),0 6px 18px rgba(64,17,12,.15)}
+.band{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.14)),var(--c);padding:8px 16px 9px;border-bottom:3px solid rgba(0,0,0,.35)}
+.band h2{margin:0;color:#fff;font-weight:700;font-size:clamp(22px,3.6vw,30px);line-height:1.1;font-variant:small-caps;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.band .pc{flex:none;padding:1px 11px 2px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--c);font-weight:700;font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px;padding:14px 14px 16px}
+.slot{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cbtn{-webkit-appearance:none;appearance:none;display:block;width:100%;padding:0;margin:0;border:0;background:none;cursor:zoom-in;border-radius:4.7619% / 3.4090909%;touch-action:manipulation;transition:transform .12s ease}
+.cbtn:hover{transform:translateY(-2px)}
+.cbtn img{display:block;width:100%;height:auto;aspect-ratio:600/838;border-radius:4.7619% / 3.4090909%;filter:drop-shadow(0 2px 5px rgba(40,20,14,.35))}
+.locked{position:relative;width:100%;aspect-ratio:600/838;border-radius:4.7619% / 3.4090909%;background:#0b0b0b;box-shadow:inset 0 0 0 2px rgba(233,210,158,.35),0 2px 5px rgba(40,20,14,.3);display:flex;align-items:center;justify-content:center}
+.locked span{font-family:'Fredoka','EB Garamond',sans-serif;font-weight:700;color:var(--gold);font-size:clamp(34px,6vw,58px);line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.6);user-select:none}
+.cap{font-size:13px;line-height:1.15;text-align:center;color:var(--soft);max-width:100%;overflow-wrap:anywhere}
+.slot.own .cap{color:var(--lab)}
+.foot{margin:6px 0 0;font-size:14px;color:var(--soft);text-align:center;line-height:1.35}
+#nostore{display:none;margin:0 0 10px;padding:8px 12px;border:2px solid var(--red);border-radius:12px;background:#fdf0e8;color:var(--red);font-size:16px;line-height:1.3}
+
+/* zoom + flip: the same enlarged-card mechanism as Discovery (plain 2D faces, quick zturn flip, dark backdrop) */
+#zoom{position:fixed;inset:0;background:rgba(35,17,9,.95);display:none;flex-direction:column;align-items:center;justify-content:center;padding:10px;z-index:20;animation:zin .22s ease-out}
+@keyframes zin{from{opacity:0}to{opacity:1}}
+#zoom .zx{position:absolute;top:10px;right:12px;width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:var(--burg);color:var(--parch);font:700 30px/1 'EB Garamond',Georgia,serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px;z-index:2}
+#zoom .z{flex:none;width:300px;cursor:pointer}
+#zoom .zt{flex:none;text-align:center;color:var(--gold);font-size:20px;line-height:1.2;margin:8px 0 0;max-width:520px}
+#zoom .zt b{font-variant:small-caps;letter-spacing:.04em}
+#zoom .zb{flex:none;margin-top:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:var(--burg);border:2px solid var(--gold);border-radius:999px;font:inherit;font-weight:700;font-size:20px;min-height:48px;padding:0 26px;box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation}
+#zoom .card{width:100%;aspect-ratio:600/838;position:relative;background:transparent}
+#zoom .inner{position:absolute;inset:0}
+#zoom .face{position:absolute;inset:0;background:transparent}
+#zoom .face img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+#zoom .card:not(.up) .front,#zoom .card.up .back{visibility:hidden}
+#zoom .card.turn{animation:zturn .36s ease-in-out}
+@keyframes zturn{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+#zoom .zh{flex:none;margin:6px 0 0;color:rgba(233,210,158,.8);font-size:15px;font-style:italic}
+
+@media (max-width:760px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:12px 10px 14px}.band{padding:7px 12px 8px}}
+@media (max-width:420px){.wrap{padding:8px 10px 22px}.brand h1{font-size:22px}.back{font-size:16px;padding:4px 12px 5px}.summary{padding:9px 11px 10px}.summary .row{font-size:18px}.cap{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}#zoom .card.turn{animation:none}#zoom{animation:none}}
+</style></head><body>
+<div class="wrap">
+ <header class="top">
+  <a class="back" href="../portal/" id="backDash">&larr; Back to Dashboard</a>
+  <div class="brand"><small>Chronicles of the Kingdom</small><h1>Your Collection</h1></div>
+ </header>
+ <div id="nostore" role="alert">Your browser is not sharing saved game progress with this page, so your unlocked cards may not show here.</div>
+ <section class="summary" aria-label="Collection progress">
+  <div class="row"><span>Your collection</span><span><b id="totN">0</b> of 52 cards unlocked</span></div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="52" aria-valuenow="0" id="totBar" aria-label="Cards unlocked"><i id="totFill"></i></div>
+  <p>Tap any card you have unlocked to see it larger, and flip it to read the other side.</p>
+ </section>
+ <main id="periods"></main>
+ <p class="foot">Your progress is saved to your account. Cards you unlock in Discovery appear here.</p>
+</div>
+
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Card, large">
+ <button type="button" class="zx" id="zx" aria-label="Close">&times;</button>
+ <div class="z" id="zcard"></div>
+ <button type="button" class="zb" id="zflip">Flip</button>
+ <div class="zt" id="zt"></div>
+ <p class="zh">Tap the card to flip it</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ===== Card list: copied from DECK_ALL in discovery/index.html (all 52 Bible Event Cards). Paths are relative to /collection/, same as the dashboard. ===== */
+var DECK=[{"id":"1-1","period":1,"number":1,"title":"God's Plan to Create a Holy Family","front":"../discovery/cards/front/1-1-gods-plan-to-create-a-holy-family.webp","back":"../discovery/cards/back/1-1-gods-plan-to-create-a-holy-family.webp"},{"id":"1-2","period":1,"number":2,"title":"Creation of Heavens and Earth","front":"../discovery/cards/front/1-2-creation-of-heavens-and-earth.webp","back":"../discovery/cards/back/1-2-creation-of-heavens-and-earth.webp"},{"id":"1-3","period":1,"number":3,"title":"The Fall and the Promise","front":"../discovery/cards/front/1-3-the-fall-and-the-promise.webp","back":"../discovery/cards/back/1-3-the-fall-and-the-promise.webp"},{"id":"1-4","period":1,"number":4,"title":"The Sons of God Rebel","front":"../discovery/cards/front/1-4-the-sons-of-god-rebel.webp","back":"../discovery/cards/back/1-4-the-sons-of-god-rebel.webp"},{"id":"1-5","period":1,"number":5,"title":"The Flood and Noah's Ark","front":"../discovery/cards/front/1-5-the-flood-and-noahs-ark.webp","back":"../discovery/cards/back/1-5-the-flood-and-noahs-ark.webp"},{"id":"1-6","period":1,"number":6,"title":"The Tower of Babel","front":"../discovery/cards/front/1-6-the-tower-of-babel.webp","back":"../discovery/cards/back/1-6-the-tower-of-babel.webp"},{"id":"1-7","period":1,"number":7,"title":"The Call of Abram","front":"../discovery/cards/front/1-7-the-call-of-abram.webp","back":"../discovery/cards/back/1-7-the-call-of-abram.webp"},{"id":"1-8","period":1,"number":8,"title":"The Sacrifice of Isaac","front":"../discovery/cards/front/1-8-the-sacrifice-of-isaac.webp","back":"../discovery/cards/back/1-8-the-sacrifice-of-isaac.webp"},{"id":"1-9","period":1,"number":9,"title":"Jacob Steals the Blessing","front":"../discovery/cards/front/1-9-jacob-steals-the-blessing.webp","back":"../discovery/cards/back/1-9-jacob-steals-the-blessing.webp"},{"id":"1-10","period":1,"number":10,"title":"Joseph Rules Egypt","front":"../discovery/cards/front/1-10-joseph-rules-egypt.webp","back":"../discovery/cards/back/1-10-joseph-rules-egypt.webp"},{"id":"2-1","period":2,"number":1,"title":"The Plagues and Passover","front":"../discovery/cards/front/2-1-the-plagues-and-passover.webp","back":"../discovery/cards/back/2-1-the-plagues-and-passover.webp"},{"id":"2-2","period":2,"number":2,"title":"Moses Parts the Sea","front":"../discovery/cards/front/2-2-moses-parts-the-sea.webp","back":"../discovery/cards/back/2-2-moses-parts-the-sea.webp"},{"id":"2-3","period":2,"number":3,"title":"Ten Commandments and Golden Calf","front":"../discovery/cards/front/2-3-ten-commandments-and-golden-calf.webp","back":"../discovery/cards/back/2-3-ten-commandments-and-golden-calf.webp"},{"id":"2-4","period":2,"number":4,"title":"The Tabernacle and the Ark","front":"../discovery/cards/front/2-4-the-tabernacle-and-the-ark.webp","back":"../discovery/cards/back/2-4-the-tabernacle-and-the-ark.webp"},{"id":"2-5","period":2,"number":5,"title":"12 Spies and Israel's Rebellion","front":"../discovery/cards/front/2-5-12-spies-and-israels-rebellion.webp","back":"../discovery/cards/back/2-5-12-spies-and-israels-rebellion.webp"},{"id":"2-6","period":2,"number":6,"title":"Entering the Promised Land","front":"../discovery/cards/front/2-6-entering-the-promised-land.webp","back":"../discovery/cards/back/2-6-entering-the-promised-land.webp"},{"id":"3-1","period":3,"number":1,"title":"The Fall of Jericho","front":"../discovery/cards/front/3-1-the-fall-of-jericho.webp","back":"../discovery/cards/back/3-1-the-fall-of-jericho.webp"},{"id":"3-2","period":3,"number":2,"title":"Gideon and the 300 Defeat Midian","front":"../discovery/cards/front/3-2-gideon-and-the-300-defeat-midian.webp","back":"../discovery/cards/back/3-2-gideon-and-the-300-defeat-midian.webp"},{"id":"3-3","period":3,"number":3,"title":"Samson Destroys Dagon's Temple","front":"../discovery/cards/front/3-3-samson-destroys-dagons-temple.webp","back":"../discovery/cards/back/3-3-samson-destroys-dagons-temple.webp"},{"id":"3-4","period":3,"number":4,"title":"Boaz Redeems Ruth","front":"../discovery/cards/front/3-4-boaz-redeems-ruth.webp","back":"../discovery/cards/back/3-4-boaz-redeems-ruth.webp"},{"id":"3-5","period":3,"number":5,"title":"God Calls Samuel in the Tabernacle","front":"../discovery/cards/front/3-5-god-calls-samuel-in-the-tabernacle.webp","back":"../discovery/cards/back/3-5-god-calls-samuel-in-the-tabernacle.webp"},{"id":"4-1","period":4,"number":1,"title":"Saul Becomes King","front":"../discovery/cards/front/4-1-saul-becomes-king.webp","back":"../discovery/cards/back/4-1-saul-becomes-king.webp"},{"id":"4-2","period":4,"number":2,"title":"David Defeats Goliath","front":"../discovery/cards/front/4-2-david-defeats-goliath.webp","back":"../discovery/cards/back/4-2-david-defeats-goliath.webp"},{"id":"4-3","period":4,"number":3,"title":"God's Promise to King David","front":"../discovery/cards/front/4-3-gods-promise-to-king-david.webp","back":"../discovery/cards/back/4-3-gods-promise-to-king-david.webp"},{"id":"4-4","period":4,"number":4,"title":"King Solomon Builds the Temple","front":"../discovery/cards/front/4-4-king-solomon-builds-the-temple.webp","back":"../discovery/cards/back/4-4-king-solomon-builds-the-temple.webp"},{"id":"4-5","period":4,"number":5,"title":"The Kingdom Splits in Two","front":"../discovery/cards/front/4-5-the-kingdom-splits-in-two.webp","back":"../discovery/cards/back/4-5-the-kingdom-splits-in-two.webp"},{"id":"4-6","period":4,"number":6,"title":"Jonah Sent to Nineveh","front":"../discovery/cards/front/4-6-jonah-sent-to-nineveh.webp","back":"../discovery/cards/back/4-6-jonah-sent-to-nineveh.webp"},{"id":"4-7","period":4,"number":7,"title":"Israel Exiled by Assyria","front":"../discovery/cards/front/4-7-israel-exiled-by-assyria.webp","back":"../discovery/cards/back/4-7-israel-exiled-by-assyria.webp"},{"id":"5-1","period":5,"number":1,"title":"Babylon Exiles Judah's Elites","front":"../discovery/cards/front/5-1-babylon-exiles-judahs-elites.webp","back":"../discovery/cards/back/5-1-babylon-exiles-judahs-elites.webp"},{"id":"5-2","period":5,"number":2,"title":"The Walls and Temple Destroyed","front":"../discovery/cards/front/5-2-the-walls-and-temple-destroyed.webp","back":"../discovery/cards/back/5-2-the-walls-and-temple-destroyed.webp"},{"id":"5-3","period":5,"number":3,"title":"The Golden Statue and Fiery Furnace","front":"../discovery/cards/front/5-3-the-golden-statue-and-fiery-furnace.webp","back":"../discovery/cards/back/5-3-the-golden-statue-and-fiery-furnace.webp"},{"id":"5-4","period":5,"number":4,"title":"Daniel in the Lions' Den","front":"../discovery/cards/front/5-4-daniel-in-the-lions-den.webp","back":"../discovery/cards/back/5-4-daniel-in-the-lions-den.webp"},{"id":"5-5","period":5,"number":5,"title":"Cyrus Decrees the Jews Can Return","front":"../discovery/cards/front/5-5-cyrus-decrees-the-jews-can-return.webp","back":"../discovery/cards/back/5-5-cyrus-decrees-the-jews-can-return.webp"},{"id":"5-6","period":5,"number":6,"title":"Zerubbabel Rebuilds the Temple","front":"../discovery/cards/front/5-6-zerubbabel-rebuilds-the-temple.webp","back":"../discovery/cards/back/5-6-zerubbabel-rebuilds-the-temple.webp"},{"id":"5-7","period":5,"number":7,"title":"Esther Becomes Queen","front":"../discovery/cards/front/5-7-esther-becomes-queen.webp","back":"../discovery/cards/back/5-7-esther-becomes-queen.webp"},{"id":"5-8","period":5,"number":8,"title":"Nehemiah Rebuilds the Walls","front":"../discovery/cards/front/5-8-nehemiah-rebuilds-the-walls.webp","back":"../discovery/cards/back/5-8-nehemiah-rebuilds-the-walls.webp"},{"id":"6-1","period":6,"number":1,"title":"Jesus Born in Bethlehem","front":"../discovery/cards/front/6-1-jesus-born-in-bethlehem.webp","back":"../discovery/cards/back/6-1-jesus-born-in-bethlehem.webp"},{"id":"6-2","period":6,"number":2,"title":"Jesus Baptised by John","front":"../discovery/cards/front/6-2-jesus-baptised-by-john.webp","back":"../discovery/cards/back/6-2-jesus-baptised-by-john.webp"},{"id":"6-3","period":6,"number":3,"title":"Jesus Tempted in the Wilderness","front":"../discovery/cards/front/6-3-jesus-tempted-in-the-wilderness.webp","back":"../discovery/cards/back/6-3-jesus-tempted-in-the-wilderness.webp"},{"id":"6-4","period":6,"number":4,"title":"Jesus Chooses 12 Disciples","front":"../discovery/cards/front/6-4-jesus-chooses-12-disciples.webp","back":"../discovery/cards/back/6-4-jesus-chooses-12-disciples.webp"},{"id":"6-5","period":6,"number":5,"title":"Jesus Enters Jerusalem (Palm Sunday)","front":"../discovery/cards/front/6-5-jesus-enters-jerusalem-palm-sunday.webp","back":"../discovery/cards/back/6-5-jesus-enters-jerusalem-palm-sunday.webp"},{"id":"6-6","period":6,"number":6,"title":"Jesus and Disciples' Last Supper","front":"../discovery/cards/front/6-6-jesus-and-disciples-last-supper.webp","back":"../discovery/cards/back/6-6-jesus-and-disciples-last-supper.webp"},{"id":"6-7","period":6,"number":7,"title":"Jesus Crucifixion and Resurrection","front":"../discovery/cards/front/6-7-jesus-crucifixion-and-resurrection.webp","back":"../discovery/cards/back/6-7-jesus-crucifixion-and-resurrection.webp"},{"id":"6-8","period":6,"number":8,"title":"Jesus Great Commission and Ascension","front":"../discovery/cards/front/6-8-jesus-great-commission-and-ascension.webp","back":"../discovery/cards/back/6-8-jesus-great-commission-and-ascension.webp"},{"id":"7-1","period":7,"number":1,"title":"Holy Spirit Given at Pentecost","front":"../discovery/cards/front/7-1-holy-spirit-given-at-pentecost.webp","back":"../discovery/cards/back/7-1-holy-spirit-given-at-pentecost.webp"},{"id":"7-2","period":7,"number":2,"title":"Stephen Stoned and Church Scattered","front":"../discovery/cards/front/7-2-stephen-stoned-and-church-scattered.webp","back":"../discovery/cards/back/7-2-stephen-stoned-and-church-scattered.webp"},{"id":"7-3","period":7,"number":3,"title":"Jesus Converts Paul","front":"../discovery/cards/front/7-3-jesus-converts-paul.webp","back":"../discovery/cards/back/7-3-jesus-converts-paul.webp"},{"id":"7-4","period":7,"number":4,"title":"Cornelius the First Gentile Convert","front":"../discovery/cards/front/7-4-cornelius-the-first-gentile-convert.webp","back":"../discovery/cards/back/7-4-cornelius-the-first-gentile-convert.webp"},{"id":"7-5","period":7,"number":5,"title":"The Council of Jerusalem","front":"../discovery/cards/front/7-5-the-council-of-jerusalem.webp","back":"../discovery/cards/back/7-5-the-council-of-jerusalem.webp"},{"id":"7-6","period":7,"number":6,"title":"Jesus Visits John on Patmos","front":"../discovery/cards/front/7-6-jesus-visits-john-on-patmos.webp","back":"../discovery/cards/back/7-6-jesus-visits-john-on-patmos.webp"},{"id":"7-7","period":7,"number":7,"title":"Jesus' Return and the Resurrection","front":"../discovery/cards/front/7-7-jesus-return-and-the-resurrection.webp","back":"../discovery/cards/back/7-7-jesus-return-and-the-resurrection.webp"},{"id":"7-8","period":7,"number":8,"title":"The New Jerusalem","front":"../discovery/cards/front/7-8-the-new-jerusalem.webp","back":"../discovery/cards/back/7-8-the-new-jerusalem.webp"}];
+var PERIODS=[
+ {n:1,name:'The Beginning',c:'#013a8f'},
+ {n:2,name:'The Exodus',c:'#4f246e'},
+ {n:3,name:'The Judges',c:'#7b1c17'},
+ {n:4,name:'The Kings',c:'#c65503'},
+ {n:5,name:'The Exile',c:'#6b4500'},
+ {n:6,name:'The Messiah',c:'#105310'},
+ {n:7,name:'The Church',c:'#017083'}
+];
+/* ===== Unlocked rule: exactly as portal/index.html owned('D') and Discovery. ===== */
+var STARTER_ALL=['1-2','1-7','2-2','2-5','3-2','3-5','4-6','5-3','5-7','6-3','6-7','7-3','7-6'];
+var EASY_STARTERS=['1-2','4-6'];
+var PER=[10,6,5,7,8,8,8];
+var storeOK=true;
+function rd(k){try{return window.localStorage.getItem(k)}catch(e){storeOK=false;return null}}
+function ids(k){try{var r=JSON.parse(rd(k)||'null');if(r&&r.v===1&&Array.isArray(r.ids))return r.ids.filter(function(x){return typeof x==='string'})}catch(e){}return[]}
+function validId(id){if(typeof id!=='string'||!/^[1-7]-\d+$/.test(id))return false;var p=+id.split('-')[0],e=+id.split('-')[1];return p>=1&&p<=7&&e>=1&&e<=PER[p-1]}
+function owned(){
+ var starters=(rd('ckDiscoveryDifficulty')==='normal')?STARTER_ALL:EASY_STARTERS;
+ var set={};starters.concat(ids('ckDiscoveryUnlocked')).forEach(function(id){if(validId(id))set[id]=1});
+ return set;
+}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
+
+var byId={};DECK.forEach(function(c){byId[c.id]=c});
+
+function render(){
+ var have=owned(),total=0,host=$('periods');
+ host.innerHTML='';
+ PERIODS.forEach(function(p){
+  var cards=DECK.filter(function(c){return c.period===p.n}).sort(function(a,b){return a.number-b.number});
+  var got=cards.filter(function(c){return have[c.id]}).length;total+=got;
+  var sec=document.createElement('section');
+  sec.className='period';sec.id='period-'+p.n;sec.style.setProperty('--c',p.c);sec.setAttribute('aria-labelledby','h'+p.n);
+  var h='<header class="band"><h2 id="h'+p.n+'">'+p.n+' - '+esc(p.name)+'</h2><span class="pc">'+got+' of '+cards.length+'</span></header><div class="cards">';
+  cards.forEach(function(c){
+   var label=p.n+'.'+c.number+' '+c.title;
+   if(have[c.id]){
+    h+='<div class="slot own"><button type="button" class="cbtn" data-id="'+c.id+'" aria-label="'+esc(label)+': view larger and flip"><img src="'+esc(c.front)+'" width="600" height="838" loading="lazy" alt="Bible Event Card: '+esc(c.title)+'"></button><span class="cap">'+esc(c.number+'. '+c.title)+'</span></div>';
+   }else{
+    h+='<div class="slot lockedslot"><div class="locked" role="img" aria-label="Locked card, period '+p.n+' card '+c.number+'"><span aria-hidden="true">?</span></div><span class="cap">Locked</span></div>';
+   }
+  });
+  h+='</div>';
+  sec.innerHTML=h;
+  host.appendChild(sec);
+ });
+ $('totN').textContent=total;
+ $('totFill').style.width=Math.round(total/52*100)+'%';
+ $('totBar').setAttribute('aria-valuenow',total);
+ $('nostore').style.display=storeOK?'none':'block';
+}
+
+/* ===== Zoom + flip (same as Discovery's enlarged card: one face at a time, zturn flip at the midpoint) ===== */
+var Z=$('zoom'),cur=null,lastFocus=null,turnT=null,turnT2=null,openedAt=0;
+var RM=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+function fitZoom(){
+ if(Z.style.display!=='flex')return;
+ var box=$('zcard'),flip=$('zflip'),zt=$('zt');
+ var R=600/838;
+ var desk=window.innerWidth>=760;
+ var avail=window.innerHeight-20-flip.offsetHeight-10-(zt.offsetHeight?zt.offsetHeight+8:0)-30-(desk?0:0);
+ var maxW=desk?340:Math.min(window.innerWidth-20,720);
+ box.style.width=Math.floor(Math.max(120,Math.min(maxW,avail*R)))+'px';
+}
+function openZoom(c,btn){
+ cur=c;lastFocus=btn||null;openedAt=performance.now();
+ var box=$('zcard');
+ box.innerHTML='<div class="card up"><div class="inner">'+
+  '<div class="face back"><img src="'+esc(c.back)+'" alt="Back of the card: '+esc(c.title)+'"></div>'+
+  '<div class="face front"><img src="'+esc(c.front)+'" alt="Bible Event Card: '+esc(c.title)+'"></div>'+
+  '</div></div>';
+ zt_set(c);
+ Z.style.display='flex';document.body.style.overflow='hidden';
+ fitZoom();
+ try{$('zflip').focus({preventScroll:true})}catch(e){}
+}
+function zt_set(c){$('zt').innerHTML='<b>'+esc(c.period+'.'+c.number+' '+c.title)+'</b>'}
+function turn(){
+ var card=Z.querySelector('.z .card');if(!card)return;
+ if(RM.matches){card.classList.toggle('up');return}
+ card.classList.remove('turn');void card.offsetWidth;card.classList.add('turn');
+ clearTimeout(turnT);clearTimeout(turnT2);
+ turnT=setTimeout(function(){card.classList.toggle('up')},180);
+ turnT2=setTimeout(function(){card.classList.remove('turn')},380);
+}
+function closeZoom(){
+ if(Z.style.display!=='flex')return;
+ Z.style.display='none';document.body.style.overflow='';cur=null;
+ $('zcard').innerHTML='';
+ if(lastFocus){try{lastFocus.focus({preventScroll:true})}catch(e){}}
+}
+$('periods').addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('.cbtn');if(!b)return;
+ var c=byId[b.getAttribute('data-id')];if(c)openZoom(c,b);
+});
+$('zflip').addEventListener('click',function(ev){ev.stopPropagation();turn()});
+$('zcard').addEventListener('click',function(ev){ev.stopPropagation();turn()});
+$('zx').addEventListener('click',function(ev){ev.stopPropagation();closeZoom()});
+Z.addEventListener('click',function(ev){if(ev.target===Z&&performance.now()-openedAt>250)closeZoom()});
+document.addEventListener('keydown',function(ev){if(Z.style.display!=='flex')return;if(ev.key==='Escape'){ev.preventDefault();closeZoom()}});
+window.addEventListener('resize',fitZoom);
+
+render();
+window.addEventListener('pageshow',render);
+window.addEventListener('focus',render);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+})();
+</script>
+</body></html>
