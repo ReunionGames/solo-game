@@ -1677,10 +1677,10 @@ function showUnlock(){const c=window.__disc&&window.__disc.unlockCard;if(!c||pha
  const msg=s.querySelector('.ulbox p');if(msg)msg.textContent=UL_PRE;
  const tit=s.querySelector('.ultitle');if(tit)tit.textContent='';
  s.hidden=false;s.dataset.at=performance.now();positionUnlock();requestAnimationFrame(positionUnlock);window.__ev.push('unlock:'+c.id);s.focus&&s.focus({preventScroll:true})}
-function revealUnlock(){const s=$('#ulock'),c=window.__disc&&window.__disc.unlockCard;if(!s||!s.classList.contains('pre'))return;s.classList.remove('pre');ui('tap');
- const playUnlockFx=()=>{sfx('jingle');const d=bufs.jingle?Math.max(400,Math.round(bufs.jingle.duration*1000)-60):1010;endLater(()=>{if(typeof playDing==='function')playDing()},d)};
+function revealUnlock(){const s=$('#ulock'),c=window.__disc&&window.__disc.unlockCard;if(!s||!s.classList.contains('pre'))return;s.classList.remove('pre');
+ const playUnlockFx=()=>{if(quiet())return;unlockAudio();if(!actx)return;try{if(actx.state!=='running')actx.resume().catch(()=>{});stopSfx();const v=masterVol/100,t0=actx.currentTime+(RM.matches?0:.06);const fire=(buf,vol,at)=>{if(!buf)return 0;const src=actx.createBufferSource(),g=actx.createGain();src.buffer=buf;g.gain.value=vol*v;src.connect(g);g.connect(actx.destination);src.start(at);return buf.duration||0};const jd=fire(bufs.jingle,VOL.jingle||.55,t0);const dingAt=t0+(jd?Math.max(.35,jd-.06):1.01);if(bufs.ding)fire(bufs.ding,(SCORE_VOL.ding||.6),dingAt);else{loadScoreSnds();endLater(()=>{if(bufs.ding&&!quiet()&&actx)fire(bufs.ding,(SCORE_VOL.ding||.6),actx.currentTime)},Math.max(50,Math.round((dingAt-actx.currentTime)*1000)))}}catch(e){}};
  const fin=()=>{if(s.hidden||s.classList.contains('shown'))return;s.classList.add('shown');const msg=s.querySelector('.ulbox p');if(msg)msg.textContent=UL_DONE;const tit=s.querySelector('.ultitle');if(tit)tit.textContent=(c&&c.title)||'';
-  s.dataset.at=performance.now();positionUnlock();if(RM.matches)playUnlockFx();window.__ev.push('unlockReveal');s.focus&&s.focus({preventScroll:true})};
+  s.dataset.at=performance.now();positionUnlock();window.__ev.push('unlockReveal');s.focus&&s.focus({preventScroll:true})};
  const old=s.querySelector('.ulfx');if(old)old.remove();
  const fx=document.createElement('div');fx.className='ulfx';fx.setAttribute('aria-hidden','true');fx.innerHTML='<div class="ulglow"></div>';
  const spot=s.querySelector('.ulspot');s.insertBefore(fx,spot||null);
@@ -1688,14 +1688,14 @@ function revealUnlock(){const s=$('#ulock'),c=window.__disc&&window.__disc.unloc
  glow.style.cssText='left:'+(cr.left-sr.left)+'px;top:'+(cr.top-sr.top)+'px;width:'+cr.width+'px;height:'+cr.height+'px';
  const face=spot&&(spot.querySelector('.ulreal .front img')||spot.querySelector('.front img'));
  if(face)glow.appendChild(face.cloneNode(true));
- if(RM.matches){fin();return}
+ playUnlockFx();if(RM.matches){fin();return}
  const cx=cr.left+cr.width/2-sr.left,cy=cr.top+cr.height/2-sr.top;
  const oldG=s.querySelector('.ulglit');if(oldG)oldG.remove();
  const glit=document.createElement('div');glit.className='ulglit';glit.setAttribute('aria-hidden','true');s.appendChild(glit);
  const cols=['#FFF6D6','#FFE07D','#F2B81C','#E5A415'],rx=cr.width*0.44,ry=cr.height*0.44;
  for(let i=0;i<32;i++){const star=i<18,el=document.createElement('i');el.className=star?'ulsp':'uldot';const a=(i/(star?18:14))*Math.PI*2+(Math.random()-.5)*.28,j=0.78+Math.random()*.32,sx=cx+Math.cos(a)*rx*j,sy=cy+Math.sin(a)*ry*j,dist=(star?42:32)+Math.random()*(star?68:58),sz=star?(9+Math.round(Math.random()*10)):(4+Math.round(Math.random()*4)),dur=(0.78+Math.random()*.42).toFixed(2),dl=(0.11+Math.random()*.12).toFixed(2),col=cols[i%cols.length];el.style.cssText='left:'+Math.round(sx)+'px;top:'+Math.round(sy)+'px;--tx:'+Math.round(Math.cos(a)*dist)+'px;--ty:'+Math.round(Math.sin(a)*dist)+'px;--sz:'+sz+'px;--col:'+col+';--d:'+dur+'s;--dl:'+dl+'s';glit.appendChild(el)}
  endLater(()=>{if(glit.parentNode)glit.remove()},1600)
- s.classList.add('spin');endLater(playUnlockFx,TEST?10:120);endLater(fin,TEST?60:380);endLater(fin,2500)}   /* Luke t494u: failsafe, the reveal always finishes even if a timer or animation is skipped */
+ s.classList.add('spin');endLater(fin,TEST?60:380);endLater(fin,2500)}   /* Luke t494u: failsafe, the reveal always finishes even if a timer or animation is skipped */
 function scheduleUnlock(){if(!(window.__disc&&window.__disc.unlockCard))return;
  const wait=window.__disc.newHS?(TEST?1200:2000):(TEST?250:700);endLater(showUnlock,wait)}
 function unlockReady(){const s=$('#ulock');return s&&!s.hidden&&performance.now()-(+s.dataset.at||0)>=400}
