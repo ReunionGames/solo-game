@@ -391,20 +391,37 @@ function sayStatus(t,bad){
 function saveName(ev){
  if(ev)ev.preventDefault();
  var v=cleanName($('nameInput').value);
- wrName(v);
- editingName=false;
- paintName();
- if(window.ckDrawLb)window.ckDrawLb();
- var signedIn=false;try{var t=JSON.parse(rd('ckAcctV1'));signedIn=!!(t&&t.access)}catch(e){}
- if(!v){sayStatus('');return}
- if(!signedIn||!(window.ckStore&&window.ckStore.saveName)){sayStatus('Saved on this device. Log in to use this name on all your devices.');return}
- sayStatus('Saving to your account…');
+ if(!v){sayStatus('Please enter a nickname.',true);return}
+ if(!(window.ckStore&&window.ckStore.saveName)){sayStatus('Couldn\'t save right now. Please try again.',true);return}
+ sayStatus('Saving…');
  window.ckStore.saveName(v).then(function(r){
-  if(r&&r.ok){sayStatus('Saved to your account. This name is now used on all your devices.');paintName();if(window.ckDrawLb)window.ckDrawLb();return}
-  if(r&&r.reason==='signedout'){sayStatus('Saved on this device. Log in to use this name on all your devices.');return}
-  if(r&&(r.reason==='invalid'||r.reason==='rejected')){sayStatus('Saved on this device, but not to your account: '+((r.message)||'that name can\'t be used as a username')+'. So it won\'t show on your other devices.',true);return}
-  sayStatus('Saved on this device, but we couldn\'t reach your account, so it isn\'t on your other devices yet. Try Save again in a moment.',true);
- }).catch(function(){sayStatus('Saved on this device, but we couldn\'t reach your account, so it isn\'t on your other devices yet. Try Save again in a moment.',true)});
+  if(r&&r.ok){
+   wrName(r.nickname||v);
+   editingName=false;
+   sayStatus('Saved.');
+   paintName();
+   if(window.ckDrawLb)window.ckDrawLb();
+   return;
+  }
+  if(r&&r.reason==='invalid'){
+   sayStatus('Please choose a nickname between 3 and 16 characters (letters, numbers, spaces, . _ \' -).',true);
+   return;
+  }
+  if(r&&r.reason==='rejected'){
+   var msg=(r.message||'').toLowerCase();
+   if(r.status===409||msg.indexOf('taken')>=0||msg.indexOf('in use')>=0||msg.indexOf('reserved')>=0){
+    sayStatus('This nickname is in use. Please choose another.',true);
+   }else{
+    sayStatus(r.message||'This nickname can\'t be used. Please choose another.',true);
+   }
+   return;
+  }
+  if(r&&r.reason==='signedout'){
+   sayStatus('Please sign in to save your nickname.',true);
+   return;
+  }
+  sayStatus('Couldn\'t save right now. Please try again in a moment.',true);
+ }).catch(function(){sayStatus('Couldn\'t save right now. Please try again in a moment.',true)});
 }
 $('nameForm').addEventListener('submit',saveName);
 $('nameEdit').addEventListener('click',startEdit);
