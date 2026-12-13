@@ -593,6 +593,38 @@ header{position:relative;z-index:7}
 .dsc .mlist{margin:0 0 8px;font-size:18px;line-height:1.3;color:var(--ink);text-align:center}.dsc .mlist b{color:var(--burg)}
 .dsc .goal{margin:0 0 10px;font-size:18px;line-height:1.3;color:var(--burg);font-weight:600;text-align:center}
 .dsc .tryn{margin:2px 0 0;font-size:15px;color:var(--soft);text-align:center}
+/* Luke t812u (13 Dec 2026): missed-round panel redesign. One centred column, progress pips, a mystery locked card as the reason to go again, strong Have another go button, quiet See the right order. Play Conquest mode button removed (Conquest cannot be started from Discovery). */
+#end .ep.dsc.miss{display:flex;flex-direction:column;align-items:center;max-width:400px;padding:20px 22px 16px;column-gap:0;border-width:3px;background:radial-gradient(120% 80% at 50% 0,#fbf3de 0,var(--parch) 62%)}
+.miss .mhead,.miss .mmain{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0}
+.miss .mpips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
+.miss .mpips i{width:24px;height:33px;border-radius:5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:16px;line-height:1;border:2px dashed #b99c70;color:transparent}
+.miss .mpips i.on{background:linear-gradient(160deg,#F2B81C,#d9a21a);border:2px solid var(--burg);color:var(--burg);box-shadow:0 0 8px rgba(242,184,28,.55)}
+.miss .mpips i.on:after{content:"\2713"}
+.miss .scl{margin:0 0 6px;font-size:24px;line-height:1.2}
+.miss .scl b{display:block;font-size:30px;line-height:1.1;margin-bottom:2px;color:var(--burg);letter-spacing:.005em}
+.miss .mlist{margin:0 0 14px;font-size:17px;color:var(--soft)}.miss .mlist b{color:var(--burg)}
+.miss .mrew{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;padding:14px 16px;margin:0 0 16px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(155deg,#6b1a0e 0,#40110C 70%);box-shadow:inset 0 0 22px rgba(0,0,0,.35),0 3px 10px rgba(64,17,12,.3);text-align:left}
+.miss .mq{position:relative;flex:none;width:68px;aspect-ratio:63/88;transform:rotate(-5deg);margin:2px 8px 2px 4px}
+.miss .mq:before,.miss .mq:after{content:"";position:absolute;inset:0;border-radius:var(--card-rx)/var(--card-ry);box-sizing:border-box}
+.miss .mq:before{background:#0c0807;border:2px solid #3a2a22;transform:rotate(9deg) translate(7px,-2px);opacity:.85}
+.miss .mq:after{background:#141010;border:2px solid rgba(233,210,158,.75);box-shadow:0 0 14px rgba(242,184,28,.5);animation:missglow 3s ease-in-out infinite}
+.miss .mq .qm{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:58px;line-height:1;color:var(--gold);text-shadow:0 0 10px rgba(242,184,28,.6)}
+.miss .mq .sh{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:var(--card-rx)/var(--card-ry);pointer-events:none}
+.miss .mq .sh:after{content:"";position:absolute;top:-10%;bottom:-10%;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,236,170,.55),transparent);transform:skewX(-12deg);animation:missshine 3.6s ease-in-out infinite}
+.miss .mrew .goal{margin:0;flex:1 1 auto;min-width:0;font-size:19px;line-height:1.3;color:var(--parch);text-align:left;font-weight:600}
+.miss .playagain{max-width:320px;min-height:54px;font-size:22px;margin:0 auto 6px;border:2px solid var(--gold);box-shadow:0 0 0 2px var(--burg),0 5px 14px rgba(85,19,9,.4);animation:missbtn 2.6s ease-in-out infinite}
+.miss .tryn{margin:2px 0 8px;font-size:15px}
+.miss .mview{min-height:44px;font-size:17px;padding:0 22px;background:transparent;color:var(--burg);border:2px solid #c9b07c;box-shadow:none;font-weight:600}
+.miss .mview:hover{background:rgba(233,210,158,.35)}
+#end .ep.dsc.miss .e2{border:0;padding:8px 0 0;margin:8px 0 0;border-top:1px solid #d8c79c;width:100%}
+@keyframes missglow{0%,100%{box-shadow:0 0 10px rgba(242,184,28,.35)}50%{box-shadow:0 0 22px rgba(242,184,28,.8)}}
+@keyframes missshine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes missbtn{0%,100%{box-shadow:0 0 0 2px var(--burg),0 5px 14px rgba(85,19,9,.4)}50%{box-shadow:0 0 0 2px var(--burg),0 0 0 6px rgba(233,210,158,.7),0 5px 14px rgba(85,19,9,.4)}}
+@media (max-width:380px){#end .ep.dsc.miss{padding:16px 14px 14px}.miss .scl b{font-size:27px}.miss .mrew{gap:12px;padding:12px}.miss .mrew .goal{font-size:18px}}
+.short #end .ep.dsc.miss,#end .short .ep.dsc.miss{padding-top:12px;padding-bottom:10px}
+.short .miss .mpips{margin-bottom:6px}.short .miss .mpips i{width:18px;height:25px;font-size:12px}.short .miss .scl b{font-size:24px}.short .miss .mrew{padding:8px 12px;margin-bottom:10px}.short .miss .mq{width:44px}.short .miss .mq .qm{font-size:28px}.short .miss .mlist{margin-bottom:8px}
+@media (max-height:470px) and (min-width:560px){#end .ep.dsc.miss{flex-direction:row;align-items:center;max-width:720px;gap:22px;padding:12px 22px}.miss .scl b{font-size:26px}.miss .mrew{margin-bottom:10px}.miss .mq .qm{font-size:40px}.miss .mq{width:52px}}
+@media (prefers-reduced-motion:reduce){.miss .mq:after,.miss .mq .sh:after,.miss .playagain{animation:none}.miss .mq .sh{display:none}}
 </style><!--ckacct:begin--><script>window.CK_GAME='discovery';</script><script>
 /* ck-account: optional Wix-member login + server save for Chronicles of the Kingdom (TEST BUILD).
    Logged-out play is unchanged. Everything here is a no-op until the player taps "Log in to save". */
@@ -1766,17 +1798,17 @@ function endOld(r){const {nRight,perfect,stillLocked}=r,total=r.total,earned=(ty
  const goal=stillLocked?'Place all '+total+' in the right order and you unlock a new card.':(earned?'Place all '+total+' in the right order for a perfect round.':'Place all '+total+' in the right order to unlock Conquest.');
  const boxLine=(gamesPlayed()>=5&&new Date()<new Date(2026,11,19))?'<p class="lead" id="boxline"><a href="'+BUY+'?utm_source=discovery&utm_content=run5" target="_blank" rel="noopener">Enjoying it? Play it round the table: get the box in time for Christmas</a></p>':'';
  const end=$('#end');
- end.innerHTML='<div class="ep dsc'+(boxLine?' with-e2':'')+'" role="dialog" aria-label="Have another go"><div class="e1">'+
-  '<p class="scl"><b>Not quite this time.</b> '+nRight+' of '+total+' in the right place.</p>'+mline+
-  '<p class="goal">'+goal+'</p>'+
+ const pips=Array.from({length:total},(_,i)=>'<i'+(i<nRight?' class="on"':'')+'></i>').join('');
+ end.innerHTML='<div class="ep dsc miss" role="dialog" aria-label="Have another go">'+
+  '<div class="mhead"><div class="mpips" role="img" aria-label="'+nRight+' of '+total+' in the right place">'+pips+'</div>'+
+  '<p class="scl"><b>Not quite this time.</b> '+nRight+' of '+total+' in the right place.</p>'+mline+'</div>'+
+  '<div class="mmain"><div class="mrew"><div class="mq" aria-hidden="true"><span class="qm">?</span><span class="sh"></span></div><p class="goal">'+goal+'</p></div>'+
   '<button type="button" class="btn playagain" id="again">Have another go</button>'+
   '<p class="tryn">Your cards come in a new order each round.</p>'+
-  ((earned||!stillLocked)?'<a class="btn gold" id="conq" href="'+CONQUEST_URL+'">Play Conquest mode</a>':'')+
-  '</div><hr><div class="acts"><button class="btn gold" id="viewtl">See the right order</button></div>'+
-  (boxLine?'<div class="e2">'+boxLine+'</div>':'')+'</div>';
+  '<button type="button" class="btn gold mview" id="viewtl">See the right order</button>'+
+  (boxLine?'<div class="e2">'+boxLine+'</div>':'')+'</div></div>';
  end.style.display='flex';endShownAt=performance.now();
  $('#viewtl').onclick=()=>{ui('tap');viewTimeline()};$('#again').onclick=()=>doRestart();
- const cq=$('#conq');if(cq)cq.addEventListener('click',()=>ui('tap'));
  window.__ev.push('miss:panel');$('#again').focus({preventScroll:true})}
 document.addEventListener('click',ev=>{if(!window.__skipCount||performance.now()-endShownAt<450)return;const u=$('#ulock');if(u&&!u.hidden)return;if(ev.target.closest&&ev.target.closest('a,button,[role=button],#ulock'))return;window.__skipCount()});
 var highScore={t:0,u:0};   /* timers shared with the Perfect! pop-up; the New high score pop-up is gone */
