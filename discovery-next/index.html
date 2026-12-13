@@ -5,6 +5,7 @@
 <title>Chronicles of the Kingdom: Discovery (preview build)</title>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
 <style>
+/* v5.10.0 (13 Dec 2026) Luke 13 Dec (via GB): Discovery has no scoreboard any more. The missed-round end panel is now a have-another-go panel (what was wrong, what to do next, Have another go); the header High score, the count-up scoreboard, the New high score pop-up, View scoreboard and the portal's Discovery score boxes are gone. The Not quite explanation keeps 'comes after X and before Y' and adds the period: 'This event happens during the period of [Period]. This period happens after [earlier period on your timeline] and before [later period on your timeline].' Conquest and its scoreboard are untouched. */
 /* v5.9.10 (6 Dec 2026) Luke t726u: the green buy button on the free sign-up gate now reads 'Buy the boxed card game' (same shop link and green style). BUILD bumped. */
 /* v5.9.9 (6 Dec 2026) Luke t725u: on the free sign-up gate, a short line under the card explains why to log in (claim this card, keep unlocking, progress saved on any device). The box explainer now reads 'This demo web game uses N of the 52 cards.' BUILD bumped. */
 /* v5.9.8 (6 Dec 2026) Luke t722u/t723u/t724u: Discovery perfect round has no scoreboard. A big Perfect! pop-up (same gold lettering, sparkles and ding as New high score; obeys mute and reduced motion; tap to skip) goes straight into the new-card reveal, and when the reveal is closed the next round starts by itself. No card left to unlock: Perfect! then the next round. Demo gate (14th card): Perfect! then reveal then the free sign-up step, which now also carries the box picture, the card-count line, Get the full game and the Leader's Guide link; closing the gate starts the next round. Missed rounds are unchanged (score, Try again, See the right order). Scores, high score, row bests, timing and account saves are still written in over(). BUILD bumped. */
@@ -592,6 +593,10 @@ header{position:relative;z-index:7}
 #dgate .dgsell p{margin:0;font-size:15px;line-height:1.3}
 #dgate .dglead{margin:8px 0 0;font-size:14px;color:var(--soft);line-height:1.3}
 #dgate .dglead a{color:var(--burg);font-weight:600;text-decoration:underline}
+.vb .pctx{display:block;margin-top:.5em}
+.dsc .mlist{margin:0 0 8px;font-size:18px;line-height:1.3;color:var(--ink);text-align:center}.dsc .mlist b{color:var(--burg)}
+.dsc .goal{margin:0 0 10px;font-size:18px;line-height:1.3;color:var(--burg);font-weight:600;text-align:center}
+.dsc .tryn{margin:2px 0 0;font-size:15px;color:var(--soft);text-align:center}
 </style><!--ckacct:begin--><script>window.CK_GAME='discovery';</script><script>
 /* ck-account: optional Wix-member login + server save for Chronicles of the Kingdom (TEST BUILD).
    Logged-out play is unchanged. Everything here is a no-op until the player taps "Log in to save". */
@@ -850,7 +855,7 @@ function toast(m) { if (!ui.toast) return; ui.toast.textContent = m; ui.toast.cl
 function render() {
   if (!ui.row) return; var r = ui.row;
   if (!loggedIn()) {
-    r.innerHTML = '<span class="ckl">Save your progress</span><button type="button" class="ckb" id="ck-login"' + (S.busy ? ' disabled' : '') + '>Log in to save</button>' + '<small>' + (S.msg ? esc(S.msg) : 'Log in with your Chronicles account to keep your cards and scores on every device.') + '</small>' + (ui.openFull ? '<button type="button" class="ckb sec" id="ck-full">Open the game on its own page</button>' : '') + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '');
+    r.innerHTML = '<span class="ckl">Save your progress</span><button type="button" class="ckb" id="ck-login"' + (S.busy ? ' disabled' : '') + '>Log in to save</button>' + '<small>' + (S.msg ? esc(S.msg) : (GAME === 'conquest' ? 'Log in with your Chronicles account to keep your cards and scores on every device.' : 'Log in with your Chronicles account to keep your cards on every device.')) + '</small>' + (ui.openFull ? '<button type="button" class="ckb sec" id="ck-full">Open the game on its own page</button>' : '') + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '');
   } else {
     r.innerHTML = '<span class="ckl">Saved to your account</span><small>' + (S.email ? 'Logged in as <b>' + esc(S.email) + '</b><br>' : '') + (S.nick ? 'Nickname: <b>' + esc(S.nick) + '</b>' : 'No nickname yet') + (S.msg ? '<br>' + esc(S.msg) : '') + '</small>' + (ui.nickInline ? '<label for="ck-ni2" class="ckl" style="margin-top:6px">Choose a nickname</label><small>Other players see this on the leaderboard. Not your real name please.</small><input id="ck-ni2" class="ckin" maxlength="16" autocomplete="off"><div class="ckerr" id="ck-ne2"></div><button type="button" class="ckb" id="ck-ns2">Save nickname</button>' : '') + (ui.nickInline ? '' : '<button type="button" class="ckb sec" id="ck-nick">' + (S.nick ? 'Change nickname' : 'Choose nickname') + '</button>') + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '') + '<button type="button" class="ckb sec" id="ck-out">Log out</button><button type="button" class="ckb sec" id="ck-del">Delete my saved data</button>';
   }
@@ -1365,8 +1370,8 @@ function draw(){hintRestart(false);clearPointPops();clearWordFlashes();bankCard(
  stats();renderStage();if(s0Active)$('#stage').classList.add('hbhide');timeline();$('#tl').scrollTop=0;if(s0Active)showS0();else zoomHand();applyHandBar()}   /* every new card opens large: read it, tap off to place it. Your card bar waits until that zoom is dismissed (Luke t292u). */
 function getHS(){try{return Math.max(0,+localStorage.getItem(HSKEY)||0)}catch(e){return 0}}   /* header High score = best Run score, first-time bonus excluded (Luke t341u) */
 function stats(){const st=$('#stats');let k=st.querySelector('.stk');
- if(!k||!st.querySelector('.hs')||!st.querySelector('.hl')||!st.querySelector('.ht')){st.innerHTML='<div class="scw"><span class="sl">Streak</span><span class="stk"></span><div class="bl">Best streak <b class="bv"></b></div></div><div class="hs"><span class="hl">High score</span><b class="hv"></b><span class="ht"></span></div>';k=st.querySelector('.stk')}
- k.textContent=streak;st.querySelector('.bv').textContent=Math.max(best,streak);const hs=getHS(),ht=0;st.querySelector('.hv').textContent=hs;const hte=st.querySelector('.ht');if(hte)hte.textContent=(hs>0&&ht>0)?fmtTime(ht):'';st.setAttribute('aria-label','Streak '+streak+', best streak '+Math.max(best,streak)+', high score '+hs+(hs>0&&ht>0?' in '+fmtTime(ht):''));streakLook()}
+ if(!k||st.querySelector('.hs')){st.innerHTML='<div class="scw"><span class="sl">Streak</span><span class="stk"></span><div class="bl">Best streak <b class="bv"></b></div></div>';k=st.querySelector('.stk')}
+ k.textContent=streak;st.querySelector('.bv').textContent=Math.max(best,streak);st.setAttribute('aria-label','Streak '+streak+', best streak '+Math.max(best,streak));streakLook()}
 let stkLevel=-1,stkCold=false,stkRed=false;
 function streakLook(){const k=$('#stats .stk'),st=$('#stats');if(!k||!st)return;
  const onbest=!stkCold&&streak>0&&streak>=best,broken=!!stkRed&&streak===0;
@@ -1707,6 +1712,16 @@ function correct(e){clearTimeout(zeroFly.t);clearTimeout(zeroFly.u);const zf=doc
  }
 function when(e){const k=tl.indexOf(e),pv=tl[k-1]&&tl[k-1].c,nx=tl[k+1]&&tl[k+1].c,b=t=>'<b>'+t+'</b>';
  return b(e.c.title)+' happens '+(pv&&nx?'after '+b(pv.title)+' and before '+b(nx.title):pv?'after '+b(pv.title):'before '+b(nx.title))+'.'}
+const PERIOD_NAMES={1:'The Beginning',2:'The Exodus',3:'The Judges',4:'The Kings',5:'The Exile',6:'The Messiah',7:'The Church'};   /* printed period names on the cards (Periods 1-7) */
+/* Luke 13 Dec 2026: the Not quite explanation also says which period the card belongs to and where that period sits among the periods already on the player's timeline (nearest earlier and nearest later; cards in the same period are ignored) */
+function periodCtx(e){const p=e.c.period,nm=PERIOD_NAMES[p];if(!nm)return '';const b=t=>'<b>'+t+'</b>';let before=0,after=0,same=false;
+ tl.forEach(x=>{if(x===e||!x.c)return;const q=x.c.period;if(q===p)same=true;else if(q<p){if(q>before)before=q}else if(!after||q<after)after=q});
+ const head='This event happens during the period of '+b(nm);
+ let t;if(before&&after)t=head+'. This period happens after '+b(PERIOD_NAMES[before])+' and before '+b(PERIOD_NAMES[after])+'.';
+ else if(before)t=head+'. This period happens after '+b(PERIOD_NAMES[before])+'.';
+ else if(after)t=head+'. This period happens before '+b(PERIOD_NAMES[after])+'.';
+ else t=head+', the same period as the other cards on your timeline so far.';
+ return '<span class="pctx">'+t+'</span>'}
 function wrong(e){e.el.classList.add('bad');noteCard(e.c,false);markSeen(e.c.id);cardOk=false;placeLog.push({id:e.c.id,dealtMs:e.dealtMs||0,ok:false,longFlips:!!longFlips,speed:0,first:false});sfx('thud');nWrong++;streak=0;nbShown=false;stkCold=true;stats();hintRestart(true);streakBroken();   /* Luke t448u: Not quite pop-up on every miss, including a streak already at 0 */verdict('');ycCheck(e);later(()=>miss(e),1300*TS);
  setTimeout(()=>{if(phase==='judging'&&cur===e&&!e.moved){window.__ev.push('failsafe:miss');miss(e)}},1000*TS+1200)}   /* v5.9.1 failsafe: never stuck on 'Not quite…' */
 function miss(e){const old=e.el.getBoundingClientRect();
@@ -1715,7 +1730,7 @@ function miss(e){const old=e.el.getBoundingClientRect();
  e.fixd=true;phase='result';timeline();showEl(e.el,false);
  const last=!deck.length;
  /* Discovery v2 (Luke 24 Nov, t202u): no timer. The player reads why and taps Next card (or See your score after the last card) */
- verdict('',when(e),last?['See your score',()=>over()]:['Next card',()=>draw()]);   /* Luke t448u: Not quite lives on the pop-up only; this line keeps the why-text and the Next card / See your score button */ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
+ verdict('',when(e)+periodCtx(e),last?['See your score',()=>over()]:['Next card',()=>draw()]);   /* Luke t448u: Not quite lives on the pop-up only; this line keeps the why-text and the Next card / See your score button */ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
  if(!RM.matches){const sl=e.el.parentElement,nw=e.el.getBoundingClientRect(),dx=old.left-nw.left,dy=old.top-nw.top;
   if(dx||dy){sl.style.transition='none';sl.style.transform='translate('+dx+'px,'+dy+'px)';sl.style.zIndex=4;sl.getBoundingClientRect();
    sl.style.transition='transform .6s ease-in-out';sl.style.transform='';later(()=>{sl.style.transition='';sl.style.zIndex=''},700)}}}
@@ -1819,99 +1834,29 @@ const SBKEY='ckDiscSbStyle';
 function sbStyle(){try{return sessionStorage.getItem(SBKEY)==='old'?'old':'new'}catch(e){return 'new'}}
 function renderEnd(){if(!lastRun)return;const keepLock=ulWant;clearEnd();if(keepLock)setUlLock(true);endOld(lastRun);window.__ev.push('end:old')}   /* Luke t430u: one scoreboard per mode, test toggles removed */
 function hideSbt(){const t=$('#sbt');if(t)t.hidden=true;const tb=$('#tbt');if(tb)tb.hidden=true;const p=$('#tpanel');if(p)p.hidden=true}
-function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
- const allOpen=!r.stillLocked,unlockCard=r.unlockCard;
- let line='';
- if(allOpen)line=(unlockCard?'New card unlocked. ':'')+'Conquest mode unlocked: all 52 cards are yours.';
- else if(unlockCard)line='New card unlocked.';
- else line='Get all '+r.total+' right in one go to unlock a new card.';
- const row=(cls,lab,v)=>'<div class="'+cls+'" data-v="'+v+'"><small>'+lab+'</small><b>0</b></div>';
+/* Discovery (13 Dec 2026): no scoreboard. A missed round ends on a have-another-go panel: what was wrong, what to do to unlock the next card, Have another go. */
+function endOld(r){const {nRight,perfect,stillLocked}=r,total=r.total,earned=(typeof conqEarned==='function')?conqEarned():!!(window.ckStore&&window.ckStore.conquest&&window.ckStore.conquest());   /* /discovery/ reads the account's access via conqEarned; the demo and preview copies via ckStore */
+ window.__disc=Object.assign({},r,{style:'miss'});window.__skipCount=null;
+ const missed=(r.placeLog||[]).filter(e=>!e.ok).map(e=>byId(e.id)).filter(Boolean);
+ const b=t=>'<b>'+t+'</b>',names=missed.map(c=>b(c.title));
+ const mline=missed.length?'<p class="mlist">Not in the right place: '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0])+'.</p>':'';
+ const goal=stillLocked?'Place all '+total+' in the right order and you unlock a new card.':(earned?'Place all '+total+' in the right order for a perfect round.':'Place all '+total+' in the right order to unlock Conquest.');
+ const boxLine=(gamesPlayed()>=5&&new Date()<new Date(2026,11,19))?'<p class="lead" id="boxline"><a href="'+BUY+'?utm_source=discovery&utm_content=run5" target="_blank" rel="noopener">Enjoying it? Play it round the table: get the box in time for Christmas</a></p>':'';
  const end=$('#end');
- end.innerHTML='<div class="ep dsc sb" role="dialog" aria-label="Your result">'+
-  '<div class="e1"><div class="pts" id="pts" title="Tap to skip">'+
-   '<div class="stars" aria-hidden="true">'+STAR+STAR+STAR+'</div>'+
-   '<div class="bigw"><b class="big" data-v="'+r.score+'">0</b></div>'+
-   '<div class="ptmeta"><small class="ptl">points</small>'+''+'</div>'+
-   '<div class="nbt" aria-live="polite"></div>'+
-   '<div class="yb">Your best: <span>'+(r.prevHS||'–')+'</span></div></div>'+
-   '<div class="rows">'+row('r0','Incorrect (0 points)',r.nWrong)+row('r1','Correct',r.nRight)+row('r2','Best streak',r.runBest)+(r.ptsHard?row('r6','Hard cards (+'+HARD_PTS+' each)',r.ptsHard):'')+'</div></div>'+
-  '<div class="acts"><div class="a2"><button class="btn" id="again">Play next round</button><button class="btn gold" id="viewtl">View the timeline</button></div></div>'+
-  '<div class="e2">'+
-   (allOpen?'<a class="cta web" id="conq" href="'+CONQUEST_URL+'">'+ICON_SCREEN+'<span class="ct">Unlock Conquest mode</span></a>':
-   '<button class="cta web" id="webu" type="button">'+ICON_SCREEN+'<span class="ct">Unlock all 52 cards online, &pound;4.99</span></button>'+
-   '<p class="wnote" id="wnote">Beta price, not final. Coming soon.</p>')+
-   '<a class="cta boxb" id="buy" href="'+BUY_D+'" target="_blank" rel="noopener"><img src="'+BOX+'" alt="The Chronicles of the Kingdom game box"><span class="ct">Get the box for game night with family and friends</span></a>'+
-   '<p class="pline"><i>'+line+'</i></p>'+
-   
-  '</div></div>';
- end.style.display='flex';$('#again').onclick=()=>{ui('tap');cutScore();newRun()};$('#viewtl').onclick=()=>{ui('tap');cutScore();viewTimeline()};const buy=$('#buy');if(buy)buy.addEventListener('click',()=>ui('tap'));
- const cq=$('#conq');if(cq)cq.addEventListener('click',()=>ui('tap'));const wu=$('#webu');if(wu)wu.onclick=()=>{ui('tap');const n=$('#wnote');n.textContent='Coming soon. No payment is taken in the beta.';n.classList.add('soon');window.__ev.push('webUnlockTap')};   /* no checkout yet: never takes a payment */
- const eb=$('#endb');if(eb)eb.addEventListener('click',()=>ui('tap'));
- $('#again').focus({preventScroll:true});countUp()}
-/* Scoreboard v1, Luke t331u: each row tots up one at a time (one harp tick per row, rising), then the rows add together into the
-   big total with the rising ticks, then end-note, or on a new best the ding + stars + shimmer + 'New best!'. Tap the score to skip.
-   Reduced motion: everything shown at once with a steady glow. */
-function countUp(){const tok=endTok,d=window.__disc||{},big=$('#end .big'),pts=$('#pts');if(!big)return;const v=+big.dataset.v||0,rows=[...document.querySelectorAll('#end .rows>div')];
- let done=false;const ok=()=>tok===endTok&&!done&&phase==='over';
- const land=()=>{if(!ok())return;done=true;cutScore();rows.forEach(r=>{r.classList.add('on');r.querySelector('b').textContent=r.dataset.v});big.textContent=v;pts.classList.add('on','landed');const pers=$('#pers');if(pers)pers.classList.add('on');
-  if(d.newHS){playScore(NEWBEST_SND);celebrate()}else playScore('endnote');
-  d.counted=true;window.__ev.push('counted');scheduleUnlock()};
- if(RM.matches){pts.classList.add('rm');endLater(land,TEST?0:CU_DELAY);return}
- const e1=$('#end .e1');if(e1)e1.onclick=()=>{if(ok()){window.__ev.push('skip');land()}};
- let t=TEST?0:CU_DELAY;const RD=TEST?10:380,RG=TEST?5:170;
- rows.forEach((r,i)=>{const rv=+r.dataset.v||0,b=r.querySelector('b');
-  endLater(()=>{if(!ok())return;r.classList.add('on');playScore('cutick',Math.pow(CU_RATE,i*2));const t0=performance.now();
-   const step=()=>{if(!ok())return;const k=Math.min(1,(performance.now()-t0)/RD);b.textContent=Math.round(rv*k);if(k<1)requestAnimationFrame(step)};step()},t);
-  t+=RD+RG});
- const n=v>0?Math.max(3,Math.min(16,Math.round(v/50))):0,stp=TEST?10:CU_STEP;
- endLater(()=>{if(ok()){pts.classList.add('on');rows.forEach(r=>r.classList.add('sum'))}},t);
- for(let i=0;i<n;i++)endLater(()=>{if(!ok())return;big.textContent=Math.round(v*(i+1)/n);playScore('cutick',Math.pow(CU_RATE,i))},t+80+i*stp);
- endLater(land,t+80+n*stp+(n?40:0))}
-function celebrate(){const pts=$('#pts');if(!pts)return;pts.classList.add('newbest');const t=pts.querySelector('.nbt');if(t)t.textContent='New best!';const yb=pts.querySelector('.yb span');if(yb&&window.__disc)yb.textContent=window.__disc.score;window.__ev.push('newBestPts')}
-/* TEST ONLY (toggle 'old'): the end panel exactly as it was before 79924a3 (rows Incorrect / Correct / Best streak, Total = correct +
-   best streak, its own high-score key and the full-screen New high score! pop-up). */
-function endOld(r){const {nRight,nWrong,runBest,perfect,unlockCard,stillLocked}=r,score=r.score,total=r.total;
- window.__disc=Object.assign({},r,{style:'old'});
- const unlLine=unlockCard?(r.demoGate?'<div class="unl newcard gate" id="endu" role="button" tabindex="0"><span>Your next card is waiting. Log in free to claim it</span></div>':'<div class="unl newcard" id="endu"><span>New card unlocked</span></div>')
-  :(perfect?'<div class="unl" id="endu"><span>Conquest mode unlocked: all 52 cards are yours.</span></div>'
-  :'');
- const scl=perfect?'<p class="scl"><b>All '+total+' right!</b></p>':'<p class="scl"><b>'+nRight+' of '+total+' right.</b>'+(stillLocked?' Place all '+total+' correctly to unlock a new card.':'')+'</p>';
- const boxLine=(gamesPlayed()>=5&&new Date()<new Date(2026,11,19))?'<p class="lead" id="boxline"><a href="'+BUY+'?utm_source=discovery&utm_content=run5" target="_blank" rel="noopener">Enjoying it? Play it round the table: get the box in time for Christmas</a></p>':'';   /* from the 5th finished game (every game after too); off after the Christmas posting date, 18 Dec 2026 */
- const end=$('#end');
-  const e2=boxLine; end.innerHTML='<div class="ep dsc'+(e2?' with-e2':'')+'" role="dialog" aria-label="Your result"><div class="e1">'+scl+
-  '<div class="slist"><div class="sc">'+
-  '<div class="inc" data-v="'+nWrong+'"><small>Incorrect</small><span class="rval"><b>0</b></span></div>'+
-  '<div class="okn" data-v="'+nRight+'" data-k="correct"><small>Correct</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div>'+
-  '<div class="bst" data-v="'+runBest+'" data-k="streak"><small>Best streak</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div>'+
-  (r.ptsHard?'<div class="nconq" data-v="'+r.ptsHard+'" data-k="hard"><small>Hard cards (+'+HARD_PTS+' each)</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div>':'')+'</div>'+
-  '<div class="tot" data-v="'+score+'" data-k="score"><small>Total<br>correct + best streak'+(r.ptsHard?' + hard cards':'')+'</small><span class="rval"><b>0</b><span class="nbadge" hidden>New best</span></span></div></div>'+'<div class="tapn" id="tapn" aria-hidden="true">Tap to skip</div>'+
-  (perfect?'<div class="perf">Perfect!</div>':'')+
-  unlLine+(perfect?'<button type="button" class="btn playagain" id="again">Play next round</button>':'')+
-  ((!stillLocked||(window.ckStore&&window.ckStore.conquest&&window.ckStore.conquest()))?'<a class="btn gold" id="conq" href="'+CONQUEST_URL+'">Play Conquest mode</a>':'')   /* 8 Dec 2026 (Luke t746u): also for accounts with Conquest access */+
-  '</div><hr><div class="acts">'+(perfect?'':'<button type="button" class="btn" id="again">Try again</button>')+(perfect?'<button type="button" class="tlink" id="viewtl">View your timeline</button>':'<button class="btn gold" id="viewtl">See the right order</button>')+''+((loadUnlockState().ids||[]).length?'':'<small class="vtl">then have another go</small>')+'</div>'+
-  (e2?'<div class="e2">'+e2+'</div>':'')+'</div>';
- end.style.display='flex';endShownAt=performance.now();$('#viewtl').onclick=()=>{ui('tap');viewTimeline()};const ag0=$('#again');if(ag0)ag0.onclick=()=>doRestart();const buy=$('#buy');if(buy)buy.addEventListener('click',()=>ui('tap'));const cq=$('#conq');if(cq)cq.addEventListener('click',()=>ui('tap'));
- const eg=$('#endu');if(eg&&eg.classList.contains('gate')){eg.onclick=()=>{ui('tap');demoShowGate()};eg.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();demoShowGate()}}}
- ($('#again')||$('#viewtl')).focus({preventScroll:true});countUpOld()}
-function countUpOld(){const tok=endTok,els=[...document.querySelectorAll('#end .sc>div'),$('#end .tot')],SLOW=TEST&&/[?&]slow=1/.test(location.search),D=TEST&&!SLOW?20:420,GAP=TEST&&!SLOW?10:200;let t=TEST&&!SLOW?0:350,done=false;
- window.__skipCount=null;const tn=$('#tapn'),again=$('#again');if(again)again.disabled=true;if(tn)tn.classList.add('on');   /* Play next round unlocks when the final score shows (by skip or by itself) */
- const fin=()=>{if(tok!==endTok||done)return;done=true;window.__skipCount=null;if(tn)tn.classList.remove('on');if(again){again.disabled=false;again.focus({preventScroll:true})}const pers=$('#pers');if(pers)pers.classList.add('on');if(window.__disc){window.__disc.counted=true;window.__ev.push('counted');if(window.__disc.newHS)highScore();scheduleUnlock()}};
- if(RM.matches){els.forEach(el=>{el.classList.add('on');el.querySelector('b').textContent=el.dataset.v});applyRowBests(true);fin();return}
- /* Luke 30 Nov 2026 (t608u): every line counts up by itself with its sound; one click or tap anywhere skips all the rest (no sound) and shows the final score */
- window.__skipCount=()=>{if(tok!==endTok||done)return false;endTimers.forEach(clearTimeout);endTimers=[];cutScore();
-  els.forEach(el=>{el.classList.add('on');el.querySelector('b').textContent=el.dataset.v});applyRowBests(true);fin();return true};
- els.forEach((el,i)=>{const v=+el.dataset.v,b=el.querySelector('b'),last=i===els.length-1;
-  endLater(()=>{if(phase!=='over'||tok!==endTok||done)return;el.classList.add('on');const t0=performance.now(),dur=v?D:1;
-   sfx('pop',1+i*.12);
-   const step=()=>{if(tok!==endTok||done)return;const k=Math.min(1,(performance.now()-t0)/dur);b.textContent=Math.round(v*k);if(k<1)requestAnimationFrame(step);else{rowBestFx(el);if(last){sfx(window.__disc&&window.__disc.perfect?'jingle':'tick');fin()}}};step()},t);
-  t+=D+GAP})}
+ end.innerHTML='<div class="ep dsc'+(boxLine?' with-e2':'')+'" role="dialog" aria-label="Have another go"><div class="e1">'+
+  '<p class="scl"><b>Not quite this time.</b> '+nRight+' of '+total+' in the right place.</p>'+mline+
+  '<p class="goal">'+goal+'</p>'+
+  '<button type="button" class="btn playagain" id="again">Have another go</button>'+
+  '<p class="tryn">Your cards come in a new order each round.</p>'+
+  ((earned||!stillLocked)?'<a class="btn gold" id="conq" href="'+CONQUEST_URL+'">Play Conquest mode</a>':'')+
+  '</div><hr><div class="acts"><button class="btn gold" id="viewtl">See the right order</button></div>'+
+  (boxLine?'<div class="e2">'+boxLine+'</div>':'')+'</div>';
+ end.style.display='flex';endShownAt=performance.now();
+ $('#viewtl').onclick=()=>{ui('tap');viewTimeline()};$('#again').onclick=()=>doRestart();
+ const cq=$('#conq');if(cq)cq.addEventListener('click',()=>ui('tap'));
+ window.__ev.push('miss:panel');$('#again').focus({preventScroll:true})}
 document.addEventListener('click',ev=>{if(!window.__skipCount||performance.now()-endShownAt<450)return;const u=$('#ulock');if(u&&!u.hidden)return;if(ev.target.closest&&ev.target.closest('a,button,[role=button],#ulock'))return;window.__skipCount()});
-/* Discovery v5 (Luke t212u): after the total counts up, a New high score! pop-up if this total beats the stored best (first game only if total > 0). About 1.5s, then fade. */
-function highScore(){clearWordFlashes();let o=$('#nhs');if(o)o.remove();o=document.createElement('div');o.id='nhs';o.className='gold';o.setAttribute('aria-live','assertive');
- o.innerHTML='<span class="ff st"><i>New high</i><i>score!</i></span>';document.body.appendChild(o);fitNHS(o);o.setAttribute('aria-label','New high score!');window.__ev.push('highScore');
- if(!RM.matches){const f=o.querySelector('.ff'),r=f.getBoundingClientRect(),or=o.getBoundingClientRect();sparkleAt(o,r.left+r.width/2-or.left,r.top+r.height/2-or.top,16)}
- const hold=TEST?800:1500,fade=TEST?350:450;clearTimeout(highScore.t);clearTimeout(highScore.u);
- highScore.t=setTimeout(()=>o.classList.add('out'),hold);highScore.u=setTimeout(()=>{if(o.parentNode)o.remove()},hold+fade)}
+var highScore={t:0,u:0};   /* timers shared with the Perfect! pop-up; the New high score pop-up is gone */
 function fitNHS(o){const f=o.querySelector('.ff'),W=o.clientWidth-24,H=o.clientHeight-24;let fs=Math.min(130,W*.28,H/2.6);f.style.fontSize=Math.max(42,Math.floor(fs))+'px';
  let n=0;while(n++<30&&(f.scrollWidth>W||f.scrollHeight>H)&&fs>42){fs-=3;f.style.fontSize=Math.floor(fs)+'px'}}
 /* Luke t722u/t723u (6 Dec 2026): a perfect Discovery round skips the scoreboard. Perfect! pop-up (new-high-score lettering, sparkles and ding) -> new-card reveal -> next round on its own. The run is still scored and saved in over(). */
@@ -1933,12 +1878,10 @@ function viewTimeline(){$('#end').style.display='none';clearEnd();hideSbt();phas
  const s=$('#stage');clearNextClick(s);s.innerHTML='';s.className='pan v';sizeStage('verdict');
  const p=document.createElement('div');p.className='panel vp';const hr=document.createElement('div');hr.className='vh';
  hr.innerHTML='<span class="big">Your timeline</span>';const acts=document.createElement('div');acts.className='vacts';
- const sb=document.createElement('button');sb.className='btn gold';sb.id='viewsb';sb.textContent='View scoreboard';sb.onclick=()=>viewScoreboard();
- const b=document.createElement('button');b.className='btn';b.id='restart';b.textContent='Play next round';b.onclick=()=>{ui('tap');newRun()};
- acts.appendChild(sb);acts.appendChild(b);hr.appendChild(acts);p.appendChild(hr);
- const v=document.createElement('div');v.className='vb';v.innerHTML='<b>'+nRight+' of '+total+'</b> correct · Best streak <b>'+runBest+'</b>';p.appendChild(v);s.appendChild(p);
+  const b=document.createElement('button');b.className='btn';b.id='restart';b.textContent=(lastRun&&!lastRun.perfect)?'Have another go':'Play next round';b.onclick=()=>{ui('tap');newRun()};
+ acts.appendChild(b);hr.appendChild(acts);p.appendChild(hr);
+ const v=document.createElement('div');v.className='vb';v.innerHTML='<b>'+nRight+' of '+total+'</b> in the right place';p.appendChild(v);s.appendChild(p);
  timeline();$('#tl').scrollTop=0;b.focus({preventScroll:true})}
-function viewScoreboard(){ui('tap');phase='over';const end=$('#end');if(end&&end.innerHTML){end.style.display='flex';const ag=$('#viewtl');if(ag)ag.focus({preventScroll:true});return}if(lastRun)renderEnd()}
 function relayout(){applyFrame();if(!phase||!hand&&phase==='choose')return;if(phase==='review'){sizeStage('verdict');timeline();syncConquerFx();return}if(phase==='choose')renderStage();else sizeStage('verdict');if(phase==='choose')applyHandBar();if(phase==='flipping')fitFF();timeline();positionS0();positionUnlock();fitZoom();if(ycFor)ycCheck(ycFor);syncConquerFx()}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(relayout,120)});
 if(window.visualViewport){const vv=()=>{clearTimeout(rt);rt=setTimeout(relayout,120)};visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv)}
