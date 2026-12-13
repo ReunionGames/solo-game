@@ -24,19 +24,20 @@ html{scroll-behavior:smooth}
 .chips a:active{transform:translateY(0)}
 .chips b{background:var(--c);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:17px}
 .chips span{font-weight:700}.chips i{font-style:normal;color:var(--muted);font-size:15px}
-.period{scroll-margin-top:16px;margin:0 0 40px;border:3px solid var(--c);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) 9%,#FAF1DA);box-shadow:0 0 0 2px var(--gold),0 6px 18px rgba(64,17,12,.15)}
+.period{scroll-margin-top:16px;margin:0 0 26px;border:3px solid var(--c);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) 9%,#FAF1DA);box-shadow:0 0 0 2px var(--gold),0 6px 18px rgba(64,17,12,.15)}
 .band{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.14)),var(--c);padding:12px 18px 14px;text-align:center;border-bottom:3px solid rgba(0,0,0,.35)}
 .band h2{margin:0;color:#fff;font-weight:700;font-size:clamp(26px,4.4vw,40px);line-height:1.1;font-variant:small-caps;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.45)}
-.body{padding:20px 22px 0}
-.count{margin:0 0 12px;color:var(--muted);font-size:17px;font-style:italic}
+.body{padding:16px 22px 0}
+.p-intro{margin:0 0 10px;padding:11px 16px;background:color-mix(in srgb,var(--c) 7%,#FBF3DE);border-left:4px solid var(--c);border-radius:0 8px 8px 0;font-size:clamp(18px,2.3vw,20.5px);line-height:1.38}
+.count{margin:0 0 8px;color:var(--muted);font-size:16px;font-style:italic}
 .events{list-style:none;margin:0;padding:0}
-.events li{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.events li{display:flex;gap:14px;align-items:flex-start;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
 .events li:first-child{border-top:0}
 .events p{margin:0;font-size:clamp(18px,2.3vw,21px);line-height:1.35}
 .events strong{color:var(--c)}
 .ref{color:var(--muted);font-style:italic;white-space:normal}
-.events li{position:relative;padding-left:26px}.events li::before{content:'';position:absolute;left:4px;top:19px;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--gold)}
-.strip{margin:20px -22px 0;overflow-x:auto;overflow-y:hidden;line-height:0;border-top:3px solid var(--c);background:var(--c)}
+.events li{position:relative;padding-left:26px}.events li::before{content:'';position:absolute;left:4px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--gold)}
+.strip{margin:14px -22px 0;overflow-x:auto;overflow-y:hidden;line-height:0;border-top:3px solid var(--c);background:var(--c)}
 .strip{scrollbar-width:thin;scrollbar-color:var(--gold) var(--c);cursor:grab}.strip img{display:block;width:auto;height:150px;max-width:none;margin:0;padding:0;border:0;-webkit-user-drag:none;user-select:none}
 .hint{display:none;margin:0;padding:6px 0 8px;text-align:center;font-size:15px;color:var(--muted);font-style:italic;margin:0 -22px;background:color-mix(in srgb,var(--c) 9%,#FAF1DA)}
 .foot{text-align:center;color:var(--muted);font-size:16px;margin:8px 0 0}
@@ -62,7 +63,7 @@ html{scroll-behavior:smooth}
 <section class="period p1" id="period-1" style="--c:#013a8f" aria-labelledby="h1">
 <header class="band"><h2 id="h1">1 - The Beginning</h2></header>
 <div class="body">
-<p class="count">Period 1 has 10 events, numbered 1 to 10.</p>
+<p class="p-intro">The Bible opens with God&#x27;s plan to make a holy family who will live with him and share in ruling his creation. Humans and rebellious spiritual beings turn against God, which brings death, violence, and division into the world. Even so, God promises a rescuing son to crush the serpent, and he calls Abraham to begin the family that will bring his blessing to every nation.</p>
 <ul class="events">
 <li><p><strong>1. God&#x27;s Plan to Create a Holy Family</strong> <span class="ref">(Ephesians 1:4-5)</span>: Yahweh, through His Son, plans to create a holy family like Him. They will be a family who live with Him, image Him, and rule with Him forever</p></li>
 <li><p><strong>2. Creation of Heavens and Earth</strong> <span class="ref">(Genesis 1)</span>: Yahweh creates the heavens and the earth, makes spiritual beings to rule the heavens, and humans in His image to live and rule with Him and spread His kingdom throughout all creation forever</p></li>
@@ -84,7 +85,7 @@ html{scroll-behavior:smooth}
 <section class="period p2" id="period-2" style="--c:#4f246e" aria-labelledby="h2">
 <header class="band"><h2 id="h2">2 - The Exodus</h2></header>
 <div class="body">
-<p class="count">Period 2 has 6 events, numbered 1 to 6.</p>
+<p class="p-intro">Abraham&#x27;s descendants end up as slaves in Egypt, so God rescues them through the Passover lamb and leads them through the sea into freedom. At Mount Sinai he gives Israel his law and has them build the tabernacle so he can live among his people again, as he did in Eden. Fear keeps the first generation out of the promised land, yet God brings the next generation across the Jordan under Joshua and sets the pattern for the greater rescue Jesus will bring.</p>
 <ul class="events">
 <li><p><strong>1. The Plagues and Passover</strong> <span class="ref">(Exodus 7-12)</span>: Through Moses, Yahweh plagues Egypt, defeating their gods, while passing over all who shelter under the shed blood of a substitutionary lamb that dies in their place</p></li>
 <li><p><strong>2. Moses Parts the Sea</strong> <span class="ref">(Exodus 13-14)</span>: Moses leads Israel out of Egypt, the land of slavery. Passing through the sea, they leave their identity as slaves behind and enter a new life of freedom</p></li>
@@ -102,7 +103,7 @@ html{scroll-behavior:smooth}
 <section class="period p3" id="period-3" style="--c:#7b1c17" aria-labelledby="h3">
 <header class="band"><h2 id="h3">3 - The Judges</h2></header>
 <div class="body">
-<p class="count">Period 3 has 5 events, numbered 1 to 5.</p>
+<p class="p-intro">Now in the promised land, Israel keeps drifting away from God, yet God still raises up leaders to rescue them whenever they cry out. The stories of Jericho and Gideon show that victory belongs to God, while Samson shows how badly even Israel&#x27;s rescuers need saving themselves. In the middle of all that failure, God welcomes outsiders like Rahab and Ruth into his family and calls young Samuel to prepare the way for the kings to come.</p>
 <ul class="events">
 <li><p><strong>1. The Fall of Jericho</strong> <span class="ref">(Joshua 5-6)</span>: In obedience to Yahweh, the Israelites defeat Jericho His way by marching around the city until its walls fall down, but Rahab, a Gentile, is spared because of her trust in Yahweh</p></li>
 <li><p><strong>2. Gideon and the 300 Defeat Midian</strong> <span class="ref">(Judges 6-7)</span>: After shrinking Gideon&#x27;s army from 32,000 to 300 men, Yahweh miraculously gives them victory over the Midianites using clay pots, torches, trumpets and shouting</p></li>
@@ -119,7 +120,7 @@ html{scroll-behavior:smooth}
 <section class="period p4" id="period-4" style="--c:#c65503" aria-labelledby="h4">
 <header class="band"><h2 id="h4">4 - The Kings</h2></header>
 <div class="body">
-<p class="count">Period 4 has 7 events, numbered 1 to 7.</p>
+<p class="p-intro">Israel asks for a king like the nations around them, so God gives them Saul and later raises up David to defeat Goliath. God promises David an everlasting kingdom through a chosen descendant, and David&#x27;s son Solomon builds a permanent temple for God&#x27;s presence. When Solomon and later kings turn to other gods, the kingdom splits and the north falls to Assyria, yet God still shows mercy to Nineveh and keeps his promise to David&#x27;s line alive.</p>
 <ul class="events">
 <li><p><strong>1. Saul Becomes King</strong> <span class="ref">(1 Samuel 8-11)</span>: Israel rejects Yahweh as king, wanting a giant warrior king like the surrounding nations. Yahweh gives them Saul, who turns out to be selfish and violent just like the giants</p></li>
 <li><p><strong>2. David Defeats Goliath</strong> <span class="ref">(1 Samuel 17)</span>: The giant Philistine champion Goliath challenges Saul, Israel’s giant-like champion, to combat. Saul is afraid, so Yahweh sends little David to defeat the giant and cut off his head</p></li>
@@ -138,7 +139,7 @@ html{scroll-behavior:smooth}
 <section class="period p5" id="period-5" style="--c:#6b4500" aria-labelledby="h5">
 <header class="band"><h2 id="h5">5 - The Exile</h2></header>
 <div class="body">
-<p class="count">Period 5 has 8 events, numbered 1 to 8.</p>
+<p class="p-intro">Because the southern kingdom of Judah also turns away from God, Babylon conquers Jerusalem, burns the temple, and carries the people into exile. Even in a foreign empire, God stays king over every nation and protects faithful people like Daniel, his friends, and Queen Esther. In time, God moves the kings of Persia to send the Jews home to rebuild the temple and Jerusalem&#x27;s walls, so his people and his promises are still standing when the Messiah arrives.</p>
 <ul class="events">
 <li><p><strong>1. Babylon Exiles Judah&#x27;s Elites</strong> <span class="ref">(2 Kings 24)</span>: Like the northern kingdom, the southern kingdom of Judah is unfaithful to Yahweh, so Babylon conquers them, replaces their king, and carries away the wealthy and skilled into exile</p></li>
 <li><p><strong>2. The Walls and Temple Destroyed</strong> <span class="ref">(2 Kings 25)</span>: Judah rebels against Babylonian rule, so Jerusalem is besieged by Nebuchadnezzar. The temple is burned down, the city walls destroyed, and the remaining people are exiled to Babylon</p></li>
@@ -158,7 +159,7 @@ html{scroll-behavior:smooth}
 <section class="period p6" id="period-6" style="--c:#105310" aria-labelledby="h6">
 <header class="band"><h2 id="h6">6 - The Messiah</h2></header>
 <div class="body">
-<p class="count">Period 6 has 8 events, numbered 1 to 8.</p>
+<p class="p-intro">Everything the Old Testament promised comes together in Jesus, the Son of God born in Bethlehem in the line of David. He passes the wilderness tests that Adam and Israel failed, chooses twelve disciples, and confronts sickness and the powers of darkness with the arrival of God&#x27;s kingdom. At the cross he gives his life as the Passover Lamb, rises from the dead to conquer darkness and death, and sends his disciples out to welcome everyone into God&#x27;s family.</p>
 <ul class="events">
 <li><p><strong>1. Jesus Born in Bethlehem</strong> <span class="ref">(Mt 1-2, Lk 1-2)</span>: In fulfilment of Yahweh’s promises, the saving Son and ruler of the eternal kingdom, Immanuel, God dwelling with us as His perfect image, is born in the line of David</p></li>
 <li><p><strong>2. Jesus Baptised by John</strong> <span class="ref">(Mt 3, Mk 1, Lk 3, Jn 1)</span>: Jesus passes through the waters of the Jordan like a new Joshua. The Father speaks and the Spirit descends, confirming His sonship and declaring that Yahweh’s kingdom is about to be reclaimed</p></li>
@@ -178,7 +179,7 @@ html{scroll-behavior:smooth}
 <section class="period p7" id="period-7" style="--c:#017083" aria-labelledby="h7">
 <header class="band"><h2 id="h7">7 - The Church</h2></header>
 <div class="body">
-<p class="count">Period 7 has 8 events, numbered 1 to 8.</p>
+<p class="p-intro">At Pentecost God pours out his Holy Spirit on the disciples and reverses the division of Babel as the good news of Jesus is heard in many languages. Even when persecution scatters the early believers, the message spreads further, Paul is converted, and Gentiles like Cornelius are welcomed into God&#x27;s family. The story finishes where God&#x27;s plan began: Jesus returns to raise the dead and judge the world, heaven and earth are reunited, and God&#x27;s redeemed family lives and rules with him forever in the New Jerusalem.</p>
 <ul class="events">
 <li><p><strong>1. Holy Spirit Given at Pentecost</strong> <span class="ref">(Acts 2)</span>: The Holy Spirit of Yahweh descends on the disciples. People from every nation hear the good news of Jesus in their language, reversing the division of Babel. A harvest begins as the Church is born</p></li>
 <li><p><strong>2. Stephen Stoned and Church Scattered</strong> <span class="ref">(Acts 6-8)</span>: A Church deacon is stoned to death for confronting Israel’s leaders. The Church is persecuted and scatters, spreading the good news to the nations as they go, fulfilling Jesus’ command</p></li>
