@@ -1403,7 +1403,7 @@ const CONQUERTEST=TEST&&/[?&]conquer=1\b/.test(location.search);let conquerTestA
 if(TEST){window.__ckMusic={begin:musicBegin,end:musicEnd,level:musicLevel,fmt:()=>musicFmt,gain:()=>musicGain?musicGain.gain.value:null,over:()=>musicOver,wanted:musicWanted,buf:()=>musicBuf&&musicBuf.duration};window.__ckPop={yes:(e)=>yesFlash(e||{el:document.querySelector('#tl .card'),c:{id:'t'}}),streak:()=>bigFlash('stf','<i>Streak</i><i class="n">2</i>','streak:2'),best:()=>bigFlash('stf gold','<i>New best</i><i>streak</i><i class="n">3</i>','newBestStreak:3'),brk:()=>streakBroken(),nhs:highScore,clear:clearWordFlashes}}   /* test-only: ?test=1&conquer=1 flags the next placed card as a struggle card (Luke t260u) */
 if(TEST){const st=document.createElement('style');st.textContent='*,*::before,*::after{animation:none!important;transition:none!important}';document.head.appendChild(st)}
 const S0KEY='ckEnduranceStep0_v'+RELEASE;
-function s0Seen(){if(!TEST)return false;try{return localStorage.getItem(S0KEY)==='1'}catch(e){return false}} /* v5.7: step 0 on every playthrough (Luke 21 Nov); the old first-game-only flag is honoured only in ?test=1 so the test suite can skip it */
+function s0Seen(){try{return localStorage.getItem(S0KEY)==='1'}catch(e){return false}} /* Luke t794u (13 Dec 2026): step 0 tutorial shows on the first playthrough only, never again on restarts */
 function s0Mark(){try{localStorage.setItem(S0KEY,'1')}catch(e){}}
 /* ---- first-card overlay: first game only (v5.8). Flag honoured in ?test=1 so the suite stays deterministic, same pattern as s0Seen. ---- */
 const FCKEY='ck_fc_seen_v'+RELEASE;
