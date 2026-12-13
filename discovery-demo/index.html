@@ -625,6 +625,27 @@ header{position:relative;z-index:7}
 .short .miss .mpips{margin-bottom:6px}.short .miss .mpips i{width:18px;height:25px;font-size:12px}.short .miss .scl b{font-size:24px}.short .miss .mrew{padding:8px 12px;margin-bottom:10px}.short .miss .mq{width:44px}.short .miss .mq .qm{font-size:28px}.short .miss .mlist{margin-bottom:8px}
 @media (max-height:470px) and (min-width:560px){#end .ep.dsc.miss{flex-direction:row;align-items:center;max-width:720px;gap:22px;padding:12px 22px}.miss .scl b{font-size:26px}.miss .mrew{margin-bottom:10px}.miss .mq .qm{font-size:40px}.miss .mq{width:52px}}
 @media (prefers-reduced-motion:reduce){.miss .mq:after,.miss .mq .sh:after,.miss .playagain{animation:none}.miss .mq .sh{display:none}}
+
+/* Luke 13 Dec 2026 20:53/20:54: on phones the top strip (Game Mode, streak, Restart, settings, mute) becomes one slim row of about 40px, and it stays bright above the first-play tutorial dim; the result text (Spot on! / Not quite) sits tight above the timeline with no dead gap under it. topstrip-slim-2026-12-13 */
+@media (max-width:699px){
+header{flex-wrap:nowrap;align-items:center;gap:4px;padding:2px 6px;min-height:0;z-index:9}
+.brand{flex:1 1 auto;min-width:0}
+.brand b{font-size:13px;line-height:1.1;white-space:normal}
+#hr{flex:none;flex-basis:auto;justify-content:flex-end;gap:2px;min-width:0}
+#stats{gap:8px;min-width:0}
+#stats .scw{display:grid;grid-template-columns:auto auto;grid-template-rows:auto;align-items:center;justify-content:center;column-gap:4px;row-gap:0;min-width:0}
+#stats .scw .sl{display:none}
+#stats .scw .stk{grid-column:1;grid-row:1;min-width:28px;height:28px;font-size:18px;padding:0 4px 1px}
+#stats .scw .bl{grid-column:2;grid-row:1;font-size:10px;white-space:normal;max-width:34px;text-align:left;line-height:1.05}
+#stats .hs{flex-direction:column;gap:1px;min-width:0}
+#stats .hl{font-size:9.5px}
+#stats .hv{min-height:0;font-size:18px}
+#rst{min-height:36px;margin:0 1px}
+#set,#mute{width:38px;height:38px;margin:0}
+#stage.pan.v{height:auto!important;align-items:flex-start;justify-content:flex-start;padding-top:6px;padding-bottom:4px}
+#stage.pan.v .vp{margin:0}
+body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
+}
 </style><!--ckacct:begin--><script>window.CK_GAME='discovery';</script><script>
 /* ck-account: optional Wix-member login + server save for Chronicles of the Kingdom (TEST BUILD).
    Logged-out play is unchanged. Everything here is a no-op until the player taps "Log in to save". */
@@ -1303,7 +1324,8 @@ function isFreshUnlock(c){if(!c||!c.id)return false;const s=struggleMap()[c.id]|
 function pickStartCard(pool){const rest=pool.filter(c=>!isFreshUnlock(c)),mid=rest.filter(c=>MID.includes(c.period)),from=mid.length?mid:(rest.length?rest:pool);return shuffle(from.slice())[0]}
 /* Luke t488u: when a game starts (Play again / Restart / mode change, or the first tap of the first game, never on page load) scroll the game to the top of the visible screen. From inside the Wix iframe, scrollIntoView on the game root is passed up to the parent page, so the game fills the screen and the Wix header is a scroll-up away. Relayout once the smooth scroll has settled so the game uses the newly visible slice. */
 let bootDone=false;
-function scrollGameIntoView(){try{const a=document.getElementById('app')||document.body;a.scrollIntoView({block:'start',inline:'nearest',behavior:RM.matches?'auto':'smooth'});window.__ev&&window.__ev.push('scrollIntoView');setTimeout(()=>{try{if(phase)relayout()}catch(e){}},RM.matches?60:900)}catch(e){}}
+/* Luke 13 Dec 2026 20:53: inside the Wix embed the old scrollIntoView lined the top of the game up with the top of the phone screen, which pushed the Wix site header out of sight. From the game alone the page cannot be placed just below that header (tested: scrollIntoView always aligns to the screen top, scroll-margin is ignored across the frame edge), so in the embed the game now leaves the page where it is, with the Wix header showing, and sends 'cotk-game-start' to the Wix page so page code there can do the placing later. topstrip-slim-2026-12-13 */
+function scrollGameIntoView(){try{if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:'cotk-game-start',source:'solo-game'},'*')}catch(e){}window.__ev&&window.__ev.push('gameStartMsg');return}const a=document.getElementById('app')||document.body;a.scrollIntoView({block:'start',inline:'nearest',behavior:RM.matches?'auto':'smooth'});window.__ev&&window.__ev.push('scrollIntoView');setTimeout(()=>{try{if(phase)relayout()}catch(e){}},RM.matches?60:900)}catch(e){}}
 addEventListener('click',()=>{if(bootDone)scrollGameIntoView()},{capture:true,once:true});
 function newRun(){ptsHard=0;hintRestart(false);stopSfx();pend=[];if(bootDone)scrollGameIntoView();musicBegin();clearT();cutChimes();clearEnd();hideSbt();lastRun=null;$('#end').style.display='none';hideUnlock();const nh=$('#nhs');if(nh)nh.remove();hideYc();closeRsq();clearConquerFx();conquerTestArmed=CONQUERTEST;
  if(placedPending){placedPending=false;placedSession=true;preloadOwned();showPlacedBoard();return}
