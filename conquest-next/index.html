@@ -506,12 +506,15 @@ header{position:relative;z-index:7}
 #ulock .ulglow{position:absolute;z-index:0;pointer-events:none;animation:glowpulse 3.6s ease-in-out infinite;will-change:opacity}   /* Luke t405u: the actual hard-card glow from 2eafa02 (t284u/t285u), last in play at e0350c4, before 5acfff0 replaced it with a flash and gold border. Same card-shaped layer and static drop-shadows, radii scaled ~1.6 for the larger reveal card; only opacity is animated. */
 #ulock .ulglow img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px #8a4b00) drop-shadow(0 0 22px #F2B81C) drop-shadow(0 0 45px rgba(255,214,90,1)) drop-shadow(0 0 70px rgba(242,184,28,.95))}
 #ulock.spin .ulspot .card img,#ulock.shown .ulspot .card img{filter:drop-shadow(0 0 5px #8a4b00) drop-shadow(0 0 16px #F2B81C)}
-#ulock .ulsp{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;background:#F2B81C;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:spk var(--d,1.2s) ease-out var(--dl,0s) forwards;pointer-events:none;will-change:transform,opacity}   /* a handful of light sparkles; transform/opacity only */
+#ulock .ulglit{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible}
+#ulock .ulsp{position:absolute;width:var(--sz,15px);height:var(--sz,15px);margin:calc(var(--sz,15px)*-.5) 0 0 calc(var(--sz,15px)*-.5);background:var(--col,#F2B81C);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px rgba(255,224,125,.9));opacity:0;animation:ulglit var(--d,.95s) cubic-bezier(.16,.84,.36,1) var(--dl,0s) forwards;pointer-events:none;will-change:transform,opacity}
+#ulock .uldot{position:absolute;width:var(--sz,6px);height:var(--sz,6px);margin:calc(var(--sz,6px)*-.5) 0 0 calc(var(--sz,6px)*-.5);border-radius:50%;background:var(--col,#FFF6D6);box-shadow:0 0 6px rgba(242,184,28,.95);opacity:0;animation:ulglit var(--d,.85s) cubic-bezier(.16,.84,.36,1) var(--dl,0s) forwards;pointer-events:none;will-change:transform,opacity}
+@keyframes ulglit{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0deg)}16%{opacity:1;transform:translate(calc(var(--tx)*.35),calc(var(--ty)*.35)) scale(1.18) rotate(35deg)}72%{opacity:.95}100%{opacity:0;transform:translate(var(--tx),calc(var(--ty) + 18px)) scale(.25) rotate(110deg)}}
 @keyframes glowpulse{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes ulspin{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
 @keyframes ulqout{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes ulrin{0%,49%{opacity:0}50%,100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){#ulock.spin .ulcard,#ulock.spin .ulq,#ulock.spin .ulreal,#ulock .ulglow,#ulock .ulsp{animation:none}#ulock .ulglow{opacity:.7}#ulock .ulsp{opacity:0}}
+@media (prefers-reduced-motion:reduce){#ulock.spin .ulcard,#ulock.spin .ulq,#ulock.spin .ulreal,#ulock .ulglow,#ulock .ulsp,#ulock .uldot{animation:none}#ulock .ulglow{opacity:.7}#ulock .ulglit{display:none}}
 /* TEST ONLY (Luke t331u/t355u): scoreboard style toggle + timing log, outside the end panel; strip before Wix */
 
 /* Points pop-ups (Luke t355u): Flip-style lettering, much smaller, shot from the card. Colour by type (Solomon r2). */
@@ -1701,8 +1704,11 @@ function revealUnlock(){const s=$('#ulock'),c=window.__disc&&window.__disc.unloc
  if(face)glow.appendChild(face.cloneNode(true));
  if(RM.matches){fin();return}
  const cx=cr.left+cr.width/2-sr.left,cy=cr.top+cr.height/2-sr.top;
- for(let i=0;i<7;i++){const sp=document.createElement('i');sp.className='ulsp';const a=(i/7)*Math.PI*2,d=58+(i%3)*18;sp.style.cssText='left:'+cx+'px;top:'+cy+'px;--tx:'+Math.round(Math.cos(a)*d)+'px;--ty:'+Math.round(Math.sin(a)*d)+'px;--d:1.2s;--dl:'+(0.18+i*0.06).toFixed(2)+'s';fx.appendChild(sp)}
- endLater(()=>{fx.querySelectorAll('.ulsp').forEach(n=>n.remove())},1800)   /* Luke t405u: 2eafa02 hard-card glow stays while the card is shown; sparkles go after the reveal; skipped for reduced-motion */
+ const oldG=s.querySelector('.ulglit');if(oldG)oldG.remove();
+ const glit=document.createElement('div');glit.className='ulglit';glit.setAttribute('aria-hidden','true');s.appendChild(glit);
+ const cols=['#FFF6D6','#FFE07D','#F2B81C','#E5A415'],rx=cr.width*0.44,ry=cr.height*0.44;
+ for(let i=0;i<32;i++){const star=i<18,el=document.createElement('i');el.className=star?'ulsp':'uldot';const a=(i/(star?18:14))*Math.PI*2+(Math.random()-.5)*.28,j=0.78+Math.random()*.32,sx=cx+Math.cos(a)*rx*j,sy=cy+Math.sin(a)*ry*j,dist=(star?42:32)+Math.random()*(star?68:58),sz=star?(9+Math.round(Math.random()*10)):(4+Math.round(Math.random()*4)),dur=(0.78+Math.random()*.42).toFixed(2),dl=(0.14+Math.random()*.15).toFixed(2),col=cols[i%cols.length];el.style.cssText='left:'+Math.round(sx)+'px;top:'+Math.round(sy)+'px;--tx:'+Math.round(Math.cos(a)*dist)+'px;--ty:'+Math.round(Math.sin(a)*dist)+'px;--sz:'+sz+'px;--col:'+col+';--d:'+dur+'s;--dl:'+dl+'s';glit.appendChild(el)}
+ endLater(()=>{if(glit.parentNode)glit.remove()},1600)
  s.classList.add('spin');endLater(fin,TEST?60:450)}
 function scheduleUnlock(){if(!(window.__disc&&window.__disc.unlockCard))return;
  const wait=window.__disc.newHS?(TEST?1200:2000):(TEST?250:700);endLater(showUnlock,wait)}
