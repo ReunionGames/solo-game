@@ -17,7 +17,10 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .brand small{display:block;font-size:14px;letter-spacing:.06em;font-variant:small-caps;color:var(--soft);line-height:1.1}
 .brand h1{margin:0;font-size:24px;font-variant:small-caps;color:var(--burg);line-height:1.15}
 .who{flex:0 1 auto;min-width:0;max-width:100%;display:inline-flex;align-items:center;gap:8px;padding:5px 12px 6px;border:2px solid var(--burg);border-radius:999px;background:var(--panel);box-shadow:0 0 0 2px var(--gold);font:inherit;font-size:16px;line-height:1.15;color:var(--burg);cursor:pointer}
-button.who{-webkit-appearance:none;appearance:none;margin:0}
+a.who{margin:0;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background-color .15s}
+/* 14 Dec 2026 (Luke t831u): tapping the name pill opens Account settings. Small hint only, no layout change. */
+a.who:hover,a.who:focus-visible{background:#f3e6c4}
+a.who:hover b,a.who:focus-visible b{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 .who[hidden]{display:none}
 .who .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--soft)}
 .who.in .dot{background:#3d7a3a}
@@ -64,7 +67,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .st b{display:block;font-size:24px;line-height:1;color:var(--burg);font-variant-numeric:tabular-nums}
 .st span{display:block;margin-top:3px;font-size:13px;line-height:1.1;color:var(--soft)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:5px 20px 7px;border:2px solid var(--gold);border-radius:999px;background:var(--burg);color:var(--parch);font:inherit;font-weight:700;font-size:21px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.35);touch-action:manipulation;cursor:pointer}
-.btn:focus-visible,button.who:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn:focus-visible,a.who:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .btn:active{transform:translateY(1px)}
 /* Luke t496u: Conquest stays locked until all 52 Discovery cards are owned */
 .panel.locked{position:relative}
@@ -147,7 +150,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 <div class="wrap">
  <header class="top">
   <div class="brand"><small>Chronicles of the Kingdom</small><h1>Game Dashboard</h1></div>
-  <button type="button" class="who" id="who" hidden aria-label="Change name"><span class="dot" aria-hidden="true"></span><b id="whoName">Guest</b></button>
+  <a class="who" id="who" hidden href="https://www.chroniclesofthekingdom.co.uk/account-settings" target="_top" title="Account settings" aria-label="Account settings"><span class="dot" aria-hidden="true"></span><b id="whoName">Guest</b></a>
  </header>
  <p class="welcome" id="welcomeLine" hidden>Welcome, <button type="button" class="name-tap" id="welcomeName">Guest</button>. <button type="button" class="edit-link" id="nameEdit">Change name</button></p>
  <form class="name-box" id="nameForm" hidden>
@@ -425,7 +428,15 @@ function saveName(ev){
 }
 $('nameForm').addEventListener('submit',saveName);
 $('nameEdit').addEventListener('click',startEdit);
-$('who').addEventListener('click',startEdit);
+/* 14 Dec 2026 (Luke t831u): the name pill opens Account settings in the top (Wix) window. */
+$('who').addEventListener('click',function(ev){
+ if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+ var url=this.href;
+ if(window.top===window.self)return;   /* not embedded: normal link */
+ ev.preventDefault();
+ try{ window.top.location.href=url; }
+ catch(e){ window.open(url,'_blank','noopener'); }
+});
 $('welcomeName').addEventListener('click',startEdit);
 $('nameCancel').addEventListener('click',cancelEdit);
 window.addEventListener('message',function(ev){
