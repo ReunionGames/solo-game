@@ -1919,7 +1919,7 @@ const UNLOCKTEST=TEST&&/[?&]unlock=1\b/.test(location.search);
 /* Luke t496u: same 52-card rule as the dashboard and the Discovery 'Unlock Conquest mode' button. Unsaved difficulty must not credit Normal's 13 starters. */
 function discoveryAllOwned(){
  const STARTER_ALL=['1-2','1-7','2-2','2-5','3-2','3-5','4-6','5-3','5-7','6-3','6-7','7-3','7-6'];
- const EASY_STARTERS=['1-2','4-6'];
+ const EASY_STARTERS=['1-2','4-1']; /* 14 Dec 2026 (Luke pt821u): Discovery now starts with Creation + Saul Becomes King instead of Jonah; kept in step so owned-card counts match Discovery */
  const PERIODS=[10,6,5,7,8,8,8];
  let diff=null,list=[];
  try{diff=localStorage.getItem('ckDiscoveryDifficulty')}catch(e){}
