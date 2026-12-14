@@ -10,7 +10,7 @@
   if (window.ckStore) return;
   var API = 'https://cotk-game-api.chronicles-kingdom.workers.dev', TOKKEY = 'ckAcctV1';
   var RX = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime|BestPoints|Games|RowBests|Struggle|TimingLog|Seen|EnduranceUnlocked)$/;
-  var SYNCED = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime)$/;
+  var SYNCED = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime|Games)$/;   /* Games = play count, kept on the account since 14 Dec 2026 (Luke pt832u) */
   var ls = null; try { ls = window.localStorage; void ls.length; } catch (e) { return; }
   var P = Storage.prototype, g0 = P.getItem, s0 = P.setItem, r0 = P.removeItem, k0 = P.key;
   var mem = {}, seeded = false, acc = null, dirty = false, pushT = 0, lastPut = '';
@@ -35,6 +35,7 @@
       if (Array.isArray(o.cards) && o.cards.length) mem['ck' + g + 'Unlocked'] = JSON.stringify({ v: 1, ids: o.cards });
       if (hs && o.hs) mem['ck' + g + 'HighScore'] = String(o.hs);
       if (o.best) { mem['ck' + g + 'BestSkill'] = String(o.best); mem['ck' + g + 'BestSkillTime'] = String(o.bestMs || 0); }
+      if (o.games) mem['ck' + g + 'Games'] = String(o.games);
     }
     one('Discovery', d, true); one('Conquest', c, false);
     if (p.access) acc = { conquest: !!p.access.conquest, free_web_game: !!p.access.free_web_game, invite: !!p.access.invite };
@@ -75,7 +76,7 @@
     } catch (e) {}
   })();
   /* 4. writes go to the server only */
-  function body() { return JSON.stringify({ discovery: { cards: ids('Discovery'), hs: num('ckDiscoveryHighScore'), best: num('ckDiscoveryBestSkill'), bestMs: num('ckDiscoveryBestSkillTime') }, conquest: { cards: ids('Conquest'), best: num('ckConquestBestSkill'), bestMs: num('ckConquestBestSkillTime') } }); }
+  function body() { return JSON.stringify({ discovery: { cards: ids('Discovery'), hs: num('ckDiscoveryHighScore'), best: num('ckDiscoveryBestSkill'), bestMs: num('ckDiscoveryBestSkillTime'), games: num('ckDiscoveryGames') }, conquest: { cards: ids('Conquest'), best: num('ckConquestBestSkill'), bestMs: num('ckConquestBestSkillTime'), games: num('ckConquestGames') } }); }
   function schedule() { clearTimeout(pushT); pushT = setTimeout(function () { flush(false); }, 700); }
   function flush(keep) {
     clearTimeout(pushT); var t = tok(); if (!dirty || !t) return; var b = body(); if (b === lastPut) { dirty = false; return; }
@@ -84,8 +85,9 @@
   }
   var f0 = window.fetch;
   if (f0) window.fetch = function (u, o) {   /* tell the server this is a new client: it ignores progress pushes from old cached pages */
-    try { var url = typeof u === 'string' ? u : ''; if (url.indexOf(API + '/progress') === 0 && url.indexOf('cs=') < 0 && o && String(o.method || '').toUpperCase() === 'PUT') u = url + (url.indexOf('?') < 0 ? '?' : '&') + 'cs=2'; } catch (e) {}
-    return f0.apply(this, arguments);
+    var a = Array.prototype.slice.call(arguments);   /* 14 Dec 2026 (Luke pt832u): pass the rewritten URL on. In strict mode changing u does not change arguments, so since 8 Dec every save went out without cs=2 and the server ignored it */
+    try { var url = typeof u === 'string' ? u : ''; if (url.indexOf(API + '/progress') === 0 && url.indexOf('cs=') < 0 && o && String(o.method || '').toUpperCase() === 'PUT') a[0] = url + (url.indexOf('?') < 0 ? '?' : '&') + 'cs=2'; } catch (e) {}
+    return f0.apply(this, a);
   };
   window.addEventListener('pagehide', function () { flush(true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) flush(true); });
