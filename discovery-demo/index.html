@@ -507,6 +507,7 @@ header{position:relative;z-index:7}
 #ulock .ulglow{position:absolute;z-index:0;pointer-events:none;animation:glowpulse 3.6s ease-in-out infinite;will-change:opacity}   /* Luke t405u: the actual hard-card glow from 2eafa02 (t284u/t285u), last in play at e0350c4, before 5acfff0 replaced it with a flash and gold border. Same card-shaped layer and static drop-shadows, radii scaled ~1.6 for the larger reveal card; only opacity is animated. */
 #ulock .ulglow img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px #8a4b00) drop-shadow(0 0 22px #F2B81C) drop-shadow(0 0 45px rgba(255,214,90,1)) drop-shadow(0 0 70px rgba(242,184,28,.95))}
 #ulock.spin .ulspot .card img,#ulock.shown .ulspot .card img{filter:drop-shadow(0 0 5px #8a4b00) drop-shadow(0 0 16px #F2B81C)}
+#ulock.pre .ulglit{display:none}   /* 14 Dec 2026 (Luke pt822u): no glitter while the card is still waiting to be tapped */
 #ulock .ulglit{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible}
 #ulock .ulsp{position:absolute;width:var(--sz,15px);height:var(--sz,15px);margin:calc(var(--sz,15px)*-.5) 0 0 calc(var(--sz,15px)*-.5);background:var(--col,#F2B81C);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px rgba(255,224,125,.9));opacity:0;animation:ulglit var(--d,.95s) cubic-bezier(.16,.84,.36,1) var(--dl,0s) forwards;pointer-events:none;will-change:transform,opacity}
 #ulock .uldot{position:absolute;width:var(--sz,6px);height:var(--sz,6px);margin:calc(var(--sz,6px)*-.5) 0 0 calc(var(--sz,6px)*-.5);border-radius:50%;background:var(--col,#FFF6D6);box-shadow:0 0 6px rgba(242,184,28,.95);opacity:0;animation:ulglit var(--d,.85s) cubic-bezier(.16,.84,.36,1) var(--dl,0s) forwards;pointer-events:none;will-change:transform,opacity}
@@ -584,6 +585,7 @@ header{position:relative;z-index:7}
 #dgate .dgcard{max-height:min(24vh,180px);margin:0 auto 8px}
 #dgate .dgwhy{margin:0 auto 10px;max-width:340px;font-size:15px;line-height:1.35;color:var(--ink);text-align:center;font-weight:400}
 #dgate #dgphys{display:flex;width:100%;max-width:320px;margin:10px auto 0;text-decoration:none;font-size:17px;white-space:nowrap;padding-left:16px;padding-right:16px}
+#dgate #dgreplay{display:flex;width:100%;max-width:320px;margin:8px auto 0;min-height:42px;font-size:17px}   /* 14 Dec 2026 (Luke pt823u): quieter replay button under the two main buttons */
 #dgate .dgsell{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 2px;text-align:left}
 #dgate .dgbox{width:64px;height:auto;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3);flex:none}
 #dgate .dgsell p{margin:0;font-size:15px;line-height:1.3}
@@ -914,7 +916,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div id="help"></div>
 <div id="end"></div>
 <div id="ulock" tabindex="-1" hidden role="dialog" aria-label="You've unlocked a new card!"><div class="ulhole"></div><div class="ulspot"><div class="ulcard"></div></div><div class="ulbox"><p>You've unlocked a new card!</p><p class="ultitle"></p></div></div>
-<div id="dgate" role="dialog" aria-modal="true" aria-labelledby="dgh"><div class="dgb"><button type="button" class="dgx" id="dgno" aria-label="Close">&times;</button><h2 id="dgh">You've won a new card!</h2><img class="dgcard" id="dgcard" alt="" hidden><p class="dgwhy" id="dgwhy">Log in free to claim this card and keep unlocking more. Your cards are saved to your account, so you can pick up where you left off on any device.</p><div class="dga"><button type="button" class="btn gold" id="dgo">Log in free, claim your card</button></div><a class="btn green" id="dgphys" href="https://www.chroniclesofthekingdom.co.uk/product-page/bible-timeline-game?utm_source=solo-game&amp;utm_medium=web-game&amp;utm_campaign=discovery" target="_blank" rel="noopener">Buy the boxed card game</a><div class="dgsell"><img class="dgbox" id="dgbox" src="https://static.wixstatic.com/media/551332_c2d9d223bf844d64a0f9468e80b070d4~mv2.jpg/v1/fit/w_300,h_300,q_80/file.jpg" alt="The Chronicles of the Kingdom game box"><p>This demo web game uses <span id="dgn">13</span> of the 52 cards.<br><b>52</b> Bible Event Cards &middot; <b>1+</b> players &middot; <b>Age 9+</b></p></div><p class="dglead">Leading a group? <a id="dglead" href="https://www.chroniclesofthekingdom.co.uk/post/leader-s-guide-preview-try-the-first-four-sessions-for-free" target="_blank" rel="noopener">Free Leader's Guide preview</a></p><p id="dgfb" hidden style="margin:12px 0 0;font-size:16px">Nothing happened? <a href="https://www.chroniclesofthekingdom.co.uk/game-portal" target="_blank" rel="noopener" style="color:var(--burg)">Open the sign-up in a new tab</a>.</p></div></div>
+<div id="dgate" role="dialog" aria-modal="true" aria-labelledby="dgh"><div class="dgb"><button type="button" class="dgx" id="dgno" aria-label="Close">&times;</button><h2 id="dgh">You've won a new card!</h2><img class="dgcard" id="dgcard" alt="" hidden><p class="dgwhy" id="dgwhy">Thanks for playing the demo! You can carry on playing for free just by logging in, and you'll be able to unlock the rest of the deck as you go. Your cards are saved to your account, so you can pick up where you left off on any device.</p><div class="dga"><button type="button" class="btn gold" id="dgo">Log in free, claim your card</button></div><a class="btn green" id="dgphys" href="https://www.chroniclesofthekingdom.co.uk/product-page/bible-timeline-game?utm_source=solo-game&amp;utm_medium=web-game&amp;utm_campaign=discovery" target="_blank" rel="noopener">Buy the boxed card game</a><button type="button" class="btn sec" id="dgreplay">Play the demo again</button><div class="dgsell"><img class="dgbox" id="dgbox" src="https://static.wixstatic.com/media/551332_c2d9d223bf844d64a0f9468e80b070d4~mv2.jpg/v1/fit/w_300,h_300,q_80/file.jpg" alt="The Chronicles of the Kingdom game box"><p>This demo web game uses <span id="dgn">13</span> of the 52 cards.<br><b>52</b> Bible Event Cards &middot; <b>1+</b> players &middot; <b>Age 9+</b></p></div><p class="dglead">Leading a group? <a id="dglead" href="https://www.chroniclesofthekingdom.co.uk/post/leader-s-guide-preview-try-the-first-four-sessions-for-free" target="_blank" rel="noopener">Free Leader's Guide preview</a></p><p id="dgfb" hidden style="margin:12px 0 0;font-size:16px">Nothing happened? <a href="https://www.chroniclesofthekingdom.co.uk/game-portal" target="_blank" rel="noopener" style="color:var(--burg)">Open the sign-up in a new tab</a>.</p></div></div>
 <div id="cfx" aria-hidden="true"></div>
 <script>
 /* ===== CARD DATA: all 52 Bible Event cards (Solomon card-index + Oholiab web art, 25 Nov 2026).
@@ -1723,7 +1725,7 @@ function setUlLock(on){ulWant=!!on;clearTimeout(ulLockT);const r=document.docume
  ['#app','#end'].forEach(sel=>{const el=document.querySelector(sel);if(!el)return;if(on)el.setAttribute('inert','');else el.removeAttribute('inert')});
  r.classList.toggle('ullock',!!on);
  if(on){try{closeRsq();closeVol();closeDsq()}catch(e){}ulLockT=setTimeout(()=>{const s=document.getElementById('ulock');if(!s||s.hidden)setUlLock(false)},20000);window.__ev&&window.__ev.push('ulLock')}}
-function hideUnlock(){setUlLock(false);const s=$('#ulock');if(!s||s.hidden)return;s.hidden=true;s.classList.remove('pre','spin','shown');const fx=s.querySelector('.ulfx');if(fx)fx.remove();const hold=s.querySelector('.ulcard');if(hold)hold.innerHTML=''}
+function hideUnlock(){setUlLock(false);const s=$('#ulock');if(!s||s.hidden)return;s.hidden=true;s.classList.remove('pre','spin','shown');const fx=s.querySelector('.ulfx');if(fx)fx.remove();s.querySelectorAll('.ulglit').forEach(g=>g.remove());const hold=s.querySelector('.ulcard');if(hold)hold.innerHTML=''}   /* 14 Dec 2026 (Luke pt822u): also remove the reveal glitter, so it cannot replay on the next 'tap to reveal' notice */
 function positionUnlock(){const s=$('#ulock');if(!s||s.hidden)return;
  const sr=s.getBoundingClientRect(),card=s.querySelector('.ulspot .card')||s.querySelector('.ulspot');if(!card)return;
  const c=card.getBoundingClientRect(),hole=s.querySelector('.ulhole'),glow=s.querySelector('.ulglow');
@@ -1738,7 +1740,7 @@ function showUnlock(){const c=window.__disc&&window.__disc.unlockCard;if(!c||pha
  if(f){f.innerHTML='';const i=new Image();i.alt=c.title||'';watchImg(i,f,revealArt(c));f.appendChild(i)}
  el.classList.add('ulreal');const q=document.createElement('div');q.className='ulq';q.setAttribute('aria-hidden','true');q.innerHTML='<span class="qm">?</span><span class="qt">Tap to reveal</span>';
  hold.appendChild(el);hold.appendChild(q);
- s.classList.remove('spin','shown');const prev=s.querySelector('.ulfx');if(prev)prev.remove();s.classList.add('pre');
+ s.classList.remove('spin','shown');const prev=s.querySelector('.ulfx');if(prev)prev.remove();s.querySelectorAll('.ulglit').forEach(g=>g.remove());s.classList.add('pre');
  const msg=s.querySelector('.ulbox p');if(msg)msg.textContent=UL_PRE;
  const tit=s.querySelector('.ultitle');if(tit)tit.textContent='';
  s.hidden=false;s.dataset.at=performance.now();positionUnlock();requestAnimationFrame(positionUnlock);window.__ev.push('unlock:'+c.id);s.focus&&s.focus({preventScroll:true})}
@@ -1898,6 +1900,7 @@ function demoIsGate(){return ownedIds().size+1>=DEMO_GATE_AT}
 function demoShowGate(){const g=$('#dgate');if(!g)return;const d=window.__disc;if(d&&d.unlockCard)demoCard=d.unlockCard;const fb=$('#dgfb');if(fb)fb.hidden=true;const dn=$('#dgn');if(dn)dn.textContent=String((d&&d.owned)||ownedDeck().length);const gi=$('#dgcard');if(gi&&demoCard){gi.alt=demoCard.title||'';gi.src=revealArt(demoCard);gi.hidden=false}g.classList.add('on');window.__ev&&window.__ev.push('demoGate');const b=$('#dgo');if(b)b.focus({preventScroll:true})}
 function demoHideGate(){const g=$('#dgate');if(!g)return;const was=g.classList.contains('on');g.classList.remove('on');const d=window.__disc;if(was&&d&&d.style==='perfect'&&phase==='over')newRun()}   /* Not now / close: carry on with the next round (the card stays locked) */
 function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}if(d&&d.style==='perfect'&&phase==='over')newRun()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
+function demoReplay(){const g=$('#dgate');if(g)g.classList.remove('on');window.__ev&&window.__ev.push('demoReplay');newRun()}   /* 14 Dec 2026 (Luke pt823u): replay the demo with the cards already owned; the gated card is not granted, and the next perfect round shows this gate again */
 function demoSignup(){
  if(demoCard)grantUnlock(demoCard);   /* claim the card on this device: same ckDiscoveryUnlocked key, so the portal and the full game see it */
  try{parent.postMessage({type:'ck-demo-signup'},'*')}catch(e){}
@@ -1908,6 +1911,7 @@ function demoSignup(){
 $('#dgo').onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');demoSignup()};
 $('#dgate').addEventListener('click',ev=>{if(ev.target===$('#dgate')){ui('tap');demoHideGate()}});
 $('#dgphys').addEventListener('click',()=>ui('tap'));
+$('#dgreplay').onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');demoReplay()};
 $('#dgno').onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');demoHideGate()};
 addEventListener('keydown',ev=>{const g=$('#dgate');if(ev.key==='Escape'&&g&&g.classList.contains('on')){ev.preventDefault();demoHideGate()}});
 if(TEST)window.__ckDemo={gate:demoShowGate,get card(){return demoCard},isGate:demoIsGate,owned:()=>[...ownedIds()],ids:()=>loadUnlockState().ids};

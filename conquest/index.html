@@ -505,6 +505,7 @@ header{position:relative;z-index:7}
 #ulock .ulglow{position:absolute;z-index:0;pointer-events:none;animation:glowpulse 3.6s ease-in-out infinite;will-change:opacity}   /* Luke t405u: the actual hard-card glow from 2eafa02 (t284u/t285u), last in play at e0350c4, before 5acfff0 replaced it with a flash and gold border. Same card-shaped layer and static drop-shadows, radii scaled ~1.6 for the larger reveal card; only opacity is animated. */
 #ulock .ulglow img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px #8a4b00) drop-shadow(0 0 22px #F2B81C) drop-shadow(0 0 45px rgba(255,214,90,1)) drop-shadow(0 0 70px rgba(242,184,28,.95))}
 #ulock.spin .ulspot .card img,#ulock.shown .ulspot .card img{filter:drop-shadow(0 0 5px #8a4b00) drop-shadow(0 0 16px #F2B81C)}
+#ulock.pre .ulglit{display:none}   /* 14 Dec 2026 (Luke pt822u): no glitter while the card is still waiting to be tapped */
 #ulock .ulglit{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible}
 #ulock .ulsp{position:absolute;width:var(--sz,15px);height:var(--sz,15px);margin:calc(var(--sz,15px)*-.5) 0 0 calc(var(--sz,15px)*-.5);background:var(--col,#F2B81C);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px rgba(255,224,125,.9));opacity:0;animation:ulglit var(--d,.95s) cubic-bezier(.16,.84,.36,1) var(--dl,0s) forwards;pointer-events:none;will-change:transform,opacity}
 #ulock .uldot{position:absolute;width:var(--sz,6px);height:var(--sz,6px);margin:calc(var(--sz,6px)*-.5) 0 0 calc(var(--sz,6px)*-.5);border-radius:50%;background:var(--col,#FFF6D6);box-shadow:0 0 6px rgba(242,184,28,.95);opacity:0;animation:ulglit var(--d,.85s) cubic-bezier(.16,.84,.36,1) var(--dl,0s) forwards;pointer-events:none;will-change:transform,opacity}
@@ -1707,7 +1708,7 @@ function miss(e){const old=e.el.getBoundingClientRect();
   if(dx||dy){sl.style.transition='none';sl.style.transform='translate('+dx+'px,'+dy+'px)';sl.style.zIndex=4;sl.getBoundingClientRect();
    sl.style.transition='transform .6s ease-in-out';sl.style.transform='';later(()=>{sl.style.transition='';sl.style.zIndex=''},700)}}}
 /* ---- end screen ---- */
-function hideUnlock(){const s=$('#ulock');if(!s||s.hidden)return;s.hidden=true;s.classList.remove('pre','spin','shown');const fx=s.querySelector('.ulfx');if(fx)fx.remove();const hold=s.querySelector('.ulcard');if(hold)hold.innerHTML=''}
+function hideUnlock(){const s=$('#ulock');if(!s||s.hidden)return;s.hidden=true;s.classList.remove('pre','spin','shown');const fx=s.querySelector('.ulfx');if(fx)fx.remove();s.querySelectorAll('.ulglit').forEach(g=>g.remove());const hold=s.querySelector('.ulcard');if(hold)hold.innerHTML=''}   /* 14 Dec 2026 (Luke pt822u): also remove the reveal glitter, so it cannot replay on the next 'tap to reveal' notice */
 function positionUnlock(){const s=$('#ulock');if(!s||s.hidden)return;
  const sr=s.getBoundingClientRect(),card=s.querySelector('.ulspot .card')||s.querySelector('.ulspot');if(!card)return;
  const c=card.getBoundingClientRect(),hole=s.querySelector('.ulhole'),glow=s.querySelector('.ulglow');
@@ -1722,7 +1723,7 @@ function showUnlock(){const c=window.__disc&&window.__disc.unlockCard;if(!c||pha
  if(f){f.innerHTML='';const i=new Image();i.alt=c.title||'';watchImg(i,f,revealArt(c));f.appendChild(i)}
  el.classList.add('ulreal');const q=document.createElement('div');q.className='ulq';q.setAttribute('aria-hidden','true');q.innerHTML='<span class="qm">?</span><span class="qt">Tap to reveal</span>';
  hold.appendChild(el);hold.appendChild(q);
- s.classList.remove('spin','shown');const prev=s.querySelector('.ulfx');if(prev)prev.remove();s.classList.add('pre');
+ s.classList.remove('spin','shown');const prev=s.querySelector('.ulfx');if(prev)prev.remove();s.querySelectorAll('.ulglit').forEach(g=>g.remove());s.classList.add('pre');
  const msg=s.querySelector('.ulbox p');if(msg)msg.textContent=UL_PRE;
  const tit=s.querySelector('.ultitle');if(tit)tit.textContent='';
  s.hidden=false;s.dataset.at=performance.now();positionUnlock();requestAnimationFrame(positionUnlock);window.__ev.push('unlock:'+c.id);s.focus&&s.focus({preventScroll:true})}
