@@ -1,5 +1,35 @@
 <!doctype html>
-<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=4"></script><meta charset="utf-8">
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=4"></script><script>
+/* 15 Dec 2026 (Luke t838u/t839u: "make it so their device/browser is remembered and they don't have to start from scratch?" "Only for the demo").
+   ONLY on /discovery-demo/, and ONLY while the player is NOT logged in: the demo's unlocked cards, best/high score, best streak and play count are also kept on this device,
+   under demo-only keys (ckDemoSave_*), so a return visit carries on where they left off. progress-store.js keeps the real progress keys in memory only; these copies are separate keys it never touches.
+   Logged in: nothing is restored and nothing is saved here, so the account stays the only source of truth and leftover demo copies can never overwrite it.
+   The pending 14th card (ckDemoPendingCard) is already kept on the device. */
+(function () {
+  'use strict';
+  var MAP = { ckDiscoveryUnlocked: 'ckDemoSave_Unlocked', ckDiscoveryHighScore: 'ckDemoSave_HighScore', ckDiscoveryBestSkill: 'ckDemoSave_BestSkill', ckDiscoveryBestSkillTime: 'ckDemoSave_BestSkillTime', ckDiscoveryGames: 'ckDemoSave_Games' };
+  var P = Storage.prototype, g0 = P.getItem, s0 = P.setItem, r0 = P.removeItem, ls;
+  try { ls = window.localStorage; void ls.length; } catch (e) { return; }
+  function loggedIn() { try { var t = JSON.parse(g0.call(ls, 'ckAcctV1')); return !!(t && t.access); } catch (e) { return false; } }
+  function rawGet(k) { try { return g0.call(ls, k); } catch (e) { return null; } }
+  function rawSet(k, v) { try { s0.call(ls, k, v); } catch (e) {} }
+  function rawDel(k) { try { r0.call(ls, k); } catch (e) {} }
+  /* restore, before the game scripts read their progress (only logged out) */
+  if (!loggedIn()) Object.keys(MAP).forEach(function (k) { var v = rawGet(MAP[k]); if (v != null && ls.getItem(k) == null) ls.setItem(k, v); });
+  /* mirror later writes (only while logged out) */
+  P.setItem = function (k, v) {
+    var r = s0.apply(this, arguments);
+    try { if (this === ls && MAP[k] && !loggedIn()) rawSet(MAP[k], String(v)); } catch (e) {}
+    return r;
+  };
+  P.removeItem = function (k) {
+    var r = r0.apply(this, arguments);
+    try { if (this === ls && MAP[k] && !loggedIn()) rawDel(MAP[k]); } catch (e) {}
+    return r;
+  };
+  window.ckDemoSave = { loggedIn: loggedIn, keys: function () { return Object.keys(MAP).map(function (k) { return MAP[k]; }); } };
+})();
+</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Discovery demo</title>
