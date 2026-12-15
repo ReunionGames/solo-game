@@ -1896,7 +1896,11 @@ function showPlacedBoard(){const pool=playableDeck().slice();if(!pool.length)ret
    (Wix then shows its own sign up / log in popup and makes the member profile). Not now keeps the card locked, so the next perfect run asks again. */
 const DEMO_GATE_AT=14,SIGNUP_URL='https://www.chroniclesofthekingdom.co.uk/game-portal';
 let demoCard=null,demoLeaving=false;addEventListener('pagehide',()=>{demoLeaving=true});
-function demoIsGate(){return ownedIds().size+1>=DEMO_GATE_AT}
+/* 15 Dec 2026: the 14th-card sign-up gate is only for players who are NOT logged in (it was designed on 28 Nov for visitors). Logged-in members keep unlocking.
+   Login = the page's own account state (window.ckAcct.loggedIn on discovery-demo / discovery-next), else the saved login token (discovery/ has no ckAcct; gate.js only lets logged-in players in).
+   A saved token counts as logged in even while it is being renewed, so a member is never wrongly gated. */
+function demoLoggedIn(){try{if(window.ckAcct&&typeof window.ckAcct.loggedIn==='function')return !!window.ckAcct.loggedIn()}catch(e){}try{const t=JSON.parse(localStorage.getItem('ckAcctV1'));return !!(t&&t.access)}catch(e){return false}}
+function demoIsGate(){return !demoLoggedIn()&&ownedIds().size+1>=DEMO_GATE_AT}
 function demoShowGate(){const g=$('#dgate');if(!g)return;const d=window.__disc;if(d&&d.unlockCard)demoCard=d.unlockCard;const fb=$('#dgfb');if(fb)fb.hidden=true;const dn=$('#dgn');if(dn)dn.textContent=String((d&&d.owned)||ownedDeck().length);const gi=$('#dgcard');if(gi&&demoCard){gi.alt=demoCard.title||'';gi.src=revealArt(demoCard);gi.hidden=false}g.classList.add('on');window.__ev&&window.__ev.push('demoGate');const b=$('#dgo');if(b)b.focus({preventScroll:true})}
 function demoHideGate(){const g=$('#dgate');if(!g)return;const was=g.classList.contains('on');g.classList.remove('on');const d=window.__disc;if(was&&d&&d.style==='perfect'&&phase==='over')newRun()}   /* Not now / close: carry on with the next round (the card stays locked) */
 function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}if(d&&d.style==='perfect'&&phase==='over')newRun()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
