@@ -1807,7 +1807,9 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  const perfect=nWrong===0&&nRight===total&&total>0,full=total>=51,finish=(full&&perfect)?50:0,ptsRun=0,score=nRight+runBest+ptsHard;
  if(!placedSession)bumpGames();
  const maxBase=51*10+rollTotal(51)+50,maxRun=full&&perfect&&ptsC+ptsRoll+finish===maxBase;   /* prize later: 870 without speed, New or Conquered. A fully unlocked perfect all-Lightning run scores 1023 (510 + 310 streak + 153 speed + 50 Perfect). Elapsed time ranks ties, it is not points (Luke t424u). New and Conquered are in the run score (Luke t377u). */
- const unlockCard=perfect?pickUnlock():null;if(unlockCard)setUlLock(true);const demoGate=!!unlockCard&&demoIsGate();if(unlockCard&&!demoGate)grantUnlock(unlockCard);   /* demo: the 14th card is shown, not given */
+ let unlockCard=perfect?pickUnlock():null;if(unlockCard)setUlLock(true);const demoGate=!!unlockCard&&demoIsGate();if(unlockCard&&!demoGate)grantUnlock(unlockCard);   /* demo: the 14th card is shown, not given */
+ /* 15 Dec 2026 (Luke pt837u): a logged-out player who won the 14th card but did not log in keeps that card "pending" on this device. While it is pending, a later perfect run offers the same card again, never a different one. */
+ const demoPend=demoGate?demoPending():null;demoPendReturn=!!demoPend;if(demoPend)unlockCard=demoPend;if(demoGate&&unlockCard)demoSetPending(unlockCard.id);
  let prevHS=0;try{prevHS=Math.max(0,+localStorage.getItem(HSKEY)||0)}catch(e){}const prevHSTime=0,newHS=score>prevHS&&score>0;if(newHS&&!placedSession){try{localStorage.setItem(HSKEY,String(score))}catch(e){}}   /* Discovery: the pre-79924a3 high score key, higher score only */
  /* old-style score (correct + best streak) and its old high-score key, kept only for the test toggle */
  const oldScore=score,oldPrevHS=prevHS,oldNewHS=newHS;
@@ -1820,7 +1822,8 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
    style switch, endOld, countUpOld, #sbt and its CSS before Discovery goes on Wix. */
 const SBKEY='ckDiscSbStyle';
 function sbStyle(){try{return sessionStorage.getItem(SBKEY)==='old'?'old':'new'}catch(e){return 'new'}}
-function renderEnd(){if(!lastRun)return;const keepLock=ulWant;clearEnd();if(keepLock)setUlLock(true);endOld(lastRun);window.__ev.push('end:old')}   /* Luke t430u: one scoreboard per mode, test toggles removed */
+function renderEnd(){if(!lastRun)return;
+ if(!lastRun.perfect&&demoPending()&&!demoLoggedIn()&&ownedIds().size>=DEMO_GATE_AT-1)setTimeout(()=>{if(phase==='over'&&demoPending())demoPendingPanel()},TEST?300:1400);const keepLock=ulWant;clearEnd();if(keepLock)setUlLock(true);endOld(lastRun);window.__ev.push('end:old')}   /* Luke t430u: one scoreboard per mode, test toggles removed */
 function hideSbt(){const t=$('#sbt');if(t)t.hidden=true;const tb=$('#tbt');if(tb)tb.hidden=true;const p=$('#tpanel');if(p)p.hidden=true}
 /* Discovery (13 Dec 2026): no scoreboard. A missed round ends on a have-another-go panel: what was wrong, what to do to unlock the next card, Have another go. */
 function endOld(r){const {nRight,perfect,stillLocked}=r,total=r.total,earned=(typeof conqEarned==='function')?conqEarned():!!(window.ckStore&&window.ckStore.conquest&&window.ckStore.conquest());   /* /discovery/ reads the account's access via conqEarned; the demo and preview copies via ckStore */
@@ -1895,18 +1898,38 @@ function showPlacedBoard(){const pool=playableDeck().slice();if(!pool.length)ret
    The reveal plays as normal; then this dialog. Log in free claims the card and opens the members-only game-portal page at top level
    (Wix then shows its own sign up / log in popup and makes the member profile). Not now keeps the card locked, so the next perfect run asks again. */
 const DEMO_GATE_AT=14,SIGNUP_URL='https://www.chroniclesofthekingdom.co.uk/game-portal';
-let demoCard=null,demoLeaving=false;addEventListener('pagehide',()=>{demoLeaving=true});
+let demoCard=null,demoLeaving=false;
+const DG_FIRST_H="You've won a new card!",DG_AGAIN_H="Here's the card you unlocked last time";
+const DG_FIRST_P="Thanks for playing the demo! You can carry on playing for free just by logging in, and you'll be able to unlock the rest of the deck as you go. Your cards are saved to your account, so you can pick up where you left off on any device.";
+const DG_AGAIN_P="You can log in any time to claim it and carry on unlocking the rest of the deck for free. Or play the demo again, or have a look at the other options below.";addEventListener('pagehide',()=>{demoLeaving=true});
 /* 15 Dec 2026: the 14th-card sign-up gate is only for players who are NOT logged in (it was designed on 28 Nov for visitors). Logged-in members keep unlocking.
    Login = the page's own account state (window.ckAcct.loggedIn on discovery-demo / discovery-next), else the saved login token (discovery/ has no ckAcct; gate.js only lets logged-in players in).
    A saved token counts as logged in even while it is being renewed, so a member is never wrongly gated. */
 function demoLoggedIn(){try{if(window.ckAcct&&typeof window.ckAcct.loggedIn==='function')return !!window.ckAcct.loggedIn()}catch(e){}try{const t=JSON.parse(localStorage.getItem('ckAcctV1'));return !!(t&&t.access)}catch(e){return false}}
 function demoIsGate(){return !demoLoggedIn()&&ownedIds().size+1>=DEMO_GATE_AT}
-function demoShowGate(){const g=$('#dgate');if(!g)return;const d=window.__disc;if(d&&d.unlockCard)demoCard=d.unlockCard;const fb=$('#dgfb');if(fb)fb.hidden=true;const dn=$('#dgn');if(dn)dn.textContent=String((d&&d.owned)||ownedDeck().length);const gi=$('#dgcard');if(gi&&demoCard){gi.alt=demoCard.title||'';gi.src=revealArt(demoCard);gi.hidden=false}g.classList.add('on');window.__ev&&window.__ev.push('demoGate');const b=$('#dgo');if(b)b.focus({preventScroll:true})}
-function demoHideGate(){const g=$('#dgate');if(!g)return;const was=g.classList.contains('on');g.classList.remove('on');const d=window.__disc;if(was&&d&&d.style==='perfect'&&phase==='over')newRun()}   /* Not now / close: carry on with the next round (the card stays locked) */
-function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}if(d&&d.style==='perfect'&&phase==='over')newRun()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
-function demoReplay(){const g=$('#dgate');if(g)g.classList.remove('on');window.__ev&&window.__ev.push('demoReplay');newRun()}   /* 14 Dec 2026 (Luke pt823u): replay the demo with the cards already owned; the gated card is not granted, and the next perfect round shows this gate again */
+/* 15 Dec 2026 (Luke pt837u): the pending won card, kept in localStorage (key ckDemoPendingCard, not one of the progress keys progress-store.js keeps in memory only) until the player logs in and claims it. */
+const DEMO_PEND_KEY='ckDemoPendingCard';
+function demoPending(){if(demoLoggedIn())return null;try{const id=localStorage.getItem(DEMO_PEND_KEY);return id&&byId(id)||null}catch(e){return null}}
+function demoSetPending(id){try{if(id&&!localStorage.getItem(DEMO_PEND_KEY))localStorage.setItem(DEMO_PEND_KEY,id)}catch(e){}}
+function demoClearPending(){try{localStorage.removeItem(DEMO_PEND_KEY)}catch(e){}}
+let demoPendReturn=false;   /* true while the panel is shown as "the card you unlocked last time" */
+function demoPendingPanel(){   /* a replay has finished (won or lost): offer the pending card again */
+ const c=demoPending();if(!c||demoLoggedIn())return false;demoCard=c;demoPendReturn=true;
+ window.__disc=Object.assign({},window.__disc||{},{unlockCard:c,demoGate:true,owned:ownedDeck().length});
+ demoShowGate();return true}
+function demoClaimPending(){   /* logged in with a card still pending: grant it to the account and clear it */
+ if(!demoLoggedIn())return;let id=null;try{id=localStorage.getItem(DEMO_PEND_KEY)}catch(e){}
+ if(!id)return;const c=byId(id);if(c)grantUnlock(c);demoClearPending()}
+setTimeout(demoClaimPending,0);
+function demoShowGate(){const g=$('#dgate');if(!g)return;
+ {const pend=demoPending();if(demoPendReturn&&pend)demoCard=pend;}
+ {const h=$('#dgh'),w=$('#dgwhy');if(h&&w){if(demoPendReturn){h.textContent=DG_AGAIN_H;w.textContent=DG_AGAIN_P}else{h.textContent=DG_FIRST_H;w.textContent=DG_FIRST_P}}}const d=window.__disc;if(d&&d.unlockCard)demoCard=d.unlockCard;const fb=$('#dgfb');if(fb)fb.hidden=true;const dn=$('#dgn');if(dn)dn.textContent=String((d&&d.owned)||ownedDeck().length);const gi=$('#dgcard');if(gi&&demoCard){gi.alt=demoCard.title||'';gi.src=revealArt(demoCard);gi.hidden=false}g.classList.add('on');window.__ev&&window.__ev.push('demoGate');const b=$('#dgo');if(b)b.focus({preventScroll:true})}
+function demoHideGate(){const g=$('#dgate');if(!g)return;demoPendReturn=false;const was=g.classList.contains('on');g.classList.remove('on');const d=window.__disc;if(was&&d&&d.style==='perfect'&&phase==='over')newRun()}   /* Not now / close: carry on with the next round (the card stays locked) */
+function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}
+ if(d&&d.perfect&&demoPending()&&!demoLoggedIn()&&ownedIds().size>=DEMO_GATE_AT-1){demoPendingPanel();return}if(d&&d.style==='perfect'&&phase==='over')newRun()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
+function demoReplay(){const g=$('#dgate');if(g)g.classList.remove('on');demoPendReturn=false;window.__ev&&window.__ev.push('demoReplay');newRun()}   /* 14 Dec 2026 (Luke pt823u): replay the demo with the cards already owned; the gated card is not granted, and the next perfect round shows this gate again */
 function demoSignup(){
- if(demoCard)grantUnlock(demoCard);   /* claim the card on this device: same ckDiscoveryUnlocked key, so the portal and the full game see it */
+ if(demoCard)grantUnlock(demoCard);demoClearPending();   /* claim the card on this device: same ckDiscoveryUnlocked key, so the portal and the full game see it */
  try{parent.postMessage({type:'ck-demo-signup'},'*')}catch(e){}
  window.__ev&&window.__ev.push('demoSignup');
  let ok=true;try{window.top.location.href=SIGNUP_URL}catch(e){ok=false}
@@ -1918,7 +1941,7 @@ $('#dgphys').addEventListener('click',()=>ui('tap'));
 $('#dgreplay').onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');demoReplay()};
 $('#dgno').onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');demoHideGate()};
 addEventListener('keydown',ev=>{const g=$('#dgate');if(ev.key==='Escape'&&g&&g.classList.contains('on')){ev.preventDefault();demoHideGate()}});
-if(TEST)window.__ckDemo={gate:demoShowGate,get card(){return demoCard},isGate:demoIsGate,owned:()=>[...ownedIds()],ids:()=>loadUnlockState().ids};
+if(TEST)window.__ckDemo={pending:()=>{const c=demoPending();return c?c.id:null},pendingPanel:demoPendingPanel,claimPending:demoClaimPending,gate:demoShowGate,get card(){return demoCard},isGate:demoIsGate,owned:()=>[...ownedIds()],ids:()=>loadUnlockState().ids};
 const UNLOCKTEST=TEST&&/[?&]unlock=1\b/.test(location.search);
 /* 13 Dec 2026 (Luke pt792u): no opening 'How well do you know your Bible?' choice any more. Everyone goes straight into the game (old Easy start: one card on the timeline, one to place). */
 newRun();bootDone=true;
