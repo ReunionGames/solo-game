@@ -420,7 +420,7 @@ window.MAP_PLACES = [
     "lon": -4.6362,
     "label": "Llanteg",
     "popup": "Llanteg",
-    "size": "l"
+    "size": "xl"
   },
   {
     "town": "London",
@@ -429,6 +429,15 @@ window.MAP_PLACES = [
     "lon": -0.1923,
     "label": "London",
     "popup": "London",
+    "size": "s"
+  },
+  {
+    "town": "Ludchurch",
+    "country": "GB",
+    "lat": 51.7635,
+    "lon": -4.6955,
+    "label": "Ludchurch",
+    "popup": "Ludchurch",
     "size": "s"
   },
   {
@@ -501,7 +510,7 @@ window.MAP_PLACES = [
     "lon": -4.7427,
     "label": "Narberth",
     "popup": "Narberth",
-    "size": "m"
+    "size": "s"
   },
   {
     "town": "New Milton",
