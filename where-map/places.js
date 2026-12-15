@@ -216,6 +216,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Cwmfelin Mynach",
+    "country": "GB",
+    "lat": 51.8941,
+    "lon": -4.5732,
+    "label": "Cwmfelin Mynach",
+    "popup": "Cwmfelin Mynach",
+    "size": "s"
+  },
+  {
     "town": "Esher",
     "country": "GB",
     "lat": 51.3694,
@@ -843,15 +852,6 @@ window.MAP_PLACES = [
     "lon": -1.0315,
     "label": "Waterlooville",
     "popup": "Waterlooville",
-    "size": "s"
-  },
-  {
-    "town": "Whitland",
-    "country": "GB",
-    "lat": 51.8179,
-    "lon": -4.6098,
-    "label": "Whitland",
-    "popup": "Whitland",
     "size": "s"
   },
   {
