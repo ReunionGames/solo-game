@@ -225,6 +225,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Eastbourne",
+    "country": "GB",
+    "lat": 50.768,
+    "lon": 0.29,
+    "label": "Eastbourne",
+    "popup": "Eastbourne",
+    "size": "s"
+  },
+  {
     "town": "Esher",
     "country": "GB",
     "lat": 51.3694,
