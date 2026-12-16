@@ -378,6 +378,24 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Honiton",
+    "country": "GB",
+    "lat": 50.7997,
+    "lon": -3.1891,
+    "label": "Honiton",
+    "popup": "Honiton",
+    "size": "s"
+  },
+  {
+    "town": "Kenilworth",
+    "country": "GB",
+    "lat": 52.3451,
+    "lon": -1.5816,
+    "label": "Kenilworth",
+    "popup": "Kenilworth",
+    "size": "s"
+  },
+  {
     "town": "Lancaster",
     "country": "GB",
     "lat": 54.0488,
