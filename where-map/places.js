@@ -189,6 +189,15 @@ window.MAP_PLACES = [
     "size": "s"
   },
   {
+    "town": "Chippenham",
+    "country": "GB",
+    "lat": 51.4588,
+    "lon": -2.1159,
+    "label": "Chippenham",
+    "popup": "Chippenham",
+    "size": "s"
+  },
+  {
     "town": "Clunderwen",
     "country": "GB",
     "lat": 51.8416,
