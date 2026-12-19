@@ -606,6 +606,26 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 #pzov h2{margin:0;color:var(--burg,#551309);font-size:28px}
 #pzov #vol{position:static!important;left:auto!important;top:auto!important;box-shadow:none;width:100%;max-width:100%;max-height:none!important}
 #pzov #pzback{min-height:48px;font-size:18px;padding:0 26px}
+/* Luke t893u-t896u (19 Dec 2026): Conquest 13 / 26 / 52-card mode picker with live play-time estimates */
+#modePick{position:fixed;inset:0;z-index:99985;background:var(--parch,#F4E8CB);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(var(--vt,0px) + 18px) 14px 24px;box-sizing:border-box}
+#modePick[hidden]{display:none!important}
+#modePick .mpin{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(440px,100%);margin:auto 0;text-align:center}
+#modePick .mp-kicker{font-size:14px;letter-spacing:.08em;font-variant:small-caps;color:var(--soft,#7F5C4F);margin:0}
+#modePick h2{margin:0;color:var(--burg,#551309);font-size:30px;font-variant:small-caps;line-height:1.12}
+#modePick .mp-sub{margin:0 0 4px;color:var(--ink,#2b1a10);font-size:17px;line-height:1.35}
+#modePick .mp-list{display:flex;flex-direction:column;gap:10px;width:100%}
+#modePick .mp-opt{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;min-height:68px;padding:12px 16px;border-radius:14px;border:2px solid var(--burg,#551309);background:#fbf3de;color:var(--ink,#2b1a10);box-shadow:0 0 0 2px var(--gold,#E9D29E),0 3px 10px rgba(43,26,16,.12);cursor:pointer;text-align:left;font:inherit;transition:background .12s,transform .08s}
+#modePick .mp-opt:hover,#modePick .mp-opt:focus-visible{background:var(--burg,#551309);color:var(--parch,#F4E8CB);outline:none}
+#modePick .mp-opt:active{transform:scale(.99)}
+#modePick .mp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#modePick .mp-name{font-size:22px;font-weight:700;line-height:1.15;color:var(--burg,#551309)}
+#modePick .mp-opt:hover .mp-name,#modePick .mp-opt:focus-visible .mp-name{color:var(--parch,#F4E8CB)}
+#modePick .mp-time{flex:none;font-size:15px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(233,210,158,.65);color:var(--burg,#551309);white-space:nowrap}
+#modePick .mp-opt:hover .mp-time,#modePick .mp-opt:focus-visible .mp-time{background:var(--gold,#E9D29E);color:var(--burg,#551309)}
+#modePick .mp-desc{font-size:15px;line-height:1.25;color:var(--soft,#7F5C4F)}
+#modePick .mp-opt:hover .mp-desc,#modePick .mp-opt:focus-visible .mp-desc{color:var(--gold,#E9D29E)}
+#modePick .mp-back{margin-top:4px;font-size:16px;color:var(--burg,#551309);text-decoration:underline;padding:6px 10px}
+@media (max-width:420px){#modePick h2{font-size:26px}#modePick .mp-opt{padding:11px 13px}#modePick .mp-name{font-size:20px}#modePick .mp-time{font-size:14px;padding:2px 9px}}
 </style><!--ckacct:begin--><script>window.CK_GAME='conquest';</script><script>
 /* ck-account: optional Wix-member login + server save for Chronicles of the Kingdom (TEST BUILD).
    Logged-out play is unchanged. Everything here is a no-op until the player taps "Log in to save". */
@@ -837,7 +857,7 @@ window.ckAcct = {
     pushT = setTimeout(function () {
       pushProgress().then(function () {
         if (GAME !== 'conquest' || !r || !r.placeLog || !r.placeLog.length) return;
-        return api('POST', '/score', { game: 'conquest', score: r.score, runMs: Math.round(r.runMs || 0), input: r.device === 'touch' ? 'touch' : 'mouse', log: r.placeLog.map(function (e) { return { id: e.id, ok: !!e.ok, dealtMs: Math.round(e.dealtMs || 0) }; }) }).then(function (j) {
+        return api('POST', '/score', { game: 'conquest', board: r.board || 'conquest', score: r.score, runMs: Math.round(r.runMs || 0), input: r.device === 'touch' ? 'touch' : 'mouse', log: r.placeLog.map(function (e) { return { id: e.id, ok: !!e.ok, dealtMs: Math.round(e.dealtMs || 0) }; }) }).then(function (j) {
           if (!j.accepted) return toast('Practice run saved (only full runs reach the leaderboard)');
           var me = j.me; toast(me && me.listed ? ('Score saved. You are #' + me.rank + ' on the leaderboard') : 'Score saved. Pick a nickname to join the leaderboard');
           if (!S.nick) openNick(false);
@@ -952,6 +972,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div id="s0" hidden><div class="s0hole"></div><div class="s0box"><p></p><button class="gbtn" id="s0go">Got it</button></div></div>
 <div id="help"></div>
 <div id="pzov" hidden role="dialog" aria-modal="true" aria-label="Paused"><div class="pzin"><h2>Paused</h2><div id="pzslot"></div><button type="button" class="btn" id="pzback">Return to game</button></div></div>
+<div id="modePick" hidden role="dialog" aria-modal="true" aria-labelledby="mpTitle"><div class="mpin"><p class="mp-kicker">Chronicles of the Kingdom</p><h2 id="mpTitle">Choose your Conquest</h2><p class="mp-sub">Pick how many cards to play. Each length has its own leaderboard.</p><div class="mp-list" id="mpList"><button type="button" class="mp-opt" data-cards="13" data-board="conquest_demo"><span class="mp-top"><span class="mp-name">13 cards</span><span class="mp-time" data-mode="conquest_demo">~3&ndash;5 mins</span></span><span class="mp-desc">Quick game &middot; shares the Demo leaderboard</span></button><button type="button" class="mp-opt" data-cards="26" data-board="conquest_26"><span class="mp-top"><span class="mp-name">26 cards</span><span class="mp-time" data-mode="conquest_26">~6&ndash;10 mins</span></span><span class="mp-desc">Half deck &middot; 26-card leaderboard</span></button><button type="button" class="mp-opt" data-cards="52" data-board="conquest"><span class="mp-top"><span class="mp-name">52 cards</span><span class="mp-time" data-mode="conquest">~12&ndash;20 mins</span></span><span class="mp-desc">Full timeline &middot; +50 for a perfect run</span></button></div><a class="mp-back" href="../portal/">&larr; Back to Dashboard</a></div></div>
 <div id="end"></div>
 <div id="ulock" tabindex="-1" hidden role="dialog" aria-label="You've unlocked a new card!"><div class="ulhole"></div><div class="ulspot"><div class="ulcard"></div></div><div class="ulbox"><p>You've unlocked a new card!</p><p class="ultitle"></p><button class="gbtn" id="ulgo">Continue</button></div></div>
 <div id="cfx" aria-hidden="true"></div>
@@ -1058,6 +1079,7 @@ function saveUnlockState(st){if(placedSession)return;try{localStorage.setItem(UN
 function ownedIds(){return new Set(STARTER_IDS.concat(loadUnlockState().ids))}
 const CK_DEMO=!!window.ckConquestDemo;   /* 19 Dec 2026 (Luke t869u/t870u): ?demo=1 = 13-card Conquest demo */
 const CK_DEMO13=['1-2','1-7','2-2','2-5','3-2','3-5','4-6','5-3','5-7','6-3','6-7','7-3','7-6'];   /* the 13 Discovery demo cards (STARTER_ALL / promo13) */
+let runCards=CK_DEMO?13:52,runBoard=CK_DEMO?'conquest_demo':'conquest';   /* 19 Dec 2026 (Luke t893u): 13 / 26 / 52-card Conquest modes */
 function ownedDeck(){const all=playableDeck();return CK_DEMO?all.filter(c=>CK_DEMO13.indexOf(c.id)>=0):all}   /* Conquest (Luke t427u): every playable card from the start, no unlocking */
 function lockedPlayable(){return []}
 function revealArt(c){return (c&&c.reveal)||(c&&c.front)}
@@ -1139,7 +1161,7 @@ function onHandPlaceable(){if(phase!=='choose'||!hand)return;if(!dealStart){deal
 function bankCard(){}   /* speed is now awarded in correct() from dealt-to-Flip time */
 function flushPlay(){pauseDecide();runMs=Math.max(0,Math.round(decideHold))}
 function takeDealt(){const ms=dealStart?Math.max(0,Math.round(performance.now()-dealStart-pausedSince(dealAt))):0;dealStart=0;return ms}   /* Luke t892u: time spent on the Pause screen does not count towards the card's speed */
-function saveBestSkill(score,ms){if(placedSession||CK_DEMO||!(score>0))return;try{const prev=getBestSkill(),prevT=getBestSkillTime();if(score>prev||(score===prev&&(prevT===0||ms<prevT))){localStorage.setItem(BESTSKILLKEY,String(score));localStorage.setItem(BESTSKILLTIMEKEY,String(Math.max(0,Math.round(ms||0))))}}catch(e){}}
+function saveBestSkill(score,ms){if(placedSession||CK_DEMO||runBoard!=='conquest'||!(score>0))return;try{const prev=getBestSkill(),prevT=getBestSkillTime();if(score>prev||(score===prev&&(prevT===0||ms<prevT))){localStorage.setItem(BESTSKILLKEY,String(score));localStorage.setItem(BESTSKILLTIMEKEY,String(Math.max(0,Math.round(ms||0))))}}catch(e){}}
 const TIMINGKEY='ckConquestTimingLog',TIMING_KEEP=10;
 function loadTiming(){try{const r=JSON.parse(localStorage.getItem(TIMINGKEY)||'null');if(r&&r.v===1&&Array.isArray(r.runs))return r}catch(e){}return {v:1,who:'Luke',runs:[]}}
 function saveTiming(run){if(placedSession||!run)return;try{const log=loadTiming();log.who='Luke';log.runs.push(run);if(log.runs.length>TIMING_KEEP)log.runs=log.runs.slice(-TIMING_KEEP);localStorage.setItem(TIMINGKEY,JSON.stringify(log))}catch(e){}}
@@ -1363,7 +1385,8 @@ function newRun(){if(bootDone)scrollGameIntoView();hintRestart(false);musicBegin
  if(placedPending){placedPending=false;placedSession=true;preloadOwned();showPlacedBoard();return}
  placedSession=false;preloadOwned();
  const pool=ownedDeck(),mid=pool.filter(c=>MID.includes(c.period)),start=shuffle((mid.length?mid:pool).slice())[0];
- deck=shuffle(pool.filter(c=>c!==start));if(TEST&&TK)deck=deck.slice(0,TK);total=deck.length;
+ let rest=shuffle(pool.filter(c=>c!==start));if(!CK_DEMO&&runCards<pool.length)rest=rest.slice(0,Math.max(1,runCards-1));deck=rest;if(TEST&&TK)deck=deck.slice(0,TK);total=deck.length;
+ const dt=$('#demoTag');if(dt){if(CK_DEMO){dt.textContent='Demo · 13 cards';dt.hidden=false}else{dt.textContent=runCards+' cards';dt.hidden=false}}
  tl=[{c:start,up:true}];streak=0;turn=0;nRight=0;nWrong=0;runBest=0;ptsC=0;ptsRoll=0;ptsNew=0;ptsConq=0;ptsSpeed=0;ptsRun=0;runMs=0;cardMs=[];placeLog=[];resetDecide();startRunClock();nbShown=false;best=getBest();bestStart=best;stkLevel=-1;stkCold=false;stkRed=false;clearTimeout(zeroFly.t);clearTimeout(zeroFly.u);const zf=document.querySelector('.zfly');if(zf)zf.remove();preloadAhead();draw()}
 function draw(){hintRestart(false);clearPointPops();clearWordFlashes();bankCard();if(!deck.length)return over();applyFrame();
  hand=deck.pop();turn++;sel=null;lit=new Set();phase='choose';hideYc();preloadAhead();
@@ -1827,7 +1850,7 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  const oldScore=nRight+runBest;let oldPrevHS=0;try{oldPrevHS=Math.max(0,+localStorage.getItem(HSKEY)||0)}catch(e){}
  const oldNewHS=oldScore>oldPrevHS&&oldScore>0;if(oldNewHS&&!placedSession&&!CK_DEMO){try{localStorage.setItem(HSKEY,String(oldScore))}catch(e){}}
  const rowHits=(placedSession||CK_DEMO)?{}:markRowBests({correct:ptsC,roll:ptsRoll,speed:ptsSpeed,perfect:finish||0,score:score});
- lastRun={nRight,nWrong,runBest,total,score,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsRun,runMs,finish,maxRun,perfect,newHS,prevHS,unlockCard,oldScore,oldPrevHS,oldNewHS,stillLocked:lockedPlayable().length,owned:ownedDeck().length,cardMs:cardMs.slice(),placeLog:placeLog.slice(),longFlips:!!longFlips,device:playInput,prevHSTime,rowHits};try{if(!placedSession&&!CK_DEMO&&window.ckAcct)window.ckAcct.runEnded(lastRun)}catch(e){}
+ lastRun={board:runBoard,runCards,nRight,nWrong,runBest,total,score,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsRun,runMs,finish,maxRun,perfect,newHS,prevHS,unlockCard,oldScore,oldPrevHS,oldNewHS,stillLocked:lockedPlayable().length,owned:ownedDeck().length,cardMs:cardMs.slice(),placeLog:placeLog.slice(),longFlips:!!longFlips,device:playInput,prevHSTime,rowHits};try{if(!placedSession&&!CK_DEMO&&window.ckAcct)window.ckAcct.runEnded(lastRun)}catch(e){}
  /* 19 Dec 2026 (Luke t876u): a finished 13-card demo by a logged-in player goes on the Conquest Demo leaderboard only (never full Conquest). Logged-out demo players play freely and post nothing. */
  try{if(CK_DEMO&&!placedSession&&lastRun.placeLog.length&&window.ckAcct&&window.ckAcct.loggedIn&&window.ckAcct.loggedIn()){const r=lastRun;window.ckAcct.demoScore({game:'conquest',board:'conquest_demo',score:r.score,runMs:Math.round(r.runMs||0),input:r.device==='touch'?'touch':'mouse',log:r.placeLog.map(e=>({id:e.id,ok:!!e.ok,dealtMs:Math.round(e.dealtMs||0)}))}).catch(()=>{})}}catch(e){}
  if(!placedSession&&!CK_DEMO)saveTiming({at:new Date().toISOString(),who:'Luke',totalMs:runMs,longFlips:!!longFlips,device:playInput,nRight,nWrong,total,score,ptsSpeed,ptsRun,ptsNew,ptsConq,cards:placeLog.slice()});
@@ -1883,7 +1906,7 @@ function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
    '<p class="pline"><i>'+line+'</i></p>'+
    
   '</div></div>';
- end.style.display='flex';$('#again').onclick=()=>{ui('tap');cutScore();newRun()};$('#viewtl').onclick=()=>{ui('tap');cutScore();viewTimeline()};$('#buy').addEventListener('click',()=>ui('tap'));
+ end.style.display='flex';$('#again').onclick=()=>{ui('tap');cutScore();if(CK_DEMO||placedSession)newRun();else openModePicker()};$('#viewtl').onclick=()=>{ui('tap');cutScore();viewTimeline()};$('#buy').addEventListener('click',()=>ui('tap'));
  const wu=$('#webu');if(wu)wu.onclick=()=>{ui('tap');const n=$('#wnote');n.textContent='Coming soon. No payment is taken in the beta.';n.classList.add('soon');window.__ev.push('webUnlockTap')};   /* no checkout yet: never takes a payment */
  const eb=$('#endb');if(eb)eb.addEventListener('click',()=>ui('tap'));
  $('#again').focus({preventScroll:true});countUp()}
@@ -1952,7 +1975,7 @@ function fitNHS(o){const f=o.querySelector('.ff'),W=o.clientWidth-24,H=o.clientH
 function viewTimeline(){$('#end').style.display='none';clearEnd();hideSbt();phase='review';hideYc();applyFrame();
  const s=$('#stage');clearNextClick(s);s.innerHTML='';s.className='pan v';sizeStage('verdict');
  const p=document.createElement('div');p.className='panel vp';const hr=document.createElement('div');hr.className='vh';
- hr.innerHTML='<span class="big">Your timeline</span>';const b=document.createElement('button');b.className='btn';b.id='restart';b.textContent='Play again';b.onclick=()=>{ui('tap');newRun()};hr.appendChild(b);p.appendChild(hr);
+ hr.innerHTML='<span class="big">Your timeline</span>';const b=document.createElement('button');b.className='btn';b.id='restart';b.textContent='Play again';b.onclick=()=>{ui('tap');if(CK_DEMO||placedSession)newRun();else openModePicker()};hr.appendChild(b);p.appendChild(hr);
  const v=document.createElement('div');v.className='vb';v.innerHTML='<b>'+nRight+' of '+total+'</b> correct · Best streak <b>'+runBest+'</b>';p.appendChild(v);s.appendChild(p);
  timeline();$('#tl').scrollTop=0;b.focus({preventScroll:true})}
 function relayout(){applyFrame();if(!phase||!hand&&phase==='choose')return;if(phase==='review'){sizeStage('verdict');timeline();syncConquerFx();return}if(phase==='choose')renderStage();else sizeStage('verdict');if(phase==='choose')applyHandBar();if(phase==='flipping')fitFF();timeline();positionS0();positionUnlock();fitZoom();if(ycFor)ycCheck(ycFor);syncConquerFx()}
@@ -2012,7 +2035,38 @@ function endPause(){if(gamePaused)resumeGame();pauseBtnUI()}
 {const b=$('#pzb');if(b)b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');pauseGame()}}
 {const b=$('#pzback');if(b)b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');resumeGame()}}
 
-newRun();bootDone=true;
+/* Luke t893u-t896u (19 Dec 2026): Conquest 13 / 26 / 52-card length picker + live play-time estimates from cotk-game-api */
+const PT_API='https://cotk-game-api.chronicles-kingdom.workers.dev/play-times';
+function refreshPlayTimes(){
+ try{fetch(PT_API,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!Array.isArray(j.modes))return;
+  j.modes.forEach(m=>{
+   const el=document.querySelector('#modePick .mp-time[data-mode="'+m.mode+'"]');
+   if(el&&m.label)el.textContent=m.label;
+  });
+ }).catch(()=>{})}catch(e){}
+}
+function pickConquestMode(cards,board){
+ runCards=cards===13?13:cards===26?26:52;
+ runBoard=board||(runCards===13?'conquest_demo':runCards===26?'conquest_26':'conquest');
+ const mp=$('#modePick');if(mp)mp.hidden=true;
+ newRun();
+}
+function openModePicker(){
+ pauseDecide();closeVol();closeRsq();
+ const mp=$('#modePick');if(!mp){newRun();return}
+ $('#end').style.display='none';
+ mp.hidden=false;
+ refreshPlayTimes();
+ const first=mp.querySelector('.mp-opt');if(first)first.focus({preventScroll:true});
+ window.__ev&&window.__ev.push('modePicker');
+}
+document.querySelectorAll('#modePick .mp-opt').forEach(btn=>{
+ btn.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');pickConquestMode(+btn.dataset.cards||52,btn.dataset.board||'conquest')};
+});
+window.__ckMode={get cards(){return runCards},get board(){return runBoard},openPicker:openModePicker,pickMode:pickConquestMode};
+if(CK_DEMO||placedPending){newRun()}else{openModePicker()}
+bootDone=true;
 if(UNLOCKTEST){nRight=total;nWrong=0;ptsC=total*10;ptsRoll=rollTotal(total);ptsSpeed=0;runMs=0;later(over,40)}
 if(PLACED){try{const u=new URL(location.href);u.searchParams.delete('placed');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
 if(TEST)window.__ckPause={clock:()=>Math.round(decideHold+(decideOn&&decideStart?performance.now()-decideStart:0)),paused:()=>gamePaused,phase:()=>phase,autoPending:()=>!!autoNextE};   /* test-only readout of the run clock (Luke t892u) */
