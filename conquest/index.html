@@ -931,7 +931,7 @@ function openLb() {
   fetch(API + '/leaderboard', { headers: loggedIn() ? { Authorization: 'Bearer ' + S.tok.access } : {} }).then(function (r) { return r.json(); }).then(function (j) {
     var rows = (j.top || []).map(function (t) { var mine = j.me && j.me.listed && j.me.rank === t.rank && j.me.nickname === t.nickname; return '<tr' + (mine ? ' class="me"' : '') + '><td>' + t.rank + '</td><td>' + esc(t.nickname) + '</td><td class="n">' + t.score + '</td><td class="n">' + fmt(t.ms) + '</td></tr>'; }).join('');
     var meLine = j.me ? ('<p>' + (j.me.listed ? 'You are <b>#' + j.me.rank + '</b> with ' + j.me.score + ' points (' + fmt(j.me.ms) + ').' : 'Pick a nickname to appear on the leaderboard.') + '</p>') : (loggedIn() ? '<p>Finish a full Conquest run to get on the board.</p>' : '<p>Log in to save your scores and join the board.</p>');
-    ov('<h2>Conquest leaderboard</h2>' + (rows ? '<table><thead><tr><th>#</th><th>Player</th><th class="n">Score</th><th class="n">Time</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>No scores yet. Be the first!</p>') + meLine + '<p><a href="https://www.chroniclesofthekingdom.co.uk/product-page/bible-timeline-game?utm_source=solo-game&utm_medium=web-game&utm_campaign=conquest&utm_content=leaderboard" target="_blank" rel="noopener">Get the card game for game night</a></p><small>Highest score wins. A tie goes to the faster time.</small><br><button type="button" class="ckb sec" id="ck-lc2">Close</button>');
+    ov('<h2>Conquest leaderboard</h2>' + (rows ? '<table><thead><tr><th>#</th><th>Player</th><th class="n">Score</th><th class="n">Time</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>No scores yet. Be the first!</p>') + meLine + '<p><a href="https://www.chroniclesofthekingdom.co.uk/product-page/bible-timeline-game?utm_source=solo-game&utm_medium=web-game&utm_campaign=conquest&utm_content=leaderboard" target="_blank" rel="noopener">Get the card game for game night</a></p><small>Highest score ranks higher. A tie goes to the faster time.</small><br><button type="button" class="ckb sec" id="ck-lc2">Close</button>');
     ui.ov.querySelector('#ck-lc2').onclick = closeOv;
   }).catch(function () { ov('<h2>Conquest leaderboard</h2><p>Could not load the leaderboard.</p><button type="button" class="ckb sec" id="ck-lc3">Close</button>'); ui.ov.querySelector('#ck-lc3').onclick = closeOv; });
 }
@@ -1945,7 +1945,7 @@ function hideSbt(){const t=$('#sbt');if(t)t.hidden=true;const tb=$('#tbt');if(tb
 function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
  const allOpen=!r.stillLocked,unlockCard=r.unlockCard;
  let line='';
- if(allOpen)line='Highest score wins. A tie goes to the faster time.';
+ if(allOpen)line='';   /* 19 Dec 2026 (Luke t921u): tiebreaker note moved to the leaderboard */
  else if(unlockCard)line='New card unlocked.';
  else line='Get all '+r.total+' right in one go to unlock a new card.';
  const row=(cls,lab,v,k)=>'<div class="'+cls+'" data-v="'+v+'"'+(k?' data-k="'+k+'"':'')+'><small>'+lab+'</small><span class="rval"><b>0</b>'+(k?'<span class="nbadge" hidden>New best</span>':'')+'</span></div>';
@@ -1964,7 +1964,7 @@ function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
   '<div class="acts"><div class="a2"><button class="btn" id="again">Play again</button><button class="btn gold" id="viewtl">View the timeline</button></div></div>'+
   '<div class="e2">'+
    '<a class="cta boxb" id="buy" href="'+BUY_D+'" target="_blank" rel="noopener"><img src="'+BOX+'" alt="The Chronicles of the Kingdom game box"><span class="ct">Get the box for game night with family and friends</span></a>'+
-   '<p class="pline"><i>'+line+'</i></p>'+
+   (line?'<p class="pline"><i>'+line+'</i></p>':'')+
    
   '</div></div>';
  end.style.display='flex';$('#again').onclick=()=>{ui('tap');cutScore();if(CK_DEMO||placedSession)newRun();else openModePicker()};$('#viewtl').onclick=()=>{ui('tap');cutScore();viewTimeline()};$('#buy').addEventListener('click',()=>ui('tap'));
