@@ -614,7 +614,7 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 #modePick h2{margin:0;color:var(--burg,#551309);font-size:30px;font-variant:small-caps;line-height:1.12}
 #modePick .mp-sub{margin:0 0 4px;color:var(--ink,#2b1a10);font-size:17px;line-height:1.35}
 #modePick .mp-list{display:flex;flex-direction:column;gap:10px;width:100%}
-#modePick .mp-opt{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;min-height:68px;padding:12px 16px;border-radius:14px;border:2px solid var(--burg,#551309);background:#fbf3de;color:var(--ink,#2b1a10);box-shadow:0 0 0 2px var(--gold,#E9D29E),0 3px 10px rgba(43,26,16,.12);cursor:pointer;text-align:left;font:inherit;transition:background .12s,transform .08s}
+#modePick .mp-opt{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:68px;padding:12px 16px;border-radius:14px;border:2px solid var(--burg,#551309);background:#fbf3de;color:var(--ink,#2b1a10);box-shadow:0 0 0 2px var(--gold,#E9D29E),0 3px 10px rgba(43,26,16,.12);cursor:pointer;text-align:left;font:inherit;transition:background .12s,transform .08s}
 #modePick .mp-opt:hover,#modePick .mp-opt:focus-visible{background:var(--burg,#551309);color:var(--parch,#F4E8CB);outline:none}
 #modePick .mp-opt:active{transform:scale(.99)}
 #modePick .mp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -622,8 +622,10 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 #modePick .mp-opt:hover .mp-name,#modePick .mp-opt:focus-visible .mp-name{color:var(--parch,#F4E8CB)}
 #modePick .mp-time{flex:none;font-size:15px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(233,210,158,.65);color:var(--burg,#551309);white-space:nowrap}
 #modePick .mp-opt:hover .mp-time,#modePick .mp-opt:focus-visible .mp-time{background:var(--gold,#E9D29E);color:var(--burg,#551309)}
-#modePick .mp-desc{font-size:15px;line-height:1.25;color:var(--soft,#7F5C4F)}
-#modePick .mp-opt:hover .mp-desc,#modePick .mp-opt:focus-visible .mp-desc{color:var(--gold,#E9D29E)}
+/* Luke t902u (19 Dec 2026): descriptions removed; personal best sits right-aligned under the time pill */
+#modePick .mp-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+#modePick .mp-best{font-size:15px;font-weight:600;line-height:1.15;color:var(--soft,#7F5C4F);white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:4px}
+#modePick .mp-opt:hover .mp-best,#modePick .mp-opt:focus-visible .mp-best{color:var(--gold,#E9D29E)}
 #modePick .mp-back{margin-top:4px;font-size:16px;color:var(--burg,#551309);text-decoration:underline;padding:6px 10px}
 @media (max-width:420px){#modePick h2{font-size:26px}#modePick .mp-opt{padding:11px 13px}#modePick .mp-name{font-size:20px}#modePick .mp-time{font-size:14px;padding:2px 9px}}
 </style><!--ckacct:begin--><script>window.CK_GAME='conquest';</script><script>
@@ -972,7 +974,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div id="s0" hidden><div class="s0hole"></div><div class="s0box"><p></p><button class="gbtn" id="s0go">Got it</button></div></div>
 <div id="help"></div>
 <div id="pzov" hidden role="dialog" aria-modal="true" aria-label="Paused"><div class="pzin"><h2>Paused</h2><div id="pzslot"></div><button type="button" class="btn" id="pzback">Return to game</button></div></div>
-<div id="modePick" hidden role="dialog" aria-modal="true" aria-labelledby="mpTitle"><div class="mpin"><p class="mp-kicker">Chronicles of the Kingdom</p><h2 id="mpTitle">Choose your Conquest</h2><p class="mp-sub">Pick how many cards to play. Each length has its own leaderboard.</p><div class="mp-list" id="mpList"><button type="button" class="mp-opt" data-cards="13" data-board="conquest_demo"><span class="mp-top"><span class="mp-name">13 cards</span><span class="mp-time" data-mode="conquest_demo">~3&ndash;5 mins</span></span><span class="mp-desc">Quick game &middot; shares the Demo leaderboard</span></button><button type="button" class="mp-opt" data-cards="26" data-board="conquest_26"><span class="mp-top"><span class="mp-name">26 cards</span><span class="mp-time" data-mode="conquest_26">~6&ndash;10 mins</span></span><span class="mp-desc">Half deck &middot; 26-card leaderboard</span></button><button type="button" class="mp-opt" data-cards="52" data-board="conquest"><span class="mp-top"><span class="mp-name">52 cards</span><span class="mp-time" data-mode="conquest">~12&ndash;20 mins</span></span><span class="mp-desc">Full timeline &middot; +50 for a perfect run</span></button></div><a class="mp-back" href="../portal/">&larr; Back to Dashboard</a></div></div>
+<div id="modePick" hidden role="dialog" aria-modal="true" aria-labelledby="mpTitle"><div class="mpin"><p class="mp-kicker">Chronicles of the Kingdom</p><h2 id="mpTitle">Choose your Conquest</h2><p class="mp-sub">Pick how many cards to play. Each length has its own leaderboard.</p><div class="mp-list" id="mpList"><button type="button" class="mp-opt" data-cards="13" data-board="conquest_demo"><span class="mp-name">13 cards</span><span class="mp-right"><span class="mp-time" data-mode="conquest_demo">~3&ndash;5 mins</span><span class="mp-best" data-best="conquest_demo">Best: &mdash;</span></span></button><button type="button" class="mp-opt" data-cards="26" data-board="conquest_26"><span class="mp-name">26 cards</span><span class="mp-right"><span class="mp-time" data-mode="conquest_26">~6&ndash;10 mins</span><span class="mp-best" data-best="conquest_26">Best: &mdash;</span></span></button><button type="button" class="mp-opt" data-cards="52" data-board="conquest"><span class="mp-name">52 cards</span><span class="mp-right"><span class="mp-time" data-mode="conquest">~12&ndash;20 mins</span><span class="mp-best" data-best="conquest">Best: &mdash;</span></span></button></div><a class="mp-back" href="../portal/">&larr; Back to Dashboard</a></div></div>
 <div id="end"></div>
 <div id="ulock" tabindex="-1" hidden role="dialog" aria-label="You've unlocked a new card!"><div class="ulhole"></div><div class="ulspot"><div class="ulcard"></div></div><div class="ulbox"><p>You've unlocked a new card!</p><p class="ultitle"></p><button class="gbtn" id="ulgo">Continue</button></div></div>
 <div id="cfx" aria-hidden="true"></div>
@@ -1854,6 +1856,7 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  /* 19 Dec 2026 (Luke t876u): a finished 13-card demo by a logged-in player goes on the Conquest Demo leaderboard only (never full Conquest). Logged-out demo players play freely and post nothing. */
  try{if(CK_DEMO&&!placedSession&&lastRun.placeLog.length&&window.ckAcct&&window.ckAcct.loggedIn&&window.ckAcct.loggedIn()){const r=lastRun;window.ckAcct.demoScore({game:'conquest',board:'conquest_demo',score:r.score,runMs:Math.round(r.runMs||0),input:r.device==='touch'?'touch':'mouse',log:r.placeLog.map(e=>({id:e.id,ok:!!e.ok,dealtMs:Math.round(e.dealtMs||0)}))}).catch(()=>{})}}catch(e){}
  if(!placedSession&&!CK_DEMO)saveTiming({at:new Date().toISOString(),who:'Luke',totalMs:runMs,longFlips:!!longFlips,device:playInput,nRight,nWrong,total,score,ptsSpeed,ptsRun,ptsNew,ptsConq,cards:placeLog.slice()});
+ try{if(!placedSession)noteModeBest(runBoard,score)}catch(e){}
  window.__ev.push('over:'+nRight+'/'+nWrong+'/'+runBest+':pts'+score+(unlockCard?':unlock:'+unlockCard.id:''));
  renderEnd()}
 /* TEST ONLY (Luke t331u): 'Scoreboard: old / new' toggle outside the panel. Choice kept in sessionStorage only. Strip renderEnd's
@@ -2016,6 +2019,46 @@ function showConquestGate(){
  try{document.title='Chronicles of the Kingdom: Conquest locked'}catch(e){}
  window.__ev&&window.__ev.push('conquestLocked');
 }
+/* Luke t893u-t896u (19 Dec 2026): Conquest 13 / 26 / 52-card length picker + live play-time estimates from cotk-game-api */
+const PT_API='https://cotk-game-api.chronicles-kingdom.workers.dev/play-times';
+const BESTSKEY='ckConquestModeBests';   /* Luke t902u: per-length personal bests shown on the picker */
+function loadModeBests(){let b={};try{b=JSON.parse(localStorage.getItem(BESTSKEY)||'{}')||{}}catch(e){}b={conquest:+b.conquest||0,conquest_26:+b.conquest_26||0,conquest_demo:+b.conquest_demo||0};b.conquest=Math.max(b.conquest,getBestSkill()||0);return b}
+function saveModeBests(b){try{localStorage.setItem(BESTSKEY,JSON.stringify(b))}catch(e){}}
+function renderModeBests(){const b=loadModeBests();document.querySelectorAll('#modePick .mp-best').forEach(el=>{const v=b[el.dataset.best]||0;el.textContent='Best: '+(v>0?v.toLocaleString('en-GB'):'\u2014')})}
+function noteModeBest(board,score){if(placedSession||!(score>0)||!['conquest','conquest_26','conquest_demo'].includes(board))return;const b=loadModeBests();if(score>=b[board]){b[board]=score;saveModeBests(b)}}
+function acctToken(){try{const t=JSON.parse(localStorage.getItem('ckAcctV1'));return t&&t.access&&(!t.exp||t.exp>Date.now())?t.access:null}catch(e){return null}}
+function refreshPlayTimes(){
+ const tok=acctToken(),hdr=tok?{Authorization:'Bearer '+tok}:{};
+ try{fetch(PT_API,{cache:'no-store',headers:hdr}).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j)return;
+  if(Array.isArray(j.modes))j.modes.forEach(m=>{
+   const el=document.querySelector('#modePick .mp-time[data-mode="'+m.mode+'"]');
+   if(el&&m.label)el.textContent=m.label;
+  });
+  if(j.myBests&&typeof j.myBests==='object'){const b=loadModeBests();['conquest','conquest_26','conquest_demo'].forEach(k=>{b[k]=Math.max(b[k]||0,+j.myBests[k]||0)});saveModeBests(b);renderModeBests()}
+ }).catch(()=>{})}catch(e){}
+}
+function pickConquestMode(cards,board){
+ runCards=cards===13?13:cards===26?26:52;
+ runBoard=board||(runCards===13?'conquest_demo':runCards===26?'conquest_26':'conquest');
+ const mp=$('#modePick');if(mp)mp.hidden=true;
+ newRun();
+}
+function openModePicker(){
+ pauseDecide();closeVol();closeRsq();
+ const mp=$('#modePick');if(!mp){newRun();return}
+ $('#end').style.display='none';
+ mp.hidden=false;
+ renderModeBests();
+ refreshPlayTimes();
+ const first=mp.querySelector('.mp-opt');if(first)first.focus({preventScroll:true});
+ window.__ev&&window.__ev.push('modePicker');
+}
+document.querySelectorAll('#modePick .mp-opt').forEach(btn=>{
+ btn.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');pickConquestMode(+btn.dataset.cards||52,btn.dataset.board||'conquest')};
+});
+window.__ckMode={get cards(){return runCards},get board(){return runBoard},openPicker:openModePicker,pickMode:pickConquestMode};
+
 if(!CK_DEMO&&!(window.ckAcct&&window.ckAcct.hasAccess&&window.ckAcct.hasAccess())){showConquestGate()}   /* demo skips the lock wall */   /* Luke t664u (4 Dec 2026): Conquest opens only from the account: a perfect Discovery run with all 52 cards (conquest_earned) or a manual/claim grant (free_web_game). Cards owned on this device no longer open it by themselves. */
 else{
 if(CK_DEMO){const dt=$('#demoTag');if(dt)dt.hidden=false;try{document.title='Chronicles of the Kingdom: Conquest demo'}catch(e){}}
@@ -2035,36 +2078,6 @@ function endPause(){if(gamePaused)resumeGame();pauseBtnUI()}
 {const b=$('#pzb');if(b)b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');pauseGame()}}
 {const b=$('#pzback');if(b)b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');resumeGame()}}
 
-/* Luke t893u-t896u (19 Dec 2026): Conquest 13 / 26 / 52-card length picker + live play-time estimates from cotk-game-api */
-const PT_API='https://cotk-game-api.chronicles-kingdom.workers.dev/play-times';
-function refreshPlayTimes(){
- try{fetch(PT_API,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
-  if(!j||!Array.isArray(j.modes))return;
-  j.modes.forEach(m=>{
-   const el=document.querySelector('#modePick .mp-time[data-mode="'+m.mode+'"]');
-   if(el&&m.label)el.textContent=m.label;
-  });
- }).catch(()=>{})}catch(e){}
-}
-function pickConquestMode(cards,board){
- runCards=cards===13?13:cards===26?26:52;
- runBoard=board||(runCards===13?'conquest_demo':runCards===26?'conquest_26':'conquest');
- const mp=$('#modePick');if(mp)mp.hidden=true;
- newRun();
-}
-function openModePicker(){
- pauseDecide();closeVol();closeRsq();
- const mp=$('#modePick');if(!mp){newRun();return}
- $('#end').style.display='none';
- mp.hidden=false;
- refreshPlayTimes();
- const first=mp.querySelector('.mp-opt');if(first)first.focus({preventScroll:true});
- window.__ev&&window.__ev.push('modePicker');
-}
-document.querySelectorAll('#modePick .mp-opt').forEach(btn=>{
- btn.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');pickConquestMode(+btn.dataset.cards||52,btn.dataset.board||'conquest')};
-});
-window.__ckMode={get cards(){return runCards},get board(){return runBoard},openPicker:openModePicker,pickMode:pickConquestMode};
 if(CK_DEMO||placedPending){newRun()}else{openModePicker()}
 bootDone=true;
 if(UNLOCKTEST){nRight=total;nWrong=0;ptsC=total*10;ptsRoll=rollTotal(total);ptsSpeed=0;runMs=0;later(over,40)}
