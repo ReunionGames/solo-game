@@ -443,6 +443,10 @@ header{position:relative;z-index:7}
 .sb .pts .bigw{opacity:.45;transition:opacity .2s}.sb .pts.on .bigw,.sb .pts.rm .bigw{opacity:1}
 .sb .rows small{font-size:14px;color:var(--soft);font-weight:600;text-align:left}.sb .rows b{font-size:17px;color:var(--burg);font-variant-numeric:tabular-nums}
 .sb .rows>div.has-sub{border-bottom:none}
+/* Luke t890u (19 Dec 2026): the On a roll / Speed totals sit UNDER the rows they add up, and count up after them */
+.sb .rows>div.r1+.sub,.sb .rows>div.subtot+.sub{margin-top:3px;padding-top:4px;border-top:1px solid #e4d4a8}
+.sb .rows>div.subtot{border-top:1px dashed #cdb98a;border-bottom:1px solid #cdb98a;margin-top:2px;padding-top:3px}.sb .rows>div.subtot small{color:var(--burg);font-weight:700}
+.sb .rows>div.r1{border-bottom:none}
 .sb .rows>div.sub{padding:1px 8px 1px 22px;border-bottom:none;background:transparent}
 .sb .rows>div.sub.on,.sb .rows>div.sub.sum{background:transparent}
 .sb .rows>div.sub.sublast{border-bottom:1px solid #e4d4a8;padding-bottom:3px}
@@ -850,9 +854,9 @@ function toast(m) { if (!ui.toast) return; ui.toast.textContent = m; ui.toast.cl
 function render() {
   if (!ui.row) return; var r = ui.row;
   if (!loggedIn()) {
-    r.innerHTML = '<span class="ckl">Save your progress</span><button type="button" class="ckb" id="ck-login"' + (S.busy ? ' disabled' : '') + '>Log in to save</button>' + '<small>' + (S.msg ? esc(S.msg) : 'Log in with your Chronicles account to keep your cards and scores on every device.') + '</small>' + (ui.openFull ? '<button type="button" class="ckb sec" id="ck-full">Open the game on its own page</button>' : '') + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '');
+    r.innerHTML = '<span class="ckl">Save your progress</span><button type="button" class="ckb" id="ck-login"' + (S.busy ? ' disabled' : '') + '>Log in to save</button>' + '<small>' + (S.msg ? esc(S.msg) : 'Log in with your Chronicles account to keep your cards and scores on every device.') + '</small>' + (ui.openFull ? '<button type="button" class="ckb sec" id="ck-full">Open the game on its own page</button>' : '');   /* Luke t890u: Leaderboard button removed from Settings (the dashboard and score screen link to it) */
   } else {
-    r.innerHTML = '<span class="ckl">Saved to your account</span><small>' + (S.email ? 'Logged in as <b>' + esc(S.email) + '</b><br>' : '') + (S.nick ? 'Nickname: <b>' + esc(S.nick) + '</b>' : 'No nickname yet') + (S.msg ? '<br>' + esc(S.msg) : '') + '</small>' + (ui.nickInline ? '<label for="ck-ni2" class="ckl" style="margin-top:6px">Choose a nickname</label><small>Other players see this on the leaderboard. Not your real name please.</small><input id="ck-ni2" class="ckin" maxlength="16" autocomplete="off"><div class="ckerr" id="ck-ne2"></div><button type="button" class="ckb" id="ck-ns2">Save nickname</button>' : '') + (ui.nickInline ? '' : '<button type="button" class="ckb sec" id="ck-nick">' + (S.nick ? 'Change nickname' : 'Choose nickname') + '</button>') + (GAME === 'conquest' ? '<button type="button" class="ckb sec" id="ck-lb">Leaderboard</button>' : '') + '<button type="button" class="ckb sec" id="ck-out">Log out</button><button type="button" class="ckb sec" id="ck-del">Delete my saved data</button>';
+    r.innerHTML = '<span class="ckl">Saved to your account</span><small>' + (S.email ? 'Logged in as <b>' + esc(S.email) + '</b><br>' : '') + (S.nick ? 'Nickname: <b>' + esc(S.nick) + '</b>' : 'No nickname yet') + (S.msg ? '<br>' + esc(S.msg) : '') + '</small>' + (ui.nickInline ? '<label for="ck-ni2" class="ckl" style="margin-top:6px">Choose a nickname</label><small>Other players see this on the leaderboard. Not your real name please.</small><input id="ck-ni2" class="ckin" maxlength="16" autocomplete="off"><div class="ckerr" id="ck-ne2"></div><button type="button" class="ckb" id="ck-ns2">Save nickname</button>' : '') + (ui.nickInline ? '' : '<button type="button" class="ckb sec" id="ck-nick">' + (S.nick ? 'Change nickname' : 'Choose nickname') + '</button>') + '<button type="button" class="ckb sec" id="ck-out">Log out</button>';
   }
   var g = function (i) { return r.querySelector('#' + i); };
   if (g('ck-login')) g('ck-login').onclick = function (e) { e.stopPropagation(); startLogin(); };
@@ -902,7 +906,7 @@ function mount() {
   nc.addEventListener('click', function (e) { e.stopPropagation(); setOptOut(!optedOut()); showNc(); });
   ui.cnt.addEventListener('click', function (e) { e.stopPropagation(); });
   showNc();
-  if (vol) { vol.appendChild(ui.cnt); vol.appendChild(ui.row); ui.row.addEventListener('click', function (e) { e.stopPropagation(); }); }
+  if (vol) { vol.appendChild(ui.row);   /* Luke t890u (19 Dec 2026): "Don't count my plays" no longer shown in Settings */ ui.row.addEventListener('click', function (e) { e.stopPropagation(); }); }
   render();
   // returning from a full-page redirect login
   if (cbCode && cbState && !isPopupCb) {
@@ -1433,6 +1437,15 @@ function sizeStage(mode){const D=desk(),H=FH,cl=(v,a,b)=>Math.max(a,Math.min(b,v
  /* card 1: the roomy side-by-side start (as v4 turn 1). Card 2 onwards: ONE constant height, so the timeline never moves */
  $('#stage').style.height=VH+'px'}
 function renderStage(){stageChoose()}
+/* Luke t890u (19 Dec 2026): Conquest deals the next card by itself once the previous card's on-screen animations have finished (no Next card tap needed). Waits while Settings, Restart, How to play or a large card is open, and never deals twice or after the run ends / a restart. */
+let autoNextE=null,autoNextMin=0;
+function autoNextBusy(){const vis=q=>{const x=$(q);return !!x&&!x.hidden&&getComputedStyle(x).display!=='none'};
+ return vis('#vol')||vis('#rsq')||vis('#help')||vis('#zoom')||vis('#ckov')||document.hidden}
+function autoNextGo(e){if(autoNextE!==e||phase!=='result'||cur!==e||!deck.length)return;
+ const left=autoNextMin-performance.now();if(left>0){later(()=>autoNextGo(e),left+30);return}
+ if(autoNextBusy()){later(()=>autoNextGo(e),250);return}
+ autoNextE=null;draw()}
+function autoNext(e,ms){autoNextE=e;autoNextMin=performance.now()+ms*TS;later(()=>autoNextGo(e),ms*TS)}
 let nextGo=null;function clearNextClick(s){s=s||$('#stage');nextGo=null;document.body.classList.remove('nextclick');if(!s)return;s.classList.remove('nextclick');s.onclick=null}
 function armNextClick(s,go){s.classList.add('nextclick');nextGo=go;document.body.classList.add('nextclick')}
 /* Luke t807u/t808u (13 Dec 2026): a click anywhere on the game area deals the next card, on every device, except on things that already do something (header buttons, cards, markers, buttons, links, dialogs). */
@@ -1693,7 +1706,7 @@ function correct(e){clearTimeout(zeroFly.t);clearTimeout(zeroFly.u);const zf=doc
  const last=!deck.length;if(e.newBest)nbShown=true;
  e.el.parentElement.classList.add('good');if(e.conquered)e.el.parentElement.classList.add('conquered');if(!RM.matches)e.el.classList.add('pop');
  const nb='';   /* v5.6: the header 'New best!' tag is the only new-best label */
- verdict('Spot on!',when(e),last?null:['Next card',()=>draw()],nb);
+ verdict('Spot on!',when(e),null,nb);if(!last)autoNext(e,(streakPops?2400:1700)+(e.newBest?600:0));   /* Luke t890u: next card comes by itself after the streak / points animations */
  if(last)later(over,Math.max(TEST?400:0,END_WIN*TS));              /* last card: the score pops up by itself once the verdict has registered */
  ycCheck(e);
  }
@@ -1707,7 +1720,7 @@ function miss(e){const old=e.el.getBoundingClientRect();
  e.fixd=true;phase='result';timeline();showEl(e.el,false);
  const last=!deck.length;
  /* Discovery v2 (Luke 24 Nov, t202u): no timer. The player reads why and taps Next card (or See your score after the last card) */
- verdict('Not quite',when(e),last?['See your score',()=>over()]:['Next card',()=>draw()]);ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
+ verdict('Not quite',when(e),last?['See your score',()=>over()]:null);if(!last)autoNext(e,2600);   /* Luke t890u: next card comes by itself after the card has slid to its true place */ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
  if(!RM.matches){const sl=e.el.parentElement,nw=e.el.getBoundingClientRect(),dx=old.left-nw.left,dy=old.top-nw.top;
   if(dx||dy){sl.style.transition='none';sl.style.transform='translate('+dx+'px,'+dy+'px)';sl.style.zIndex=4;sl.getBoundingClientRect();
    sl.style.transition='transform .6s ease-in-out';sl.style.transform='';later(()=>{sl.style.transition='';sl.style.zIndex=''},700)}}}
@@ -1847,7 +1860,7 @@ function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
    '<div class="ptmeta"><small class="ptl">points</small>'+(r.runMs?'<span class="elapsed">'+fmtTime(r.runMs)+'</span>':'')+'</div>'+
    '<div class="nbt" aria-live="polite"></div>'+
    '<div class="yb">Your best: <span>'+fmtScoreTime(r.prevHS,r.prevHSTime)+'</span></div></div>'+
-   '<div class="rows">'+row('r1','Correct ('+r.nRight+' &times; 10)',r.ptsC,'correct')+row('r2'+(rollBits.length?' has-sub':''),'On a roll',r.ptsRoll,'roll')+subs(rollBits)+row('r3'+(speedBits.length?' has-sub':''),'Speed',r.ptsSpeed,'speed')+subs(speedBits)+(r.finish?row('r4','Perfect +50',r.finish,'perfect'):'')+'</div></div>'+
+   '<div class="rows">'+row('r1','Correct ('+r.nRight+' &times; 10)',r.ptsC,'correct')+subs(rollBits)+row('r2'+(rollBits.length?' has-sub subtot':''),'On a roll',r.ptsRoll,'roll')+subs(speedBits)+row('r3'+(speedBits.length?' has-sub subtot':''),'Speed',r.ptsSpeed,'speed')+(r.finish?row('r4','Perfect +50',r.finish,'perfect'):'')+'</div></div>'+
   '<div class="acts"><div class="a2"><button class="btn" id="again">Play again</button><button class="btn gold" id="viewtl">View the timeline</button></div></div>'+
   '<div class="e2">'+
    '<a class="cta boxb" id="buy" href="'+BUY_D+'" target="_blank" rel="noopener"><img src="'+BOX+'" alt="The Chronicles of the Kingdom game box"><span class="ct">Get the box for game night with family and friends</span></a>'+
