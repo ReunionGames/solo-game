@@ -1123,8 +1123,11 @@ const $=s=>document.querySelector(s), key=c=>c.period*1000+c.number, byId=id=>DE
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const R=1512/2112;                              /* card width / height */
 /* best streak per deck, for this page session only (Luke, 16 Nov: no storage for the best streak) */
-function getBest(){return BESTS[DECK_ID]||0}
-function setBest(v){BESTS[DECK_ID]=Math.max(BESTS[DECK_ID]||0,v)}
+/* Luke t920u (19 Dec 2026): Best streak is kept per game length (13 / 26 / 52 cards) in this browser, across games and reloads, so 'New best streak' only shows when the streak beats that length's saved best. Before, it was kept in memory only and was lost on every reload. */
+const BESTSTREAKKEY='ckConquestModeBestStreaks';
+function bestStreakBoard(){return ['conquest','conquest_26','conquest_demo'].includes(runBoard)?runBoard:'conquest'}
+function getBest(){let b={};try{b=JSON.parse(localStorage.getItem(BESTSTREAKKEY)||'{}')||{}}catch(e){}return Math.max(BESTS[bestStreakBoard()]||0,+b[bestStreakBoard()]||0)}
+function setBest(v){const k=bestStreakBoard();BESTS[k]=Math.max(BESTS[k]||0,v);if(placedSession)return;try{let b=JSON.parse(localStorage.getItem(BESTSTREAKKEY)||'{}')||{};if((+v||0)>(+b[k]||0)){b[k]=+v;localStorage.setItem(BESTSTREAKKEY,JSON.stringify(b))}}catch(e){}}
 let nRight=0,nWrong=0,runBest=0,ptsC=0,ptsRoll=0,ptsNew=0,ptsConq=0,ptsSpeed=0,ptsRun=0,runMs=0,cardMs=[],placeLog=[];   /* scoreboard v1 + elapsed timer (Luke t341u/t355u) */
 let decideStart=0,decideHold=0,decideOn=false,dealStart=0,cardOk=null,dealAt=0;
 /* Luke t892u (19 Dec 2026): Pause button. gamePaused is true only while the opaque Pause screen is showing. pauseLog holds [start,end] of each pause so per-card speed time leaves paused time out. */
