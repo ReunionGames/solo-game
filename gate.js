@@ -11,6 +11,38 @@
   var API = 'https://cotk-game-api.chronicles-kingdom.workers.dev', WIX = 'https://www.wixapis.com', CLIENT_ID = '95edbd75-02d8-4d6e-b9a4-d587bf5d1298';
   var KEY = 'ckAcctV1', ACCESS = 'ckAccessV1', HUB = '/solo-game/auth-spike/';
   if (window.name === 'ckLogin' && /[#&](code|error)=/.test(location.hash)) return;   /* login popup coming back: the page's own login code handles it */
+  /* 19 Dec 2026 (Luke 17:22: stays logged in at first, only drops after a few hours): one refresh at a time per page.
+     gate.js and the page's own account code (Conquest) can both ask Wix to renew an expired login on the same load. Wix refresh
+     tokens are single-use, so the second request with the same refresh token is refused, and that refusal could log the player out.
+     Every refresh POST goes through here: they run one after another, and a request whose refresh token was already swapped for a
+     newer saved login gets that saved login back without asking Wix again. Callers keep their own rules for logging out. */
+  (function () {
+    var f0 = window.fetch; if (!f0 || window.__ckRefreshGate) return; window.__ckRefreshGate = 1;
+    var chain = Promise.resolve(), swaps = {};   /* swaps: refresh token sent -> access token saved in its place */
+    function read() { try { var t = JSON.parse(localStorage.getItem(KEY)); return t && t.access ? t : null; } catch (e) { return null; } }
+    function reply(t) { var left = Math.max(60, Math.round(((t.exp || (Date.now() + 14400000)) - Date.now()) / 1000) + 60); return new Response(JSON.stringify({ access_token: t.access, refresh_token: t.refresh, expires_in: left }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+    function newer(sent) { var cur = read(); if (!cur || !sent) return null; if (cur.refresh && cur.refresh !== sent) return cur; if (swaps[sent] && cur.access === swaps[sent]) return cur; return null; }
+    function across(fn) { try { return (navigator.locks && navigator.locks.request) ? navigator.locks.request('ckAcctRefresh', fn) : fn(); } catch (e) { return fn(); } }
+    window.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.indexOf(WIX + '/oauth2/token') !== 0 || !init || typeof init.body !== 'string' || String(init.method || 'GET').toUpperCase() !== 'POST') return f0.apply(this, arguments);
+      var b; try { b = JSON.parse(init.body); } catch (e) { return f0.apply(this, arguments); }
+      if (!b || b.grantType !== 'refresh_token') return f0.apply(this, arguments);
+      var sent = b.refreshToken, self = this, args = arguments;
+      var job = chain.then(function () {
+        return across(function () {
+          var n = newer(sent); if (n) return reply(n);
+          return f0.apply(self, args).then(function (r) {
+            if (r.ok) return r.clone().json().then(function (j) { if (j && j.access_token) { swaps[sent] = j.access_token; try { localStorage.setItem(KEY, JSON.stringify({ access: j.access_token, refresh: j.refresh_token || sent, exp: Date.now() + (j.expires_in || 14400) * 1000 - 60000 })); } catch (e) {} } return r; }, function () { return r; });   /* saved here, before the next queued refresh checks storage */
+            if (r.status === 400 || r.status === 401 || r.status === 403) { var n2 = newer(sent); if (n2) return reply(n2); }   /* another tab renewed it first */
+            return r;
+          });
+        });
+      });
+      chain = job.then(function () {}, function () {});
+      return job;
+    };
+  })();
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function tok() { try { var t = JSON.parse(ls(KEY)); return t && t.access ? t : null; } catch (e) { return null; } }
   function toHub() { location.replace(HUB + '?next=' + encodeURIComponent(location.pathname + location.search)); }
