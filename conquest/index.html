@@ -421,8 +421,11 @@ header{position:relative;z-index:7}
 .sb .pts{position:relative;padding:8px 0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sb .bigw{position:relative;display:inline-block;overflow:hidden;border-radius:8px;padding:0 10px}
 .sb .big{display:block;font-family:'EB Garamond',Georgia,serif;font-size:64px;line-height:1;font-weight:700;color:var(--burg);font-variant-numeric:tabular-nums}
-.sb .ptmeta{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:-2px}
-.sb .ptl{display:block;font-size:15px;font-weight:600;color:var(--soft);margin-top:0}
+.sb .bigrow{display:flex;align-items:baseline;justify-content:center;gap:8px;white-space:nowrap}
+.sb .ptmeta{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:2px}
+.sb .ptl,.sb .tml{display:block;font-size:18px;font-weight:600;color:var(--soft);margin-top:0}
+.sb .tml{font-size:15px}
+
 .sb .elapsed{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:20px;color:var(--burg);font-variant-numeric:tabular-nums}
 .sb .yb{font-size:15px;color:var(--soft);margin-top:4px}.sb .yb span{font-weight:700;color:var(--burg)}
 .sb .nbt{height:0;overflow:hidden;font-weight:700;color:var(--burg);font-size:18px;transition:height .2s}
@@ -1905,8 +1908,8 @@ function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
  end.innerHTML='<div class="ep dsc sb" role="dialog" aria-label="Your result">'+
   '<div class="e1"><div class="pts" id="pts" title="Tap to skip">'+
    '<div class="stars" aria-hidden="true">'+STAR+STAR+STAR+'</div>'+
-   '<div class="bigw"><b class="big" data-v="'+r.score+'">0</b></div>'+
-   '<div class="ptmeta"><small class="ptl">points</small>'+(r.runMs?'<span class="elapsed">'+fmtTime(r.runMs)+'</span>':'')+'</div>'+
+   '<div class="bigrow"><div class="bigw"><b class="big" data-v="'+r.score+'">0</b></div><small class="ptl">'+(r.score===1?'point':'points')+'</small></div>'+
+   (r.runMs?'<div class="ptmeta"><small class="tml">Time</small><span class="elapsed">'+fmtTime(r.runMs)+'</span></div>':'')+
    '<div class="nbt" aria-live="polite"></div>'+
    '<div class="yb">Your best: <span>'+fmtScoreTime(r.prevHS,r.prevHSTime)+'</span></div></div>'+
    '<div class="rows">'+row('r1','Correct ('+r.nRight+' &times; 10)',r.ptsC,'correct')+subs(rollBits)+row('r2'+(rollBits.length?' has-sub subtot':''),'On a roll',r.ptsRoll,'roll')+subs(speedBits)+row('r3'+(speedBits.length?' has-sub subtot':''),'Speed',r.ptsSpeed,'speed')+(r.finish?row('r4','Perfect +50',r.finish,'perfect'):'')+'</div></div>'+
