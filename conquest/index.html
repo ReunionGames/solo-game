@@ -807,6 +807,8 @@ document.addEventListener('click', function (ev) {
 
 window.ckAcct = {
   loggedIn: loggedIn,
+  // 19 Dec 2026 (Luke t876u): the game script can't reach api() inside this login block, so the demo score goes through here
+  demoScore: function (b) { return loggedIn() ? api('POST', '/score', b) : Promise.resolve(null); },
   hasAccess: hasAccess,
   login: function () { startLogin(); },
   // a run counts as started when its first card is placed (not on page load or level pick); runStarted() re-arms for the next run
@@ -1798,7 +1800,7 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  const rowHits=(placedSession||CK_DEMO)?{}:markRowBests({correct:ptsC,roll:ptsRoll,speed:ptsSpeed,perfect:finish||0,score:score});
  lastRun={nRight,nWrong,runBest,total,score,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsRun,runMs,finish,maxRun,perfect,newHS,prevHS,unlockCard,oldScore,oldPrevHS,oldNewHS,stillLocked:lockedPlayable().length,owned:ownedDeck().length,cardMs:cardMs.slice(),placeLog:placeLog.slice(),longFlips:!!longFlips,device:playInput,prevHSTime,rowHits};try{if(!placedSession&&!CK_DEMO&&window.ckAcct)window.ckAcct.runEnded(lastRun)}catch(e){}
  /* 19 Dec 2026 (Luke t876u): a finished 13-card demo by a logged-in player goes on the Conquest Demo leaderboard only (never full Conquest). Logged-out demo players play freely and post nothing. */
- try{if(CK_DEMO&&!placedSession&&lastRun.placeLog.length&&window.ckAcct&&window.ckAcct.loggedIn&&window.ckAcct.loggedIn()){const r=lastRun;api('POST','/score',{game:'conquest',board:'conquest_demo',score:r.score,runMs:Math.round(r.runMs||0),input:r.device==='touch'?'touch':'mouse',log:r.placeLog.map(e=>({id:e.id,ok:!!e.ok,dealtMs:Math.round(e.dealtMs||0)}))}).catch(()=>{})}}catch(e){}
+ try{if(CK_DEMO&&!placedSession&&lastRun.placeLog.length&&window.ckAcct&&window.ckAcct.loggedIn&&window.ckAcct.loggedIn()){const r=lastRun;window.ckAcct.demoScore({game:'conquest',board:'conquest_demo',score:r.score,runMs:Math.round(r.runMs||0),input:r.device==='touch'?'touch':'mouse',log:r.placeLog.map(e=>({id:e.id,ok:!!e.ok,dealtMs:Math.round(e.dealtMs||0)}))}).catch(()=>{})}}catch(e){}
  if(!placedSession&&!CK_DEMO)saveTiming({at:new Date().toISOString(),who:'Luke',totalMs:runMs,longFlips:!!longFlips,device:playInput,nRight,nWrong,total,score,ptsSpeed,ptsRun,ptsNew,ptsConq,cards:placeLog.slice()});
  window.__ev.push('over:'+nRight+'/'+nWrong+'/'+runBest+':pts'+score+(unlockCard?':unlock:'+unlockCard.id:''));
  renderEnd()}
