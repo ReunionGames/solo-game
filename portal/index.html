@@ -295,7 +295,7 @@ function paintConquestLock(open){
   if(open){
    if(btn.tagName!=='A'){
     var a=document.createElement('a');
-    a.className='btn';a.id='playC';a.href='../conquest/';a.textContent='Play Conquest';
+    a.className='btn';a.id='playC';a.href='https://www.chroniclesofthekingdom.co.uk/conquest';a.target='_top';a.textContent='Play Conquest';   /* 19 Dec 2026 (Luke t891u): open the Wix /conquest page in the top window, like Play Discovery; ../conquest/ loaded Conquest inside the tall dashboard frame (gaps above/below, jump after each card) */
     btn.replaceWith(a);
    }
   }else if(btn.tagName!=='BUTTON'||!btn.disabled){
