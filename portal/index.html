@@ -77,9 +77,11 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .tag .lock-ico,.btn .lock-ico{width:14px;height:14px;margin-right:5px;vertical-align:-2px;flex:none}
 .btn.locked,button.btn.locked[disabled]{background:#cfc0a0;color:#5a4338;border-color:#b9a57c;box-shadow:none;cursor:not-allowed;opacity:1}
 .btn.locked:active{transform:none}
-/* 19 Dec 2026 (Luke t869u/t870u): while Conquest is locked, a Play Demo button beside the greyed Play Conquest opens the 13-card Conquest demo */
-#cActs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-#cActs>.btn{flex:1 1 200px;max-width:320px}
+/* 19 Dec 2026 (Luke t869u/t870u, t873u): while Conquest is locked, a small Play Demo button sits next to the Locked lozenge and opens the 13-card Conquest demo */
+.tagrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.tagrow .tag{margin:0}
+#playDemo.demo-mini{min-height:0;padding:1px 12px 2px;font-size:15px;line-height:1.3;border-width:1.5px;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+@media (max-width:420px){#playDemo.demo-mini{width:auto}}
 #playDemo[hidden]{display:none}
 .coll{margin:0 0 12px}
 .coll:last-child{margin-bottom:0}
@@ -201,7 +203,8 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
    <div class="game">
     <div class="art"><img src="../discovery/cards/front/7-8-the-new-jerusalem.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: The New Jerusalem"></div>
     <div class="body">
-     <span class="tag" id="cTag"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg> Locked</span>
+     <div class="tagrow"><span class="tag" id="cTag"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg> Locked</span>
+     <a class="btn demo-mini" id="playDemo" href="../conquest/?demo=1">Play Demo</a></div>
      <p class="desc" id="cDesc">The full timeline, against the clock. All 52 cards, streak and speed bonuses, and +50 for a perfect run. Climb the leaderboard and see if you can finish on top. Unlock all 52 cards in Discovery to take it on.</p>
     </div>
    </div>
@@ -218,10 +221,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
      <span class="viewc"><span>View full leaderboard</span> &rsaquo;</span>
     </a>
    </div>
-   <div class="cacts" id="cActs">
    <button type="button" class="btn locked" id="playC" disabled aria-disabled="true"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg>Play Conquest</button>
-   <a class="btn" id="playDemo" href="../conquest/?demo=1">Play Demo</a>
-   </div>
   </section>
  </div>
 
