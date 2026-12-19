@@ -52,7 +52,7 @@ td.sc{font-weight:700;color:var(--burg)}
   <div class="brand"><small>Chronicles of the Kingdom</small><h1>Conquest Leaderboard</h1></div>
  </header>
  <section class="summary" aria-label="How Conquest scores work">
-  <p>Conquest is the full timeline, all 52 cards against the clock. Your run score grows with streak and speed bonuses, and a perfect run earns +50.</p>
+  <p id="introP">Conquest is the full timeline, all 52 cards against the clock. Your run score grows with streak and speed bonuses, and a perfect run earns +50.</p>
   <p>Highest score wins. A tie goes to the faster time.</p>
  </section>
  <nav class="tabs" id="boardTabs" aria-label="Choose a leaderboard" hidden></nav>
@@ -77,7 +77,7 @@ var API='https://cotk-game-api.chronicles-kingdom.workers.dev',MIN_REAL=5;
 /* 19 Dec 2026 (Luke t876u): ?board=<id> chooses the board (default conquest). Tabs come from the server's boards list, so a future board appears by itself. */
 var BOARDS=[{id:'conquest',name:'Conquest'}],board=(function(){try{return new URLSearchParams(location.search).get('board')||'conquest'}catch(e){return 'conquest'}})();
 function boardName(){for(var i=0;i<BOARDS.length;i++)if(BOARDS[i].id===board)return BOARDS[i].name;return 'Conquest'}
-function drawTabs(){var n=$('boardTabs');n.innerHTML='';BOARDS.forEach(function(b){var t=document.createElement('button');t.type='button';t.textContent=b.name;t.setAttribute('aria-selected',b.id===board?'true':'false');t.onclick=function(){if(b.id===board)return;board=b.id;try{history.replaceState(null,'','?board='+encodeURIComponent(board))}catch(e){}drawTabs();load()};n.appendChild(t)});n.hidden=BOARDS.length<2;document.querySelector('.brand h1').textContent=boardName()+' Leaderboard'}
+function drawTabs(){var n=$('boardTabs');n.innerHTML='';BOARDS.forEach(function(b){var t=document.createElement('button');t.type='button';t.textContent=b.name;t.setAttribute('aria-selected',b.id===board?'true':'false');t.onclick=function(){if(b.id===board)return;board=b.id;try{history.replaceState(null,'','?board='+encodeURIComponent(board))}catch(e){}drawTabs();load()};n.appendChild(t)});n.hidden=BOARDS.length<2;document.querySelector('.brand h1').textContent=boardName()+' Leaderboard';var ip=$('introP');if(ip)ip.textContent=board==='conquest'?'Conquest is the full timeline, all 52 cards against the clock. Your run score grows with streak and speed bonuses, and a perfect run earns +50.':'The Conquest demo is the 13-card timeline against the clock. Your run score grows with streak and speed bonuses.'}
 window.addEventListener('popstate',function(){try{board=new URLSearchParams(location.search).get('board')||'conquest'}catch(e){}drawTabs();load()});
 function $(id){return document.getElementById(id)}
 function rd(k){try{return window.localStorage.getItem(k)}catch(e){return null}}
