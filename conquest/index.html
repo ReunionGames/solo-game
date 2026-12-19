@@ -1814,10 +1814,11 @@ function miss(e){const old=e.el.getBoundingClientRect();
  e.fixd=true;phase='result';timeline();showEl(e.el,false);
  const last=!deck.length;
  /* Discovery v2 (Luke 24 Nov, t202u): no timer. The player reads why and taps Next card (or See your score after the last card) */
- verdict('Not quite',when(e),last?['See your score',()=>over()]:null);if(!last)autoNext(e,1500);   /* Luke t890u: next card comes by itself after the card has slid to its true place; Luke t917u: 2600 -> 1500 so a wrong card is not a long pause (slide takes 0.6s) */ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
+ verdict('Not quite',when(e),last?['See your score',()=>over()]:null);let slid=false;   /* Luke t922u: no wrong-card pause; the next card is dealt right after the slide below (see end of miss) */ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
  if(!RM.matches){const sl=e.el.parentElement,nw=e.el.getBoundingClientRect(),dx=old.left-nw.left,dy=old.top-nw.top;
   if(dx||dy){sl.style.transition='none';sl.style.transform='translate('+dx+'px,'+dy+'px)';sl.style.zIndex=4;sl.getBoundingClientRect();
-   sl.style.transition='transform .6s ease-in-out';sl.style.transform='';later(()=>{sl.style.transition='';sl.style.zIndex=''},700)}}}
+   sl.style.transition='transform .6s ease-in-out';sl.style.transform='';slid=true;later(()=>{sl.style.transition='';sl.style.zIndex=''},700)}}
+ if(!last)autoNext(e,slid?650:0)}   /* Luke t922u (19 Dec 2026): no wrong-card pause; next card comes right as the 0.6s slide into its true place finishes (straight away if there was no slide) */
 /* ---- end screen ---- */
 function hideUnlock(){const s=$('#ulock');if(!s||s.hidden)return;s.hidden=true;s.classList.remove('pre','spin','shown');const fx=s.querySelector('.ulfx');if(fx)fx.remove();s.querySelectorAll('.ulglit').forEach(g=>g.remove());const hold=s.querySelector('.ulcard');if(hold)hold.innerHTML=''}   /* 14 Dec 2026 (Luke pt822u): also remove the reveal glitter, so it cannot replay on the next 'tap to reveal' notice */
 function positionUnlock(){const s=$('#ulock');if(!s||s.hidden)return;
