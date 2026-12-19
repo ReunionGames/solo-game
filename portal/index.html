@@ -479,7 +479,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
   return list;
  }
  function draw(list,isExample){
-  if(!list.length){say('No Conquest runs on the leaderboard yet. Complete a Conquest run to claim the top spot.');return}
+  if(!list.length){say('No '+lbName()+' runs on the leaderboard yet. Complete a '+lbName()+' run to claim the top spot.');return}
   var N=list.length,p=-1;
   list.forEach(function(r,i){if(r.me)p=i});
   rows.innerHTML='';
@@ -504,13 +504,19 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
   exTag.hidden=!isExample;
   win.setAttribute('aria-label','Showing ranks '+list[first].rank+' to '+list[last].rank+' of '+N+(isExample?' (example scores)':''));
  }
+ /* 19 Dec 2026 (Luke t876u): preview the last leaderboard this player finished a run on (server lastBoard), labelled, linking to that board. */
+ var LBB=[{id:'conquest',name:'Conquest'}],lbBoard='conquest';
+ function lbName(){for(var i=0;i<LBB.length;i++)if(LBB[i].id===lbBoard)return LBB[i].name;return 'Conquest'}
+ function lbLabel(){var h=$('hL');if(h)h.textContent=lbName()+' leaderboard';var a=$('lbLink');if(a)a.href='../leaderboard/'+(lbBoard==='conquest'?'':'?board='+encodeURIComponent(lbBoard))}
  function fromLive(j){
   var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;
   var list=top.map(function(t){return {rank:+t.rank,nickname:t.nickname,score:+t.score,ms:+t.ms,me:!!(me&&me.listed&&me.rank===t.rank&&me.nickname===t.nickname)}});
+  if(lbBoard!=='conquest'){draw(list,false);return}
   if(list.length>=MIN_REAL)draw(list,false);else draw(exampleRows(),true);
  }
  var hdr={};try{var t=JSON.parse(rd('ckAcctV1'));if(t&&t.access)hdr.Authorization='Bearer '+t.access}catch(e){}
- function loadLb(){fetch(API+'/leaderboard',{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(fromLive).catch(function(){draw(exampleRows(),true)})}
+ function getLb(b){return fetch(API+'/leaderboard'+(b&&b!=='conquest'?'?board='+encodeURIComponent(b):''),{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+ function loadLb(){getLb().then(function(j){if(j&&Array.isArray(j.boards)&&j.boards.length)LBB=j.boards;var want=(hdr.Authorization&&j&&j.lastBoard)||'conquest';if(!LBB.some(function(x){return x.id===want}))want='conquest';lbBoard=want;lbLabel();if(want==='conquest')return fromLive(j);return getLb(want).then(fromLive)}).catch(function(){lbBoard='conquest';lbLabel();draw(exampleRows(),true)})}
  window.ckDrawLb=loadLb;loadLb();
 })();
 /* tell a parent page we are ready, so it can send the member name (no data sent) */

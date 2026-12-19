@@ -55,6 +55,9 @@ td.sc{font-weight:700;color:var(--burg)}
   <p>Conquest is the full timeline, all 52 cards against the clock. Your run score grows with streak and speed bonuses, and a perfect run earns +50.</p>
   <p>Highest score wins. A tie goes to the faster time.</p>
  </section>
+ <nav class="tabs" id="boardTabs" aria-label="Choose a leaderboard" hidden></nav>
+ <style>/* 19 Dec 2026 (Luke t876u): board tabs, built from the server's boards list */
+ .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.tabs button{font:inherit;font-weight:700;font-size:17px;padding:5px 16px;border-radius:999px;border:2px solid var(--burg);background:transparent;color:var(--burg);cursor:pointer}.tabs button[aria-selected=true]{background:var(--burg);color:var(--parch)}</style>
  <section class="board" aria-labelledby="bh">
   <div class="bhead"><h2 id="bh">Rankings</h2><span class="ex" id="exTag" hidden>Example scores</span></div>
   <table id="tbl" hidden>
@@ -71,6 +74,11 @@ td.sc{font-weight:700;color:var(--burg)}
 'use strict';
 /* ===== Conquest leaderboard (Luke pt777u-pt783u, 13 Dec 2026). GET https://cotk-game-api.chronicles-kingdom.workers.dev/leaderboard returns {ok,game:'conquest',top:[{rank,nickname,score,ms}] (top 20), me:{rank,score,ms,nickname,listed}|null}. The Bearer token from ckAcctV1 is sent when present so the server can fill "me". While the live board has fewer than 5 runs, Luke asked for example rows (pt783u), marked "Example scores"; real scores replace them automatically once 5 or more runs are listed. ===== */
 var API='https://cotk-game-api.chronicles-kingdom.workers.dev',MIN_REAL=5;
+/* 19 Dec 2026 (Luke t876u): ?board=<id> chooses the board (default conquest). Tabs come from the server's boards list, so a future board appears by itself. */
+var BOARDS=[{id:'conquest',name:'Conquest'}],board=(function(){try{return new URLSearchParams(location.search).get('board')||'conquest'}catch(e){return 'conquest'}})();
+function boardName(){for(var i=0;i<BOARDS.length;i++)if(BOARDS[i].id===board)return BOARDS[i].name;return 'Conquest'}
+function drawTabs(){var n=$('boardTabs');n.innerHTML='';BOARDS.forEach(function(b){var t=document.createElement('button');t.type='button';t.textContent=b.name;t.setAttribute('aria-selected',b.id===board?'true':'false');t.onclick=function(){if(b.id===board)return;board=b.id;try{history.replaceState(null,'','?board='+encodeURIComponent(board))}catch(e){}drawTabs();load()};n.appendChild(t)});n.hidden=BOARDS.length<2;document.querySelector('.brand h1').textContent=boardName()+' Leaderboard'}
+window.addEventListener('popstate',function(){try{board=new URLSearchParams(location.search).get('board')||'conquest'}catch(e){}drawTabs();load()});
 function $(id){return document.getElementById(id)}
 function rd(k){try{return window.localStorage.getItem(k)}catch(e){return null}}
 function fmt(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+':'+(s<0?'00':('0'+(s%60)).slice(-2))}
@@ -87,9 +95,9 @@ function exampleRows(){
 }
 function draw(list,isExample,me){
  var tb=$('tb'),tbl=$('tbl'),msg=$('msg');
- $('exTag').hidden=!isExample;
+ $('exTag').hidden=!isExample;drawTabs();
  tb.innerHTML='';
- if(!list.length){tbl.hidden=true;msg.hidden=false;msg.textContent='No Conquest runs on the leaderboard yet. Complete a Conquest run to claim the top spot.';return}
+ if(!list.length){tbl.hidden=true;msg.hidden=false;msg.textContent='No '+boardName()+' runs on the leaderboard yet. Complete a '+boardName()+' run to claim the top spot.';return}
  list.forEach(function(r){
   var tr=document.createElement('tr');if(r.me)tr.className='me';
   var a=document.createElement('td');a.textContent=r.rank;
@@ -101,16 +109,18 @@ function draw(list,isExample,me){
  });
  tbl.hidden=false;msg.hidden=true;
  var ml=$('meLine');ml.hidden=true;
- if(isExample){$('footNote').textContent='These are example scores for now. Real Conquest scores will replace them as players finish full runs.'}
+ $('footNote').textContent=isExample?'These are example scores for now. Real Conquest scores will replace them as players finish full runs.':'Only full '+boardName()+' runs with a nickname reach the leaderboard.';
+ if(false){}
  else if(me&&me.listed&&!list.some(function(r){return r.me})){ml.hidden=false;ml.textContent='You are #'+me.rank+' with '+(+me.score||0)+' points.'}
 }
 function fromLive(j){
  var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;
  var list=top.map(function(t){return {rank:+t.rank,nickname:t.nickname,score:+t.score,ms:+t.ms,me:!!(me&&me.listed&&me.rank===t.rank&&me.nickname===t.nickname)}});
+ if(board!=='conquest'){draw(list,false,me);return}   /* example scores are Conquest-scale: only on the Conquest board */
  if(list.length>=MIN_REAL)draw(list,false,me);else draw(exampleRows(),true,null);
 }
 var hdr={};try{var t=JSON.parse(rd('ckAcctV1'));if(t&&t.access)hdr.Authorization='Bearer '+t.access}catch(e){}
-function load(){fetch(API+'/leaderboard',{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(fromLive).catch(function(){draw(exampleRows(),true,null)})}
+function load(){var b=board;fetch(API+'/leaderboard'+(b==='conquest'?'':'?board='+encodeURIComponent(b)),{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){if(b!==board)return;if(j&&Array.isArray(j.boards)&&j.boards.length)BOARDS=j.boards;if(!BOARDS.some(function(x){return x.id===board})){board='conquest'}fromLive(j)}).catch(function(){if(b===board)draw(board==='conquest'?exampleRows():[],board==='conquest',null)})}
 load();
 /* 13 Dec 2026 (Luke pt787u): the account username is the one username on every device; progress-store.js copies it to ckPlayerName. Redraw if it arrives after this page drew. */
 window.addEventListener('ck-username',load);
