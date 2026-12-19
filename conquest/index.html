@@ -1532,6 +1532,13 @@ function autoNextGo(e){if(autoNextE!==e||phase!=='result'||cur!==e||!deck.length
  if(autoNextBusy()){later(()=>autoNextGo(e),250);return}
  autoNextE=null;draw()}
 function autoNext(e,ms){autoNextE=e;autoNextMin=performance.now()+ms*TS;later(()=>autoNextGo(e),ms*TS)}
+/* Luke t917u (19 Dec 2026): the next card comes as soon as the points animation stops. With Points pop-ups on, deal on the points stack's own animationend (fallback just after its 1.5s in case the event never fires, e.g. reduced motion / TEST where animations are off); with them off, the same 1.5s beat. */
+const PTS_ANIM=1500;
+function autoNextAfterPoints(e){const st=pointPops?document.querySelector('#ptsfx .ptstack:last-child'):null;
+ if(!st){autoNext(e,PTS_ANIM);return}
+ let fired=false;const go=()=>{if(fired)return;fired=true;st.removeEventListener('animationend',onEnd);autoNextE=e;autoNextMin=0;autoNextGo(e)};
+ const onEnd=ev=>{if(ev.target===st)go()};
+ st.addEventListener('animationend',onEnd);autoNextE=e;autoNextMin=0;later(go,(PTS_ANIM+100)*TS)}
 let nextGo=null;function clearNextClick(s){s=s||$('#stage');nextGo=null;document.body.classList.remove('nextclick');if(!s)return;s.classList.remove('nextclick');s.onclick=null}
 function armNextClick(s,go){s.classList.add('nextclick');nextGo=go;document.body.classList.add('nextclick')}
 /* Luke t807u/t808u (13 Dec 2026): a click anywhere on the game area deals the next card, on every device, except on things that already do something (header buttons, cards, markers, buttons, links, dialogs). */
@@ -1793,7 +1800,7 @@ function correct(e){clearTimeout(zeroFly.t);clearTimeout(zeroFly.u);const zf=doc
  const last=!deck.length;if(e.newBest)nbShown=true;
  e.el.parentElement.classList.add('good');if(e.conquered)e.el.parentElement.classList.add('conquered');if(!RM.matches)e.el.classList.add('pop');
  const nb='';   /* v5.6: the header 'New best!' tag is the only new-best label */
- verdict('Spot on!',when(e),null,nb);if(!last)autoNext(e,(streakPops?2400:1700)+(e.newBest?600:0));   /* Luke t890u: next card comes by itself after the streak / points animations */
+ verdict('Spot on!',when(e),null,nb);if(!last)autoNextAfterPoints(e);   /* Luke t917u: next card comes as soon as the points animation stops (was 2400 / 1700, +600 on a new best) */
  if(last)later(over,Math.max(TEST?400:0,END_WIN*TS));              /* last card: the score pops up by itself once the verdict has registered */
  ycCheck(e);
  }
@@ -1807,7 +1814,7 @@ function miss(e){const old=e.el.getBoundingClientRect();
  e.fixd=true;phase='result';timeline();showEl(e.el,false);
  const last=!deck.length;
  /* Discovery v2 (Luke 24 Nov, t202u): no timer. The player reads why and taps Next card (or See your score after the last card) */
- verdict('Not quite',when(e),last?['See your score',()=>over()]:null);if(!last)autoNext(e,2600);   /* Luke t890u: next card comes by itself after the card has slid to its true place */ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
+ verdict('Not quite',when(e),last?['See your score',()=>over()]:null);if(!last)autoNext(e,1500);   /* Luke t890u: next card comes by itself after the card has slid to its true place; Luke t917u: 2600 -> 1500 so a wrong card is not a long pause (slide takes 0.6s) */ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
  if(!RM.matches){const sl=e.el.parentElement,nw=e.el.getBoundingClientRect(),dx=old.left-nw.left,dy=old.top-nw.top;
   if(dx||dy){sl.style.transition='none';sl.style.transform='translate('+dx+'px,'+dy+'px)';sl.style.zIndex=4;sl.getBoundingClientRect();
    sl.style.transition='transform .6s ease-in-out';sl.style.transform='';later(()=>{sl.style.transition='';sl.style.zIndex=''},700)}}}
