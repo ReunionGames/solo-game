@@ -636,6 +636,10 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 #modePick .mp-best{justify-self:end;font-size:15px;font-weight:600;line-height:1.15;color:var(--gold,#E9D29E);white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:4px}
 #modePick .mp-back{margin-top:4px;font-size:16px;color:var(--burg,#551309);text-decoration:underline;padding:6px 10px}
 @media (max-width:420px){#modePick h2{font-size:26px}#modePick .mp-opt{padding:11px 13px}#modePick .mp-name{font-size:20px}#modePick .mp-time{font-size:14px;padding:2px 9px}}
+
+/* Luke t913u (19 Dec 2026): left header is two lines, Conquest over 13 / 26 / 52 cards */
+.brand .mlen{display:block;font-size:12px;line-height:1.15;font-weight:600;color:var(--soft,#7F5C4F);white-space:nowrap}
+@media (max-width:699px){.brand .mlen{font-size:11px}}
 </style><!--ckacct:begin--><script>window.CK_GAME='conquest';</script><script>
 /* ck-account: optional Wix-member login + server save for Chronicles of the Kingdom (TEST BUILD).
    Logged-out play is unchanged. Everything here is a no-op until the player taps "Log in to save". */
@@ -970,7 +974,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script><!--ckacct:end--></head><body>
 <div id="vs"></div>
 <div id="app">
-<header><div class="brand"><b>Game Mode: Conquest</b><span id="demoTag" hidden style="display:none!important;margin-left:8px;font-size:14px;font-weight:600;padding:1px 9px;border:1.5px solid var(--gold,#E9D29E);border-radius:999px;white-space:nowrap">Demo &middot; 13 cards</span></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="pzb" type="button" title="Pause and settings" aria-label="Pause and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
+<header><div class="brand"><b>Conquest</b><span id="modeLen" class="mlen">52 cards</span><span id="demoTag" hidden style="display:none!important;margin-left:8px;font-size:14px;font-weight:600;padding:1px 9px;border:1.5px solid var(--gold,#E9D29E);border-radius:999px;white-space:nowrap">Demo &middot; 13 cards</span></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="pzb" type="button" title="Pause and settings" aria-label="Pause and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
 <div id="stage"></div>
 <div id="tlh"><div class="lab"><span>Timeline: earliest to latest</span><span class="rule"></span></div></div>
 <div id="tlw"><div id="tl"></div><button id="yc" hidden>Your card ↓</button></div>
@@ -1397,6 +1401,7 @@ function newRun(){if(bootDone)scrollGameIntoView();hintRestart(false);musicBegin
  placedSession=false;preloadOwned();
  const pool=ownedDeck(),mid=pool.filter(c=>MID.includes(c.period)),start=shuffle((mid.length?mid:pool).slice())[0];
  let rest=shuffle(pool.filter(c=>c!==start));if(!CK_DEMO&&runCards<pool.length)rest=rest.slice(0,Math.max(1,runCards-1));deck=rest;if(TEST&&TK)deck=deck.slice(0,TK);total=deck.length;
+ const ml=$('#modeLen');if(ml)ml.textContent=runCards+' cards';
  const dt=$('#demoTag');if(dt){if(CK_DEMO){dt.textContent='Demo · 13 cards';dt.hidden=false}else{dt.textContent=runCards+' cards';dt.hidden=false}}
  tl=[{c:start,up:true}];streak=0;turn=0;nRight=0;nWrong=0;runBest=0;ptsC=0;ptsRoll=0;ptsNew=0;ptsConq=0;ptsSpeed=0;ptsRun=0;runMs=0;cardMs=[];placeLog=[];resetDecide();introWait=false;startRunClock();nbShown=false;best=getBest();bestStart=best;stkLevel=-1;stkCold=false;stkRed=false;clearTimeout(zeroFly.t);clearTimeout(zeroFly.u);const zf=document.querySelector('.zfly');if(zf)zf.remove();preloadAhead();draw()}
 function draw(){hintRestart(false);clearPointPops();clearWordFlashes();bankCard();if(!deck.length)return over();applyFrame();
@@ -1405,10 +1410,41 @@ function draw(){hintRestart(false);clearPointPops();clearWordFlashes();bankCard(
  $('#tlh').style.display='none';
  s0Active=(turn===1&&!s0Seen());
  stats();renderStage();if(s0Active)$('#stage').classList.add('hbhide');timeline();$('#tl').scrollTop=0;if(s0Active)showS0();else zoomHand();applyHandBar()}   /* every new card opens large: read it, tap off to place it. Your card bar waits until that zoom is dismissed (Luke t292u). */
+/* Luke t913u (19 Dec 2026): High score and Your best are for the Conquest length being played (13 / 26 / 52 cards).
+   52 cards keeps its existing keys (ckConquestBestSkill / ckConquestBestSkillTime). 26 and 13 cards: score in ckConquestModeBests, time in ckConquestModeBestTimes. */
+const MODETIMEKEY='ckConquestModeBestTimes';
+function loadModeTimes(){let t={};try{t=JSON.parse(localStorage.getItem(MODETIMEKEY)||'{}')||{}}catch(e){}return t}
+function modeBestFor(board){
+ if(board==='conquest')return {score:getBestSkill(),ms:getBestSkillTime()};
+ let b={};try{b=JSON.parse(localStorage.getItem(BESTSKEY)||'{}')||{}}catch(e){}
+ return {score:Math.max(0,+b[board]||0),ms:Math.max(0,+loadModeTimes()[board]||0)};
+}
+function betterBest(s1,t1,s2,t2){if(s1!==s2)return s1>s2;if(!t1)return false;return !t2||t1<t2}
+function noteModeBestTime(board,score,ms){
+ if(placedSession||!(score>0)||(board!=='conquest_26'&&board!=='conquest_demo'))return;
+ const cur=modeBestFor(board);ms=Math.max(0,Math.round(ms||0));
+ if(score>cur.score||(score===cur.score&&ms>0&&(cur.ms===0||ms<cur.ms))){const t=loadModeTimes();t[board]=ms;try{localStorage.setItem(MODETIMEKEY,JSON.stringify(t))}catch(e){}}
+}
+function mergeServerModeBest(board,score,ms){
+ score=Math.max(0,+score||0);ms=Math.max(0,+ms||0);if(!(score>0))return;
+ if(board==='conquest'){const cs=getBestSkill(),ct=getBestSkillTime();if(betterBest(score,ms,cs,ct)){try{localStorage.setItem(BESTSKILLKEY,String(score));localStorage.setItem(BESTSKILLTIMEKEY,String(ms))}catch(e){}}return}
+ if(board!=='conquest_26'&&board!=='conquest_demo')return;
+ const cur=modeBestFor(board);
+ if(score>cur.score){let b={};try{b=JSON.parse(localStorage.getItem(BESTSKEY)||'{}')||{}}catch(e){}b[board]=score;try{localStorage.setItem(BESTSKEY,JSON.stringify(b))}catch(e){}
+  const t=loadModeTimes();t[board]=ms;try{localStorage.setItem(MODETIMEKEY,JSON.stringify(t))}catch(e){}}
+ else if(score===cur.score&&ms>0&&(cur.ms===0||ms<cur.ms)){const t=loadModeTimes();t[board]=ms;try{localStorage.setItem(MODETIMEKEY,JSON.stringify(t))}catch(e){}}
+}
+let modeBestsPulled=false;
+function pullModeBests(){   /* signed in: the account's best score AND time on each length, from the existing leaderboard 'me' */
+ if(modeBestsPulled)return;const tok=acctToken();if(!tok)return;modeBestsPulled=true;
+ ['conquest','conquest_26','conquest_demo'].forEach(bd=>{
+  try{fetch('https://cotk-game-api.chronicles-kingdom.workers.dev/leaderboard?board='+bd,{cache:'no-store',headers:{Authorization:'Bearer '+tok}}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.me){mergeServerModeBest(bd,j.me.score,j.me.ms);try{stats()}catch(e){}}}).catch(()=>{})}catch(e){}
+ });
+}
 function getHS(){return getBestSkill()}   /* header High score = best Run score, first-time bonus excluded (Luke t341u) */
 function stats(){const st=$('#stats');try{if(typeof pauseBtnUI==='function'){if(gamePaused&&(phase==='over'||phase==='review'))resumeGame();pauseBtnUI()}}catch(e){}let k=st.querySelector('.stk');
  if(!k||!st.querySelector('.hs')||!st.querySelector('.hl')||!st.querySelector('.ht')){st.innerHTML='<div class="scw"><span class="sl">Streak</span><span class="stk"></span><div class="bl">Best streak <b class="bv"></b></div></div><div class="hs"><span class="hl">High score</span><b class="hv"></b><span class="ht"></span></div>';k=st.querySelector('.stk')}
- k.textContent=streak;st.querySelector('.bv').textContent=Math.max(best,streak);const hs=getHS(),ht=getBestSkillTime();st.querySelector('.hv').textContent=hs;const hte=st.querySelector('.ht');if(hte)hte.textContent=(hs>0&&ht>0)?fmtTime(ht):'';st.setAttribute('aria-label','Streak '+streak+', best streak '+Math.max(best,streak)+', high score '+hs+(hs>0&&ht>0?' in '+fmtTime(ht):''));streakLook()}
+ k.textContent=streak;st.querySelector('.bv').textContent=Math.max(best,streak);const mb=modeBestFor(runBoard),hs=mb.score,ht=mb.ms;try{pullModeBests()}catch(e){}st.querySelector('.hv').textContent=hs;const hte=st.querySelector('.ht');if(hte)hte.textContent=(hs>0&&ht>0)?fmtTime(ht):'';st.setAttribute('aria-label','Streak '+streak+', best streak '+Math.max(best,streak)+', high score '+hs+(hs>0&&ht>0?' in '+fmtTime(ht):''));streakLook()}
 let stkLevel=-1,stkCold=false,stkRed=false;
 function streakLook(){const k=$('#stats .stk'),st=$('#stats');if(!k||!st)return;
  const onbest=!stkCold&&streak>0&&streak>=best,broken=!!stkRed&&streak===0;   /* Luke t440u: stkCold stays set after a drop-a-level miss, so onbest cannot come back just because the lowered streak is still at or above an older best */
@@ -1857,7 +1893,7 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  if(!placedSession)bumpGames();
  const maxBase=51*10+rollTotal(51)+50,maxRun=full&&perfect&&ptsC+ptsRoll+finish===maxBase;   /* prize later: 870 without speed, New or Conquered. A fully unlocked perfect all-Lightning run scores 1023 (510 + 310 streak + 153 speed + 50 Perfect). Elapsed time ranks ties, it is not points (Luke t424u). New and Conquered are in the run score (Luke t377u). */
  const unlockCard=perfect?pickUnlock():null;if(unlockCard)grantUnlock(unlockCard);
- const prevHS=getBestSkill(),prevHSTime=getBestSkillTime(),newHS=score>0&&(score>prevHS||(score===prevHS&&prevHSTime>0&&runMs<prevHSTime));if(!placedSession)saveBestSkill(score,runMs);
+ const mbPrev=modeBestFor(runBoard),prevHS=mbPrev.score,prevHSTime=mbPrev.ms,newHS=score>0&&(score>prevHS||(score===prevHS&&prevHSTime>0&&runMs<prevHSTime));if(!placedSession)saveBestSkill(score,runMs);
  /* old-style score (correct + best streak) and its old high-score key, kept only for the test toggle */
  const oldScore=nRight+runBest;let oldPrevHS=0;try{oldPrevHS=Math.max(0,+localStorage.getItem(HSKEY)||0)}catch(e){}
  const oldNewHS=oldScore>oldPrevHS&&oldScore>0;if(oldNewHS&&!placedSession&&!CK_DEMO){try{localStorage.setItem(HSKEY,String(oldScore))}catch(e){}}
@@ -1866,7 +1902,8 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  /* 19 Dec 2026 (Luke t876u): a finished 13-card demo by a logged-in player goes on the Conquest Demo leaderboard only (never full Conquest). Logged-out demo players play freely and post nothing. */
  try{if(CK_DEMO&&!placedSession&&lastRun.placeLog.length&&window.ckAcct&&window.ckAcct.loggedIn&&window.ckAcct.loggedIn()){const r=lastRun;window.ckAcct.demoScore({game:'conquest',board:'conquest_demo',score:r.score,runMs:Math.round(r.runMs||0),input:r.device==='touch'?'touch':'mouse',log:r.placeLog.map(e=>({id:e.id,ok:!!e.ok,dealtMs:Math.round(e.dealtMs||0)}))}).catch(()=>{})}}catch(e){}
  if(!placedSession&&!CK_DEMO)saveTiming({at:new Date().toISOString(),who:'Luke',totalMs:runMs,longFlips:!!longFlips,device:playInput,nRight,nWrong,total,score,ptsSpeed,ptsRun,ptsNew,ptsConq,cards:placeLog.slice()});
- try{if(!placedSession)noteModeBest(runBoard,score)}catch(e){}
+ try{if(!placedSession){noteModeBestTime(runBoard,score,runMs);noteModeBest(runBoard,score)}}catch(e){}
+ try{stats()}catch(e){}   /* header High score shows a new best for this length straight away */
  window.__ev.push('over:'+nRight+'/'+nWrong+'/'+runBest+':pts'+score+(unlockCard?':unlock:'+unlockCard.id:''));
  renderEnd()}
 /* TEST ONLY (Luke t331u): 'Scoreboard: old / new' toggle outside the panel. Choice kept in sessionStorage only. Strip renderEnd's
