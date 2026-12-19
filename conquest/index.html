@@ -573,7 +573,9 @@ header{position:relative;z-index:7}
 @media (max-width:699px){
 header{flex-wrap:nowrap;align-items:center;gap:4px;padding:2px 6px;min-height:0;z-index:9}
 .brand{flex:1 1 auto;min-width:0}
-.brand b{font-size:13px;line-height:1.1;white-space:normal}
+.brand b{font-size:13px;line-height:1.1;white-space:nowrap}   /* SPI-82: one line, never 'CONQU...' wrap */
+@media (max-width:430px){#rst .rsl{display:none}#rst{min-width:36px;width:36px;padding:0;margin:0 1px}}   /* Luke t905u/t906u: Restart shows its icon only on narrow phones so 'Game Mode: Conquest' fits on one line */
+@media (max-width:380px){.brand b{font-size:12px}}
 #hr{flex:none;flex-basis:auto;justify-content:flex-end;gap:2px;min-width:0}
 #stats{gap:8px;min-width:0}
 #stats .scw{display:grid;grid-template-columns:auto auto;grid-template-rows:auto;align-items:center;justify-content:center;column-gap:4px;row-gap:0;min-width:0}
@@ -599,6 +601,7 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 #pzb:before{content:"";position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50%;border:1.5px solid #cdb98a;box-sizing:border-box}
 #pzb svg{position:absolute;left:13px;top:13px;width:18px;height:18px}
 #pzb[hidden]{display:none!important}
+#set{display:none!important}   /* Luke t905u (19 Dec 2026): Pause and Settings combined into one button (#pzb) */
 @media (max-width:520px){#pzb{width:38px;height:38px;margin:0}}
 #pzov{position:fixed;inset:0;z-index:99990;background:var(--parch,#F4E8CB);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(var(--vt,0px) + 18px) 12px 18px;box-sizing:border-box}
 #pzov[hidden]{display:none!important}
@@ -962,7 +965,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script><!--ckacct:end--></head><body>
 <div id="vs"></div>
 <div id="app">
-<header><div class="brand"><b>Game Mode: Conquest</b><span id="demoTag" hidden style="margin-left:8px;font-size:14px;font-weight:600;padding:1px 9px;border:1.5px solid var(--gold,#E9D29E);border-radius:999px;white-space:nowrap">Demo &middot; 13 cards</span></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="pzb" type="button" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
+<header><div class="brand"><b>Game Mode: Conquest</b><span id="demoTag" hidden style="display:none!important;margin-left:8px;font-size:14px;font-weight:600;padding:1px 9px;border:1.5px solid var(--gold,#E9D29E);border-radius:999px;white-space:nowrap">Demo &middot; 13 cards</span></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="pzb" type="button" title="Pause and settings" aria-label="Pause and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
 <div id="stage"></div>
 <div id="tlh"><div class="lab"><span>Timeline: earliest to latest</span><span class="rule"></span></div></div>
 <div id="tlw"><div id="tl"></div><button id="yc" hidden>Your card ↓</button></div>
@@ -1519,7 +1522,7 @@ function positionS0(){const s=$('#s0');if(s.hidden)return;
  const c=card.getBoundingClientRect(),hole=s.querySelector('.s0hole'),box=s.querySelector('.s0box');
  hole.style.cssText='left:'+(c.left-sr.left)+'px;top:'+(c.top-sr.top)+'px;width:'+c.width+'px;height:'+c.height+'px';
  if(!box)return;
- const gap=8,boxH=box.getBoundingClientRect().height,topMin=8,floor=sr.height-8;
+ const gap=8,boxH=box.getBoundingClientRect().height,hd=document.querySelector('header'),topMin=Math.max(8,hd?Math.round(hd.getBoundingClientRect().bottom-sr.top+8):8),floor=sr.height-8;   /* SPI-82: never tuck under the header */
  let top=topMin;
  if(topMin+boxH+gap<=c.top-sr.top)top=topMin;
  else if(c.bottom-sr.top+gap+boxH<=floor)top=c.bottom-sr.top+gap;
@@ -2065,7 +2068,8 @@ if(CK_DEMO){const dt=$('#demoTag');if(dt)dt.hidden=false;try{document.title='Chr
 
 /* Luke t892u (19 Dec 2026): Pause button. Pausing moves the Settings panel onto an opaque full-screen Pause screen; the board, cards and timeline are hidden behind it. Only this pauses the time. */
 let volHome=null;
-function pauseBtnUI(){const b=$('#pzb');if(!b)return;b.hidden=!(phase!=='over'&&phase!=='review'&&!placedSession)}
+function inActiveRun(){return phase!=='over'&&phase!=='review'&&!placedSession}
+function pauseBtnUI(){const b=$('#pzb');if(!b)return;b.hidden=false;const act=inActiveRun();b.setAttribute('aria-label',act?'Pause and settings':'Settings');b.title=act?'Pause and settings':'Settings'}
 function pauseGame(){if(gamePaused||phase==='over'||phase==='review')return;closeRsq();const ov=$('#pzov'),v=$('#vol');if(!ov||!v)return;
  closeVol();gamePaused=true;pauseFrom=performance.now();pauseDecide();
  if(!volHome)volHome=v.parentNode;ov.querySelector('#pzslot').appendChild(v);v.hidden=false;volUI();ov.hidden=false;
@@ -2075,7 +2079,7 @@ function resumeGame(){if(!gamePaused)return;const ov=$('#pzov'),v=$('#vol');
  if(ov)ov.hidden=true;pauseLog.push([pauseFrom,performance.now()]);gamePaused=false;const s=$('#set');if(s)s.setAttribute('aria-expanded','false');resumeDecide();
  const b=$('#pzb');if(b&&!b.hidden)b.focus({preventScroll:true});window.__ev&&window.__ev.push('resume')}
 function endPause(){if(gamePaused)resumeGame();pauseBtnUI()}
-{const b=$('#pzb');if(b)b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');pauseGame()}}
+{const b=$('#pzb');if(b)b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');if(inActiveRun()){pauseGame();return}const st=$('#set');if(st)st.click()}}
 {const b=$('#pzback');if(b)b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');resumeGame()}}
 
 if(CK_DEMO||placedPending){newRun()}else{openModePicker()}
