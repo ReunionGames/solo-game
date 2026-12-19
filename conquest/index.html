@@ -922,7 +922,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script><!--ckacct:end--></head><body>
 <div id="vs"></div>
 <div id="app">
-<header><div class="brand"><b>Game Mode: Conquest</b></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
+<header><div class="brand"><b>Game Mode: Conquest</b><span id="demoTag" hidden style="margin-left:8px;font-size:14px;font-weight:600;padding:1px 9px;border:1.5px solid var(--gold,#E9D29E);border-radius:999px;white-space:nowrap">Demo &middot; 13 cards</span></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
 <div id="stage"></div>
 <div id="tlh"><div class="lab"><span>Timeline: earliest to latest</span><span class="rule"></span></div></div>
 <div id="tlw"><div id="tl"></div><button id="yc" hidden>Your card ↓</button></div>
@@ -1037,7 +1037,9 @@ let placedSession=false,placedPending=!!PLACED;
 function loadUnlockState(){try{const raw=JSON.parse(localStorage.getItem(UNLOCKCARDSKEY)||'null');if(raw&&raw.v===1&&Array.isArray(raw.ids))return{v:1,ids:raw.ids.filter(id=>typeof id==='string')}}catch(e){}return{v:1,ids:[]}}
 function saveUnlockState(st){if(placedSession)return;try{localStorage.setItem(UNLOCKCARDSKEY,JSON.stringify({v:1,ids:(st&&st.ids)||[]}))}catch(e){}}
 function ownedIds(){return new Set(STARTER_IDS.concat(loadUnlockState().ids))}
-function ownedDeck(){return playableDeck()}   /* Conquest (Luke t427u): every playable card from the start, no unlocking */
+const CK_DEMO=!!window.ckConquestDemo;   /* 19 Dec 2026 (Luke t869u/t870u): ?demo=1 = 13-card Conquest demo */
+const CK_DEMO13=['1-2','1-7','2-2','2-5','3-2','3-5','4-6','5-3','5-7','6-3','6-7','7-3','7-6'];   /* the 13 Discovery demo cards (STARTER_ALL / promo13) */
+function ownedDeck(){const all=playableDeck();return CK_DEMO?all.filter(c=>CK_DEMO13.indexOf(c.id)>=0):all}   /* Conquest (Luke t427u): every playable card from the start, no unlocking */
 function lockedPlayable(){return []}
 function revealArt(c){return (c&&c.reveal)||(c&&c.front)}
 function markHard(id){if(!id||placedSession)return;try{const raw=JSON.parse(localStorage.getItem(STRUGKEY)||'{}'),m=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{},prev=m[id]||{};m[id]={miss:Math.max(prev.miss||0,3),flagged:true,viaUnlock:true,viaMiss:!!prev.viaMiss};localStorage.setItem(STRUGKEY,JSON.stringify(m))}catch(e){}}
@@ -1102,7 +1104,7 @@ function dropStreak(n){const i=streakLevel(n);return i<=0?0:TIME_SCORE.streak.le
 const GAMESKEY='ckConquestGames';
 function gamesPlayed(){try{return Math.max(0,+localStorage.getItem(GAMESKEY)||0)}catch(e){return 0}}
 function hasPlayedBefore(){if(gamesPlayed()>0)return true;try{if(+localStorage.getItem(BESTSKILLKEY)||0)return true;if((loadUnlockState().ids||[]).length)return true;if(seenSet().size)return true}catch(e){}return false}
-function bumpGames(){if(placedSession)return;try{localStorage.setItem(GAMESKEY,String(gamesPlayed()+1))}catch(e){}}
+function bumpGames(){if(placedSession||CK_DEMO)return;try{localStorage.setItem(GAMESKEY,String(gamesPlayed()+1))}catch(e){}}
 function lockedBase(){return lockedPlayable().length}   /* locked among the 52 base playable cards (Luke t375u) */
 function neuAmount(kind){const n=TIME_SCORE.neu||{};let amt=0;if(n.mode==='flat')amt=Math.max(0,+n.flat||0);else if(n.mode==='perUnlocked')amt=Math.max(0,(+n.per||0)*ownedDeck().length);else amt=Math.max(0,(+n.per||0)*lockedBase());if(kind==='miss')amt=Math.max(amt,+n.floor||0);return amt}
 function struggleKind(c){if(!isStruggling(c))return null;const s=struggleMap()[c.id]||{};if(s.viaMiss)return 'miss';if(s.viaUnlock)return 'unlock';if(STARTER_IDS.indexOf(c.id)>=0)return 'miss';return 'unlock'}   /* both kinds of hard card (Luke t383u): markHard on unlock, and noteCard after 3 misses. If both apply, 'miss' wins so we do not double-count. */
@@ -1115,7 +1117,7 @@ function onHandPlaceable(){if(phase!=='choose'||!hand)return;if(!dealStart)dealS
 function bankCard(){}   /* speed is now awarded in correct() from dealt-to-Flip time */
 function flushPlay(){pauseDecide();runMs=Math.max(0,Math.round(decideHold))}
 function takeDealt(){const ms=dealStart?Math.max(0,Math.round(performance.now()-dealStart)):0;dealStart=0;return ms}
-function saveBestSkill(score,ms){if(placedSession||!(score>0))return;try{const prev=getBestSkill(),prevT=getBestSkillTime();if(score>prev||(score===prev&&(prevT===0||ms<prevT))){localStorage.setItem(BESTSKILLKEY,String(score));localStorage.setItem(BESTSKILLTIMEKEY,String(Math.max(0,Math.round(ms||0))))}}catch(e){}}
+function saveBestSkill(score,ms){if(placedSession||CK_DEMO||!(score>0))return;try{const prev=getBestSkill(),prevT=getBestSkillTime();if(score>prev||(score===prev&&(prevT===0||ms<prevT))){localStorage.setItem(BESTSKILLKEY,String(score));localStorage.setItem(BESTSKILLTIMEKEY,String(Math.max(0,Math.round(ms||0))))}}catch(e){}}
 const TIMINGKEY='ckConquestTimingLog',TIMING_KEEP=10;
 function loadTiming(){try{const r=JSON.parse(localStorage.getItem(TIMINGKEY)||'null');if(r&&r.v===1&&Array.isArray(r.runs))return r}catch(e){}return {v:1,who:'Luke',runs:[]}}
 function saveTiming(run){if(placedSession||!run)return;try{const log=loadTiming();log.who='Luke';log.runs.push(run);if(log.runs.length>TIMING_KEEP)log.runs=log.runs.slice(-TIMING_KEEP);localStorage.setItem(TIMINGKEY,JSON.stringify(log))}catch(e){}}
@@ -1792,17 +1794,36 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  const prevHS=getBestSkill(),prevHSTime=getBestSkillTime(),newHS=score>0&&(score>prevHS||(score===prevHS&&prevHSTime>0&&runMs<prevHSTime));if(!placedSession)saveBestSkill(score,runMs);
  /* old-style score (correct + best streak) and its old high-score key, kept only for the test toggle */
  const oldScore=nRight+runBest;let oldPrevHS=0;try{oldPrevHS=Math.max(0,+localStorage.getItem(HSKEY)||0)}catch(e){}
- const oldNewHS=oldScore>oldPrevHS&&oldScore>0;if(oldNewHS&&!placedSession){try{localStorage.setItem(HSKEY,String(oldScore))}catch(e){}}
- const rowHits=placedSession?{}:markRowBests({correct:ptsC,roll:ptsRoll,speed:ptsSpeed,perfect:finish||0,score:score});
- lastRun={nRight,nWrong,runBest,total,score,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsRun,runMs,finish,maxRun,perfect,newHS,prevHS,unlockCard,oldScore,oldPrevHS,oldNewHS,stillLocked:lockedPlayable().length,owned:ownedDeck().length,cardMs:cardMs.slice(),placeLog:placeLog.slice(),longFlips:!!longFlips,device:playInput,prevHSTime,rowHits};try{if(!placedSession&&window.ckAcct)window.ckAcct.runEnded(lastRun)}catch(e){}
- if(!placedSession)saveTiming({at:new Date().toISOString(),who:'Luke',totalMs:runMs,longFlips:!!longFlips,device:playInput,nRight,nWrong,total,score,ptsSpeed,ptsRun,ptsNew,ptsConq,cards:placeLog.slice()});
+ const oldNewHS=oldScore>oldPrevHS&&oldScore>0;if(oldNewHS&&!placedSession&&!CK_DEMO){try{localStorage.setItem(HSKEY,String(oldScore))}catch(e){}}
+ const rowHits=(placedSession||CK_DEMO)?{}:markRowBests({correct:ptsC,roll:ptsRoll,speed:ptsSpeed,perfect:finish||0,score:score});
+ lastRun={nRight,nWrong,runBest,total,score,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsRun,runMs,finish,maxRun,perfect,newHS,prevHS,unlockCard,oldScore,oldPrevHS,oldNewHS,stillLocked:lockedPlayable().length,owned:ownedDeck().length,cardMs:cardMs.slice(),placeLog:placeLog.slice(),longFlips:!!longFlips,device:playInput,prevHSTime,rowHits};try{if(!placedSession&&!CK_DEMO&&window.ckAcct)window.ckAcct.runEnded(lastRun)}catch(e){}
+ if(!placedSession&&!CK_DEMO)saveTiming({at:new Date().toISOString(),who:'Luke',totalMs:runMs,longFlips:!!longFlips,device:playInput,nRight,nWrong,total,score,ptsSpeed,ptsRun,ptsNew,ptsConq,cards:placeLog.slice()});
  window.__ev.push('over:'+nRight+'/'+nWrong+'/'+runBest+':pts'+score+(unlockCard?':unlock:'+unlockCard.id:''));
  renderEnd()}
 /* TEST ONLY (Luke t331u): 'Scoreboard: old / new' toggle outside the panel. Choice kept in sessionStorage only. Strip renderEnd's
    style switch, endOld, countUpOld, #sbt and its CSS before Discovery goes on Wix. */
 const SBKEY='ckConqSbStyle';
 function sbStyle(){try{return sessionStorage.getItem(SBKEY)==='old'?'old':'new'}catch(e){return 'new'}}
-function renderEnd(){if(!lastRun)return;clearEnd();endNew(lastRun);window.__ev.push('end:new')}   /* Luke t430u: one scoreboard per mode, test toggles removed */
+/* 19 Dec 2026 (Luke t871u): Conquest demo end screen. Play again, complete Discovery to unlock Conquest, Unlock everything for £4.99, and buy the physical game to unlock everything for free. */
+function demoEndScreen(){
+ if(!CK_DEMO)return;
+ const end=$('#end');if(!end)return;
+ const again=$('#again');if(again)again.textContent='Play again';
+ const e2=end.querySelector('.e2');if(!e2)return;
+ const boxUrl=BUY+'?utm_source=solo-game&utm_medium=web-game&utm_campaign=conquest-demo';
+ e2.innerHTML='<div class="ckdemo-end" style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:4px 6px 2px">'+
+  '<p style="margin:0;font-size:18px;line-height:1.35">Complete Discovery to unlock Conquest. <a href="../discovery/" style="color:var(--burg);font-weight:700">Play Discovery</a></p>'+
+  '<button type="button" class="btn gold" id="demoUnlock" style="min-height:48px">Unlock everything &mdash; &pound;4.99</button>'+
+  '<p class="wnote" id="demoUnlockNote" role="status" style="margin:0"></p>'+
+  '<div style="width:100%;border-top:1.5px solid #cdb98a;margin-top:4px;padding-top:10px">'+
+   '<p style="margin:0 0 8px;font-size:18px;line-height:1.35"><b>Or buy the physical game and unlock everything for free!</b></p>'+
+   '<a class="cta boxb" id="demoBuy" href="'+boxUrl+'" target="_blank" rel="noopener"><img src="'+BOX+'" alt="The Chronicles of the Kingdom game box"><span class="ct">Buy the boxed card game</span></a>'+
+  '</div>'+
+  '<a href="../portal/" style="color:var(--burg);font-size:16px;margin-top:2px">Back to Dashboard</a>'+
+ '</div>';
+ const u=$('#demoUnlock');if(u)u.onclick=()=>{ui('tap');const n=$('#demoUnlockNote');if(n){n.textContent='Coming soon. No payment is taken in the beta.';n.classList.add('soon')}};   /* no £4.99 checkout exists yet: never takes a payment */
+}
+function renderEnd(){if(!lastRun)return;clearEnd();endNew(lastRun);demoEndScreen();window.__ev.push('end:new')}   /* Luke t430u: one scoreboard per mode, test toggles removed */
 function hideSbt(){const t=$('#sbt');if(t)t.hidden=true;const tb=$('#tbt');if(tb)tb.hidden=true;const p=$('#tpanel');if(p)p.hidden=true}
 function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
  const allOpen=!r.stillLocked,unlockCard=r.unlockCard;
@@ -1939,8 +1960,9 @@ function showConquestGate(){
  try{document.title='Chronicles of the Kingdom: Conquest locked'}catch(e){}
  window.__ev&&window.__ev.push('conquestLocked');
 }
-if(!(window.ckAcct&&window.ckAcct.hasAccess&&window.ckAcct.hasAccess())){showConquestGate()}   /* Luke t664u (4 Dec 2026): Conquest opens only from the account: a perfect Discovery run with all 52 cards (conquest_earned) or a manual/claim grant (free_web_game). Cards owned on this device no longer open it by themselves. */
+if(!CK_DEMO&&!(window.ckAcct&&window.ckAcct.hasAccess&&window.ckAcct.hasAccess())){showConquestGate()}   /* demo skips the lock wall */   /* Luke t664u (4 Dec 2026): Conquest opens only from the account: a perfect Discovery run with all 52 cards (conquest_earned) or a manual/claim grant (free_web_game). Cards owned on this device no longer open it by themselves. */
 else{
+if(CK_DEMO){const dt=$('#demoTag');if(dt)dt.hidden=false;try{document.title='Chronicles of the Kingdom: Conquest demo'}catch(e){}}
 newRun();bootDone=true;
 if(UNLOCKTEST){nRight=total;nWrong=0;ptsC=total*10;ptsRoll=rollTotal(total);ptsSpeed=0;runMs=0;later(over,40)}
 if(PLACED){try{const u=new URL(location.href);u.searchParams.delete('placed');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}

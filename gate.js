@@ -19,6 +19,7 @@
   document.documentElement.appendChild(st);
   document.documentElement.classList.add('ckg-wait');
   var t = tok();
+  if (!t && /\/conquest\/?$/.test(location.pathname) && /[?&]demo=1\b/.test(location.search)) { document.documentElement.classList.remove('ckg-wait'); return; }   /* 19 Dec 2026 (Luke t869u/t870u): the 13-card Conquest demo is open without logging in */
   if (!t) { toHub(); return; }
   function save(n, old) { var v = { access: n.access_token, refresh: n.refresh_token || old.refresh, exp: Date.now() + (n.expires_in || 14400) * 1000 - 60000 }; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} return v; }
   function clearAll() { try { localStorage.removeItem(KEY); localStorage.removeItem(ACCESS); } catch (e) {} }

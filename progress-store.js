@@ -8,6 +8,7 @@
 (function () {
   'use strict';
   if (window.ckStore) return;
+  if (/\/conquest\/?$/.test(location.pathname) && /[?&]demo=1\b/.test(location.search)) window.ckConquestDemo = 1;   /* 19 Dec 2026 (Luke t869u/t870u): 13-card Conquest demo, never writes progress to the account */
   var API = 'https://cotk-game-api.chronicles-kingdom.workers.dev', TOKKEY = 'ckAcctV1';
   var RX = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime|BestPoints|Games|RowBests|Struggle|TimingLog|Seen|EnduranceUnlocked)$/;
   var SYNCED = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime|Games)$/;   /* Games = play count, kept on the account since 14 Dec 2026 (Luke pt832u) */
@@ -79,7 +80,7 @@
   function body() { return JSON.stringify({ discovery: { cards: ids('Discovery'), hs: num('ckDiscoveryHighScore'), best: num('ckDiscoveryBestSkill'), bestMs: num('ckDiscoveryBestSkillTime'), games: num('ckDiscoveryGames') }, conquest: { cards: ids('Conquest'), best: num('ckConquestBestSkill'), bestMs: num('ckConquestBestSkillTime'), games: num('ckConquestGames') } }); }
   function schedule() { clearTimeout(pushT); pushT = setTimeout(function () { flush(false); }, 700); }
   function flush(keep) {
-    clearTimeout(pushT); var t = tok(); if (!dirty || !t) return; var b = body(); if (b === lastPut) { dirty = false; return; }
+    clearTimeout(pushT); if (window.ckConquestDemo) return; var t = tok(); if (!dirty || !t) return;   /* 19 Dec 2026: a Conquest demo run never writes to the account */ var b = body(); if (b === lastPut) { dirty = false; return; }
     dirty = false; lastPut = b;
     try { window.fetch(API + '/progress', { method: 'PUT', headers: { Authorization: 'Bearer ' + t.access, 'Content-Type': 'application/json' }, body: b, keepalive: !!keep }).catch(function () {}); } catch (e) {}
   }

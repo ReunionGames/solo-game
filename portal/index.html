@@ -77,6 +77,10 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .tag .lock-ico,.btn .lock-ico{width:14px;height:14px;margin-right:5px;vertical-align:-2px;flex:none}
 .btn.locked,button.btn.locked[disabled]{background:#cfc0a0;color:#5a4338;border-color:#b9a57c;box-shadow:none;cursor:not-allowed;opacity:1}
 .btn.locked:active{transform:none}
+/* 19 Dec 2026 (Luke t869u/t870u): while Conquest is locked, a Play Demo button beside the greyed Play Conquest opens the 13-card Conquest demo */
+#cActs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+#cActs>.btn{flex:1 1 200px;max-width:320px}
+#playDemo[hidden]{display:none}
 .coll{margin:0 0 12px}
 .coll:last-child{margin-bottom:0}
 .coll .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:18px;color:var(--lab)}
@@ -214,7 +218,10 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
      <span class="viewc"><span>View full leaderboard</span> &rsaquo;</span>
     </a>
    </div>
+   <div class="cacts" id="cActs">
    <button type="button" class="btn locked" id="playC" disabled aria-disabled="true"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg>Play Conquest</button>
+   <a class="btn" id="playDemo" href="../conquest/?demo=1">Play Demo</a>
+   </div>
   </section>
  </div>
 
@@ -283,6 +290,7 @@ function paintConquestLock(open){
  if(panel)panel.className='panel'+(open?'':' locked');
  if(tag)tag.innerHTML=open?'All 52 cards playable':LOCK_SVG+'Locked';
  if(desc)desc.textContent=open?'The full timeline challenge.':'The full timeline, against the clock. All 52 cards, streak and speed bonuses, and +50 for a perfect run. Climb the leaderboard and see if you can finish on top. Unlock all 52 cards in Discovery to take it on.';
+ var demo=$('playDemo');if(demo)demo.hidden=!!open;   /* 19 Dec 2026 (Luke t869u): Play Demo only while Conquest is locked */
  if(btn){
   if(open){
    if(btn.tagName!=='A'){
