@@ -594,6 +594,18 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 @media (max-width:699px){
 #zoom{top:calc(var(--vt,0px) + var(--hh,43px));height:calc(var(--vh,100%) - var(--hh,43px));justify-content:flex-start;padding-top:12px}
 }
+</style><style>/* Luke t892u (19 Dec 2026): Pause button + opaque Pause screen that shows only Settings and Return to game */
+#pzb{position:relative;width:44px;height:44px;flex:none;border:0;background:none;padding:0;cursor:pointer;color:var(--burg);touch-action:manipulation;margin:-5px -2px -5px 0}
+#pzb:before{content:"";position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50%;border:1.5px solid #cdb98a;box-sizing:border-box}
+#pzb svg{position:absolute;left:13px;top:13px;width:18px;height:18px}
+#pzb[hidden]{display:none!important}
+@media (max-width:520px){#pzb{width:38px;height:38px;margin:0}}
+#pzov{position:fixed;inset:0;z-index:99990;background:var(--parch,#F4E8CB);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(var(--vt,0px) + 18px) 12px 18px;box-sizing:border-box}
+#pzov[hidden]{display:none!important}
+#pzov .pzin{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(360px,100%);margin:auto 0}
+#pzov h2{margin:0;color:var(--burg,#551309);font-size:28px}
+#pzov #vol{position:static!important;left:auto!important;top:auto!important;box-shadow:none;width:100%;max-width:100%;max-height:none!important}
+#pzov #pzback{min-height:48px;font-size:18px;padding:0 26px}
 </style><!--ckacct:begin--><script>window.CK_GAME='conquest';</script><script>
 /* ck-account: optional Wix-member login + server save for Chronicles of the Kingdom (TEST BUILD).
    Logged-out play is unchanged. Everything here is a no-op until the player taps "Log in to save". */
@@ -928,7 +940,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script><!--ckacct:end--></head><body>
 <div id="vs"></div>
 <div id="app">
-<header><div class="brand"><b>Game Mode: Conquest</b><span id="demoTag" hidden style="margin-left:8px;font-size:14px;font-weight:600;padding:1px 9px;border:1.5px solid var(--gold,#E9D29E);border-radius:999px;white-space:nowrap">Demo &middot; 13 cards</span></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
+<header><div class="brand"><b>Game Mode: Conquest</b><span id="demoTag" hidden style="margin-left:8px;font-size:14px;font-weight:600;padding:1px 9px;border:1.5px solid var(--gold,#E9D29E);border-radius:999px;white-space:nowrap">Demo &middot; 13 cards</span></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="pzb" type="button" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
 <div id="stage"></div>
 <div id="tlh"><div class="lab"><span>Timeline: earliest to latest</span><span class="rule"></span></div></div>
 <div id="tlw"><div id="tl"></div><button id="yc" hidden>Your card ↓</button></div>
@@ -939,6 +951,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div id="zoom" role="dialog" aria-label="Your card, large"><div class="z"></div><div class="zs"><div class="zt"></div><button class="btn zb"></button></div><div id="fc" hidden role="dialog" aria-label="This is your first card"><p class="fcmsg">This is your first card. Read it, and then tap to place it on the timeline.</p><p class="fchint">Tap anywhere to read it</p></div></div>
 <div id="s0" hidden><div class="s0hole"></div><div class="s0box"><p></p><button class="gbtn" id="s0go">Got it</button></div></div>
 <div id="help"></div>
+<div id="pzov" hidden role="dialog" aria-modal="true" aria-label="Paused"><div class="pzin"><h2>Paused</h2><div id="pzslot"></div><button type="button" class="btn" id="pzback">Return to game</button></div></div>
 <div id="end"></div>
 <div id="ulock" tabindex="-1" hidden role="dialog" aria-label="You've unlocked a new card!"><div class="ulhole"></div><div class="ulspot"><div class="ulcard"></div></div><div class="ulbox"><p>You've unlocked a new card!</p><p class="ultitle"></p><button class="gbtn" id="ulgo">Continue</button></div></div>
 <div id="cfx" aria-hidden="true"></div>
@@ -1077,7 +1090,10 @@ const R=1512/2112;                              /* card width / height */
 function getBest(){return BESTS[DECK_ID]||0}
 function setBest(v){BESTS[DECK_ID]=Math.max(BESTS[DECK_ID]||0,v)}
 let nRight=0,nWrong=0,runBest=0,ptsC=0,ptsRoll=0,ptsNew=0,ptsConq=0,ptsSpeed=0,ptsRun=0,runMs=0,cardMs=[],placeLog=[];   /* scoreboard v1 + elapsed timer (Luke t341u/t355u) */
-let decideStart=0,decideHold=0,decideOn=false,dealStart=0,cardOk=null;
+let decideStart=0,decideHold=0,decideOn=false,dealStart=0,cardOk=null,dealAt=0;
+/* Luke t892u (19 Dec 2026): Pause button. gamePaused is true only while the opaque Pause screen is showing. pauseLog holds [start,end] of each pause so per-card speed time leaves paused time out. */
+let gamePaused=false,pauseLog=[],pauseFrom=0;
+function pausedSince(t0){let s=0;pauseLog.forEach(p=>{const a=Math.max(p[0],t0),b=Math.min(p[1],performance.now());if(b>a)s+=b-a});if(gamePaused){const a=Math.max(pauseFrom,t0);s+=Math.max(0,performance.now()-a)}return s}
 let BESTS={},best=0,bestStart=0,nbShown=false,streak=0,deck=[],total=0,tl=[],hand=null,phase='',sel=null,lit=new Set(),timers=[],turn=0,cur=null,skipOK=false;
 let FT=0,FH=innerHeight,vis=null,visSeen=false;
 let s0Active=false,tapAt={x:-999,y:-999},step3=false,pulseUntil=0,swallowUntil=0,zoomKind='';
@@ -1115,14 +1131,14 @@ function lockedBase(){return lockedPlayable().length}   /* locked among the 52 b
 function neuAmount(kind){const n=TIME_SCORE.neu||{};let amt=0;if(n.mode==='flat')amt=Math.max(0,+n.flat||0);else if(n.mode==='perUnlocked')amt=Math.max(0,(+n.per||0)*ownedDeck().length);else amt=Math.max(0,(+n.per||0)*lockedBase());if(kind==='miss')amt=Math.max(amt,+n.floor||0);return amt}
 function struggleKind(c){if(!isStruggling(c))return null;const s=struggleMap()[c.id]||{};if(s.viaMiss)return 'miss';if(s.viaUnlock)return 'unlock';if(STARTER_IDS.indexOf(c.id)>=0)return 'miss';return 'unlock'}   /* both kinds of hard card (Luke t383u): markHard on unlock, and noteCard after 3 misses. If both apply, 'miss' wins so we do not double-count. */
 function resetDecide(){decideStart=0;decideHold=0;decideOn=false;dealStart=0}
-function decideBlocked(){if(phase==='over'||phase==='review')return true;const v=$('#vol');if(v&&!v.hidden)return true;const h=$('#help');if(h&&h.style.display==='flex')return true;return false}   /* Luke t355u: pause only for rules/help and settings. Clock starts in newRun before phase is 'choose', so first-card reading counts. */
+function decideBlocked(){if(phase==='over'||phase==='review')return true;return gamePaused}   /* Luke t892u (19 Dec 2026): the time only stops while the Pause button's screen is up. Settings, How to play, card zoom and the timeline no longer stop it (was Luke t355u: pause for rules/help and settings). Clock starts in newRun before phase is 'choose', so first-card reading counts. */
 function pauseDecide(){if(!decideOn||!decideStart){decideOn=false;return}decideHold+=Math.max(0,performance.now()-decideStart);decideStart=0;decideOn=false}
 function resumeDecide(){if(decideBlocked())return;if(!decideOn){decideStart=performance.now();decideOn=true}}
-function startRunClock(){try{window.ckAcct&&window.ckAcct.runStarted()}catch(e){}decideHold=0;decideStart=0;decideOn=false;dealStart=0;placeLog=[];resumeDecide()}
-function onHandPlaceable(){if(phase!=='choose'||!hand)return;if(!dealStart)dealStart=performance.now();resumeDecide()}
+function startRunClock(){try{window.ckAcct&&window.ckAcct.runStarted()}catch(e){}decideHold=0;decideStart=0;decideOn=false;dealStart=0;placeLog=[];pauseLog=[];resumeDecide()}
+function onHandPlaceable(){if(phase!=='choose'||!hand)return;if(!dealStart){dealStart=performance.now();dealAt=dealStart}resumeDecide()}
 function bankCard(){}   /* speed is now awarded in correct() from dealt-to-Flip time */
 function flushPlay(){pauseDecide();runMs=Math.max(0,Math.round(decideHold))}
-function takeDealt(){const ms=dealStart?Math.max(0,Math.round(performance.now()-dealStart)):0;dealStart=0;return ms}
+function takeDealt(){const ms=dealStart?Math.max(0,Math.round(performance.now()-dealStart-pausedSince(dealAt))):0;dealStart=0;return ms}   /* Luke t892u: time spent on the Pause screen does not count towards the card's speed */
 function saveBestSkill(score,ms){if(placedSession||CK_DEMO||!(score>0))return;try{const prev=getBestSkill(),prevT=getBestSkillTime();if(score>prev||(score===prev&&(prevT===0||ms<prevT))){localStorage.setItem(BESTSKILLKEY,String(score));localStorage.setItem(BESTSKILLTIMEKEY,String(Math.max(0,Math.round(ms||0))))}}catch(e){}}
 const TIMINGKEY='ckConquestTimingLog',TIMING_KEEP=10;
 function loadTiming(){try{const r=JSON.parse(localStorage.getItem(TIMINGKEY)||'null');if(r&&r.v===1&&Array.isArray(r.runs))return r}catch(e){}return {v:1,who:'Luke',runs:[]}}
@@ -1251,7 +1267,7 @@ function cardSnd(){setTimeout(()=>sfx('clack'),0)}   /* v5.9.5 (Luke 23 Nov): ev
 function placePanel(el,anchor){if(!el||el.hidden||!anchor)return;const r=anchor.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;let left=Math.round(r.right-w);left=Math.max(8,Math.min(left,innerWidth-w-8));let top=Math.round(r.bottom-2);if(top+h>innerHeight-8)top=Math.max(8,Math.round(r.top-h+2));el.style.left=left+'px';el.style.top=top+'px'}
 function placeVol(){placePanel($('#vol'),$('#set'))}
 function placeRsq(){placePanel($('#rsq'),$('#rst'))}
-function closeVol(){const p=$('#vol');if(p)p.hidden=true;const s=$('#set');if(s)s.setAttribute('aria-expanded','false');resumeDecide()}
+function closeVol(){if(gamePaused)return;const p=$('#vol');if(p)p.hidden=true;const s=$('#set');if(s)s.setAttribute('aria-expanded','false');resumeDecide()}
 function midRun(){return nRight+nWrong>0&&phase!=='over'&&phase!=='review'&&(!($('#end')&&$('#end').style.display==='flex'))}
 function closeRsq(){const q=$('#rsq'),b=$('#rst');if(q)q.hidden=true;if(b)b.setAttribute('aria-expanded','false');resumeDecide()}
 function openRsq(){closeVol();const q=$('#rsq'),b=$('#rst');if(!q)return;q.hidden=false;placeRsq();if(b)b.setAttribute('aria-expanded','true');const no=$('#rsq-no');if(no)no.focus({preventScroll:true})}
@@ -1271,7 +1287,7 @@ function volUI(){const m=$('#mute'),r=$('#volr'),mr=$('#musr'),p=$('#vol'),st=$(
 function applyVol(){try{localStorage.setItem(VOLKEY,String(masterVol));localStorage.setItem(MUTEKEY,muted?'1':'0');localStorage.setItem(ALLMUTEKEY,allMuted?'1':'0')}catch(e){}volUI();if(bothSilent()&&silentEl)silentEl.pause();else if(audioWanted())iosPlayback()}
 function applyAllMute(){if(allMuted)stopSfx();applyVol();applyMusic();window.__ev&&window.__ev.push(allMuted?'muteAll':'unmuteAll')}
 $('#mute').onclick=ev=>{ev.stopPropagation();ev.preventDefault();closeRsq();closeVol();allMuted=!allMuted;applyAllMute();if(!allMuted&&audioWanted()){unlockAudio();if(!quiet())ui('tap')}};
-$('#set').onclick=ev=>{ev.stopPropagation();ev.preventDefault();closeRsq();const p=$('#vol');if(!p)return;if(p.hidden){p.hidden=false;volUI();placeVol();unlockAudio();pauseDecide();const r=$('#volr');if(r)r.focus()}else closeVol()};
+$('#set').onclick=ev=>{ev.stopPropagation();ev.preventDefault();if(gamePaused)return;closeRsq();const p=$('#vol');if(!p)return;if(p.hidden){p.hidden=false;volUI();placeVol();unlockAudio();const r=$('#volr');if(r)r.focus()}else closeVol()};
 const volr=$('#volr');if(volr)volr.addEventListener('input',ev=>{masterVol=Math.max(0,Math.min(100,+ev.target.value||0));if(masterVol>0){muted=false;allMuted=false}applyVol();applyMusic();window.__ev.push('vol:'+masterVol)});
 const musr=$('#musr');if(musr)musr.addEventListener('input',ev=>{musicVol=Math.max(0,Math.min(100,+ev.target.value||0));if(musicVol>0){musicOn=true;allMuted=false}applyVol();applyMusic();window.__ev.push('musVol:'+musicVol)});
 const sfxTog=$('#sfx-tog');if(sfxTog)sfxTog.addEventListener('click',ev=>{ev.stopPropagation();muted=!muted;if(!muted){if(masterVol<=0)masterVol=100;allMuted=false}applyVol();applyMusic();if(!quiet()){unlockAudio();ui('tap')}window.__ev.push(muted?'mute':'unmute')});
@@ -1356,7 +1372,7 @@ function draw(){hintRestart(false);clearPointPops();clearWordFlashes();bankCard(
  s0Active=(turn===1&&!s0Seen());
  stats();renderStage();if(s0Active)$('#stage').classList.add('hbhide');timeline();$('#tl').scrollTop=0;if(s0Active)showS0();else zoomHand();applyHandBar()}   /* every new card opens large: read it, tap off to place it. Your card bar waits until that zoom is dismissed (Luke t292u). */
 function getHS(){return getBestSkill()}   /* header High score = best Run score, first-time bonus excluded (Luke t341u) */
-function stats(){const st=$('#stats');let k=st.querySelector('.stk');
+function stats(){const st=$('#stats');try{if(typeof pauseBtnUI==='function'){if(gamePaused&&(phase==='over'||phase==='review'))resumeGame();pauseBtnUI()}}catch(e){}let k=st.querySelector('.stk');
  if(!k||!st.querySelector('.hs')||!st.querySelector('.hl')||!st.querySelector('.ht')){st.innerHTML='<div class="scw"><span class="sl">Streak</span><span class="stk"></span><div class="bl">Best streak <b class="bv"></b></div></div><div class="hs"><span class="hl">High score</span><b class="hv"></b><span class="ht"></span></div>';k=st.querySelector('.stk')}
  k.textContent=streak;st.querySelector('.bv').textContent=Math.max(best,streak);const hs=getHS(),ht=getBestSkillTime();st.querySelector('.hv').textContent=hs;const hte=st.querySelector('.ht');if(hte)hte.textContent=(hs>0&&ht>0)?fmtTime(ht):'';st.setAttribute('aria-label','Streak '+streak+', best streak '+Math.max(best,streak)+', high score '+hs+(hs>0&&ht>0?' in '+fmtTime(ht):''));streakLook()}
 let stkLevel=-1,stkCold=false,stkRed=false;
@@ -1440,7 +1456,7 @@ function renderStage(){stageChoose()}
 /* Luke t890u (19 Dec 2026): Conquest deals the next card by itself once the previous card's on-screen animations have finished (no Next card tap needed). Waits while Settings, Restart, How to play or a large card is open, and never deals twice or after the run ends / a restart. */
 let autoNextE=null,autoNextMin=0;
 function autoNextBusy(){const vis=q=>{const x=$(q);return !!x&&!x.hidden&&getComputedStyle(x).display!=='none'};
- return vis('#vol')||vis('#rsq')||vis('#help')||vis('#zoom')||vis('#ckov')||document.hidden}
+ return gamePaused||vis('#vol')||vis('#rsq')||vis('#help')||vis('#ckov')||document.hidden}   /* Luke t892u: a large card no longer holds the next card back */
 function autoNextGo(e){if(autoNextE!==e||phase!=='result'||cur!==e||!deck.length)return;
  const left=autoNextMin-performance.now();if(left>0){later(()=>autoNextGo(e),left+30);return}
  if(autoNextBusy()){later(()=>autoNextGo(e),250);return}
@@ -1612,7 +1628,7 @@ function help(){const h=$('#help');
   '<li>Tap the <b>+</b> where you think it goes (earliest on the left, latest on the right). Your card slides in, red side up. Changed your mind? Tap another <b>+</b>.</li>'+
   '<li>Tap <b>Flip!</b> on your card to check. If it\'s wrong, it slides to its true place and you carry on. Every right card adds to your streak.</li><li>Place all '+total+' cards.'+(lockedPlayable().length?' Get them all right in one go to unlock a new card.':'')+'</li></ol>'+
   '<button class="btn" id="gotit">Got it</button></div>';
- h.style.display='flex';pauseDecide();h.onclick=()=>{ui('tap');h.style.display='none';resumeDecide()};$('#gotit').focus({preventScroll:true})}
+ h.style.display='flex';h.onclick=()=>{ui('tap');h.style.display='none';resumeDecide()};$('#gotit').focus({preventScroll:true})}
 function fitZoom(){const z=$('#zoom');if(z.style.display!=='flex')return;
  const zt=z.querySelector('.zt'),zb=z.querySelector('.zb'),box=z.querySelector('.z');
  if(desk()){zb.style.maxWidth='';const av=FH-20-zb.offsetHeight-10-(zt.offsetHeight?zt.offsetHeight+8:0)-4;
@@ -1642,7 +1658,7 @@ function zoomClose(){if(fcOn())dismissFc();const kind=zoomKind;zoomKind='';$('#z
  else updatePill();applyHandBar();if(kind==='hand')onHandPlaceable()}
 function zoom(e,i){const z=zoomOpen(build(e.c,{up:true}),'<b>'+e.c.title+'</b>','Read other side','placed');
  if(phase==='choose'&&sel==null&&i>=0){lit=new Set([i,i+1]);refreshLit()}}
-function zoomHand(){if(!hand||phase!=='choose')return;if(!dealStart)dealStart=performance.now();const n='Card '+turn+' of '+total;
+function zoomHand(){if(!hand||phase!=='choose')return;if(!dealStart){dealStart=performance.now();dealAt=dealStart}const n='Card '+turn+' of '+total;
  zoomOpen(build(hand,{up:false}),'<b>'+n+'</b>',sel==null?'Place it on the timeline':'Back to the timeline','hand');
  if(turn===1&&!fcSeen())showFc()}
 addEventListener('keydown',ev=>{if(fcOn()){ev.preventDefault();dismissFc();return}if(ev.key==='Escape'&&$('#zoom').style.display==='flex'){cardSnd();zoomClose()}});
@@ -1980,9 +1996,26 @@ function showConquestGate(){
 if(!CK_DEMO&&!(window.ckAcct&&window.ckAcct.hasAccess&&window.ckAcct.hasAccess())){showConquestGate()}   /* demo skips the lock wall */   /* Luke t664u (4 Dec 2026): Conquest opens only from the account: a perfect Discovery run with all 52 cards (conquest_earned) or a manual/claim grant (free_web_game). Cards owned on this device no longer open it by themselves. */
 else{
 if(CK_DEMO){const dt=$('#demoTag');if(dt)dt.hidden=false;try{document.title='Chronicles of the Kingdom: Conquest demo'}catch(e){}}
+
+/* Luke t892u (19 Dec 2026): Pause button. Pausing moves the Settings panel onto an opaque full-screen Pause screen; the board, cards and timeline are hidden behind it. Only this pauses the time. */
+let volHome=null;
+function pauseBtnUI(){const b=$('#pzb');if(!b)return;b.hidden=!(phase!=='over'&&phase!=='review'&&!placedSession)}
+function pauseGame(){if(gamePaused||phase==='over'||phase==='review')return;closeRsq();const ov=$('#pzov'),v=$('#vol');if(!ov||!v)return;
+ closeVol();gamePaused=true;pauseFrom=performance.now();pauseDecide();
+ if(!volHome)volHome=v.parentNode;ov.querySelector('#pzslot').appendChild(v);v.hidden=false;volUI();ov.hidden=false;
+ const back=$('#pzback');if(back)back.focus({preventScroll:true});window.__ev&&window.__ev.push('pause')}
+function resumeGame(){if(!gamePaused)return;const ov=$('#pzov'),v=$('#vol');
+ if(v){v.hidden=true;if(volHome)volHome.appendChild(v)}
+ if(ov)ov.hidden=true;pauseLog.push([pauseFrom,performance.now()]);gamePaused=false;const s=$('#set');if(s)s.setAttribute('aria-expanded','false');resumeDecide();
+ const b=$('#pzb');if(b&&!b.hidden)b.focus({preventScroll:true});window.__ev&&window.__ev.push('resume')}
+function endPause(){if(gamePaused)resumeGame();pauseBtnUI()}
+{const b=$('#pzb');if(b)b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');pauseGame()}}
+{const b=$('#pzback');if(b)b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();ui('tap');resumeGame()}}
+
 newRun();bootDone=true;
 if(UNLOCKTEST){nRight=total;nWrong=0;ptsC=total*10;ptsRoll=rollTotal(total);ptsSpeed=0;runMs=0;later(over,40)}
 if(PLACED){try{const u=new URL(location.href);u.searchParams.delete('placed');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
+if(TEST)window.__ckPause={clock:()=>Math.round(decideHold+(decideOn&&decideStart?performance.now()-decideStart:0)),paused:()=>gamePaused,phase:()=>phase,autoPending:()=>!!autoNextE};   /* test-only readout of the run clock (Luke t892u) */
 if(TEST)window.__ckScore={fmt:fmtTime,speedPts,rollPts,rollTotal,dropStreak,streakLevel,neuAmount,lockedBase,gamesPlayed,hasPlayedBefore,struggleKind,pointsPop,setPointPops,setStreakPops,cardTiers,detectPlayInput,get playInput(){return playInput},set playInput(v){playInput=(v==='touch'?'touch':'mouse')},preview(extra){lastRun=Object.assign({nRight:40,nWrong:11,runBest:12,total:51,ptsC:400,ptsRoll:40,ptsSpeed:40,ptsRun:2,ptsNew:0,ptsConq:0,finish:50,runMs:17*60*1000,score:492,maxRun:false,perfect:false,newHS:false,prevHS:480,unlockCard:null,stillLocked:0,owned:52,cardMs:[]},extra||{});phase='over';const s0=$('#s0');if(s0)s0.hidden=true;s0Active=false;const fc=$('#fc');if(fc)fc.hidden=true;const z=$('#zoom');if(z)z.style.display='none';applyFrame&&applyFrame();renderEnd()}};
 if(TEST)window.__ckUnlock={show:showUnlock,hide:hideUnlock,pick:pickUnlock,owned:()=>ownedDeck().map(c=>c.id),locked:()=>lockedPlayable().map(c=>c.id),grant:grantUnlock,total:()=>total,layout:()=>Object.assign({},L),
  fillAll(){const pool=ownedDeck().slice().sort((a,b)=>a.n-b.n);if(!pool.length)return;tl=pool.map(c=>({c,up:true}));hand=null;deck=[];total=Math.max(0,pool.length-1);nRight=total;nWrong=0;runBest=total;phase='review';
