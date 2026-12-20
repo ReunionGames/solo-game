@@ -5,39 +5,42 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#40110C;--green:#04CF78;--gold:#B8893D}
+:root{--ink:#40110C;--green:#04CF78}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;overflow:hidden;-webkit-text-size-adjust:100%;background:transparent !important}
+html,body{height:100%;margin:0;padding:0;overflow:hidden;-webkit-text-size-adjust:100%;background:transparent !important}
 body{font-family:"EB Garamond",Georgia,serif;color:var(--ink)}
-.band{max-width:1200px;margin:0 auto;padding:16px 8px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.band{width:100%;min-height:100%;margin:0;padding:16px 0 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.copy{width:100%;padding:0 16px 16px;display:flex;flex-direction:column;align-items:center}
 h2{margin:0 0 8px;font-size:26px;font-weight:700;line-height:1.12;color:var(--ink)}
 .desc{margin:0 auto 16px;max-width:340px;font-size:18px;line-height:1.3;font-weight:400}
-.cta{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:8px 26px;margin-bottom:18px;border:0;border-radius:8px;background:var(--green);color:#fff;font-family:"EB Garamond",serif;font-weight:700;font-size:18px;line-height:1.3;text-decoration:none;transition:filter .15s,transform .15s}
+.cta{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:8px 26px;border:0;border-radius:8px;background:var(--green);color:#fff;font-family:"EB Garamond",serif;font-weight:700;font-size:18px;line-height:1.3;text-decoration:none;transition:filter .15s}
 .cta:hover{filter:brightness(.93)}
 .cta:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .cta .arr{font-size:1.05em;line-height:1}
-.frieze-link{display:block;width:100%;max-width:1120px;border-radius:8px;overflow:hidden;border:1.5px solid rgba(139,94,52,.45);box-shadow:0 6px 18px rgba(64,17,12,.22),0 2px 5px rgba(64,17,12,.14);line-height:0;transition:transform .18s ease,box-shadow .18s ease}
-.frieze-link:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(64,17,12,.26)}
+.frieze-link{display:block;width:100%;margin-top:auto;line-height:0;border-top:1.5px solid rgba(139,94,52,.45);overflow:hidden}
 .frieze-link img{display:block;width:100%;height:auto}
 @media (min-width:600px){
-  .band{padding:20px 24px 22px}
+  .band{padding:20px 0 0}
+  .copy{padding:0 24px 18px}
   h2{font-size:34px;margin-bottom:10px}
   .desc{max-width:560px;font-size:21px;margin-bottom:18px}
-  .cta{min-height:48px;padding:8px 28px;font-size:20px;margin-bottom:20px}
+  .cta{min-height:48px;padding:8px 28px;font-size:20px}
 }
 @media (min-width:1024px){
-  .band{padding:24px 40px 26px}
+  .band{padding:24px 0 0}
+  .copy{padding:0 40px 22px}
   h2{font-size:42px;margin-bottom:10px}
   .desc{max-width:680px;font-size:24px;margin-bottom:18px}
-  .cta{min-height:54px;padding:9px 32px;border-radius:9px;font-size:22px;margin-bottom:22px}
-  .frieze-link{border-radius:10px}
+  .cta{min-height:54px;padding:9px 32px;border-radius:9px;font-size:22px}
 }
 </style></head>
 <body>
 <section class="band" aria-labelledby="enh">
-  <h2 id="enh">The Epic Narrative of Scripture</h2>
-  <p class="desc">Discover the big picture of the Bible from before creation into eternity.</p>
-  <a class="cta" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top">Dive into the story <span class="arr" aria-hidden="true">&rarr;</span></a>
+  <div class="copy">
+    <h2 id="enh">The Epic Narrative of Scripture</h2>
+    <p class="desc">Discover the big picture of the Bible from before creation into eternity.</p>
+    <a class="cta" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top">Dive into the story <span class="arr" aria-hidden="true">&rarr;</span></a>
+  </div>
   <a class="frieze-link" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top" aria-label="Dive into the Epic Narrative of Scripture">
     <img src="https://reuniongames.github.io/solo-game/portal/assets/narrative-7-periods-strip.webp" width="2100" height="215" alt="Panoramic artwork frieze across all seven periods of Scripture">
   </a>
