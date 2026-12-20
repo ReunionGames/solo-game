@@ -430,16 +430,18 @@ header{position:relative;z-index:7}
 .sb .yb{font-size:15px;color:var(--soft);margin-top:4px}.sb .yb span{font-weight:700;color:var(--burg)}
 .sb .nbt{height:0;overflow:hidden;font-weight:700;color:var(--burg);font-size:18px;transition:height .2s}
 .sb .newbest .nbt{height:24px;margin-top:2px}
-.sb .stars{display:flex;justify-content:center;gap:8px;height:0;overflow:visible}
-.sb .stars svg{width:30px;height:30px;fill:#D4A537;stroke:var(--burg);stroke-width:1;opacity:0;transform:translateY(-6px) scale(.2)}
-.sb .newbest .stars{height:32px;margin-bottom:2px}
-.sb .newbest .stars svg{animation:starpop .45s cubic-bezier(.3,1.6,.5,1) forwards}
-.sb .newbest .stars svg:nth-child(2){animation-delay:.15s;transform:translateY(-10px) scale(.2)}.sb .newbest .stars svg:nth-child(3){animation-delay:.3s}
-@keyframes starpop{to{opacity:1;transform:none}}
-.sb .newbest .stars svg:nth-child(2){width:36px;height:36px}
+/* 20 Dec 2026 (Luke t927u/t929u): 3 stars always shown, greyed out, and each pops in gold when the count-up crosses its score target */
+.sb .stars{display:flex;justify-content:center;align-items:flex-end;gap:8px;height:34px;margin-bottom:2px;overflow:visible}
+.sb .stars svg{width:30px;height:30px;fill:#c9b78c;stroke:#9c8352;stroke-width:1.2;opacity:.55;transform:none;transition:fill .15s,opacity .15s}
+.sb .stars svg.lit{fill:#D4A537;stroke:var(--burg);stroke-width:1;opacity:1}
+.sb .stars svg.pop{animation:starpop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes starpop{0%{transform:scale(.35)}60%{transform:scale(1.28)}100%{transform:none}}
+.sb .stars svg:nth-child(2){width:36px;height:36px}
+.sb .nextstar{font-size:14px;color:var(--soft);margin-top:3px}
+.sb .nextstar[hidden]{display:none}
 .sb .newbest .bigw:after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);animation:shim .9s ease-out .35s 1}
 .sb .landed .big{text-shadow:0 0 14px rgba(233,210,158,.95)}
-.sb .rm.newbest .stars svg{animation:none;opacity:1;transform:none}.sb .rm .bigw:after{display:none}
+.sb .rm .stars svg{animation:none}.sb .rm .bigw:after{display:none}
 .sb .rows{margin:6px 0 2px;border-top:1px solid var(--gold)}
 .sb .rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 8px;border-bottom:1px solid #e4d4a8;opacity:.35;transition:opacity .25s,background .25s}.sb .rows>div.on{opacity:1;background:#fbf3de}.sb .rows>div.sum{background:transparent}
 #end .rval{display:flex;align-items:baseline;gap:6px;flex:0 0 auto}
@@ -490,7 +492,7 @@ header{position:relative;z-index:7}
  #end .ep.dsc.sb .acts{grid-column:1;grid-row:2}
  #end .ep.dsc.sb .e2{grid-column:2;grid-row:1/3;border-left:2px solid var(--gold);padding-left:28px;justify-content:center}
 }
-@media (prefers-reduced-motion:reduce){.sb .stars svg{animation:none!important;opacity:1!important;transform:none!important}.sb .bigw:after{display:none}}
+@media (prefers-reduced-motion:reduce){.sb .stars svg{animation:none!important;transform:none!important}.sb .bigw:after{display:none}}
 
 /* Luke t331u: mystery unlock starts as a plain black card with a question mark; tap spins it into the glowing reveal */
 .ulcard{position:relative}
@@ -634,9 +636,15 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 /* Luke t902u + t903u (19 Dec 2026): two rows per button: length + time pill, then short description on the left and personal best right-aligned on the same row */
 #modePick .mp-time{justify-self:end}
 #modePick .mp-desc{font-size:15px;line-height:1.25;color:var(--gold,#E9D29E);white-space:nowrap}
-#modePick .mp-best{justify-self:end;font-size:15px;font-weight:600;line-height:1.15;color:var(--gold,#E9D29E);white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:4px}
+/* 20 Dec 2026 (Luke t930u/t931u): best stars for each length, next to its best score */
+#modePick .mp-bestr{justify-self:end;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#modePick .mp-stars{display:inline-flex;align-items:center;gap:2px}
+#modePick .mp-stars svg{width:15px;height:15px;fill:#c9b78c;stroke:#9c8352;stroke-width:1.2;opacity:.45}
+#modePick .mp-stars svg.lit{fill:#E9C25A;stroke:#E9D29E;stroke-width:.8;opacity:1}
+#modePick .mp-stars svg:nth-child(2){width:17px;height:17px}
+#modePick .mp-best{font-size:15px;font-weight:600;line-height:1.15;color:var(--gold,#E9D29E);white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:4px}
 #modePick .mp-back{margin-top:4px;font-size:16px;color:var(--burg,#551309);text-decoration:underline;padding:6px 10px}
-@media (max-width:420px){#modePick h2{font-size:26px}#modePick .mp-opt{padding:11px 13px}#modePick .mp-name{font-size:20px}#modePick .mp-time{font-size:14px;padding:2px 9px}}
+@media (max-width:420px){#modePick h2{font-size:26px}#modePick .mp-opt{padding:11px 13px}#modePick .mp-name{font-size:20px}#modePick .mp-bestr{gap:5px}#modePick .mp-stars svg{width:13px;height:13px}#modePick .mp-stars svg:nth-child(2){width:15px;height:15px}#modePick .mp-best{font-size:14px;padding-right:2px}#modePick .mp-time{font-size:14px;padding:2px 9px}}
 
 /* Luke t913u (19 Dec 2026): left header is two lines, Conquest over 13 / 26 / 52 cards */
 .brand .mlen{display:block;font-size:12px;line-height:1.15;font-weight:600;color:var(--soft,#7F5C4F);white-space:nowrap}
@@ -987,7 +995,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div id="s0" hidden><div class="s0hole"></div><div class="s0box"><p class="s0mode">Welcome to Conquest! Every correct card scores 10 points, and you earn bonus points for speed and for keeping a streak going, so see how high you can climb.</p><button class="gbtn" id="s0go">Start</button></div></div>
 <div id="help"></div>
 <div id="pzov" hidden role="dialog" aria-modal="true" aria-label="Paused"><div class="pzin"><h2>Paused</h2><div id="pzslot"></div><button type="button" class="btn" id="pzback">Return to game</button></div></div>
-<div id="modePick" hidden role="dialog" aria-modal="true" aria-labelledby="mpTitle"><div class="mpin"><p class="mp-kicker">Chronicles of the Kingdom</p><h2 id="mpTitle">Choose your Conquest</h2><p class="mp-sub">Pick how many cards to play. Each length has its own leaderboard.</p><div class="mp-list" id="mpList"><button type="button" class="mp-opt" data-cards="13" data-board="conquest_demo"><span class="mp-name">13 cards</span><span class="mp-time" data-mode="conquest_demo">~3&ndash;5 mins</span><span class="mp-desc">Quick game</span><span class="mp-best" data-best="conquest_demo">Best: &mdash;</span></button><button type="button" class="mp-opt" data-cards="26" data-board="conquest_26"><span class="mp-name">26 cards</span><span class="mp-time" data-mode="conquest_26">~6&ndash;10 mins</span><span class="mp-desc">Half deck</span><span class="mp-best" data-best="conquest_26">Best: &mdash;</span></button><button type="button" class="mp-opt" data-cards="52" data-board="conquest"><span class="mp-name">52 cards</span><span class="mp-time" data-mode="conquest">~12&ndash;20 mins</span><span class="mp-desc">Full timeline</span><span class="mp-best" data-best="conquest">Best: &mdash;</span></button></div><a class="mp-back" href="../portal/">&larr; Back to Dashboard</a></div></div>
+<div id="modePick" hidden role="dialog" aria-modal="true" aria-labelledby="mpTitle"><div class="mpin"><p class="mp-kicker">Chronicles of the Kingdom</p><h2 id="mpTitle">Choose your Conquest</h2><p class="mp-sub">Pick how many cards to play. Each length has its own leaderboard.</p><div class="mp-list" id="mpList"><button type="button" class="mp-opt" data-cards="13" data-board="conquest_demo"><span class="mp-name">13 cards</span><span class="mp-time" data-mode="conquest_demo">~3&ndash;5 mins</span><span class="mp-desc">Quick game</span><span class="mp-bestr"><span class="mp-stars" data-stars="conquest_demo" role="img"></span><span class="mp-best" data-best="conquest_demo">Best: &mdash;</span></span></button><button type="button" class="mp-opt" data-cards="26" data-board="conquest_26"><span class="mp-name">26 cards</span><span class="mp-time" data-mode="conquest_26">~6&ndash;10 mins</span><span class="mp-desc">Half deck</span><span class="mp-bestr"><span class="mp-stars" data-stars="conquest_26" role="img"></span><span class="mp-best" data-best="conquest_26">Best: &mdash;</span></span></button><button type="button" class="mp-opt" data-cards="52" data-board="conquest"><span class="mp-name">52 cards</span><span class="mp-time" data-mode="conquest">~12&ndash;20 mins</span><span class="mp-desc">Full timeline</span><span class="mp-bestr"><span class="mp-stars" data-stars="conquest" role="img"></span><span class="mp-best" data-best="conquest">Best: &mdash;</span></span></button></div><a class="mp-back" href="../portal/">&larr; Back to Dashboard</a></div></div>
 <div id="end"></div>
 <div id="ulock" tabindex="-1" hidden role="dialog" aria-label="You've unlocked a new card!"><div class="ulhole"></div><div class="ulspot"><div class="ulcard"></div></div><div class="ulbox"><p>You've unlocked a new card!</p><p class="ultitle"></p><button class="gbtn" id="ulgo">Continue</button></div></div>
 <div id="cfx" aria-hidden="true"></div>
@@ -1960,6 +1968,7 @@ function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
    '<div class="stars" aria-hidden="true">'+STAR+STAR+STAR+'</div>'+
    '<div class="bigrow"><div class="bigw"><b class="big" data-v="'+r.score+'">0</b></div><small class="ptl">'+(r.score===1?'point':'points')+'</small></div>'+
    (r.runMs?'<div class="ptmeta"><small class="tml">Time</small><span class="elapsed">'+fmtTime(r.runMs)+'</span></div>':'')+
+   '<div class="nextstar" id="nextstar" hidden></div>'+
    '<div class="nbt" aria-live="polite"></div>'+
    '<div class="yb">Your best: <span>'+fmtScoreTime(r.prevHS,r.prevHSTime)+'</span></div></div>'+
    '<div class="rows">'+row('r1','Correct ('+r.nRight+' &times; 10)',r.ptsC,'correct')+subs(rollBits)+row('r2'+(rollBits.length?' has-sub subtot':''),'On a roll',r.ptsRoll,'roll')+subs(speedBits)+row('r3'+(speedBits.length?' has-sub subtot':''),'Speed',r.ptsSpeed,'speed')+(r.finish?row('r4','Perfect +50',r.finish,'perfect'):'')+'</div></div>'+
@@ -1976,10 +1985,15 @@ function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
 /* Scoreboard v1, Luke t331u: each row tots up one at a time (one harp tick per row, rising), then the rows add together into the
    big total with the rising ticks, then end-note, or on a new best the ding + stars + shimmer + 'New best!'. Tap the score to skip.
    Reduced motion: everything shown at once with a steady glow. */
+function starDing(i){window.__ev&&window.__ev.push((quiet()?'muted:':'snd:')+'star');if(quiet()||!actx||!bufs.ding)return;try{if(actx.state!=='running')actx.resume().catch(()=>{});const s=actx.createBufferSource(),g=actx.createGain();s.buffer=bufs.ding;s.playbackRate.value=[1,1.26,1.5][i]||1;g.gain.value=(SCORE_VOL.ding||.6)*(masterVol/100);s.connect(g);g.connect(actx.destination);s.start(0)}catch(e){}}   /* rising chime per star; does not cut the count-up ticks, obeys quiet() */
+function starBoard(){const d=window.__disc||{};return d.board||runBoard}
+function lightStars(shown,animate){const pts=$('#pts');if(!pts)return;const svgs=[...pts.querySelectorAll('.stars svg')],n=starsForScore(starBoard(),shown);svgs.forEach((sv,i)=>{if(i<n&&!sv.classList.contains('lit')){sv.classList.add('lit');if(animate&&!RM.matches){sv.classList.remove('pop');void sv.getBoundingClientRect();sv.classList.add('pop');starDing(i)}window.__ev.push('star:'+(i+1))}else if(i>=n)sv.classList.remove('lit','pop')});pts.dataset.stars=n}
+function showNextStar(){const el=$('#nextstar'),d=window.__disc;if(!el||!d)return;const g=nextStarGap(starBoard(),d.score);if(g>0){el.textContent=g+(g===1?' point':' points')+' to the next star';el.hidden=false}else{el.textContent='';el.hidden=true}}
 function countUp(){const tok=endTok,d=window.__disc||{},big=$('#end .big'),pts=$('#pts');if(!big)return;const v=+big.dataset.v||0,rows=[...document.querySelectorAll('#end .rows>div')];
  let done=false;const ok=()=>tok===endTok&&!done&&phase==='over';
  const land=()=>{if(!ok())return;done=true;cutScore();rows.forEach(r=>{r.classList.add('on');r.querySelector('b').textContent=r.dataset.v});big.textContent=v;pts.classList.add('on','landed');const pers=$('#pers');if(pers)pers.classList.add('on');
   applyRowBests(!d.newHS);if(d.newHS){playScore(NEWBEST_SND);celebrate()}else playScore('endnote');
+  lightStars(v,false);showNextStar();
   d.counted=true;window.__ev.push('counted');scheduleUnlock()};
  if(RM.matches){pts.classList.add('rm');endLater(land,TEST?0:CU_DELAY);return}
  const e1=$('#end .e1');if(e1)e1.onclick=()=>{if(ok()){window.__ev.push('skip');land()}};
@@ -1990,7 +2004,7 @@ function countUp(){const tok=endTok,d=window.__disc||{},big=$('#end .big'),pts=$
   t+=dur+gap});
  const n=v>0?Math.max(3,Math.min(16,Math.round(v/50))):0,stp=TEST?10:CU_STEP;
  endLater(()=>{if(ok()){pts.classList.add('on');rows.forEach(r=>r.classList.add('sum'))}},t);
- for(let i=0;i<n;i++)endLater(()=>{if(!ok())return;big.textContent=Math.round(v*(i+1)/n);playScore('cutick',Math.pow(CU_RATE,i))},t+80+i*stp);
+ for(let i=0;i<n;i++)endLater(()=>{if(!ok())return;const shown=Math.round(v*(i+1)/n);big.textContent=shown;playScore('cutick',Math.pow(CU_RATE,i));lightStars(shown,true)},t+80+i*stp);
  endLater(land,t+80+n*stp+(n?40:0))}
 function celebrate(){const pts=$('#pts');if(!pts)return;pts.classList.add('newbest');const t=pts.querySelector('.nbt');if(t)t.textContent='New best!';const yb=pts.querySelector('.yb span');if(yb&&window.__disc)yb.textContent=fmtScoreTime(window.__disc.score,window.__disc.runMs);window.__ev.push('newBestPts')}
 /* TEST ONLY (toggle 'old'): the end panel exactly as it was before 79924a3 (rows Incorrect / Correct / Best streak, Total = correct +
@@ -2082,9 +2096,15 @@ function showConquestGate(){
 /* Luke t893u-t896u (19 Dec 2026): Conquest 13 / 26 / 52-card length picker + live play-time estimates from cotk-game-api */
 const PT_API='https://cotk-game-api.chronicles-kingdom.workers.dev/play-times';
 const BESTSKEY='ckConquestModeBests';   /* Luke t902u: per-length personal bests shown on the picker */
+/* 20 Dec 2026 (Luke t929u): 3-star score targets per Conquest length: 1 star = decent run, 2 = solid, 3 = mastery */
+function starThresholds(board){if(board==='conquest_26')return [130,250,330];if(board==='conquest_demo'||board==='conquest_13')return [60,100,140];return [260,560,820]}   /* 52 cards = board 'conquest' */
+function starsForScore(board,score){const t=starThresholds(board),v=+score||0;return t.filter(x=>v>=x).length}
+function nextStarGap(board,score){const t=starThresholds(board),v=+score||0;for(const x of t)if(v<x)return x-v;return 0}
 function loadModeBests(){let b={};try{b=JSON.parse(localStorage.getItem(BESTSKEY)||'{}')||{}}catch(e){}b={conquest:+b.conquest||0,conquest_26:+b.conquest_26||0,conquest_demo:+b.conquest_demo||0};b.conquest=Math.max(b.conquest,getBestSkill()||0);return b}
 function saveModeBests(b){try{localStorage.setItem(BESTSKEY,JSON.stringify(b))}catch(e){}}
-function renderModeBests(){const b=loadModeBests();document.querySelectorAll('#modePick .mp-best').forEach(el=>{const v=b[el.dataset.best]||0;el.textContent='Best: '+(v>0?v.toLocaleString('en-GB'):'\u2014')})}
+function renderModeBests(){const b=loadModeBests();document.querySelectorAll('#modePick .mp-best').forEach(el=>{const v=b[el.dataset.best]||0;el.textContent='Best: '+(v>0?v.toLocaleString('en-GB'):'\u2014')});
+ document.querySelectorAll('#modePick .mp-stars').forEach(el=>{const bd=el.dataset.stars;if(typeof modeBestFor!=='function')return;const best=Math.max(b[bd]||0,modeBestFor(bd).score||0),n=starsForScore(bd,best);
+  if(el.childElementCount!==3)el.innerHTML=STAR+STAR+STAR;[...el.children].forEach((sv,i)=>sv.classList.toggle('lit',i<n));el.dataset.n=n;el.setAttribute('aria-label',n+' of 3 stars')})}
 function noteModeBest(board,score){if(placedSession||!(score>0)||!['conquest','conquest_26','conquest_demo'].includes(board))return;const b=loadModeBests();if(score>=b[board]){b[board]=score;saveModeBests(b)}}
 function acctToken(){try{const t=JSON.parse(localStorage.getItem('ckAcctV1'));return t&&t.access&&(!t.exp||t.exp>Date.now())?t.access:null}catch(e){return null}}
 function refreshPlayTimes(){
