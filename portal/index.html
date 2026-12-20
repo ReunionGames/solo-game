@@ -276,6 +276,23 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   </section>
  </div>
 
+ <section class="panel" style="margin-top:12px" aria-labelledby="hBA" id="panelBA">
+  <h2 id="hBA">Before or After</h2><div class="rule"></div>
+  <div class="game">
+   <div class="art"><img src="../discovery/cards/front/3-2-gideon-and-the-300-defeat-midian.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Gideon and the 300 Defeat Midian"></div>
+   <div class="body">
+    <span class="tag">New game</span>
+    <p class="desc">Before or after? Call the order of each card against the timeline. 3 lives, streak and speed bonuses, and all 52 cards.</p>
+   </div>
+  </div>
+  <div class="stats" style="margin-top:10px">
+   <div class="st"><b id="baHigh">0</b><span>High score</span></div>
+   <div class="st"><b id="baBest">0</b><span>Best streak</span></div>
+   <div class="st"><b id="baGames">0</b><span>Games played</span></div>
+  </div>
+  <a class="btn" href="../before-or-after/" id="playBA">Play Before or After</a>
+ </section>
+
  <section class="panel" style="margin-top:12px" aria-labelledby="hNar">
   <h2 id="hNar">The Epic Narrative of Scripture</h2><div class="rule"></div>
   <div class="nar-row">
@@ -665,5 +682,9 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
 /* tell a parent page we are ready, so it can send the member name (no data sent) */
 try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'ck-portal-ready'},'*')}catch(e){}
 })();
+/* 20 Dec 2026: Before or After stats (read only; progress-store.js merges the account copy into localStorage for these keys). */
+(function(){function n(k){try{return Math.max(0,Math.floor(+localStorage.getItem(k)||0))}catch(e){return 0}}
+function show(){var m={baHigh:'ckBeforeAfterHighScore',baBest:'ckBeforeAfterBestStreak',baGames:'ckBeforeAfterGames'};for(var id in m){var el=document.getElementById(id);if(el)el.textContent=String(n(m[id]))}}
+show();window.addEventListener('pageshow',show);document.addEventListener('visibilitychange',function(){if(!document.hidden)show()});})();
 </script>
 </body></html>
