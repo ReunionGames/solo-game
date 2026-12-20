@@ -126,9 +126,11 @@
     var BOAX = ['ckBeforeAfterHighScore', 'ckBeforeAfterBestStreak', 'ckBeforeAfterGames'];
     /* 20 Dec 2026: Tap in Order high score, best streak and games played, saved to the account (higher wins). */
     var TIOX = ['ckTapInOrderHighScore', 'ckTapInOrderBestStreak', 'ckTapInOrderGames'];
-    var ALLX = MEMX.concat(DEVX, BOAX, TIOX), isMem = {}; MEMX.forEach(function (k) { isMem[k] = 1; });
+    /* 20 Dec 2026: Falling Cards high score, best streak, games played and unlocked difficulty (1..3), saved to the account (higher wins). */
+    var FCX = ['ckFallingCardsHighScore', 'ckFallingCardsBestStreak', 'ckFallingCardsGames', 'ckFallingCardsUnlocked'];
+    var ALLX = MEMX.concat(DEVX, BOAX, TIOX, FCX), isMem = {}; MEMX.forEach(function (k) { isMem[k] = 1; });
     var OBJMAX = { ckConquestModeBestStreaks: 1, ckConquestModeBests: 1, ckDiscoveryRowBests: 1, ckConquestRowBests: 1 };
-    var NUMMAX = { ckDiscoveryBestPoints: 1, ckConquestBestPoints: 1, ckBeforeAfterHighScore: 1, ckBeforeAfterBestStreak: 1, ckBeforeAfterGames: 1, ckTapInOrderHighScore: 1, ckTapInOrderBestStreak: 1, ckTapInOrderGames: 1 }, SEEN = { ckDiscoverySeen: 1, ckConquestSeen: 1 }, STRUG = { ckDiscoveryStruggle: 1, ckConquestStruggle: 1 };
+    var NUMMAX = { ckDiscoveryBestPoints: 1, ckConquestBestPoints: 1, ckBeforeAfterHighScore: 1, ckBeforeAfterBestStreak: 1, ckBeforeAfterGames: 1, ckTapInOrderHighScore: 1, ckTapInOrderBestStreak: 1, ckTapInOrderGames: 1, ckFallingCardsHighScore: 1, ckFallingCardsBestStreak: 1, ckFallingCardsGames: 1, ckFallingCardsUnlocked: 1 }, SEEN = { ckDiscoverySeen: 1, ckConquestSeen: 1 }, STRUG = { ckDiscoveryStruggle: 1, ckConquestStruggle: 1 };
     var TKEY = 'ckAcctStateT';
     var noWrite = !!window.ckConquestDemo || /[?&]test=1\b/.test(location.search);
     function raw(k) { try { return g0.call(ls, k); } catch (e) { return null; } }
