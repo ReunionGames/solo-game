@@ -293,6 +293,23 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <a class="btn" href="../before-or-after/" id="playBA">Play Before or After</a>
  </section>
 
+ <section class="panel" style="margin-top:12px" aria-labelledby="hTIO" id="panelTIO">
+  <h2 id="hTIO">Tap-in-Order</h2><div class="rule"></div>
+  <div class="game">
+   <div class="art"><img src="../discovery/cards/front/2-2-moses-parts-the-sea.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Moses Parts the Sea"></div>
+   <div class="body">
+    <span class="tag">New game</span>
+    <p class="desc">Tap the cards in order from earliest to latest against the clock. Every right card refills the timer &mdash; clear as many of the 52 cards as you can.</p>
+   </div>
+  </div>
+  <div class="stats" style="margin-top:10px">
+   <div class="st"><b id="tioHigh">0</b><span>High score</span></div>
+   <div class="st"><b id="tioBest">0</b><span>Best streak</span></div>
+   <div class="st"><b id="tioGames">0</b><span>Games played</span></div>
+  </div>
+  <a class="btn" href="../tap-in-order/" id="playTIO">Play Tap-in-Order</a>
+ </section>
+
  <section class="panel" style="margin-top:12px" aria-labelledby="hNar">
   <h2 id="hNar">The Epic Narrative of Scripture</h2><div class="rule"></div>
   <div class="nar-row">
@@ -684,7 +701,7 @@ try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'ck
 })();
 /* 20 Dec 2026: Before or After stats (read only; progress-store.js merges the account copy into localStorage for these keys). */
 (function(){function n(k){try{return Math.max(0,Math.floor(+localStorage.getItem(k)||0))}catch(e){return 0}}
-function show(){var m={baHigh:'ckBeforeAfterHighScore',baBest:'ckBeforeAfterBestStreak',baGames:'ckBeforeAfterGames'};for(var id in m){var el=document.getElementById(id);if(el)el.textContent=String(n(m[id]))}}
+function show(){var m={baHigh:'ckBeforeAfterHighScore',baBest:'ckBeforeAfterBestStreak',baGames:'ckBeforeAfterGames',tioHigh:'ckTapInOrderHighScore',tioBest:'ckTapInOrderBestStreak',tioGames:'ckTapInOrderGames'};for(var id in m){var el=document.getElementById(id);if(el)el.textContent=String(n(m[id]))}}
 show();window.addEventListener('pageshow',show);document.addEventListener('visibilitychange',function(){if(!document.hidden)show()});})();
 </script>
 </body></html>
