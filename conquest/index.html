@@ -278,6 +278,12 @@ header{position:relative;z-index:7}
 #vol .vol-tog[aria-checked="true"]{background:#551309;border-color:#551309}
 #vol .vol-tog[aria-checked="true"]:after{left:22px;background:#F4E8CB}
 #vol #sfx-lab,#vol #mus-lab{min-width:3.6em}
+/* Luke t934u/t935u (20 Dec 2026): One-tap placing (hardcore) setting, off by default. While on, the + markers invert to burgundy with gold +, and the board gets a slim burgundy frame. */
+#vol .ot-note{margin:-4px 0 2px;font-size:13px;line-height:1.3;color:var(--ink)}
+#vol .ot-row{min-height:38px}
+#tlw.onetap{box-shadow:inset 0 0 0 3px var(--burg)}
+#tlw.onetap #tl .tab span{background:var(--burg)!important;border-color:var(--gold)!important;color:var(--gold)!important}
+#tlw.onetap #tl .tab:hover span,#tlw.onetap #tl .tab.lit span{background:#7a1f12!important}
 #vol input[type=range]{grid-column:2;grid-row:1;width:100%;min-width:0;height:44px;margin:0;accent-color:#551309;cursor:pointer}
 @media (max-width:520px){header{flex-wrap:wrap;align-items:center;gap:2px 8px;padding:4px 8px;min-height:0}.brand{flex:1 1 100%;min-width:0}.brand b{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hr{flex:1 1 100%;justify-content:flex-end;min-width:0}#stats{gap:8px;min-width:0}#stats .scw,#stats .hs{min-width:0}}
 @media (max-width:360px){#rst .rsl{display:none}#rst{min-width:40px;padding:0;margin:0 1px 0 2px}}
@@ -990,7 +996,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div id="pill" class="pill" hidden></div>
 </div>
 <div id="rsq" hidden role="dialog" aria-label="Restart this run?"><p>Restart this run?</p><div class="rsq-acts"><button type="button" class="btn sec" id="rsq-no">Cancel</button><button type="button" class="btn" id="rsq-go">Restart</button></div></div>
-<div id="vol" hidden role="dialog" aria-label="Settings"><div class="vol-row"><span class="vol-lab" id="sfx-lab">Sounds</span><button type="button" class="vol-tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sounds volume"></div><div class="vol-row"><span class="vol-lab" id="mus-lab">Music</span><button type="button" class="vol-tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div><div class="vol-row"><span class="vol-lab" id="pop-lab">Streak pop-ups</span><button type="button" class="vol-tog" id="pop-tog" role="switch" aria-checked="true" aria-labelledby="pop-lab"></button></div><div class="vol-row"><span class="vol-lab" id="pts-lab">Points pop-ups</span><button type="button" class="vol-tog" id="pts-tog" role="switch" aria-checked="false" aria-labelledby="pts-lab"></button></div></div>
+<div id="vol" hidden role="dialog" aria-label="Settings"><div class="vol-row"><span class="vol-lab" id="sfx-lab">Sounds</span><button type="button" class="vol-tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sounds volume"></div><div class="vol-row"><span class="vol-lab" id="mus-lab">Music</span><button type="button" class="vol-tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div><div class="vol-row"><span class="vol-lab" id="pop-lab">Streak pop-ups</span><button type="button" class="vol-tog" id="pop-tog" role="switch" aria-checked="true" aria-labelledby="pop-lab"></button></div><div class="vol-row"><span class="vol-lab" id="pts-lab">Points pop-ups</span><button type="button" class="vol-tog" id="pts-tog" role="switch" aria-checked="false" aria-labelledby="pts-lab"></button></div><div class="vol-row ot-row"><span class="vol-lab" id="ot-lab">One-tap placing</span><button type="button" class="vol-tog" id="ot-tog" role="switch" aria-checked="false" aria-labelledby="ot-lab"></button></div><p class="ot-note">Tap a <b>+</b> to place and flip straight away, with no second tap to change your mind.</p></div>
 <div id="zoom" role="dialog" aria-label="Your card, large"><div class="z"></div><div class="zs"><div class="zt"></div><button class="btn zb"></button></div><div id="fc" hidden role="dialog" aria-label="This is your first card"><p class="fcmsg">This is your first card. Read it, and then tap to place it on the timeline.</p><p class="fchint">Tap anywhere to read it</p></div></div>
 <div id="s0" hidden><div class="s0hole"></div><div class="s0box"><p class="s0mode">Welcome to Conquest! Every correct card scores 10 points, and you earn bonus points for speed and for keeping a streak going, so see how high you can climb.</p><button class="gbtn" id="s0go">Start</button></div></div>
 <div id="help"></div>
@@ -1346,6 +1352,14 @@ function setStreakPops(on){streakPops=!!on;if(!streakPops)clearWordFlashes();per
 function setPointPops(on){pointPops=!!on;if(!pointPops)clearPointPops();persistPops();volUI()}
 const popTog=$('#pop-tog');if(popTog)popTog.addEventListener('click',ev=>{ev.stopPropagation();setStreakPops(!streakPops);if(!quiet()){unlockAudio();ui('tap')}window.__ev.push(streakPops?'popsOn':'popsOff')});
 const flipTog=$('#flip-tog');if(flipTog)flipTog.addEventListener('click',ev=>{ev.stopPropagation();longFlips=!longFlips;try{localStorage.setItem(FLIPKEY,longFlips?'1':'0')}catch(e){}volUI();if(!quiet()){unlockAudio();ui('tap')}window.__ev.push(longFlips?'longFlipsOn':'longFlipsOff')});
+/* Luke t934u (20 Dec 2026): One-tap placing, off by default, remembered on this device */
+const ONETAPKEY='ckConqOneTapV1';let oneTap=(()=>{try{return localStorage.getItem(ONETAPKEY)==='1'}catch(e){return false}})();
+function oneTapUI(){const on=!!oneTap,t=$('#ot-tog'),w=$('#tlw');
+ if(t){t.setAttribute('aria-checked',on?'true':'false');t.setAttribute('aria-label',on?'One-tap placing on':'One-tap placing off')}
+ if(w)w.classList.toggle('onetap',on)}
+function setOneTap(on){oneTap=!!on;try{localStorage.setItem(ONETAPKEY,oneTap?'1':'0')}catch(e){}oneTapUI();if(phase==='choose')renderStage()}
+{const t=$('#ot-tog');if(t)t.addEventListener('click',ev=>{ev.stopPropagation();setOneTap(!oneTap);if(!quiet()){unlockAudio();ui('tap')}window.__ev&&window.__ev.push(oneTap?'oneTapOn':'oneTapOff')})}
+oneTapUI();
 const ptsTog=$('#pts-tog');if(ptsTog)ptsTog.addEventListener('click',ev=>{ev.stopPropagation();setPointPops(!pointPops);if(!quiet()){unlockAudio();ui('tap')}window.__ev.push(pointPops?'pointPopsOn':'pointPopsOff')});
 document.addEventListener('click',ev=>{const p=$('#vol');if(!p||p.hidden)return;if(ev.target.closest&&(ev.target.closest('#vol')||ev.target.closest('#set')))return;closeVol()});
 $('#rst').onclick=ev=>{ev.stopPropagation();ev.preventDefault();closeVol();requestRestart()};
@@ -1613,7 +1627,7 @@ function stageChoose(){const s=$('#stage');clearNextClick(s);s.innerHTML='';s.cl
  const hb=document.createElement('button');hb.className='helpb';hb.textContent='?';hb.setAttribute('aria-label','How to play');hb.onclick=()=>{ui('tap');help()};row.appendChild(hb);
  s.appendChild(row);
  const h=document.createElement('div');h.id='hint';
-h.innerHTML='<span><b>'+n+'</b> · '+(sel==null?'Tap <b>+</b> where it goes, then <b>Flip!</b>':'Tap <b>Flip!</b> to check, or another <b>+</b>')+'</span>';
+h.innerHTML='<span><b>'+n+'</b> · '+(oneTap?'Tap <b>+</b> to place and flip':sel==null?'Tap <b>+</b> where it goes, then <b>Flip!</b>':'Tap <b>Flip!</b> to check, or another <b>+</b>')+'</span>';
  s.appendChild(h);
  const ct2=chip.querySelector('.ct');let fs=parseFloat(getComputedStyle(ct2).fontSize);while(fs>12&&ct2.scrollHeight>ct2.clientHeight+1){fs-=1;ct2.style.fontSize=fs+'px'}}
 function verdict(head,body,btn,nb){const s=$('#stage');clearNextClick(s);clearFlipWords();s.innerHTML='';s.className='pan v';sizeStage('verdict');
@@ -1710,6 +1724,7 @@ function slideFrom(el,from){if(RM.matches||!from||!el)return;const to=el.getBoun
 function pick(p){if(phase!=='choose'||p===sel)return;
  const pv=$('#tl .slot.pv'),hc=$('#chip .card')||$('#hand .card'),from=(pv||hc)?(pv||hc).getBoundingClientRect():null;
  sel=p;lit=new Set();pulseOn=false;step3=false;renderStage();timeline();sfx('clack');
+ if(oneTap){place();return}   /* Luke t934u: one-tap placing places and flips straight away */
  const now=$('#tl .slot.pv');showEl(now,false);slideFrom(now,from)}
 function help(){const h=$('#help');
  h.innerHTML='<div class="ep" role="dialog" aria-label="How to play"><h2>How to play</h2><ol>'+
