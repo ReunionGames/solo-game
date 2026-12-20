@@ -5,80 +5,41 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Native home page band for "The Epic Narrative of Scripture" (20 Dec 2026).
-   Matches the live home page "Play and learn!" band: same tiled parchment, EB Garamond,
-   eyebrow / heading / body sizes and colours, and the same 2-column rhythm (text left, images right).
-   No boxed card. Outer background is transparent so the Wix parchment band shows through. */
-:root{--ink:#40110C;--eyebrow:#551309;--green:#04CF78;--gold:#C9A24E}
+:root{--ink:#40110C;--green:#04CF78;--gold:#B8893D}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;overflow:hidden;-webkit-text-size-adjust:100%}
-html,body{background:transparent !important}
+html,body{margin:0;padding:0;overflow:hidden;-webkit-text-size-adjust:100%;background:transparent !important}
 body{font-family:"EB Garamond",Georgia,serif;color:var(--ink)}
-.band{max-width:1440px;margin:0 auto;padding:40px 16px 44px;display:flex;flex-direction:column;align-items:center;gap:22px}
-.copy{width:100%;text-align:center}
-.eyebrow{margin:0 0 10px;font-size:16px;font-weight:400;letter-spacing:.15em;text-transform:uppercase;color:var(--eyebrow);line-height:1.3}
-h2{margin:0 0 16px;font-size:24px;font-weight:700;line-height:1.1;color:var(--ink)}
-.desc{margin:0 auto 22px;max-width:342px;font-size:18px;line-height:1.3;font-weight:400}
-.cta{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:8px 24px;border:0;border-radius:8px;background:var(--green);color:#fff;font-family:"EB Garamond",serif;font-weight:700;font-size:18px;line-height:1.3;text-decoration:none;transition:filter .15s,transform .15s}
+.band{max-width:1200px;margin:0 auto;padding:16px 8px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+h2{margin:0 0 8px;font-size:26px;font-weight:700;line-height:1.12;color:var(--ink)}
+.desc{margin:0 auto 16px;max-width:340px;font-size:18px;line-height:1.3;font-weight:400}
+.cta{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:8px 26px;margin-bottom:18px;border:0;border-radius:8px;background:var(--green);color:#fff;font-family:"EB Garamond",serif;font-weight:700;font-size:18px;line-height:1.3;text-decoration:none;transition:filter .15s,transform .15s}
 .cta:hover{filter:brightness(.93)}
 .cta:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .cta .arr{font-size:1.05em;line-height:1}
-.fanwrap{width:100%;display:flex;justify-content:center;container-type:inline-size}
-.fan{position:relative;width:calc(320px*var(--s,1));height:calc(214px*var(--s,1))}
-.thread{position:absolute;left:0;right:0;top:50%;height:70px;transform:translateY(-50%);pointer-events:none}
-.thread svg{width:100%;height:100%;display:block;overflow:visible}
-.card{position:absolute;top:50%;left:50%;width:calc(calc(104px*var(--s,1)));height:auto;border-radius:5px;transform-origin:50% 100%;
-  box-shadow:0 10px 22px rgba(64,17,12,.28),0 2px 5px rgba(64,17,12,.18)}
-.fanlink{position:absolute;inset:0;display:block}
-/* fanned positions: 5 cards, centre one on top */
-.c1{transform:translate(-50%,-50%) translate(calc(-92px*var(--s,1)),calc(9px*var(--s,1))) rotate(-16deg);z-index:1}
-.c2{transform:translate(-50%,-50%) translate(calc(-47px*var(--s,1)),calc(2px*var(--s,1))) rotate(-8deg);z-index:2}
-.c3{transform:translate(-50%,-50%) translate(0,calc(-5px*var(--s,1))) rotate(0deg);z-index:5}
-.c4{transform:translate(-50%,-50%) translate(calc(47px*var(--s,1)),calc(2px*var(--s,1))) rotate(8deg);z-index:2}
-.c5{transform:translate(-50%,-50%) translate(calc(92px*var(--s,1)),calc(9px*var(--s,1))) rotate(16deg);z-index:1}
-@media (min-width:600px) and (max-width:1099px){.band{padding:44px 32px 48px}.desc{max-width:520px}}
-:root{--s:1}
-@media (max-width:389px){:root{--s:.9}}
-@media (max-width:359px){:root{--s:.8}}
-@media (min-width:600px) and (max-width:1099px){:root{--s:1.5}}
-@media (max-width:359px){.cta{width:100%;font-size:17px;padding:8px 14px}}
-@media (min-width:1100px){
-  .band{flex-direction:row;align-items:center;justify-content:space-between;padding:40px 84px 40px 89px;gap:40px}
-  .copy{flex:1 1 0;min-width:0;max-width:597px;text-align:left}
-  .eyebrow{font-size:17.8px;letter-spacing:.15em;margin-bottom:8px}
-  h2{font-size:42.3px;line-height:1.1;margin-bottom:22px}
-  .desc{margin:0 0 30px;max-width:560px;font-size:24.5px;line-height:1.3}
-  .cta{min-height:60px;padding:9px 30px;border-radius:9px;font-size:22.3px}
-  .fanwrap{flex:1 1 0;min-width:0;max-width:597px}
-  .fan{width:597px;height:380px;--s:1;--d:min(1, calc(100cqw / 597px))}
-  .card{width:calc(196px*var(--d));border-radius:7px}
-  .thread{height:110px}
-  .c1{transform:translate(-50%,-50%) translate(calc(-190px*var(--d)),calc(14px*var(--d))) rotate(-16deg)}
-  .c2{transform:translate(-50%,-50%) translate(calc(-96px*var(--d)),calc(3px*var(--d))) rotate(-8deg)}
-  .c3{transform:translate(-50%,-50%) translate(0,calc(-8px*var(--d))) rotate(0deg)}
-  .c4{transform:translate(-50%,-50%) translate(calc(96px*var(--d)),calc(3px*var(--d))) rotate(8deg)}
-  .c5{transform:translate(-50%,-50%) translate(calc(190px*var(--d)),calc(14px*var(--d))) rotate(16deg)}
+.frieze-link{display:block;width:100%;max-width:1120px;border-radius:8px;overflow:hidden;border:1.5px solid rgba(139,94,52,.45);box-shadow:0 6px 18px rgba(64,17,12,.22),0 2px 5px rgba(64,17,12,.14);line-height:0;transition:transform .18s ease,box-shadow .18s ease}
+.frieze-link:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(64,17,12,.26)}
+.frieze-link img{display:block;width:100%;height:auto}
+@media (min-width:600px){
+  .band{padding:20px 24px 22px}
+  h2{font-size:34px;margin-bottom:10px}
+  .desc{max-width:560px;font-size:21px;margin-bottom:18px}
+  .cta{min-height:48px;padding:8px 28px;font-size:20px;margin-bottom:20px}
+}
+@media (min-width:1024px){
+  .band{padding:24px 40px 26px}
+  h2{font-size:42px;margin-bottom:10px}
+  .desc{max-width:680px;font-size:24px;margin-bottom:18px}
+  .cta{min-height:54px;padding:9px 32px;border-radius:9px;font-size:22px;margin-bottom:22px}
+  .frieze-link{border-radius:10px}
 }
 </style></head>
 <body>
 <section class="band" aria-labelledby="enh">
-  <div class="copy">
-    <p class="eyebrow">52 illustrated cards &middot; 7 periods of Scripture</p>
-    <h2 id="enh">The Epic Narrative of Scripture</h2>
-    <p class="desc">Discover the big picture of the Bible from before creation into eternity.</p>
-    <a class="cta" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top">Explore the Epic Narrative <span class="arr" aria-hidden="true">&rarr;</span></a>
-  </div>
-  <div class="fanwrap">
-    <div class="fan">
-      <div class="thread" aria-hidden="true"><svg viewBox="0 0 600 110" preserveAspectRatio="none"><path d="M0,70 C120,20 200,95 300,50 S500,20 600,60" fill="none" stroke="#C9A24E" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".9"/></svg></div>
-      <a class="fanlink" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top" aria-label="Explore the Epic Narrative of Scripture">
-        <img class="card c1" src="https://reuniongames.github.io/solo-game/discovery/cards/front/1-5-the-flood-and-noahs-ark.webp" width="600" height="838" alt="Bible Event Card: The Flood and Noah&#x27;s Ark">
-        <img class="card c2" src="https://reuniongames.github.io/solo-game/discovery/cards/front/2-2-moses-parts-the-sea.webp" width="600" height="838" alt="Bible Event Card: Moses Parts the Sea">
-        <img class="card c3" src="https://reuniongames.github.io/solo-game/discovery/cards/front/4-2-david-defeats-goliath.webp" width="600" height="838" alt="Bible Event Card: David Defeats Goliath">
-        <img class="card c4" src="https://reuniongames.github.io/solo-game/discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" alt="Bible Event Card: Daniel in the Lions&#x27; Den">
-        <img class="card c5" src="https://reuniongames.github.io/solo-game/discovery/cards/front/6-7-jesus-crucifixion-and-resurrection.webp" width="600" height="838" alt="Bible Event Card: Jesus Crucifixion and Resurrection">
-      </a>
-    </div>
-  </div>
+  <h2 id="enh">The Epic Narrative of Scripture</h2>
+  <p class="desc">Discover the big picture of the Bible from before creation into eternity.</p>
+  <a class="cta" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top">Dive into the story <span class="arr" aria-hidden="true">&rarr;</span></a>
+  <a class="frieze-link" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top" aria-label="Dive into the Epic Narrative of Scripture">
+    <img src="https://reuniongames.github.io/solo-game/portal/assets/narrative-7-periods-strip.webp" width="2100" height="215" alt="Panoramic artwork frieze across all seven periods of Scripture">
+  </a>
 </section>
 </body></html>
