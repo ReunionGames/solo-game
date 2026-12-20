@@ -110,4 +110,68 @@
     access: function () { return acc ? { conquest: acc.conquest, free_web_game: acc.free_web_game, invite: acc.invite } : null; },
     conquest: function () { return !!(acc && acc.conquest); }
   };
+
+  /* 6. 20 Dec 2026 (Luke t990u: "Everything should be Saved to account"). The rest of the player's game data is kept on the account too, as one small JSON blob (server merges it, see cotk-game-api state_json):
+     Conquest best streak per length, Conquest bests and times per length, best points, row bests, seen cards, struggle/hard cards, and the sound/music/display settings and Discovery difficulty.
+     localStorage stays the instant local copy. Signed in: on load the account copy is merged in BEFORE the game scripts read anything (bests: higher wins; seen: union; settings: newest change wins),
+     and every later change is pushed to the account (debounced ~1 s, and when the page is hidden). Signed out: nothing changes, the device keeps its own copy.
+     Never synced: the login token, cached access, build-reset markers, tutorial flags, timing logs, device/probe codes, demo-only copies and the pending demo card.
+     Test sessions (?test=1) and the Conquest demo (?demo=1) never write this data to the account. */
+  (function stateSync() {
+    var MEMX = ['ckDiscoveryBestPoints', 'ckConquestBestPoints', 'ckDiscoveryRowBests', 'ckConquestRowBests', 'ckDiscoverySeen', 'ckConquestSeen', 'ckDiscoveryStruggle', 'ckConquestStruggle'];
+    var DEVX = ['ckConquestModeBestStreaks', 'ckConquestModeBests', 'ckConquestModeBestTimes',
+      'ckEnduranceMute', 'ckConquestMuteAll', 'ckDiscoveryMuteAll', 'ckConquestVolume', 'ckDiscoveryVolume', 'ckConquestMusic', 'ckDiscoveryMusic', 'ckConquestMusicVol', 'ckDiscoveryMusicVol', 'ckConquestStreakPops', 'ckDiscoveryStreakPops', 'ckConquestLongFlips', 'ckDiscoveryLongFlips', 'ckConquestPointPops', 'ckDiscoveryPointPops',
+      'ckConqOneTapV1', 'ckConqSbStyle', 'ckDiscSbStyle', 'ckDiscoveryDifficulty', 'ckDiscoveryStartSaul'];
+    var ALLX = MEMX.concat(DEVX), isMem = {}; MEMX.forEach(function (k) { isMem[k] = 1; });
+    var OBJMAX = { ckConquestModeBestStreaks: 1, ckConquestModeBests: 1, ckDiscoveryRowBests: 1, ckConquestRowBests: 1 };
+    var NUMMAX = { ckDiscoveryBestPoints: 1, ckConquestBestPoints: 1 }, SEEN = { ckDiscoverySeen: 1, ckConquestSeen: 1 }, STRUG = { ckDiscoveryStruggle: 1, ckConquestStruggle: 1 };
+    var TKEY = 'ckAcctStateT';
+    var noWrite = !!window.ckConquestDemo || /[?&]test=1\b/.test(location.search);
+    function raw(k) { try { return g0.call(ls, k); } catch (e) { return null; } }
+    function cur(k) { if (isMem[k]) return get(k); return raw(k); }
+    function put(k, v) { if (isMem[k]) { mem[k] = v; return; } try { s0.call(ls, k, v); } catch (e) {} }
+    function times() { try { return JSON.parse(raw(TKEY) || '{}') || {}; } catch (e) { return {}; } }
+    function setTime(k, t) { try { var o = times(); o[k] = t; s0.call(ls, TKEY, JSON.stringify(o)); } catch (e) {} }
+    var pj = function (v) { try { var o = JSON.parse(v); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } };
+    var pn = function (v) { var n = +v; return isFinite(n) && n > 0 ? n : 0; };
+    function merge(k, lv, lt, a) {   /* a = account {v,t}; returns the merged string, or null to keep local */
+      if (!a || typeof a.v !== 'string') return null;
+      if (lv == null) return a.v;
+      if (NUMMAX[k]) return String(Math.max(pn(lv), pn(a.v)));
+      if (OBJMAX[k]) { var x = pj(lv) || {}, y = pj(a.v) || {}, o = {}; Object.keys(x).concat(Object.keys(y)).forEach(function (f) { o[f] = Math.max(pn(x[f]), pn(y[f])); }); return JSON.stringify(o); }
+      if (SEEN[k]) { var sx = pj(lv) || {}, sy = pj(a.v) || {}, ids = []; (Array.isArray(sx.ids) ? sx.ids : []).concat(Array.isArray(sy.ids) ? sy.ids : []).forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); return JSON.stringify({ v: 1, ids: ids }); }
+      if (STRUG[k]) { var gx = pj(lv) || {}, gy = pj(a.v) || {}, m = {}; Object.keys(gy).forEach(function (f) { m[f] = gy[f]; }); Object.keys(gx).forEach(function (f) { var p = gx[f] || {}, q = m[f] || {}; var e = {}; for (var z in q) e[z] = q[z]; for (var w in p) e[w] = p[w]; e.miss = Math.max(pn(p.miss), pn(q.miss)); if (p.flagged || q.flagged) e.flagged = true; m[f] = e; }); return JSON.stringify(m); }
+      return (a.t || 0) > (lt || 0) || !(lt > 0) ? a.v : null;   /* settings, mode times: newest change wins; a local value never changed on this device yields to the account */
+    }
+    var pulled = false, sDirty = false, sT = 0, applying = false, pushed = '';
+    function applyAccount(st) {
+      if (!st || typeof st !== 'object') return;
+      var tm = times(); applying = true;
+      ALLX.forEach(function (k) { var a = st[k]; if (!a) return; var mv = merge(k, cur(k), tm[k], a); if (mv != null && mv !== cur(k)) put(k, mv); if (a.t) setTime(k, Math.max(tm[k] || 0, a.t)); });
+      applying = false;
+    }
+    function snapshot() { var tm = times(), o = {}, n = 0; ALLX.forEach(function (k) { var v = cur(k); if (v == null) return; o[k] = { v: String(v), t: tm[k] || 0 }; n++; }); return n ? o : null; }
+    function pushState(keep) {
+      clearTimeout(sT); if (noWrite || !pulled || !sDirty) return; var t = tok(); if (!t) return;
+      var st = snapshot(); sDirty = false; if (!st) return; var js = JSON.stringify(st); if (js === pushed) return; pushed = js;
+      try { window.fetch(API + '/progress?cs=2', { method: 'PUT', headers: { Authorization: 'Bearer ' + t.access, 'Content-Type': 'application/json' }, body: JSON.stringify({ state: st }), keepalive: !!keep }).catch(function () { sDirty = true; }); } catch (e) {}
+    }
+    function changed(k) { if (applying || noWrite) return; setTime(k, Date.now()); if (!tok()) return; sDirty = true; clearTimeout(sT); sT = setTimeout(function () { pushState(false); }, 1000); }
+    /* watch writes to these keys (the game code keeps using localStorage as before) */
+    var ps = P.setItem, pr = P.removeItem;
+    P.setItem = function (k, v) { var r = ps.apply(this, arguments); try { if (this === ls && ALLX.indexOf(String(k)) >= 0) changed(String(k)); } catch (e) {} return r; };
+    P.removeItem = function (k) { return pr.apply(this, arguments); };
+    window.addEventListener('pagehide', function () { pushState(true); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) pushState(true); });
+    /* initial pull: the blocking GET already done above put the account progress in memory; do one more blocking GET only if signed in, so settings are right before the game reads them */
+    function initial() {
+      var t = tok(); if (!t || (t.exp && Date.now() > t.exp) || navigator.onLine === false) return;
+      try { var x = new XMLHttpRequest(); x.open('GET', API + '/progress?cs=2', false); x.setRequestHeader('Authorization', 'Bearer ' + t.access); x.send(null);
+        if (x.status === 200) { var p = JSON.parse(x.responseText); applyAccount(p.state); pulled = true; if (!noWrite) { sDirty = true; setTimeout(function () { pushState(false); }, 1500); } } } catch (e) {}
+    }
+    initial();
+    var late0 = window.ckStore.late;
+    window.ckStore.late = function (p) { var r = late0(p); try { if (p && !pulled) { applyAccount(p.state); pulled = true; } } catch (e) {} return r; };
+    window.ckStore.stateReady = function () { return pulled; };
+  })();
 })();
