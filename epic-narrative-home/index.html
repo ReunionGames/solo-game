@@ -18,7 +18,7 @@ h2{margin:0 0 8px;font-size:26px;font-weight:700;line-height:1.12;color:var(--in
 .cta:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .cta .arr{font-size:1.05em;line-height:1}
 .frieze-link{display:block;width:100%;margin-top:auto;line-height:0;border-top:1.5px solid rgba(139,94,52,.45);overflow:hidden}
-.frieze-link img{display:block;width:100%;height:auto}
+.frieze-link picture,.frieze-link img{display:block;width:100%;height:auto}
 @media (min-width:600px){
   .band{padding:20px 0 0}
   .copy{padding:0 24px 18px}
@@ -42,7 +42,10 @@ h2{margin:0 0 8px;font-size:26px;font-weight:700;line-height:1.12;color:var(--in
     <a class="cta" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top">Dive into the story <span class="arr" aria-hidden="true">&rarr;</span></a>
   </div>
   <a class="frieze-link" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top" aria-label="Dive into the Epic Narrative of Scripture">
-    <img src="https://reuniongames.github.io/solo-game/portal/assets/narrative-7-periods-strip.webp" width="2100" height="215" alt="Panoramic artwork frieze across all seven periods of Scripture">
+    <picture>
+      <source media="(max-width: 599px)" srcset="https://reuniongames.github.io/solo-game/epic-narrative-home/frieze-mobile-3.webp" width="900" height="215">
+      <img src="https://reuniongames.github.io/solo-game/portal/assets/narrative-7-periods-strip.webp" width="2100" height="215" alt="Panoramic artwork frieze across the story of Scripture">
+    </picture>
   </a>
 </section>
 </body></html>
