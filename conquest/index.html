@@ -2197,4 +2197,39 @@ if(TEST)window.__ckUnlock={show:showUnlock,hide:hideUnlock,pick:pickUnlock,owned
 (()=>{const set=()=>{const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',Math.round(h.getBoundingClientRect().height)+'px')};
 const start=()=>{set();const h=document.querySelector('header');if(h&&window.ResizeObserver)new ResizeObserver(set).observe(h);addEventListener('resize',set)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
-</script></body></html>
+</script>
+<!-- Luke t991u (20 Dec 2026): Quit game button at the bottom of the Settings panel, all games -->
+<style>
+#vol .quit-row{margin-top:6px;padding-top:12px;border-top:1.5px solid #cdb98a;display:flex;justify-content:center}
+#vol .quit-row .quit-btn{width:100%;min-height:44px;font:inherit;font-size:17px;font-weight:600;background:none;color:var(--burg,#551309);border:1.5px solid #cdb98a;border-radius:8px;cursor:pointer;touch-action:manipulation}
+#vol .quit-row .quit-btn:hover{background:#efe3c4}
+</style>
+<script>
+(function(){
+  var DEMO = false;
+  function loggedIn(){ try { var t = JSON.parse(localStorage.getItem('ckAcctV1')); return !!(t && t.access); } catch(e){ return false; } }
+  function add(){
+    var v = document.getElementById('vol'); if (!v || document.getElementById('quitgame')) return;
+    var row = document.createElement('div'); row.className = 'quit-row';
+    row.innerHTML = '<button type="button" class="quit-btn" id="quitgame">Quit game</button>';
+    v.appendChild(row);
+    row.firstChild.addEventListener('click', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      try { if (typeof stopMusicSrc === 'function') stopMusicSrc(); } catch(e){}
+      try { if (typeof silentEl !== 'undefined' && silentEl && !silentEl.paused) silentEl.pause(); } catch(e){}
+      try { if (typeof actx !== 'undefined' && actx && actx.state === 'running') actx.suspend(); } catch(e){}
+      var framed = false; try { framed = window.top !== window.self; } catch(e){ framed = true; }
+      var member = loggedIn();   /* logged-out visitors (Discovery demo, 13-card Conquest demo) have no dashboard */
+      // Members: back to the game dashboard (the Wix game-portal page when embedded, the dashboard page when opened on its own).
+      // Logged-out demo visitors: leave the game to the website's Ways to play page.
+      var url = member ? (framed ? 'https://www.chroniclesofthekingdom.co.uk/game-portal' : '../portal/') : 'https://www.chroniclesofthekingdom.co.uk/ways-to-play';
+      if (framed) {
+        var ok = true; try { window.top.location.href = url; } catch(e){ ok = false; }
+        if (!ok) { try { if (!window.open(url, '_blank', 'noopener')) throw 0; } catch(e){ location.href = member ? '../portal/' : url; } }
+      } else location.href = url;
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+</script>
+</body></html>
