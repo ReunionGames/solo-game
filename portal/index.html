@@ -152,6 +152,53 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .lb-link .viewc{display:block;margin:7px 0 0;text-align:right;font-size:16px;font-weight:700;color:var(--burg)}
 .lb-link .viewc span{text-decoration:underline;text-underline-offset:2px}
 .lb-link:hover .viewc span{color:var(--red)}
+
+/* 20 Dec 2026 (Luke t932u): Conquest card - one row per length (13 / 26 / 52 cards) with high score, best time and stars earned */
+.cmodes{margin:0 0 10px;border:2px solid rgba(85,19,9,.28);border-radius:12px;background:rgba(233,210,158,.22);padding:4px 8px 5px}
+.cmodes table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cmodes th,.cmodes td{padding:4px 2px;text-align:center;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.cmodes thead th{font-size:12px;font-weight:700;color:var(--soft);padding-bottom:3px;border-bottom:1px solid rgba(85,19,9,.18)}
+.cmodes tbody th{text-align:left;font-size:15px;font-weight:700;color:var(--lab);padding-left:2px}
+.cmodes td{font-size:17px;font-weight:700;color:var(--burg)}
+.cmodes tbody tr+tr th,.cmodes tbody tr+tr td{border-top:1px solid rgba(85,19,9,.12)}
+.cmodes .cw{width:24%}.cmodes .cs{width:21%}.cmodes .ct{width:23%}.cmodes .cst{width:32%}
+.cstars{display:inline-flex;gap:2px;vertical-align:-2px}
+.cstars svg{width:16px;height:16px;fill:#b9a98a;opacity:.55}
+.cstars svg.lit{fill:#d9a326;opacity:1;stroke:#8a5a10;stroke-width:.6}
+/* 20 Dec 2026 (Luke t932u/t933u/t936u): swipeable leaderboard previews (Conquest card: 3 Conquest lengths; top strip: all boards), with time beside each score */
+.lbcar{position:relative;margin:0}
+.lbtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:8px}
+.lbtrack::-webkit-scrollbar{display:none}
+.lbslide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.lbslide .lb-win{--rh:28px}
+.lb-rows li{grid-template-columns:2.4em minmax(0,1fr) auto auto}
+.lb-rows .tm{min-width:2.6em;text-align:right;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.lb-rows li.me .tm{color:var(--burg)}
+.lbslide .lb-msg{margin:2px 0 0;padding:6px 4px}
+.lbnav{display:flex;align-items:center;justify-content:center;gap:6px;margin:5px 0 0}
+.lbnav button{width:30px;height:26px;padding:0;border:0;background:none;color:var(--burg);font:inherit;font-size:24px;line-height:1;cursor:pointer;border-radius:6px}
+.lbnav button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.lbdots{display:inline-flex;gap:6px;align-items:center}
+.lbdots button{flex:none;width:9px;height:9px;min-width:0;min-height:0;padding:0;box-sizing:border-box;border:1.5px solid var(--burg);border-radius:50%;background:transparent;cursor:pointer}
+.lbdots button[aria-current=true]{background:var(--burg)}
+.lbdots button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.lb-box{display:block;margin:0;padding:8px 10px 10px;border:2px solid rgba(85,19,9,.28);border-radius:12px;background:rgba(233,210,158,.22);color:inherit}
+.lb-box .lb-head{margin:0 0 5px}
+.lb-box .ch{display:block;margin:0;font-weight:700;font-variant:small-caps;letter-spacing:.03em;font-size:19px;color:var(--lab);line-height:1.2}
+.lbslide .lb-title{display:block;margin:0 0 4px;font-weight:700;font-variant:small-caps;letter-spacing:.03em;font-size:17px;color:var(--lab);line-height:1.2}
+.viewc-link{display:block;margin:5px 0 0;text-align:right;font-size:16px;font-weight:700;color:var(--burg)}
+.viewc-link span{text-decoration:underline;text-underline-offset:2px}
+.viewc-link:hover span{color:var(--red)}
+.viewc-link:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:4px}
+/* top strip (Luke t936u): slim, top 2 rows + a peek of the 3rd with a parchment fade */
+#topLb{margin:0 0 12px;padding:6px 10px 6px}
+#topLb .lbslide{cursor:pointer;text-decoration:none;color:inherit;display:block}
+#topLb .lbslide:focus-visible{outline:3px solid var(--red);outline-offset:-3px;border-radius:8px}
+#topLb .lb-win.peek3:after{opacity:1;height:calc(var(--rh) * .55)}
+#topLb .lbnav{margin-top:2px}
+#topLb .lbnav>button{height:22px}
+#topLb .lbslide{display:flex;flex-direction:column}
+#topLb .lbslide .lb-msg{flex:1;display:flex;align-items:center;justify-content:center;min-height:40px}
 </style></head><body>
 <div class="wrap">
  <header class="top">
@@ -168,7 +215,10 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <button type="button" class="edit-link" id="nameCancel" hidden>Cancel</button>
  </form>
  <p class="name-status" id="nameStatus" role="status" aria-live="polite" hidden></p>
- <p class="note">Pick up where you left off, or start a new run.</p>
+ <div class="lb-box lbcar" id="topLb" aria-roledescription="carousel" aria-label="Leaderboards">
+  <div class="lbtrack" id="topTrack"></div>
+  <div class="lbnav"><button type="button" class="lbprev" aria-label="Previous leaderboard">&lsaquo;</button><span class="lbdots"></span><button type="button" class="lbnext" aria-label="Next leaderboard">&rsaquo;</button></div>
+ </div>
  <div id="nostore" role="alert">Your browser is not sharing saved game progress with this page, so the numbers below show as zero. Your progress is still safe in the games themselves.</div>
 
  <div class="grid two modes">
@@ -209,17 +259,17 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
     </div>
    </div>
    <div class="dmid" style="margin-top:10px">
-    <div class="stats">
-     <div class="st"><b id="cBest">0</b><span>Best run score</span></div>
-     <div class="st"><b id="cPts">0</b><span>Best points total</span></div>
-     <div class="st"><b id="cGames">0</b><span>Games played</span></div>
+    <div class="cmodes" id="cModes">
+     <table>
+      <thead><tr><th class="cw" scope="col"><span class="vh" style="position:absolute;left:-9999px">Game type</span></th><th class="cs" scope="col">High score</th><th class="ct" scope="col">Best time</th><th class="cst" scope="col">Stars</th></tr></thead>
+      <tbody id="cModeRows"></tbody>
+     </table>
     </div>
-    <a href="../leaderboard/" class="lb-link" id="lbLink" aria-labelledby="hL">
-     <span class="lb-head"><span class="ch" id="hL">Conquest leaderboard</span><span class="lb-ex" id="lbEx" hidden>Example scores</span></span>
-     <div class="lb-win" id="lbWin" hidden><ol class="lb-rows" id="lbRows" aria-live="polite"></ol></div>
-     <p class="lb-msg" id="lbMsg">Loading the leaderboard...</p>
-     <span class="viewc"><span>View full leaderboard</span> &rsaquo;</span>
-    </a>
+    <div class="lb-box lbcar" id="lbBox" aria-roledescription="carousel" aria-label="Conquest leaderboards">
+     <div class="lbtrack" id="lbTrack"></div>
+     <div class="lbnav"><button type="button" class="lbprev" aria-label="Previous Conquest leaderboard">&lsaquo;</button><span class="lbdots"></span><button type="button" class="lbnext" aria-label="Next Conquest leaderboard">&rsaquo;</button></div>
+     <a href="../leaderboard/?board=conquest_demo" class="viewc-link" id="lbView"><span>View full leaderboard</span> &rsaquo;</a>
+    </div>
    </div>
    <button type="button" class="btn locked" id="playC" disabled aria-disabled="true"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg>Play Conquest</button>
   </section>
@@ -285,11 +335,12 @@ function owned(mode){
  return set;
 }
 function discoveryAllOwned(){return Object.keys(owned('D')).length>=52}
+var CDESC='Pick 13, 26 or all 52 cards and race the clock to put the story of Scripture in order. Build streaks and speed bonuses to earn stars, beat your high score and climb the leaderboards.';   /* 20 Dec 2026 (Luke t932u) */
 function paintConquestLock(open){
  var panel=$('panelC'),tag=$('cTag'),desc=$('cDesc'),btn=$('playC');
  if(panel)panel.className='panel'+(open?'':' locked');
- if(tag)tag.innerHTML=open?'All 52 cards playable':LOCK_SVG+'Locked';
- if(desc)desc.textContent=open?'The full timeline challenge.':'The full timeline, against the clock. All 52 cards, streak and speed bonuses, and +50 for a perfect run. Climb the leaderboard and see if you can finish on top. Unlock all 52 cards in Discovery to take it on.';
+ if(tag){tag.innerHTML=open?'':LOCK_SVG+'Locked';tag.hidden=!!open}   /* 20 Dec 2026 (Luke t932u): no 'All 52 cards playable' pill once Conquest is open */
+ if(desc)desc.textContent=open?CDESC:'The full timeline, against the clock. All 52 cards, streak and speed bonuses, and +50 for a perfect run. Climb the leaderboard and see if you can finish on top. Unlock all 52 cards in Discovery to take it on.';
  var demo=$('playDemo');if(demo)demo.hidden=!!open;   /* 19 Dec 2026 (Luke t869u): Play Demo only while Conquest is locked */
  if(btn){
   if(open){
@@ -334,8 +385,8 @@ function draw(mode,pre){
   }
  }
  if(mode==='D')drawPeriods(mode,set);   /* Conquest has no collection any more (Luke pt771u, 13 Dec 2026) */
- {const eb=$(pre+'Best'),ep=$(pre+'Pts');if(eb)eb.textContent=fmt(num(K[mode].best));if(ep)ep.textContent=fmt(num(K[mode].pts))}   /* Discovery has no scoreboard (13 Dec 2026): its score boxes are gone, Conquest keeps its own */
- $(pre+'Games').textContent=fmt(num(K[mode].games));
+ {const eb=$(pre+'Best'),ep=$(pre+'Pts'),eg=$(pre+'Games');if(eb)eb.textContent=fmt(num(K[mode].best));if(ep)ep.textContent=fmt(num(K[mode].pts));if(eg)eg.textContent=fmt(num(K[mode].games))}   /* 20 Dec 2026 (Luke t932u): Conquest's three stat tiles are replaced by the per-length rows */
+ if(mode==='C'&&window.ckDrawModes)window.ckDrawModes();
 }
 function render(){
  draw('D','d');draw('C','c');
@@ -461,63 +512,154 @@ window.addEventListener('ck-username',function(){if(!editingName)paintName();if(
 window.addEventListener('pageshow',render);
 window.addEventListener('focus',render);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
-/* ===== Conquest leaderboard preview (Luke pt777u-pt783u, 13 Dec 2026). Reads the game server's GET /leaderboard (same endpoint and shape as Conquest's own leaderboard: {top:[{rank,nickname,score,ms}], me:{rank,score,ms,nickname,listed}}). The server returns the top 20 only, so a player ranked below 20 sees the top rows. While the live board has fewer than 5 runs, Luke asked for example rows (pt783u), clearly marked "Example scores"; real scores take over automatically once 5 or more runs are listed. Nicknames are shown as text, never as HTML. ===== */
+/* ===== Leaderboard previews (Luke pt777u-pt783u, 13 Dec 2026; swipeable boards Luke t932u/t933u/t936u, 20 Dec 2026). Reads the game server's GET /leaderboard (same endpoint and shape as Conquest's own leaderboard: {top:[{rank,nickname,score,ms}], me:{rank,score,ms,nickname,listed}, boards:[...]}). Nicknames are shown as text, never as HTML.
+   Conquest card: swipe / arrows / dots between Conquest 13, 26 and 52, each player's time beside their score, "View full leaderboard" opens the board on show.
+   Top strip: the same for every board the server lists, auto-swipes to the next board every 2 seconds, tap opens that board. ===== */
 (function(){
  var API='https://cotk-game-api.chronicles-kingdom.workers.dev',MIN_REAL=5;
- var rows=$('lbRows'),msg=$('lbMsg'),win=$('lbWin'),exTag=$('lbEx');
- function say(t){rows.innerHTML='';win.hidden=true;msg.textContent=t;msg.hidden=false}
+ var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>';
+ var ORDER=['conquest_demo','conquest_26','conquest'];   /* 13, 26, 52 cards */
+ var NAMES={conquest_demo:'Conquest 13',conquest_26:'Conquest 26',conquest:'Conquest 52'};
+ var RM=false;try{RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ var hdr={};try{var t=JSON.parse(rd('ckAcctV1'));if(t&&t.access)hdr.Authorization='Bearer '+t.access}catch(e){}
+ function getLb(b){return fetch(API+'/leaderboard'+(b&&b!=='conquest'?'?board='+encodeURIComponent(b):''),{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+ function boardHref(b){return '../leaderboard/'+(b==='conquest'?'':'?board='+encodeURIComponent(b))}
+ function fmtT(ms){ms=+ms||0;if(!(ms>0))return '';var s=Math.round(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
  function myName(){var n='';try{n=displayName()}catch(e){}return (!n||n==='Guest')?'You':n}
  function exampleRows(){
   /* Example data only (Luke pt783u). Scores follow Conquest's scale (max 1023). */
   var ex=[['BibleBuff',612,402000],['TimelineTom',571,455000],['ArkAficionado',548,431000],['ScrollSeeker',503,470000],['MannaMuncher',466,449000],['PsalmsAndSuch',431,488000],['CardShark99',397,462000],['OliveBranch',362,501000],['LionTamer',328,479000],['FigTreeFan',291,520000],['RiverRunner',255,498000],['StarGazer7',219,533000],['TentMaker',184,511000],['QuietQuill',149,540000],['DawnPatrol',113,526000]];
   var list=ex.map(function(e){return {nickname:e[0],score:e[1],ms:e[2],me:false}});
-  var mine=num(K.C.best),me={nickname:myName(),score:mine,ms:0,me:true},at;
+  var mine=num(K.C.best),me={nickname:myName(),score:mine,ms:num('ckConquestBestSkillTime'),me:true},at;
   if(mine>0){at=list.findIndex(function(r){return r.score<mine});if(at<0)at=list.length}
-  else at=8;   /* no Conquest score yet: place in the middle so the rows above and below show */
+  else at=8;
   list.splice(at,0,me);
   list.forEach(function(r,i){r.rank=i+1});
   return list;
  }
- function draw(list,isExample){
-  if(!list.length){say('No '+lbName()+' runs on the leaderboard yet. Complete a '+lbName()+' run to claim the top spot.');return}
-  var N=list.length,p=-1;
-  list.forEach(function(r,i){if(r.me)p=i});
-  rows.innerHTML='';
-  list.forEach(function(r){
-   var li=document.createElement('li');if(r.me)li.className='me';
-   var rk=document.createElement('span');rk.className='rk';rk.textContent='#'+r.rank;
-   var nm=document.createElement('span');nm.className='nm';nm.textContent=String(r.nickname==null?'':r.nickname)+((r.me&&r.nickname!=='You')?' (you)':'');
-   var sc=document.createElement('span');sc.className='sc';sc.textContent=fmt(+r.score||0);
-   li.appendChild(rk);li.appendChild(nm);li.appendChild(sc);rows.appendChild(li);
-  });
-  /* window: 3 full rows around the player (top 3 if not listed), plus a half-row peek where more rows exist */
-  var first,last;
-  if(p<0){first=0;last=Math.min(N-1,2)}
-  else{first=Math.max(0,p-1);last=Math.min(N-1,p+1);if(first===0)last=Math.min(N-1,2);else if(last===N-1)first=Math.max(0,N-3)}
-  var above=first>0,below=last<N-1;
+ function mkRow(r){
+  var li=document.createElement('li');if(r.me)li.className='me';
+  var rk=document.createElement('span');rk.className='rk';rk.textContent='#'+r.rank;
+  var nm=document.createElement('span');nm.className='nm';nm.textContent=String(r.nickname==null?'':r.nickname)+((r.me&&r.nickname!=='You')?' (you)':'');
+  var sc=document.createElement('span');sc.className='sc';sc.textContent=fmt(+r.score||0);
+  var tm=document.createElement('span');tm.className='tm';tm.textContent=fmtT(r.ms);
+  li.appendChild(rk);li.appendChild(nm);li.appendChild(sc);li.appendChild(tm);return li;
+ }
+ /* fill a slide's window. mode 'me' = 3 rows around the player (Conquest card, as before); mode 'top' = top 2 full rows + a peek of the 3rd */
+ function fillSlide(sl,list,isExample,mode,name){
+  var win=sl.querySelector('.lb-win'),rows=sl.querySelector('.lb-rows'),msg=sl.querySelector('.lb-msg'),ex=sl.querySelector('.lb-ex');
+  if(ex)ex.hidden=!isExample;
+  if(!list.length){rows.innerHTML='';win.hidden=true;msg.textContent='No scores yet \u2014 be the first!';msg.hidden=false;return}
+  var N=list.length;
+  rows.innerHTML='';list.forEach(function(r){rows.appendChild(mkRow(r))});
   win.hidden=false;msg.hidden=true;
-  var rh=rows.children[0].getBoundingClientRect().height||28;
-  win.style.setProperty('--rh',rh+'px');
-  win.style.height=((last-first+1)+(above?.5:0)+(below?.5:0))*rh+'px';
+  var rh=rows.children[0].getBoundingClientRect().height||28;win.style.setProperty('--rh',rh+'px');
+  var first,last,above,below;
+  if(mode==='top'){first=0;last=Math.min(N-1,2);above=false;below=false;win.classList.toggle('peek3',N>2)}
+  else{
+   var p=-1;list.forEach(function(r,i){if(r.me)p=i});
+   if(p<0){first=0;last=Math.min(N-1,2)}
+   else{first=Math.max(0,p-1);last=Math.min(N-1,p+1);if(first===0)last=Math.min(N-1,2);else if(last===N-1)first=Math.max(0,N-3)}
+   above=first>0;below=last<N-1;
+  }
+  win.style.height=((last-first+1)+(above?.5:0)+(below?.5:0)+(mode==='top'&&N>2?.5:0))*rh+'px';
   rows.style.transform='translateY('+(-(first*rh)+(above?rh/2:0))+'px)';
   win.classList.toggle('has-above',above);win.classList.toggle('has-below',below);
-  exTag.hidden=!isExample;
-  win.setAttribute('aria-label','Showing ranks '+list[first].rank+' to '+list[last].rank+' of '+N+(isExample?' (example scores)':''));
+  win.setAttribute('aria-label',name+' leaderboard, ranks '+list[first].rank+' to '+list[last].rank+(isExample?' (example scores)':''));
  }
- /* 19 Dec 2026 (Luke t876u): preview the last leaderboard this player finished a run on (server lastBoard), labelled, linking to that board. */
- var LBB=[{id:'conquest',name:'Conquest'}],lbBoard='conquest';
- function lbName(){for(var i=0;i<LBB.length;i++)if(LBB[i].id===lbBoard)return LBB[i].name;return 'Conquest'}
- function lbLabel(){var h=$('hL');if(h)h.textContent=lbName()+' leaderboard';var a=$('lbLink');if(a)a.href='../leaderboard/'+(lbBoard==='conquest'?'':'?board='+encodeURIComponent(lbBoard))}
- function fromLive(j){
-  var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;
-  var list=top.map(function(t){return {rank:+t.rank,nickname:t.nickname,score:+t.score,ms:+t.ms,me:!!(me&&me.listed&&me.rank===t.rank&&me.nickname===t.nickname)}});
-  if(lbBoard!=='conquest'){draw(list,false);return}
-  if(list.length>=MIN_REAL)draw(list,false);else draw(exampleRows(),true);
+ function listFrom(j){var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;return top.map(function(t){return {rank:+t.rank,nickname:t.nickname,score:+t.score,ms:+t.ms,me:!!(me&&me.listed&&me.rank===t.rank&&me.nickname===t.nickname)}})}
+
+ /* ---- carousel helper ---- */
+ function Carousel(box,track,onChange){
+  var c={box:box,track:track,idx:0,n:0,onChange:onChange};
+  c.dots=box.querySelector('.lbdots');
+  c.count=function(){return track.children.length};
+  c.go=function(i,smooth){var n=c.count();if(!n)return;i=((i%n)+n)%n;var beh=(smooth===false||RM)?'auto':'smooth';try{track.scrollTo({left:i*track.clientWidth,behavior:beh})}catch(e){track.scrollLeft=i*track.clientWidth}c.set(i)};
+  c.set=function(i){if(i===c.idx&&c.painted)return;c.idx=i;c.painted=true;[].forEach.call(c.dots.children,function(d,k){d.setAttribute('aria-current',k===i?'true':'false')});if(onChange)onChange(i)};
+  c.buildDots=function(){var n=c.count();c.dots.innerHTML='';for(var k=0;k<n;k++){(function(k){var d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Show leaderboard '+(k+1)+' of '+n);d.addEventListener('click',function(){c.pause();c.go(k)});c.dots.appendChild(d)})(k)}c.painted=false;c.set(Math.min(c.idx,Math.max(0,n-1)))};
+  var st=null;track.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){var w=track.clientWidth||1;c.set(Math.max(0,Math.min(c.count()-1,Math.round(track.scrollLeft/w))))},80)},{passive:true});
+  box.querySelector('.lbprev').addEventListener('click',function(){c.pause();c.go(c.idx-1)});
+  box.querySelector('.lbnext').addEventListener('click',function(){c.pause();c.go(c.idx+1)});
+  track.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){c.pause();c.go(c.idx+1)}else if(e.key==='ArrowLeft'){c.pause();c.go(c.idx-1)}});
+  window.addEventListener('resize',function(){track.scrollLeft=c.idx*track.clientWidth});
+  c.timer=null;c.holdUntil=0;
+  c.pause=function(){c.holdUntil=Date.now()+6000};
+  ['pointerdown','touchstart','wheel'].forEach(function(ev){box.addEventListener(ev,function(){c.pause()},{passive:true})});
+  c.auto=function(ms){if(RM)return;clearInterval(c.timer);c.timer=setInterval(function(){if(document.hidden||Date.now()<c.holdUntil||c.count()<2)return;c.go(c.idx+1)},ms)};
+  return c;
  }
- var hdr={};try{var t=JSON.parse(rd('ckAcctV1'));if(t&&t.access)hdr.Authorization='Bearer '+t.access}catch(e){}
- function getLb(b){return fetch(API+'/leaderboard'+(b&&b!=='conquest'?'?board='+encodeURIComponent(b):''),{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
- function loadLb(){getLb().then(function(j){if(j&&Array.isArray(j.boards)&&j.boards.length)LBB=j.boards;var want=(hdr.Authorization&&j&&j.lastBoard)||'conquest';if(!LBB.some(function(x){return x.id===want}))want='conquest';lbBoard=want;lbLabel();if(want==='conquest')return fromLive(j);return getLb(want).then(fromLive)}).catch(function(){lbBoard='conquest';lbLabel();draw(exampleRows(),true)})}
- window.ckDrawLb=loadLb;loadLb();
+ function slide(b,name,withTitle){
+  var s=document.createElement(withTitle?'a':'div');s.className='lbslide';s.dataset.board=b;
+  if(withTitle){s.href=boardHref(b);s.setAttribute('aria-label',name+' leaderboard: view full leaderboard')}
+  var h=document.createElement('span');h.className=withTitle?'lb-title':'lb-head';
+  var tt=document.createElement('span');tt.className=withTitle?'':'ch';tt.textContent=name+' leaderboard';h.appendChild(tt);
+  var ex=document.createElement('span');ex.className='lb-ex';ex.hidden=true;ex.textContent='Example scores';h.appendChild(ex);
+  if(!withTitle){h.style.display='flex';h.style.justifyContent='space-between'}
+  s.appendChild(h);
+  var w=document.createElement('div');w.className='lb-win';w.hidden=true;var ol=document.createElement('ol');ol.className='lb-rows';w.appendChild(ol);s.appendChild(w);
+  var m=document.createElement('p');m.className='lb-msg';m.textContent='Loading the leaderboard...';s.appendChild(m);
+  return s;
+ }
+
+ /* ---- per-length Conquest bests (same keys Conquest uses) ----
+    52 cards: ckConquestBestSkill / ckConquestBestSkillTime (account-backed). 26 and 13 cards: ckConquestModeBests / ckConquestModeBestTimes ({conquest_26, conquest_demo}). */
+ function jget(k){try{return JSON.parse(rd(k)||'{}')||{}}catch(e){return {}}}
+ var SRV={};   /* signed in: the account's best on each length, from each board's leaderboard "me" (read only, never written) */
+ function modeBest(b){
+  var s,ms;
+  if(b==='conquest'){s=num('ckConquestBestSkill');ms=num('ckConquestBestSkillTime');var mb=+jget('ckConquestModeBests').conquest||0;if(mb>s)s=mb}
+  else{s=Math.max(0,+jget('ckConquestModeBests')[b]||0);ms=Math.max(0,+jget('ckConquestModeBestTimes')[b]||0)}
+  var v=SRV[b];if(v&&v.score>0){if(v.score>s){s=v.score;ms=v.ms}else if(v.score===s&&v.ms>0&&(!(ms>0)||v.ms<ms))ms=v.ms}
+  return {score:s,ms:ms};
+ }
+ function starsFor(b,score){var t=b==='conquest_26'?[130,250,330]:b==='conquest_demo'?[60,100,140]:[260,560,820];return t.filter(function(x){return score>=x}).length}
+ function drawModes(){
+  var tb=$('cModeRows');if(!tb)return;tb.innerHTML='';
+  ORDER.forEach(function(b){
+   var m=modeBest(b),tr=document.createElement('tr');tr.dataset.board=b;
+   var th=document.createElement('th');th.scope='row';th.textContent=(b==='conquest_demo'?13:b==='conquest_26'?26:52)+' cards';tr.appendChild(th);
+   var hs=document.createElement('td');hs.className='hs';hs.textContent=m.score>0?fmt(m.score):'\u2014';tr.appendChild(hs);
+   var bt=document.createElement('td');bt.className='bt';bt.textContent=(m.score>0&&m.ms>0)?fmtT(m.ms):'\u2014';tr.appendChild(bt);
+   var st=document.createElement('td'),n=m.score>0?starsFor(b,m.score):0,sp=document.createElement('span');sp.className='cstars';sp.innerHTML=STAR+STAR+STAR;sp.setAttribute('role','img');sp.setAttribute('aria-label',n+' of 3 stars');
+   [].forEach.call(sp.children,function(sv,i){if(i<n)sv.classList.add('lit')});st.appendChild(sp);tr.appendChild(st);
+   tb.appendChild(tr);
+  });
+ }
+ window.ckDrawModes=drawModes;
+
+ /* ---- build the two carousels ---- */
+ var DATA={},BOARDS=ORDER.slice(),NAMESRV={};
+ function bname(b){return NAMESRV[b]||NAMES[b]||b}
+ var lbTrack=$('lbTrack'),topTrack=$('topTrack');
+ var lbCar=Carousel($('lbBox'),lbTrack,function(i){var b=ORDER[i]||'conquest_demo';var a=$('lbView');if(a)a.href=boardHref(b)});
+ var topCar=Carousel($('topLb'),topTrack,null);
+ var built=false,topBuilt='';
+ function buildCard(){if(built)return;built=true;ORDER.forEach(function(b){lbTrack.appendChild(slide(b,bname(b),false))});lbCar.buildDots();lbCar.go(0,false)}
+ function buildTop(){var key=BOARDS.join(',');if(key===topBuilt)return;topBuilt=key;topTrack.innerHTML='';BOARDS.forEach(function(b){topTrack.appendChild(slide(b,bname(b),true))});topCar.buildDots();topCar.go(0,false);topCar.auto(2000)}
+ function paintAll(){
+  buildCard();buildTop();
+  [].forEach.call(lbTrack.children,function(s){var b=s.dataset.board,d=DATA[b];if(d)fillSlide(s,d.list,d.ex,'me',bname(b))});
+  [].forEach.call(topTrack.children,function(s){var b=s.dataset.board,d=DATA[b];if(!d)return;var top=d.real.slice(0,3).map(function(r,i){r=Object.assign({},r);r.rank=i+1;return r});fillSlide(s,d.ex?d.list.slice(0,3).map(function(r,i){return r}):top,d.ex,'top',bname(b))});
+  drawModes();
+ }
+ function store(b,j){
+  var real=listFrom(j),ex=false,list=real;
+  if(b==='conquest'&&real.length<MIN_REAL){list=exampleRows();ex=true}
+  DATA[b]={real:real,list:list,ex:ex};
+  if(j&&j.me&&+j.me.score>0)SRV[b]={score:+j.me.score,ms:+j.me.ms||0};
+ }
+ function loadAll(){
+  getLb().then(function(j0){
+   var boards=(j0&&Array.isArray(j0.boards)&&j0.boards.length)?j0.boards.map(function(x){NAMESRV[x.id]=x.name;return x.id}):ORDER.slice();
+   BOARDS=ORDER.filter(function(b){return boards.indexOf(b)>=0}).concat(boards.filter(function(b){return ORDER.indexOf(b)<0}));
+   var jobs=boards.map(function(b){var p=(b==='conquest')?Promise.resolve(j0):getLb(b);return p.then(function(j){store(b,j)}).catch(function(){DATA[b]={real:[],list:[],ex:false}})});
+   return Promise.all(jobs);
+  }).catch(function(){DATA.conquest={real:[],list:exampleRows(),ex:true};ORDER.forEach(function(b){if(!DATA[b])DATA[b]={real:[],list:[],ex:false}})}).then(paintAll);
+ }
+ /* tap opens the board; a swipe must not count as a tap */
+ (function(){var x0=null,y0=null;topTrack.addEventListener('pointerdown',function(e){x0=e.clientX;y0=e.clientY});topTrack.addEventListener('click',function(e){if(x0!=null&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)){e.preventDefault()}},true)})();
+ window.ckDrawLb=loadAll;buildCard();buildTop();drawModes();loadAll();
+ window.addEventListener('resize',function(){paintAll()});
 })();
 /* tell a parent page we are ready, so it can send the member name (no data sent) */
 try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'ck-portal-ready'},'*')}catch(e){}
