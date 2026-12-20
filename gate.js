@@ -117,7 +117,7 @@
     return fetch(API + '/progress', { headers: { Authorization: 'Bearer ' + cur.access } }).then(function (r) {
       if (r.status === 200) return r.json().then(function (j) { lastProg = j; return 'ok'; }, function () { return 'ok'; });
       if (r.status === 401 || r.status === 403) {
-        if (retried) return 'bad';   /* a brand-new token was still refused */
+        if (retried) return 'down';   /* 20 Dec 2026 SPI-100: a brand-new token still refused by the game server is not Wix rejecting the login: keep the saved login, show Try again */
         return doRefresh(cur).then(function (x) { return x.st === 'ok' ? check(x.tok, true) : (x.st === 'dead' ? 'bad' : 'down'); });
       }
       return 'down';

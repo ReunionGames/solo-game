@@ -96,7 +96,7 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
     function chk(cur, retried) { return fetch(API + '/progress', { headers: { Authorization: 'Bearer ' + cur.access } }).then(function (r) {
       if (r.status === 200) return go();
       if (r.status === 401 || r.status === 403) {
-        if (retried) return dead();
+        if (retried) return offline();   /* 20 Dec 2026 SPI-100: server still refused a fresh token: keep the login, offer retry */
         return doRefresh(cur).then(function (x) { if (x.st === 'ok') return chk(x.tok, true); if (x.st === 'dead') return dead(); offline(); });
       }
       offline();

@@ -756,11 +756,20 @@ function exchange(code, verifier) {
     return afterLogin();
   }).catch(function () { S.busy = false; setMsg('Login did not complete. Please try again.'); render(); });
 }
-function refresh() {
-  if (!S.tok || !S.tok.refresh) return Promise.reject(new Error('no refresh'));
-  return post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'refresh_token', refreshToken: S.tok.refresh }).then(function (t) {
-    S.tok = { access: t.access_token, refresh: t.refresh_token || S.tok.refresh, exp: Date.now() + (t.expires_in || 14400) * 1000 - 60000 }; saveTok();
-  });
+function refresh() {   /* 20 Dec 2026 SPI-100: same as Conquest. e.dead = Wix rejected the refresh token (400/401/403); offline/5xx/429 never log out. */
+  if (!S.tok || !S.tok.refresh) { var nd = new Error('no refresh'); nd.dead = true; return Promise.reject(nd); }
+  var old = S.tok.refresh;
+  var run = function () {
+    var st = jget(KEY, null);
+    if (st && st.access && st.refresh && st.refresh !== old) { S.tok = st; return Promise.resolve(); }
+    return post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'refresh_token', refreshToken: old }).then(function (t) {
+      S.tok = { access: t.access_token, refresh: t.refresh_token || old, exp: Date.now() + (t.expires_in || 14400) * 1000 - 60000 }; saveTok();
+    }).catch(function (e) {
+      var st2 = jget(KEY, null); if (st2 && st2.access && st2.refresh && st2.refresh !== old) { S.tok = st2; return; }
+      if (e && /HTTP (400|401|403)$/.test(e.message || '')) e.dead = true; throw e;
+    });
+  };
+  return (navigator.locks && navigator.locks.request) ? navigator.locks.request('ckRefresh', run) : run();
 }
 function logout(keep) { S.tok = null; S.nick = null; saveTok(); if (!keep) setMsg('Logged out. Your progress stays saved on your account.'); render(); }
 
@@ -770,7 +779,7 @@ function api(method, path, body, retried) {
   var go = function () { return fetch(API + path, { method: method, headers: { Authorization: 'Bearer ' + S.tok.access, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); };
   var pre = (S.tok.exp && Date.now() > S.tok.exp && !retried) ? refresh().catch(function () {}) : Promise.resolve();
   return pre.then(go).then(function (r) {
-    if (r.status === 401 && !retried) return refresh().then(function () { return api(method, path, body, true); }).catch(function () { logout(true); setMsg('Please log in again.'); throw new Error('expired'); });
+    if (r.status === 401 && !retried) return refresh().then(function () { return api(method, path, body, true); }).catch(function (e) { if (e && e.dead) { logout(true); setMsg('Please log in again.'); } throw e && e.status ? e : new Error('expired'); });   /* SPI-100: only a Wix rejection clears the login; a server 401 after a good refresh or a network blip keeps it */
     return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || r.status); e.body = j; e.status = r.status; throw e; } return j; });
   });
 }
