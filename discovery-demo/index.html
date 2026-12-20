@@ -1640,7 +1640,7 @@ function fitZoom(){const z=$('#zoom');if(z.style.display!=='flex')return;
  const zt=z.querySelector('.zt'),zb=z.querySelector('.zb'),box=z.querySelector('.z');
  if(desk()){zb.style.maxWidth='';const av=FH-20-zb.offsetHeight-10-(zt.offsetHeight?zt.offsetHeight+8:0)-4;
   const w=Math.floor(Math.max(120,Math.min(276,av*R)));box.style.width=w+'px';zb.style.maxWidth=w+'px';zt.style.maxWidth=w+'px';positionFc();return}   /* desktop: about 276x385, centred in the visible frame, the button and the line below it, all within the card width */
- const avail=FH-16-(zt.offsetHeight?zt.offsetHeight+8:0)-zb.offsetHeight-10;
+ const hh=document.querySelector('header')?document.querySelector('header').getBoundingClientRect().height:43;const avail=FH-hh-12-14-(zt.offsetHeight?zt.offsetHeight+8:0)-zb.offsetHeight-10;   /* Luke t986u/t987u (20 Dec 2026): phones - the zoom starts under the top strip, so take the strip height off, plus the 12px top padding and 14px breathing room under the button, so the button is never pushed past the bottom of the frame */
  box.style.width=Math.floor(Math.max(120,Math.min(innerWidth-20,avail*R,720)))+'px';
  positionFc()}
 function zoomOpen(node,cap,label,kind){const z=$('#zoom'),b=z.querySelector('.z');b.innerHTML='';b.appendChild(node);zoomKind=kind||'';
