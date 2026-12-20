@@ -592,7 +592,8 @@ header{flex-wrap:nowrap;align-items:center;gap:4px;padding:2px 6px;min-height:0;
 #stats .hv{min-height:0;font-size:18px}
 #rst{min-height:36px;margin:0 1px}
 #set,#mute{width:38px;height:38px;margin:0}
-#stage.pan.v{height:auto!important;align-items:flex-start;justify-content:flex-start;padding-top:6px;padding-bottom:4px}
+/* Luke t928u (20 Dec 2026): fixed top section height so the timeline never jumps on card placement. Phones used to let the verdict size itself (height:auto), so the stage shrank to the 'Spot on!' / 'Not quite' heading and grew again with the explanation. Now the verdict keeps the same 116px height as the card chip + hint, with its text centred. */
+#stage.pan.v{align-items:stretch;justify-content:center;padding-top:4px;padding-bottom:4px}
 #stage.pan.v .vp{margin:0}
 body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 }
