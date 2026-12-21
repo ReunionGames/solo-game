@@ -9,9 +9,11 @@
 <style>
 :root{--lea1:#260D0C;--lea2:#3E1514;--gold:#EDB344;--gold2:#F6D58A;--ivory:#F7EEDC;--rx:4.7619047619%;--ry:3.4090909091%;--cw:166px;--sel:#074298;--sel-glow:rgba(7,66,152,.72)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--lea1);color:var(--ivory);font-family:'EB Garamond',Georgia,serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+html,body{height:100%;height:100dvh;max-height:100dvh;margin:0;overflow:hidden;background:var(--lea1);color:var(--ivory);font-family:'EB Garamond',Georgia,serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70%,#1a0807 100%)}
-#app{position:absolute;inset:0;display:flex;flex-direction:column;width:min(100%,1100px);margin:0 auto;left:0;right:0;overflow:hidden}
+#app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100dvh);max-height:100dvh;display:flex;flex-direction:column;width:min(100%,1100px);margin:0 auto;overflow:hidden}
+/* invisible full-height strip: an IntersectionObserver on it reports which slice of a tall Wix iframe is actually on screen (same trick as Discovery) */
+#vs{position:absolute;left:0;top:0;width:1px;height:100%;visibility:hidden;pointer-events:none}
 /* HUD */
 #hud{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 12px 4px;min-height:46px;z-index:14}
 .hs{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:0}
@@ -80,7 +82,7 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 .pad{position:relative;height:48px;border-radius:10px;border:2px solid rgba(255,255,255,.22);color:#fff;font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 3px 8px rgba(0,0,0,.45);transition:transform .1s ease,box-shadow .12s ease,border-color .12s ease;padding:0;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .pad[aria-pressed="true"]{transform:translateY(-4px) scale(1.04);border-color:var(--gold2);box-shadow:0 0 0 2.5px var(--gold),0 0 14px rgba(237,179,68,.75),0 6px 12px rgba(0,0,0,.55);z-index:2}
 /* Overlays */
-.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
+.ov{position:fixed;left:0;right:0;top:var(--vt,0px);bottom:auto;height:var(--vh,100dvh);z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
 .ov[hidden]{display:none}
 .panel{width:min(100%,380px);max-height:100%;overflow:auto;background:#3a1613;border:2px solid var(--gold);border-radius:16px;padding:14px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .panel h2{margin:0 0 10px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--gold2);font-size:24px}
@@ -113,6 +115,7 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 </style>
 </head>
 <body>
+<div id="vs"></div>
 <div id="app">
  <header id="hud">
   <div class="hs"><span class="k">Score</span><span class="v" id="score">0</span></div>
@@ -354,16 +357,31 @@ function layout(){
  const dockH=dk.offsetHeight||96;
  catchY=Math.max(120,stageH-dockH);
  const mob=window.innerWidth<700;
- const maxH=Math.max(150,Math.floor(catchY*(mob?.54:.54)));
+ /* 21 Dec 2026 (Luke t1025u): smaller falling cards with a longer fall runway — card height at most ~32% of the lane above the colour bar */
+ const maxH=Math.floor(catchY*.32);
  const cwFromH=Math.floor(maxH*600/838);
  const cwFromW=Math.floor((st.clientWidth-36));
- cardW=clamp(Math.min(cwFromH,cwFromW,mob?170:230),128,230);
+ cardW=clamp(Math.min(cwFromH,cwFromW,mob?118:142),mob?84:96,mob?118:142);
  cardH=Math.round(cardW*838/600);
  document.documentElement.style.setProperty('--cw',cardW+'px');
  spawnY=mob?8:12;
  if(phase==='ready'){cardY=spawnY;drawCardPos()}
 }
-window.addEventListener('resize',layout);
+/* ---- keep the game inside the part of the screen the player can see (Luke t1025u, 21 Dec 2026) ---- */
+let vis=null;
+function layoutH(){return document.documentElement.clientHeight||innerHeight}
+function applyViewport(){
+ const full=layoutH();let t=0,h=full;
+ const vv=window.visualViewport;
+ const zoomed=(()=>{try{return !!vv&&Math.abs((vv.scale||1)-1)>0.02}catch(e){return false}})();
+ if(vv&&!zoomed&&vv.height>0){const vt=Math.max(0,vv.offsetTop||0),vh=Math.min(full-vt,vv.height);if(vh>0&&vh<h){t=vt;h=vh}}
+ if(vis&&!zoomed&&vis.h>0){const it=Math.max(0,Math.min(vis.top,full)),ib=Math.min(full,it+vis.h);const nt=Math.max(t,it),nb=Math.min(t+h,ib);if(nb>nt){t=nt;h=nb-nt}}
+ const r=document.documentElement;r.style.setProperty('--vt',Math.round(t)+'px');r.style.setProperty('--vh',Math.round(h)+'px');
+}
+try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersectionRect;vis=e.isIntersecting&&ir.height>0?{top:ir.top,h:ir.height}:null;applyViewport();layout()},{threshold:Array.from({length:101},(_,i)=>i/100)});io.observe(document.getElementById('vs'))}catch(e){}
+window.addEventListener('resize',()=>{applyViewport();layout()});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{applyViewport();layout()});window.visualViewport.addEventListener('scroll',()=>{applyViewport();layout()})}
+applyViewport();
 
 function drawCardPos(){
  $('#fcard').style.transform='translate3d(0,'+cardY.toFixed(1)+'px,0)';
