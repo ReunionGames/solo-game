@@ -11,7 +11,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--lea1);color:var(--ivory);font-family:'EB Garamond',Georgia,serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70%,#1a0807 100%)}
-#app{position:absolute;inset:0;display:flex;flex-direction:column;width:min(100%,1100px);margin:0 auto;left:0;right:0}
+#app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);display:flex;flex-direction:column;justify-content:flex-start;width:min(100%,1100px);margin:0 auto}
+/* invisible full-height strip: an IntersectionObserver on it reports which slice of a tall Wix iframe is actually on screen (same trick as Falling Cards / Discovery) */
+#vs{position:absolute;left:0;top:0;width:1px;height:100%;visibility:hidden;pointer-events:none}
 /* HUD */
 #hud{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;min-height:46px;border-bottom:1px solid rgba(237,179,68,.28)}
 .hs{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:0}
@@ -31,10 +33,11 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @keyframes shake{25%{transform:translateX(-3px) scale(1.2)}75%{transform:translateX(3px)}}
 #gear{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(237,179,68,.55);background:none;color:var(--gold);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 /* table */
-#table{flex:1 1 auto;position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 8px 2px}
+/* 21 Dec 2026 (Luke t1031u): pack the HUD, cards and BEFORE/AFTER buttons tightly together so the whole game fits on one phone screen, even inside a tall Wix iframe */
+#table{flex:0 0 auto;position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:2px 8px 2px}
 /* dedicated feedback band between the HUD and the cards: the verdict never covers the card art */
-#banner{flex:none;width:100%;height:var(--bh,64px);display:flex;align-items:center;justify-content:center;pointer-events:none}
-#stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#banner{flex:none;width:100%;height:var(--bh,40px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#stage{flex:none;min-height:0;width:100%;display:flex;align-items:flex-start;justify-content:center}
 #row{position:relative;display:flex;gap:var(--gap,16px);align-items:flex-start;justify-content:center}
 .slot{position:relative;width:var(--cw,170px);display:flex;flex-direction:column;align-items:center}
 .card{position:relative;width:var(--cw,170px);height:calc(var(--cw,170px) * 838 / 600);perspective:1100px;cursor:default}
@@ -50,7 +53,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 #anchor .card.glow2 .face{box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 3px rgba(237,179,68,.8),0 0 26px rgba(237,179,68,.7)}
 #anchor .card.glow3 .face{box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 3px #F6D58A,0 0 40px rgba(246,213,138,.9)}
 #challenger .card{cursor:zoom-in}
-.meta{margin-top:6px;min-height:44px;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.meta{margin-top:4px;min-height:40px;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .pill{display:inline-block;min-width:38px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--gold);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;line-height:1.35;background:rgba(0,0,0,.25)}
 .pill.good{background:var(--gold);color:#3a1208;border-color:var(--gold2)}
 .pill.bad{border-color:#e0564a;color:#ffb3aa}
@@ -71,16 +74,16 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 #verdict.ok{background:var(--gold);color:#3a1208}
 #verdict.no{background:#7a1f18;color:#ffe1dc;border:1.5px solid #e0564a}
 /* bottom */
-#bottom{flex:none;padding:4px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:6px}
+#bottom{flex:none;margin-top:6px;padding:2px 10px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:6px}
 #prompt{font-size:17px;line-height:1.2;color:var(--ivory);text-align:center;min-height:22px;max-width:100%}
 #prompt b{color:var(--gold2);font-weight:700}
 #btns{display:flex;gap:12px;width:100%;max-width:560px}
-.gb{flex:1;min-height:58px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(#5a221c,#3d1410);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 0 #1c0706,0 6px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;gap:8px}
+.gb{flex:1;min-height:54px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(#5a221c,#3d1410);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 0 #1c0706,0 6px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;gap:8px}
 .gb:active{transform:translateY(2px);box-shadow:0 2px 0 #1c0706}
 .gb:disabled{opacity:.45;cursor:default}
 .gb .ar{font-size:24px}
 /* overlays */
-.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
+.ov{position:fixed;left:0;right:0;bottom:auto;top:var(--vt,0px);height:var(--vh,100%);z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
 .ov[hidden]{display:none}
 .panel{width:min(100%,380px);max-height:100%;overflow:auto;background:#3a1613;border:2px solid var(--gold);border-radius:16px;padding:14px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .panel h2{margin:0 0 10px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--gold2);font-size:24px}
@@ -123,7 +126,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .mbtn:hover,.mbtn:focus-visible{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(237,179,68,.38),0 8px 22px rgba(0,0,0,.55);transform:translateY(-2px);outline:none}
 .mbtn:active{transform:scale(.98)}
 .mbtn.cur{border-color:var(--gold);box-shadow:0 0 12px rgba(237,179,68,.42)}
-.mshot{display:block;width:100%;aspect-ratio:3/4;max-height:min(46vh,360px);border-radius:8px;overflow:hidden;border:1px solid rgba(237,179,68,.35);background:#1a0807}
+.mshot{display:block;width:100%;aspect-ratio:3/4;max-height:min(46vh,calc(var(--vh,100vh) * 0.46),360px);border-radius:8px;overflow:hidden;border:1px solid rgba(237,179,68,.35);background:#1a0807}
 .mshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .mlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(17px,4.4vw,22px);color:var(--gold2);line-height:1.1;margin-top:2px}
 .mcap{font-size:clamp(13px,3.2vw,15px);color:#e6d6b8;line-height:1.15}
@@ -131,6 +134,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 </style>
 </head>
 <body>
+<div id="vs"></div>
 <div id="app">
  <header id="hud">
   <div class="hs"><span class="k">Score</span><span class="v" id="score">0</span></div>
@@ -294,11 +298,37 @@ function drawNext(){if(!pool.length)return null;let cands=pool.filter(c=>!EDGE.i
  const c=pick(cands,anchor.n,streak);pool.splice(pool.indexOf(c),1);st.draws.push(c.n);return c}
 function setImg(slot,card){const s=$(slot);s.querySelector('.face.red img').src=cardBackSrc(card);s.querySelector('.face.pic img').src=card.front;
  s.querySelector('.face.pic img').alt=card.title;s.querySelector('.face.red img').alt=card.title}
-function layout(){const t=$('#table'),W=t.clientWidth-16,H=t.clientHeight-8;const gap=W<700?14:40;
- const bh=W<700?76:64;document.documentElement.style.setProperty('--bh',bh+'px');const H2=H-bh;
- let cw=Math.floor((W-gap)/2);const metaH=W<700?58:66;cw=Math.min(cw,Math.floor((H2-metaH)*600/838),W<700?190:300);cw=Math.max(90,cw);
+function layout(){const t=$('#table'),app=$('#app'),W=t.clientWidth-16;const mob=window.innerWidth<700;const gap=mob?14:40;
+ const bh=30;document.documentElement.style.setProperty('--bh',bh+'px');
+ /* size the cards from the visible height of #app and the real HUD / bottom heights, so HUD + cards + buttons always fit */
+ const metaH=mob?50:66;const avail=app.clientHeight-$('#hud').offsetHeight-$('#bottom').offsetHeight-bh-metaH-14;
+ let cw=Math.floor((W-gap)/2);cw=Math.min(cw,Math.floor(avail*600/838),mob?190:300);cw=Math.max(80,cw);
  document.documentElement.style.setProperty('--cw',cw+'px');document.documentElement.style.setProperty('--gap',gap+'px')}
-window.addEventListener('resize',layout);
+/* ---- keep the game inside the part of the screen the player can see (Luke t1031u, 21 Dec 2026) ---- */
+let vis=null;
+function layoutH(){return document.documentElement.clientHeight||innerHeight}
+function applyViewport(){
+ const full=layoutH();let t=0,h=full;
+ const vv=window.visualViewport;
+ const zoomed=(()=>{try{return !!vv&&Math.abs((vv.scale||1)-1)>0.02}catch(e){return false}})();
+ if(vv&&!zoomed&&vv.height>0){const vt=Math.max(0,vv.offsetTop||0),vh=Math.min(full-vt,vv.height);if(vh>0&&vh<h){t=vt;h=vh}}
+ if(vis&&!zoomed&&vis.h>0){const it=Math.max(0,Math.min(vis.top,full)),ib=Math.min(full,it+vis.h);const nt=Math.max(t,it),nb=Math.min(t+h,ib);if(nb>nt){t=nt;h=nb-nt}}
+ const r=document.documentElement;r.style.setProperty('--vt',Math.round(t)+'px');r.style.setProperty('--vh',Math.round(h)+'px');
+}
+try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersectionRect;vis=e.isIntersecting&&ir.height>0?{top:ir.top,h:ir.height}:null;applyViewport();layout()},{threshold:Array.from({length:101},(_,i)=>i/100)});io.observe(document.getElementById('vs'));
+ /* the strip's visible ratio stays the same while a tall iframe slides past with a constant visible height, so also watch 1px markers down the strip and read the visible slice from which markers are on screen */
+ const vs=document.getElementById('vs'),marks=[],seen=new Map(),N=60;for(let k=0;k<N;k++){const m=document.createElement('i');m.style.cssText='position:absolute;left:0;width:1px;height:1px;top:'+(k*100/N)+'%';vs.appendChild(m);marks.push(m)}
+ const io2=new IntersectionObserver(es=>{es.forEach(e=>seen.set(e.target,e.isIntersecting));
+  const H=vs.offsetHeight,step=H/N;let a=-1,z=-1;marks.forEach((m,k)=>{if(seen.get(m)){if(a<0)a=k;z=k}});
+  if(a>=0){let top=a*step,bot=(z+1)*step;
+   if(a===0&&vis&&vis.top<=step)top=vis.top;
+   if(z===N-1&&vis&&vis.top+vis.h>=H-step)bot=vis.top+vis.h;
+   vis=bot>top?{top:top,h:bot-top}:vis}
+  applyViewport();layout()},{threshold:[0]});marks.forEach(m=>io2.observe(m));
+}catch(e){}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{applyViewport();layout()});window.visualViewport.addEventListener('scroll',()=>{applyViewport();layout()})}
+applyViewport();
+window.addEventListener('resize',()=>{applyViewport();layout()});
 
 function hud(){$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;
  const L=$('#lives').children;for(let i=0;i<3;i++)L[i].classList.toggle('lost',i>=lives);
