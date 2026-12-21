@@ -47,6 +47,9 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 #verdict{display:none;max-width:calc(100% - 16px);text-align:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:14px;line-height:1.25;padding:3px 12px;border-radius:999px;white-space:nowrap}
 #verdict.show{display:inline-block}
 #verdict.no{background:#7a1f18;color:#ffe1dc;border:1.5px solid #e0564a}
+/* 21 Dec 2026 (Luke t1067u): the wrong-answer "It was ..." banner is much bigger and takes the colour of the correct period */
+#verdict.no.pc{font-size:clamp(22px,6.2vw,32px);line-height:1.2;padding:9px 24px;color:#fff;background:var(--vc,#7a1f18);border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 16px rgba(0,0,0,.6),0 0 0 3px var(--vc,#7a1f18),0 0 24px var(--vcg,rgba(224,86,74,.8));text-shadow:0 2px 4px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);max-width:calc(100% - 12px);white-space:normal}
+#sub:has(#verdict.no.pc){min-height:clamp(48px,12vw,60px)}
 #verdict.hint{background:rgba(26,8,7,.94);color:var(--gold2);border:1.5px solid rgba(237,179,68,.65)}
 #sub:has(.pop) #prompt,#sub:has(.pop) #prog,#sub:has(.pop) #verdict{visibility:hidden}
 #sub:has(#verdict.show) #prompt,#sub:has(#verdict.show) #prog{display:none}
@@ -483,7 +486,7 @@ function renderDiffs(){
   b.innerHTML=DIFFS[d].name;
   b.title='Play '+DIFFS[d].name;
   b.setAttribute('aria-pressed',d===diffId?'true':'false');
-  b.disabled=hasPickedMode&&phase!=='over';
+  b.disabled=hasPickedMode&&diffInPlay();
  });
 }
 function lockDiffs(on){document.querySelectorAll('.db').forEach(b=>{b.disabled=!!on})}
@@ -625,7 +628,7 @@ async function resolveAtCatch(){
   lowThud();
   flashCatch('flash-no');
   const pInfo=PERIODS[c.period-1];
-  showVerdict('It was '+pInfo.id+' · '+pInfo.name,'no',1650);
+  showVerdict('It was '+pInfo.id+' · '+pInfo.name,'no',1650);{const v=$('#verdict');v.classList.add('pc');v.style.setProperty('--vc',pInfo.hex);v.style.setProperty('--vcg',pInfo.glow);v.dataset.period=pInfo.id}
   fc.classList.add('wrong','shake');
   await sleep(210);if(myGen!==gen)return;
   fc.classList.remove('shake');
@@ -755,7 +758,7 @@ function finish(){setTimeout(diffLockUI,0);
 
 /* ---------- difficulty pill clicks ---------- */
 document.querySelectorAll('.db').forEach(b=>b.addEventListener('click',()=>{
- if(phase!=='over')return;
+ if(phase!=='over'&&phase!=='ready')return;
  unlockAudio();
  const d=+b.dataset.d;
  if(d===diffId)return;
@@ -803,11 +806,12 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
 
 function updateModeUI(){diffLockUI();$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
-function openChooser(){if(hasPickedMode&&phase!=='over')return;chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
+function openChooser(){if(hasPickedMode&&diffInPlay())return;chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;lastFrame=performance.now();$('#modeOv').hidden=true}
-function chooseMode(m){if(hasPickedMode&&phase!=='over')return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame(diffId)}else if(changed&&card){$('#imgBack').src=cardBackSrc(card)}}
+function chooseMode(m){if(hasPickedMode&&diffInPlay())return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame(diffId)}else if(changed&&card){$('#imgBack').src=cardBackSrc(card)}}
 
-function diffLockUI(){const lock=hasPickedMode&&phase!=='over';const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode';document.querySelectorAll('.db').forEach(x=>{x.disabled=lock})}
+function diffInPlay(){return phase==='fall'||phase==='resolve'}
+function diffLockUI(){const lock=hasPickedMode&&diffInPlay();const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode';document.querySelectorAll('.db').forEach(x=>{x.disabled=lock})}
 $('#modeBadge').onclick=()=>openChooser();
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');
