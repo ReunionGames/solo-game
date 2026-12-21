@@ -109,6 +109,14 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .badge{display:inline-block;margin:0 0 8px;padding:3px 14px;border-radius:999px;background:var(--gold);color:#3a1208;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;animation:bump .6s ease}
 .erow{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid rgba(237,179,68,.18);font-size:18px}
 .erow b{font-family:'Fredoka',sans-serif;color:var(--gold2)}
+/* Inline NEW BEST row badges on the end screen (Luke t1068u-t1071u, 21 Dec 2026) */
+.erow{align-items:center;gap:8px;white-space:nowrap}
+.erow>span:first-child{min-width:0;text-align:left}
+.erow .ev{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+.nbadge{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--gold);color:#3a1208;font-family:'Fredoka',sans-serif;font-weight:700;font-size:11px;line-height:1.45;letter-spacing:.05em;white-space:nowrap;animation:bump .6s ease}
+.nbadge[hidden]{display:none}
+.erow.newbest{background:linear-gradient(90deg,rgba(237,179,68,.26),rgba(237,179,68,.08));border-radius:8px;box-shadow:inset 3px 0 0 var(--gold)}
+@media (max-width:359px){.erow{font-size:15px;gap:5px}.erow .ev{gap:4px}.nbadge{font-size:10px;padding:1px 5px}}
 #endMsg{margin:4px 0 8px;font-style:italic;color:#e6d6b8}
 #zoom{background:rgba(15,4,3,.92);flex-direction:column;gap:8px;z-index:60}
 #zoom img{max-height:78%;max-width:92%;border-radius:10px;box-shadow:0 10px 40px #000}
@@ -239,9 +247,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
  <div id="badgeWrap"></div>
  <p id="endMsg"></p>
  <div class="erow"><span>Score</span><b id="eScore">0</b></div>
- <div class="erow"><span>High score</span><b id="eHigh">0</b></div>
+ <div class="erow"><span>High score</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eHigh">0</b></span></div>
  <div class="erow"><span>Best streak this game</span><b id="eRun">0</b></div>
- <div class="erow"><span>Best streak</span><b id="eBest">0</b></div>
+ <div class="erow"><span>Best streak</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eBest">0</b></span></div>
  <div class="erow"><span>Cards cleared</span><b id="eCards">0 of 52</b></div>
  <div id="ttLb" hidden><h3 id="ttLbTitle">Time Trial Leaderboard</h3><div id="ttTabs"><button type="button" data-m="easy">Easy</button><button type="button" data-m="hard">Hard</button></div><div id="ttLbBody"></div><p class="lbmsg" id="ttLbMsg"></p></div>
  <button type="button" class="pbtn sec" id="lbBtn" hidden>Leaderboard</button>
@@ -378,8 +386,8 @@ function bsRead(){return Math.max(0,Math.floor(+bsMap()[bsBucket()]||0))}
 function bsSave(down){const m=bsMap(),k=bsBucket();if(down||bestStreak>(+m[k]||0)){m[k]=bestStreak;lsSet(BSMK,JSON.stringify(m))}}
 function bsOverall(){if(bestStreak>num(K.bs))lsSet(K.bs,bestStreak)}
 function bsOverallBack(v){lsSet(K.bs,Math.max(Math.max(0,Math.floor(+v||0)),...Object.values(bsMap()).map(x=>Math.max(0,Math.floor(+x||0)))))}
-function bsLabelUI(){const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
-function bsSync(){bestStreak=bsRead();const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
+function bsLabelUI(){const l=$('#eBest')&&$('#eBest').closest('.erow').querySelector('span');if(l)l.textContent='Best streak ('+bsLabel()+')'}
+function bsSync(){bestStreak=bsRead();const l=$('#eBest')&&$('#eBest').closest('.erow').querySelector('span');if(l)l.textContent='Best streak ('+bsLabel()+')'}
 bestStreak=bsRead();
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
 let taps=[];   /* slot indices in tap order */
@@ -652,6 +660,9 @@ async function teachOrder(g,snap){
  loneCheck()}
 
 /* ---------- end ---------- */
+/* Inline NEW BEST badges: mark the end-screen row whose record was just beaten (Luke t1068u-t1071u, 21 Dec 2026) */
+function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
+function nbClear(){nbRow('eHigh',false);nbRow('eBest',false)}
 function finish(deckCleared){setTimeout(diffLockUI,0);if(phase==='over')return;phase='over';gen++;
  let bonusMsg='';
  const free=isFree();
@@ -662,7 +673,8 @@ function finish(deckCleared){setTimeout(diffLockUI,0);if(phase==='over')return;p
  $('#endTitle').textContent=deckCleared?(isFree()?'All 52 cards cleared!':'Timeline Rush Cleared!'):"Time's up!";
  $('#endMsg').textContent=deckCleared?bonusMsg:'The timer ran out.';
  const newBestAny=isTimed()&&((newHigh&&score>0)||(newBestStreakThisRun&&runBest>0));
- $('#badgeWrap').innerHTML=newBestAny?'<span class="badge">'+(newHigh&&score>0?'New Best!':'New Best Streak!')+'</span>':'';
+ nbRow('eHigh',isTimed()&&newHigh&&score>0);nbRow('eBest',isTimed()&&newBestStreakThisRun&&runBest>0);$('#badgeWrap').innerHTML='';
+
  $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;$('#eCards').textContent=cleared+' of 52';
  if(isTT())ttEndUI(deckCleared);
  $('#end').hidden=false;
@@ -682,13 +694,13 @@ function ttEndUI(done){
  const best=num(bk);
  $('#endTitle').textContent=done?'Time Trial finished!':'Time Trial ended';
  $('#endMsg').textContent=done?(isNew?(prev?'New personal best!':'Your first Time Trial finish!'):'Personal best ('+(cardMode==='easy'?'Easy':'Hard')+'): '+fmtTT(best)):'';
- $('#badgeWrap').innerHTML=isNew&&prev?'<span class="badge">New Best!</span>':'';
+ $('#badgeWrap').innerHTML='';nbClear();nbRow('eHigh',isNew&&!!prev);
  const vals=[[done?'Your time':'Time',done?fmtTT(t):'–'],['Personal best ('+(cardMode==='easy'?'Easy':'Hard')+')',best?fmtTT(best):'–'],['Best streak this game',runBest],['Cards cleared',cleared+' of 52'],null];
  rows.forEach((r,i)=>{const v=vals[i];r.hidden=!v;if(v){r.querySelector('span').textContent=v[0];r.querySelector('b').textContent=v[1]}});
  $('#lbBtn').hidden=false;
  if(done){ttShowLb(cardMode);ttSubmit(t)}
 }
-function restoreEndRows(){EROWS().forEach((r,i)=>{r.hidden=false;r.querySelector('span').textContent=EROW_LABELS[i]});$('#ttLb').hidden=true;$('#lbBtn').hidden=true}
+function restoreEndRows(){nbClear();EROWS().forEach((r,i)=>{r.hidden=false;r.querySelector('span').textContent=EROW_LABELS[i]});$('#ttLb').hidden=true;$('#lbBtn').hidden=true}
 const _finish=finish;finish=function(d){if(!isTT())restoreEndRows();return _finish(d)};
 let lbMode='easy',lbSeq=0;
 function ttShowLb(mode){lbMode=mode;$('#ttLb').hidden=false;$('#ttLbTitle').textContent='Time Trial Leaderboard · '+(mode==='easy'?'Easy':'Hard');

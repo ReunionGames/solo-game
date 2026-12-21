@@ -112,6 +112,14 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 .badge.unlock{background:linear-gradient(135deg,#ffe59e,#EDB344);box-shadow:0 0 14px rgba(237,179,68,.7)}
 .erow{display:flex;justify-content:space-between;padding:5px 4px;border-bottom:1px solid rgba(237,179,68,.18);font-size:17px}
 .erow b{font-family:'Fredoka',sans-serif;color:var(--gold2)}
+/* Inline NEW BEST row badges on the end screen (Luke t1068u-t1071u, 21 Dec 2026) */
+.erow{align-items:center;gap:8px;white-space:nowrap}
+.erow>span:first-child{min-width:0;text-align:left}
+.erow .ev{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+.nbadge{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--gold);color:#3a1208;font-family:'Fredoka',sans-serif;font-weight:700;font-size:11px;line-height:1.45;letter-spacing:.05em;white-space:nowrap;animation:bump .6s ease}
+.nbadge[hidden]{display:none}
+.erow.newbest{background:linear-gradient(90deg,rgba(237,179,68,.26),rgba(237,179,68,.08));border-radius:8px;box-shadow:inset 3px 0 0 var(--gold)}
+@media (max-width:359px){.erow{font-size:15px;gap:5px}.erow .ev{gap:4px}.nbadge{font-size:10px;padding:1px 5px}}
 #endMsg{margin:4px 0 8px;font-style:italic;color:#e6d6b8}
 @media (min-width:700px){
  .hs .k{font-size:11px}.hs .v{font-size:23px}#lives{font-size:20px;gap:3px}
@@ -211,9 +219,9 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
  <div id="badgeWrap"></div>
  <p id="endMsg"></p>
  <div class="erow"><span>Score</span><b id="eScore">0</b></div>
- <div class="erow"><span>High score</span><b id="eHigh">0</b></div>
+ <div class="erow"><span>High score</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eHigh">0</b></span></div>
  <div class="erow"><span>Best streak this game</span><b id="eRun">0</b></div>
- <div class="erow"><span>Best streak</span><b id="eBest">0</b></div>
+ <div class="erow"><span>Best streak</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eBest">0</b></span></div>
  <div class="erow"><span>Cards matched</span><b id="eCards">0 of 52</b></div>
  <div class="erow" id="eLivesRow" hidden><span>Lives bonus</span><b id="eLivesBonus">+0</b></div>
  <div class="erow" id="eFlawRow" hidden><span>Flawless bonus</span><b id="eFlawBonus">+100</b></div>
@@ -347,8 +355,8 @@ function bsMap(){try{const o=JSON.parse(lsGet(BSMK)||'{}');return o&&typeof o===
 function bsRead(){return Math.max(0,Math.floor(+bsMap()[bsBucket()]||0))}
 function bsSave(down){const m=bsMap(),k=bsBucket();if(down||bestStreak>(+m[k]||0)){m[k]=bestStreak;lsSet(BSMK,JSON.stringify(m))}}
 function bsOverall(){if(bestStreak>num(K.bs))lsSet(K.bs,bestStreak)}
-function bsLabelUI(){const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
-function bsSync(){bestStreak=bsRead();const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
+function bsLabelUI(){const l=$('#eBest')&&$('#eBest').closest('.erow').querySelector('span');if(l)l.textContent='Best streak ('+bsLabel()+')'}
+function bsSync(){bestStreak=bsRead();const l=$('#eBest')&&$('#eBest').closest('.erow').querySelector('span');if(l)l.textContent='Best streak ('+bsLabel()+')'}
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
 let phase='ready'; /* ready | fall | resolve | over */
 let started=false,settingsOpen=false,chooserOpen=false,hasPickedMode=false,fastDropping=false,gen=0;
@@ -786,6 +794,9 @@ function newGame(requestedDiff){setTimeout(diffLockUI,0);
  spawnCard(true);
 }
 
+/* Inline NEW BEST badges: mark the end-screen row whose record was just beaten (Luke t1068u-t1071u, 21 Dec 2026) */
+function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
+function nbClear(){nbRow('eHigh',false);nbRow('eBest',false)}
 function finish(){setTimeout(diffLockUI,0);
  if(phase==='over')return;
  phase='over';
@@ -820,13 +831,12 @@ function finish(){setTimeout(diffLockUI,0);
  $('#endTitle').textContent=newlyUnlocked?'Difficulty Unlocked!':(clearedAll?'Deck Cleared!':'Out of Lives!');
  const bw=$('#badgeWrap');bw.innerHTML='';
  if(newlyUnlocked){const b=document.createElement('span');b.className='badge unlock';b.textContent='Unlocked: '+DIFFS[newlyUnlocked].name+'!';bw.appendChild(b)}
- if(isNewBest){const b=document.createElement('span');b.className='badge';b.textContent='New Best!';bw.appendChild(b)}
- if(isNewBestStreak){const b=document.createElement('span');b.className='badge';b.textContent='New Best Streak!';bw.appendChild(b)}
  $('#endMsg').textContent=newlyUnlocked
   ?('Flawless '+d.name+' run! Ready for '+DIFFS[newlyUnlocked].name+'?')
   :(flawless?'Flawless 52-card mastery!'
    :(clearedAll?(diffId<3&&unlockedDiff<diffId+1?'All 52 cards complete! Clear with all lives to unlock the next tier.':'All 52 cards complete! Try for a flawless run next.')
     :(matched>=25?'Great run — try again to beat your best!':'Tap or slide the 7 period colours as each card falls.')));
+ nbRow('eHigh',isNewBest);nbRow('eBest',isNewBestStreak);
  $('#eScore').textContent=score;
  $('#eHigh').textContent=highScore;
  $('#eRun').textContent=runBest;
