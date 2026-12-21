@@ -130,6 +130,9 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 .mlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(17px,4.4vw,22px);color:var(--gold2);line-height:1.1;margin-top:2px}
 .mcap{font-size:clamp(13px,3.2vw,15px);color:#e6d6b8;line-height:1.15}
 @media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s}}
+
+/* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
+#modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
 </style>
 </head>
 <body>
@@ -480,7 +483,7 @@ function renderDiffs(){
   b.innerHTML=DIFFS[d].name;
   b.title='Play '+DIFFS[d].name;
   b.setAttribute('aria-pressed',d===diffId?'true':'false');
-  b.disabled=started;
+  b.disabled=hasPickedMode&&phase!=='over';
  });
 }
 function lockDiffs(on){document.querySelectorAll('.db').forEach(b=>{b.disabled=!!on})}
@@ -542,7 +545,7 @@ function beginFall(){
  if(phase!=='ready')return;
  started=true;
  phase='fall';
- lockDiffs(true);
+ lockDiffs(true);diffLockUI();
  $('#startCue').hidden=true;
  $('#prompt').textContent='Match the period colour before it lands';
  lastFrame=performance.now();
@@ -669,7 +672,7 @@ function tick(now){
 requestAnimationFrame(tick);
 
 /* ---------- run lifecycle ---------- */
-function newGame(requestedDiff){
+function newGame(requestedDiff){setTimeout(diffLockUI,0);
  if(requestedDiff&&DIFFS[requestedDiff]&&requestedDiff<=unlockedDiff)diffId=requestedDiff;
  if(diffId>unlockedDiff)diffId=unlockedDiff;
  bsSync();gen++;
@@ -689,7 +692,7 @@ function newGame(requestedDiff){
  spawnCard(true);
 }
 
-function finish(){
+function finish(){setTimeout(diffLockUI,0);
  if(phase==='over')return;
  phase='over';
  chokeCatch();choke('dial');
@@ -752,7 +755,7 @@ function finish(){
 
 /* ---------- difficulty pill clicks ---------- */
 document.querySelectorAll('.db').forEach(b=>b.addEventListener('click',()=>{
- if(started)return;
+ if(phase!=='over')return;
  unlockAudio();
  const d=+b.dataset.d;
  if(d===diffId)return;
@@ -799,10 +802,12 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
 
-function updateModeUI(){$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
-function openChooser(){chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
+function updateModeUI(){diffLockUI();$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
+function openChooser(){if(hasPickedMode&&phase!=='over')return;chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;lastFrame=performance.now();$('#modeOv').hidden=true}
-function chooseMode(m){unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first){newGame(diffId)}else if(changed&&card){$('#imgBack').src=cardBackSrc(card)}}
+function chooseMode(m){if(hasPickedMode&&phase!=='over')return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame(diffId)}else if(changed&&card){$('#imgBack').src=cardBackSrc(card)}}
+
+function diffLockUI(){const lock=hasPickedMode&&phase!=='over';const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode';document.querySelectorAll('.db').forEach(x=>{x.disabled=lock})}
 $('#modeBadge').onclick=()=>openChooser();
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');

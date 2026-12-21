@@ -202,6 +202,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 #ttTabs button{font:inherit;font-weight:700;font-size:15px;padding:3px 14px;border-radius:999px;border:1.5px solid var(--gold);background:none;color:var(--ivory);cursor:pointer}
 #ttTabs button[aria-pressed=true]{background:var(--gold);color:#3a1208}
 #lbBtn{margin-top:10px}
+
+/* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
+#modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
 </style>
 </head>
 <body>
@@ -509,7 +512,7 @@ let verdictT=0;
 function verdict(txt,cls,ms){const v=$('#verdict');v.textContent=txt;v.className='show '+cls;clearTimeout(verdictT);if(ms)verdictT=setTimeout(()=>v.className='',ms)}
 
 /* ---------- new game ---------- */
-function newGame(keepDiff){bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
+function newGame(keepDiff){setTimeout(diffLockUI,0);bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
  deck=shuffle(DECK.slice());score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
  timeLeft=tStart();timerStarted=false;started=false;ttRun=false;ttFinal=null;ttMs=0;ttTaps=[];$('#ttLb').hidden=true;$('#lbBtn').hidden=true;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
  buildBoard();dealAll();$('#app').classList.toggle('ultmode',isUlt());layout();hud();drawTimer();
@@ -649,7 +652,7 @@ async function teachOrder(g,snap){
  loneCheck()}
 
 /* ---------- end ---------- */
-function finish(deckCleared){if(phase==='over')return;phase='over';gen++;
+function finish(deckCleared){setTimeout(diffLockUI,0);if(phase==='over')return;phase='over';gen++;
  let bonusMsg='';
  const free=isFree();
  if(deckCleared){if(free){bonusMsg='You worked through all 52 cards at your own pace.'}else{const tb=5*Math.floor(timeLeft)+100;score+=tb;bonusMsg='Deck cleared! +'+tb+' bonus ('+Math.floor(timeLeft)+'s left).'}}
@@ -741,14 +744,16 @@ function chooserText(){const free=pickClock==='free',tt=pickClock==='trial';
  $('#capEasy').textContent=free?'Picture clues · No timer':tt?'Picture clues · Fastest time':'Picture clues · Beat the clock';
  $('#capHard').textContent=free?'Title-only backs · No timer':tt?'Title-only backs · Fastest time':'Title-only backs · Beat the clock';
  $('#clockHelp').textContent=CLOCK_HELP[pickClock]||CLOCK_HELP.timed}
-function updateModeUI(){const mn=cardMode==='easy'?'Easy':'Hard';$('#modeBadge').textContent=hasPickedMode?mn+' · '+clockWord(clockMode):mn;$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
-function openChooser(){chooserOpen=true;pickClock=clockMode;updateModeUI();$('#modeOv').hidden=false}
+function updateModeUI(){diffLockUI();const mn=cardMode==='easy'?'Easy':'Hard';$('#modeBadge').textContent=hasPickedMode?mn+' · '+clockWord(clockMode):mn;$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
+function openChooser(){if(hasPickedMode&&phase!=='over')return;chooserOpen=true;pickClock=clockMode;updateModeUI();$('#modeOv').hidden=false}
 function setPickClock(c){pickClock=c;chooserText()}
 $('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');$('#togTT').onclick=()=>setPickClock('trial');
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;clockLast=performance.now();$('#modeOv').hidden=true}
-function chooseMode(m){unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);const first=!hasPickedMode;hasPickedMode=true;closeChooser();bsSync();hud();
+function chooseMode(m){if(hasPickedMode&&phase!=='over')return;unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);const first=!hasPickedMode;hasPickedMode=true;closeChooser();bsSync();hud();
  if(first||clockChanged||phase==='over'){newGame()}else if(changed){slots.forEach(s=>{if(s.card)setFaces(s)})}
  updateModeUI()}
+
+function diffLockUI(){const lock=hasPickedMode&&phase!=='over';const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode'}
 $('#modeBadge').onclick=()=>openChooser();
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');

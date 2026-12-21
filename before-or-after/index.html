@@ -148,6 +148,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @media (max-width:699px){.ptpop{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.ptstack{animation:ptstackFade 1.5s ease-out both}}
 #challenger{z-index:2}
+
+/* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
+#modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
 </style>
 </head>
 <body>
@@ -398,7 +401,7 @@ async function dealChallenger(animate){const seq=++dealSeq;const next=drawNext()
  await cardImagesReady(next);if(seq!==dealSeq||phase==='over')return;
  chall=next;showChallenger(animate);setTimeout(()=>land(),animate?300:60);preloadPool()}
 
-function newGame(){bsSync();$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;
+function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;
  const rest=shuffle(DECK.filter(c=>!EDGE.includes(c.n)).slice());
  pool=DECK.slice();anchor=rest[0];pool.splice(pool.indexOf(anchor),1);
  score=0;streak=0;runBest=0;lives=3;bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
@@ -493,7 +496,7 @@ function wrong(isBefore){missed++;lives--;streak=0;hud();
      if(lives<=0){finish(false);return}
      swapped=false;dealChallenger(true)},410)},900)}
 
-function finish(cleared){phase='over';dealSeq++;buttons(false);chall=null;
+function finish(cleared){setTimeout(diffLockUI,0);phase='over';dealSeq++;buttons(false);chall=null;
  if(cleared&&missed===0){score+=50}
  const prevHigh=highScore,prevBest=bestStreak;
  const newHigh=score>prevHigh;if(newHigh){highScore=score;lsSet(K.hs,highScore)}
@@ -540,10 +543,12 @@ $('#cCard').onclick=()=>openZoom();$('#cCard').onkeydown=e=>{if(e.key==='Enter'|
 $('#zoom').onclick=()=>{if(Date.now()-zoomOpened>150)closeZoom()};
 $('#anchor .card').onclick=()=>{if(!anchor)return;$('#zoomImg').src=anchor.front;$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
 
-function updateModeUI(){$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
-function openChooser(initial){chooserOpen=true;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
+function updateModeUI(){diffLockUI();$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
+function openChooser(initial){if(!initial&&hasPickedMode&&phase!=='over')return;chooserOpen=true;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;$('#modeOv').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
-function chooseMode(m){unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first){newGame()}else if(changed){const c0=chall,a0=anchor;Promise.all([cardImagesReady(c0),cardImagesReady(a0)]).then(()=>{if(chall&&chall===c0)setImg('#challenger',chall);if(anchor&&anchor===a0)setImg('#anchor',anchor)})}}
+function chooseMode(m){if(hasPickedMode&&phase!=='over')return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame()}else if(changed){const c0=chall,a0=anchor;Promise.all([cardImagesReady(c0),cardImagesReady(a0)]).then(()=>{if(chall&&chall===c0)setImg('#challenger',chall);if(anchor&&anchor===a0)setImg('#anchor',anchor)})}}
+
+function diffLockUI(){const lock=hasPickedMode&&phase!=='over';const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode'}
 $('#modeBadge').onclick=()=>openChooser(false);
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');
