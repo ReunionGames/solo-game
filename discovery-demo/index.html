@@ -88,6 +88,8 @@ header{flex:none;display:flex;justify-content:space-between;align-items:center;g
 .vh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .vh .big{white-space:nowrap}.vh .nbst{margin:0;font-size:16px;padding:0 10px;box-shadow:0 0 8px 1px var(--gold)}
 .vh .btn{min-height:44px;font-size:18px;padding:0 18px}
+/* Luke t946u/t947u (20 Dec 2026): on a wrong card the verdict has no 'Spot on!' heading, so 'Next card' was the only item in the row and sat on the left. Keep it on the right, where it sits on a correct card. Synced to the website's copy 21 Dec (Luke t1047u). */
+.vh .btn{margin-left:auto}
 .vh .vacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .vh .vacts .btn{font-size:16px;padding:0 12px}
 @media (max-width:520px){.vh{flex-wrap:wrap}.vh .vacts{width:100%;justify-content:stretch}.vh .vacts .btn{flex:1}}
@@ -157,6 +159,8 @@ header{flex:none;display:flex;justify-content:space-between;align-items:center;g
 #zoom .z{flex:none;width:300px}
 #zoom .zb{flex:none;margin-top:10px;background:var(--gold);color:var(--burg);font-size:20px;min-height:48px;padding:0 26px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
 #help,#end{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);background:rgba(40,20,10,.62);display:none;align-items:center;justify-content:center;padding:10px;z-index:10}
+/* Luke t950u (20 Dec 2026): the end-of-round panel sits near the top of the screen instead of centred with a big gap above it. Synced to the website's copy 21 Dec (Luke t1047u). */
+#end{align-items:flex-start;padding-top:16px;overflow:auto}
 .ep{background:var(--parch);border:2px solid var(--gold);border-radius:14px;width:100%;max-width:440px;max-height:100%;overflow:auto;padding:16px 18px 14px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45);animation:rise .4s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .ep h2{margin:0 0 4px;font-size:22px;color:var(--burg);font-weight:700;line-height:1.15}
@@ -247,7 +251,12 @@ header{flex:none;display:flex;justify-content:space-between;align-items:center;g
 #ulock{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);z-index:42;overflow:hidden;cursor:pointer}
 #ulock[hidden]{display:none}
 .ulhole{position:absolute;border-radius:var(--card-rx)/var(--card-ry);pointer-events:none;box-shadow:0 0 0 3px #E9D29E,0 0 24px 9px rgba(233,210,158,.95),0 0 0 9999px rgba(35,17,9,.6)}
-.ulspot{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(58vw,260px);filter:drop-shadow(0 8px 22px rgba(0,0,0,.45));pointer-events:none}
+/* Luke t943u/t945u (20 Dec 2026): 'Just move the card up.' The banner stays where it is near the top; the unlocked card now sits directly under it (18px gap) instead of at 54% of the screen. Synced to the website's copy 21 Dec (Luke t1047u). */
+#ulock:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 12px 12px;box-sizing:border-box}
+#ulock .ulbox{position:relative;top:auto;left:auto;transform:none;order:1;flex:none;margin-bottom:18px}
+.ulspot{position:relative;left:auto;top:auto;transform:none;order:2;flex:0 1 auto;min-height:0;width:min(58vw,260px);filter:drop-shadow(0 8px 22px rgba(0,0,0,.45));pointer-events:none}
+#ulock .ulnote{position:relative;order:3;flex:none;width:min(88%,420px);margin:32px 0 0;text-align:center;color:#FFF6E3;font-size:18px;line-height:1.3;font-weight:600;text-shadow:0 2px 6px rgba(0,0,0,.7);display:none}
+#ulock.shown .ulnote{display:block}
 .ulcard{width:100%}
 .ulbox{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(94%,640px);background:var(--parch);border:2px solid #E9D29E;outline:2px solid var(--burg);border-radius:14px;padding:10px 16px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5);color:var(--burg);font-size:20px;font-weight:700;line-height:1.25;z-index:1;box-sizing:border-box}
 .ulbox p{margin:0}.ulbox p b{color:#40110C}
@@ -674,7 +683,8 @@ header{flex-wrap:nowrap;align-items:center;gap:4px;padding:2px 6px;min-height:0;
 #stats .hv{min-height:0;font-size:18px}
 #rst{min-height:36px;margin:0 1px}
 #set,#mute{width:38px;height:38px;margin:0}
-#stage.pan.v{height:auto!important;align-items:flex-start;justify-content:flex-start;padding-top:6px;padding-bottom:4px}
+/* Luke t942u (20 Dec 2026): fixed top section height, same fix as Conquest t928u, so the timeline never jumps after a card is checked. Synced to the website's copy 21 Dec (Luke t1047u). */
+#stage.pan.v{align-items:stretch;justify-content:center;padding-top:4px;padding-bottom:4px}
 #stage.pan.v .vp{margin:0}
 body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 }
@@ -954,7 +964,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div id="s0" hidden><div class="s0hole"></div><div class="s0box"><p></p><button class="gbtn" id="s0go">Got it</button></div></div>
 <div id="help"></div>
 <div id="end"></div>
-<div id="ulock" tabindex="-1" hidden role="dialog" aria-label="You've unlocked a new card!"><div class="ulhole"></div><div class="ulspot"><div class="ulcard"></div></div><div class="ulbox"><p>You've unlocked a new card!</p><p class="ultitle"></p></div></div>
+<div id="ulock" tabindex="-1" hidden role="dialog" aria-label="You've unlocked a new card!"><div class="ulhole"></div><div class="ulspot"><div class="ulcard"></div></div><div class="ulbox"><p>You've unlocked a new card!</p><p class="ultitle"></p></div><p class="ulnote">Play again and see if you can put it in the right place!</p></div>
 <div id="dgate" role="dialog" aria-modal="true" aria-labelledby="dgh"><div class="dgb"><button type="button" class="dgx" id="dgno" aria-label="Close">&times;</button><h2 id="dgh">You've won a new card!</h2><img class="dgcard" id="dgcard" alt="" hidden><p class="dgwhy" id="dgwhy">Thanks for playing the demo! You can carry on playing for free just by logging in, and you'll be able to unlock the rest of the deck as you go. Your cards are saved to your account, so you can pick up where you left off on any device.</p><div class="dga"><button type="button" class="btn gold" id="dgo">Log in free, claim your card</button></div><a class="btn green" id="dgphys" href="https://www.chroniclesofthekingdom.co.uk/product-page/bible-timeline-game?utm_source=solo-game&amp;utm_medium=web-game&amp;utm_campaign=discovery" target="_blank" rel="noopener">Buy the boxed card game</a><button type="button" class="btn sec" id="dgreplay">Play the demo again</button><div class="dgsell"><img class="dgbox" id="dgbox" src="https://static.wixstatic.com/media/551332_c2d9d223bf844d64a0f9468e80b070d4~mv2.jpg/v1/fit/w_300,h_300,q_80/file.jpg" alt="The Chronicles of the Kingdom game box"><p>This demo web game uses <span id="dgn">13</span> of the 52 cards.<br><b>52</b> Bible Event Cards &middot; <b>1+</b> players &middot; <b>Age 9+</b></p></div><p class="dglead">Leading a group? <a id="dglead" href="https://www.chroniclesofthekingdom.co.uk/post/leader-s-guide-preview-try-the-first-four-sessions-for-free" target="_blank" rel="noopener">Free Leader's Guide preview</a></p><p id="dgfb" hidden style="margin:12px 0 0;font-size:16px">Nothing happened? <a href="https://www.chroniclesofthekingdom.co.uk/game-portal" target="_blank" rel="noopener" style="color:var(--burg)">Open the sign-up in a new tab</a>.</p></div></div>
 <div id="cfx" aria-hidden="true"></div>
 <script>
@@ -1730,8 +1740,8 @@ function correct(e){clearTimeout(zeroFly.t);clearTimeout(zeroFly.u);const zf=doc
  const pops=[{text:'+10',cls:'base'}];if(sp===3)pops.push({text:'Lightning +3',cls:'light'});else if(sp===2)pops.push({text:'Quick +2',cls:'quick'});else if(sp===1)pops.push({text:'Steady +1',cls:'steady'});if(rp){const lv=TIME_SCORE.streak.levels[streakLevel(streak)];pops.push({text:'Streak +'+rp,cls:'streak '+(lv.cls||'')})}if(neu)pops.push({text:'New! +'+neu,cls:'neu'});if(conq)pops.push({text:'Conquered! +'+conq,cls:'conq'});if(!deck.length&&total>=51&&nWrong===0)pops.push({text:'Perfect +50',cls:'fin'});pointsPop(e.el,pops);
  const chimes=['chimeCard'];playBonusChimes(chimes);   /* Luke t394u: card, then speed, then streak; only the ones earned; no chime for New!/Conquered!; plays even if Points pop-ups are off (Sounds toggle/volume). The everyday streakpop would have doubled the card chime, so it is not played on a correct placement. */
  const chimeWait=Math.round((Math.max(0,chimes.length-1)*CHIME_GAP+0.35)*1000);
- if(conquered){e.conquered=true;later(()=>sfx('conquer'),chimeWait);conquerFx(e);if(e.newBest)newBestBurst()}   /* own sound for the struggled-card moment, started after the bonus chimes so they don't clash (Luke t253u / t254u / t394u) */
- else if(e.newBest){later(()=>sfx('jingle'),chimeWait);newBestBurst()}   /* jingle + header burst on the first new best after a break (or the start of the run); later new bests in the same streak get the gold pop-up (Luke t238u / t244u / t258u). Delayed so the chime arpeggio is heard first. */
+ if(conquered){e.conquered=true;later(()=>sfx('conquer'),chimeWait);conquerFx(e)}   /* own sound for the struggled-card moment, started after the bonus chimes so they don't clash (Luke t253u / t254u / t394u) */
+ else if(e.newBest){later(()=>sfx('jingle'),chimeWait)}   /* jingle + header burst on the first new best after a break (or the start of the run); later new bests in the same streak get the gold pop-up (Luke t238u / t244u / t258u). Delayed so the chime arpeggio is heard first. */
  const last=!deck.length;if(e.newBest)nbShown=true;
  e.el.parentElement.classList.add('good');if(e.conquered)e.el.parentElement.classList.add('conquered');if(!RM.matches)e.el.classList.add('pop');
  const nb='';   /* v5.6: the header 'New best!' tag is the only new-best label */
@@ -1759,7 +1769,7 @@ function miss(e){const old=e.el.getBoundingClientRect();
  e.fixd=true;phase='result';timeline();showEl(e.el,false);
  const last=!deck.length;
  /* Discovery v2 (Luke 24 Nov, t202u): no timer. The player reads why and taps Next card (or See your score after the last card) */
- verdict('',when(e)+periodCtx(e),last?['See your score',()=>over()]:['Next card',()=>draw()]);   /* Luke t448u: Not quite lives on the pop-up only; this line keeps the why-text and the Next card / See your score button */ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
+ verdict('Not quite',when(e)+periodCtx(e),last?['See your score',()=>over()]:['Next card',()=>draw()]);   /* Luke t448u: Not quite lives on the pop-up only; this line keeps the why-text and the Next card / See your score button */ycCheck(e);   /* v5.9.1 failsafe: the score always pops up */   /* the score pops up by itself after the card has slid to its true place */
  if(!RM.matches){const sl=e.el.parentElement,nw=e.el.getBoundingClientRect(),dx=old.left-nw.left,dy=old.top-nw.top;
   if(dx||dy){sl.style.transition='none';sl.style.transform='translate('+dx+'px,'+dy+'px)';sl.style.zIndex=4;sl.getBoundingClientRect();
    sl.style.transition='transform .6s ease-in-out';sl.style.transform='';later(()=>{sl.style.transition='';sl.style.zIndex=''},700)}}}
