@@ -28,16 +28,16 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @keyframes bump{40%{transform:scale(1.3)}}
 #gear{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(237,179,68,.55);background:none;color:var(--gold);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 /* timer bar */
-#tbar{flex:none;position:relative;height:7px;margin:0 0 2px;background:rgba(0,0,0,.38);border-top:1px solid rgba(237,179,68,.22);border-bottom:1px solid rgba(237,179,68,.22);overflow:visible}
-#tfill{position:absolute;left:0;top:0;bottom:0;width:83.3%;background:linear-gradient(90deg,#c9922f,var(--gold));transition:width .12s linear,background .3s;border-radius:0 3px 3px 0}
+#tbar{flex:none;position:relative;height:23px;margin:0;background:rgba(0,0,0,.38);border-top:1px solid rgba(237,179,68,.22);border-bottom:1px solid rgba(237,179,68,.22);overflow:visible}
+#tfill{position:absolute;left:0;top:0;height:7px;width:83.3%;background:linear-gradient(90deg,#c9922f,var(--gold));transition:width .12s linear,background .3s;border-radius:0 3px 3px 0}
 #tfill.amber{background:linear-gradient(90deg,#c9662a,#E8833A)}
 #tfill.low{background:linear-gradient(90deg,#a82c2c,#D94343);animation:tpulse .7s ease-in-out infinite}
 #tfill.refill{box-shadow:0 0 10px 3px rgba(190,240,140,.95),0 0 18px 5px rgba(246,213,138,.7)}
 #tfill.idle{opacity:.75}
 @keyframes tpulse{50%{filter:brightness(1.45)}}
-#tsecs{position:absolute;right:8px;top:9px;font-family:'Fredoka',sans-serif;font-size:11px;color:#d9bf8a;z-index:3;pointer-events:none}
+#tsecs{position:absolute;right:8px;top:7px;line-height:13px;font-family:'Fredoka',sans-serif;font-size:11px;color:#d9bf8a;z-index:3;pointer-events:none}
 /* controls */
-#ctrl{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 12px 2px}
+#ctrl{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:1px 12px 2px}
 #diffs{display:flex;gap:6px;flex-wrap:nowrap;max-width:100%}
 .db{white-space:nowrap}
 @media (max-width:420px){#diffs{gap:4px}.db{font-size:13px;padding:3px 8px}}
@@ -49,8 +49,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .pill{display:inline-block;min-width:38px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--gold);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;line-height:1.35;background:rgba(0,0,0,.25);white-space:nowrap}
 .pill.good{background:var(--gold);color:#3a1208;border-color:var(--gold2)}
 /* stage */
-#table{flex:1 1 auto;position:relative;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:8px 12px calc(18px + env(safe-area-inset-bottom,0px))}
+#table{flex:1 1 auto;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 12px calc(18px + env(safe-area-inset-bottom,0px))}
 #board{display:grid;gap:var(--gap);justify-content:center;align-content:start;grid-template-columns:repeat(2,var(--cw))}
+#board.tri .slot:nth-child(3){grid-column:1 / span 2;justify-self:center}
 .slot{position:relative;width:var(--cw);display:flex;flex-direction:column;align-items:center}
 .card{position:relative;width:var(--cw);height:calc(var(--cw) * 838 / 600);perspective:1100px;cursor:pointer;border-radius:var(--rx) / var(--ry)}
 .card.empty{visibility:hidden}
@@ -138,7 +139,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
  #hud{padding:3px 10px;min-height:40px}
  #gear{width:34px;height:34px;font-size:18px}
  #modeBadge{height:28px;padding:0 9px;font-size:12px}
- #ctrl{padding:14px 10px 0;gap:2px}
+ #ctrl{padding:3px 10px 0;gap:2px}
  .db{min-height:27px;padding-top:2px;padding-bottom:2px}
  #sub{min-height:22px;font-size:15px}
  #table{padding:4px 10px calc(12px + env(safe-area-inset-bottom,0px))}
@@ -166,7 +167,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @media (min-width:700px){.db .dl{display:inline}}
 #table.ultscroll{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;align-items:flex-start;overscroll-behavior:contain}
 #board.d52 .meta{display:none}
-#tflash{position:absolute;right:44px;top:8px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:14px;z-index:4;pointer-events:none;padding:0 7px;border-radius:999px;background:rgba(26,8,7,.9)}
+#tflash{position:absolute;right:44px;top:6px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:14px;z-index:4;pointer-events:none;padding:0 7px;border-radius:999px;background:rgba(26,8,7,.9)}
 #tflash.plus{color:#b8f29a;border:1.5px solid rgba(150,230,120,.8)}
 #tflash.minus{color:#ffb0a6;border:1.5px solid rgba(224,86,74,.85)}
 #tflash.show{animation:tflash 1s ease-out forwards}
@@ -174,7 +175,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 #tfill.penalty{box-shadow:0 0 10px 3px rgba(224,86,74,.95)}
 #app.ultmode #table{padding-left:4px;padding-right:4px}
 @media (max-width:699px){#app.ultmode #hud{padding-top:2px;padding-bottom:2px;min-height:34px}#app.ultmode #gear{width:30px;height:30px;font-size:16px}#app.ultmode #modeBadge{height:26px}
- #app.ultmode #ctrl{padding-top:11px;gap:1px}#app.ultmode .db{min-height:24px}#app.ultmode #sub{min-height:20px;font-size:14px}#app.ultmode #table{padding-top:2px;padding-bottom:4px}}
+ #app.ultmode #ctrl{padding-top:2px;gap:1px}#app.ultmode .db{min-height:24px}#app.ultmode #sub{min-height:20px;font-size:14px}#app.ultmode #table{padding-top:2px;padding-bottom:4px}}
 #board.d52 .card.wrong .face.red,#board.d52 .card.wrong .face{box-shadow:0 0 0 2px #D94343,0 0 10px rgba(217,67,67,.7)}
 #board.d52 .slot.solved .card{opacity:.62;filter:saturate(.8)}
 #board.d52 .slot.solved .card .face{box-shadow:0 3px 10px rgba(0,0,0,.45)}
@@ -348,7 +349,7 @@ const CLOCKK=TEST?'ckTapInOrderClockTest':'ckTapInOrderClock';
 let clockMode=CLOCK_Q||(lsGet(CLOCKK)==='free'?'free':'timed'),pickClock=clockMode;
 const isFree=()=>clockMode==='free';
 let started=false;   /* first tap of this game (locks the hand size in both clock modes) */
-const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back;
+const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back.replace('../discovery/cards/back/','../falling-cards/cards-title/');   /* Hard: title-only backs, same as Falling Cards (Luke t1049u, 21 Dec 2026) */
 let timeLeft=tStart(),timerStarted=false,clockLast=0,lastTickSec=null;
 let highScore=num(K.hs),bestStreak=num(K.bs);
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
@@ -382,24 +383,35 @@ if(window.visualViewport){window.visualViewport.addEventListener('resize',relayo
 applyViewport();
 
 /* ---------- layout ---------- */
-function layout(){const t=$('#table'),cs=getComputedStyle(t),W=t.clientWidth-24,H=t.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2;   /* size cards to the space inside the table padding */const mob=window.innerWidth<700;
- let gap=mob?10:22;let cols,rows;
- if(isUlt()){cols=mob?8:(window.innerWidth>=1100?13:10);rows=Math.ceil(52/cols);   /* phones: 8 x 7 full spread, all 52 on one screen (Luke t1042u, 21 Dec 2026) */
-  const g=mob?3:8;const UW=mob?t.clientWidth-8:W;const UH=mob?t.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2:H;
-  let w=Math.floor((UW-g*(cols-1))/cols);
-  w=Math.min(w,Math.floor(((UH-g*(rows-1))/rows)*600/838));
-  w=Math.max(24,w);const bb=$('#board');bb.style.gridTemplateColumns='repeat('+cols+',var(--cw))';bb.classList.toggle('small',true);
-  t.classList.remove('ultscroll');const rr=document.documentElement.style;rr.setProperty('--cw',w+'px');rr.setProperty('--gap',g+'px');return}
- t.classList.remove('ultscroll');
- if(N===2){cols=2;rows=1}else if(N===3){cols=3;rows=1}else if(N===4){if(mob){cols=2;rows=2}else{cols=4;rows=1}}else if(N===6){cols=3;rows=2}else{cols=4;rows=2}
- const small=cols>=3&&mob;const gap0=mob?(small?6:10):22;
- const metaH=small?22:31;let cw;
- gap=gap0;cw=Math.floor((W-gap*(cols-1))/cols);
- const room=mob?Math.min(H,Math.max(120,560-(t.getBoundingClientRect().top+parseFloat(cs.paddingTop)))):H;   /* phones: keep the bottom card row at or above 560px so there is breathing room under it */
- cw=Math.min(cw,Math.floor(((room-gap*(rows-1))/rows-metaH)*600/838),mob?230:400);cw=Math.max(50,cw);
- const b=$('#board');b.style.gridTemplateColumns='repeat('+cols+',var(--cw))';
+/* Card size maximised for every selection (Luke t1048u, 21 Dec 2026): for each candidate arrangement, work out the largest
+   card (keeping the 600x838 card shape) that fits the play area's real width and height, then keep the arrangement with the biggest card. */
+function fitW(W,H,cols,rows,gap,metaH){
+ return Math.floor(Math.min((W-gap*(cols-1))/cols,((H-gap*(rows-1))/rows-metaH)*600/838))}
+function layout(){const t=$('#table'),cs=getComputedStyle(t),padL=parseFloat(cs.paddingLeft),padR=parseFloat(cs.paddingRight);
+ const W=t.clientWidth-padL-padR,H=t.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2;   /* size cards to the space inside the table padding */
+ const mob=window.innerWidth<700;const b=$('#board');
+ t.classList.remove('ultscroll');b.classList.remove('tri');
+ let best=null;
+ const consider=(cols,rows,gap,metaH,tri)=>{
+let w=fitW(W,H,cols,rows,gap,metaH);if(w<20)w=20;
+  if(!best||w>best.w)best={cols,rows,gap,metaH,tri:!!tri,w}};
+ if(isUlt()){   /* Ultimate 52: every card on one screen, no bottom clipping; pick the column count that gives the biggest cards */
+  const g=mob?3:8;const UW=mob?W+padL+padR-8:W;
+  for(const cols of (mob?[6,7,8,9]:[8,10,13])){const rows=Math.ceil(52/cols);let w=Math.floor(Math.min((UW-g*(cols-1))/cols,((H-g*(rows-1))/rows)*600/838));w=Math.max(20,w);
+   if(!best||w>best.w)best={cols,rows,gap:g,w}}
+  b.style.gridTemplateColumns='repeat('+best.cols+',var(--cw))';b.classList.add('small');
+  const rr=document.documentElement.style;rr.setProperty('--cw',best.w+'px');rr.setProperty('--gap',best.gap+'px');return}
+ const gN=mob?10:20,gS=mob?6:16;
+ consider(2,1,gN,31,false);                                   /* 2 cards: one row of two */
+ if(N===3){best=null;consider(2,2,gN,31,true)}                /* 3 cards: two on top, one centred below */
+ else if(N===4){best=null;consider(2,2,gN,31,false);consider(4,1,gS,mob?22:31,false)}
+ else if(N===6){best=null;consider(3,2,gS,mob?22:31,false);consider(2,3,gN,31,false)}
+ else if(N===8){best=null;consider(4,2,gS,mob?22:31,false);consider(3,3,gS,mob?22:31,false);consider(2,4,gN,31,false)}
+ const small=best.metaH<31;
+ b.classList.toggle('tri',best.tri);
+ b.style.gridTemplateColumns='repeat('+best.cols+',var(--cw))';
  b.classList.toggle('small',small);
- const r=document.documentElement.style;r.setProperty('--cw',cw+'px');r.setProperty('--gap',gap+'px')}
+ const r=document.documentElement.style;r.setProperty('--cw',best.w+'px');r.setProperty('--gap',best.gap+'px')}
 window.addEventListener('resize',relayout);
 
 /* ---------- HUD / timer ---------- */
