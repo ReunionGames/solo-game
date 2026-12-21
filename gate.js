@@ -131,11 +131,11 @@
   /* keep the session alive: renew in the background before the access token runs out, and when the tab comes back */
   function keep() {
     var c = tok(); if (!c) { toHub(); return; }
-    if (c.exp && c.exp - Date.now() < 600000) doRefresh(c).then(function (x) { if (x.st === 'dead') { clearAll(); toHub(); } });
+    if (c.exp && c.exp - Date.now() < 600000) doRefresh(c).then(function (x) { if (x.st === 'dead') { /* 21 Dec 2026 Luke t1065u: never log out unless the player logs out */ } });
   }
   var soon = t.exp && Date.now() > t.exp - 120000;
   (soon ? doRefresh(t) : Promise.resolve({ st: 'ok', tok: t })).then(function (x) {
-    if (x.st === 'dead') return 'bad';
+    if (x.st === 'dead') return (t.device ? check(t, false) : 'down');
     if (x.st === 'down') return (t.exp && Date.now() > t.exp) ? 'down' : check(t, false);
     return check(x.tok, false);
   }).then(function (res) {
@@ -150,7 +150,7 @@
       setInterval(function () { if (!tok()) toHub(); }, 1500);   /* signed out from the cog (or another tab): back to the login page */
       setInterval(keep, 300000);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) keep(); });
-    } else if (res === 'bad') { clearAll(); toHub(); }
+    } else if (res === 'bad') { if (t.device) down(); else down(); }
     else down();
   });
 })();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/solo-game/progress-store.js?v=5"></script><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script src="/solo-game/progress-store.js?v=6"></script><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Log in to play | Chronicles of the Kingdom</title>
 <style>
 html,body{margin:0}*{box-sizing:border-box}body{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;background:#F4E8CB;color:#551309;font:19px/1.4 "EB Garamond",Georgia,serif;text-align:center;padding:clamp(24px,6vh,48px) 16px 16px}
@@ -88,7 +88,7 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
       }, function () { return { st: 'down' }; });
     });
   }
-  function dead() { lsDel(KEY); lsDel(ACCESS); show(''); }
+  function dead() { show(''); }   /* 21 Dec 2026 Luke t1065u: a rejected Wix renewal no longer logs the player out */
   function offline() { show('We could not check your login. Check your connection and try again. You are still logged in.'); }
   function resume() {   /* already logged in? renew if needed, check the session is real, then carry on */
     var t = jget(KEY, null);

@@ -13,6 +13,85 @@
   var RX = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime|BestPoints|Games|RowBests|Struggle|TimingLog|Seen|EnduranceUnlocked)$/;
   var SYNCED = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime|Games)$/;   /* Games = play count, kept on the account since 14 Dec 2026 (Luke pt832u) */
   var ls = null; try { ls = window.localStorage; void ls.length; } catch (e) { return; }
+  /* 21 Dec 2026 (Luke t1065u): permanent device login. ckAcctV1.device = a token from the game server that never expires until Log out.
+     Every call to the game API carries the device token instead of the 4-hour Wix token, so an expired Wix login can never log the player out.
+     An older saved login without a device token is upgraded silently (renewing the Wix token first only if needed). Only Log out revokes it. */
+  (function deviceLogin() {
+    if (window.__ckDevice) return; window.__ckDevice = 1;
+    var L = null; try { L = window.localStorage; void L.length; } catch (e) { return; }
+    var WIX = 'https://www.wixapis.com', CLIENT_ID = '95edbd75-02d8-4d6e-b9a4-d587bf5d1298';
+    var f0 = window.fetch ? window.fetch.bind(window) : null; if (!f0) return;
+    function rd() { try { var t = JSON.parse(L.getItem('ckAcctV1')); return t && typeof t === 'object' ? t : null; } catch (e) { return null; } }
+    function wr(t) { try { L.setItem('ckAcctV1', JSON.stringify(t)); } catch (e) {} }
+    function urlOf(u) { try { return typeof u === 'string' ? u : (u && u.url) || ''; } catch (e) { return ''; } }
+    function swap(init) {
+      var t = rd(); if (!t || !t.device || !init || !init.headers) return init;
+      try {
+        var h = init.headers, has = false;
+        if (typeof Headers !== 'undefined' && h instanceof Headers) has = h.has('Authorization'); else { for (var k in h) if (k.toLowerCase() === 'authorization') has = true; }
+        if (!has) return init;
+        var n = {}; if (typeof Headers !== 'undefined' && h instanceof Headers) h.forEach(function (v, k) { n[k] = v; }); else for (var k2 in h) n[k2] = h[k2];
+        for (var k3 in n) if (k3.toLowerCase() === 'authorization') n[k3] = 'Bearer ' + t.device;
+        var o = {}; for (var k4 in init) o[k4] = init[k4]; o.headers = n; return o;
+      } catch (e) { return init; }
+    }
+    var upgrading = null;
+    function issue(bearer) {
+      return f0(API + '/auth/device', { method: 'POST', headers: { Authorization: 'Bearer ' + bearer } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.deviceToken) return false;
+        var cur = rd(); if (!cur || !cur.access) return false;   /* logged out meanwhile */
+        cur.device = j.deviceToken; wr(cur); return true;
+      }).catch(function () { return false; });
+    }
+    function renewWix(t) {
+      if (!t.refresh) return Promise.resolve(null);
+      return f0(WIX + '/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clientId: CLIENT_ID, grantType: 'refresh_token', refreshToken: t.refresh }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (n) {
+        if (!n || !n.access_token) return null;
+        var cur = rd(); if (!cur) return null;
+        cur.access = n.access_token; cur.refresh = n.refresh_token || cur.refresh; cur.exp = Date.now() + (n.expires_in || 14400) * 1000 - 60000; wr(cur); return cur.access;
+      }).catch(function () { return null; });
+    }
+    function upgrade() {
+      if (upgrading) return upgrading;
+      var t = rd(); if (!t || !t.access || t.device) return Promise.resolve(false);
+      var start = (t.exp && Date.now() > t.exp - 60000) ? renewWix(t) : Promise.resolve(t.access);
+      upgrading = start.then(function (a) {
+        if (a) return issue(a);
+        return t.exp && Date.now() > t.exp - 60000 ? false : null;
+      }).then(function (ok) {
+        if (ok === false && !(t.exp && Date.now() > t.exp - 60000)) return renewWix(rd() || t).then(function (a2) { return a2 ? issue(a2) : false; });
+        return ok;
+      }).catch(function () { return false; }).then(function (x) { upgrading = null; return x; });
+      return upgrading;
+    }
+    function revoke() {
+      var t = rd(); if (!t || !t.device) return Promise.resolve();
+      try { return f0(API + '/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + t.device }, keepalive: true }).catch(function () {}); } catch (e) { return Promise.resolve(); }
+    }
+    window.fetch = function (u, init) {
+      var url = urlOf(u);
+      if (url.indexOf(API) !== 0) return f0.apply(null, arguments);
+      var a = Array.prototype.slice.call(arguments);
+      if (init) a[1] = swap(init);
+      return f0.apply(null, a).then(function (r) {
+        try {
+          var t = rd();
+          if (t && t.access && !t.device && url.indexOf(API + '/auth/') !== 0) upgrade();
+          if (r.status === 401 && t && t.device && url.indexOf(API + '/auth/logout') !== 0) {
+            r.clone().json().then(function (j) { if (j && j.error === 'revoked') { try { L.removeItem('ckAcctV1'); L.removeItem('ckAccessV1'); } catch (e) {} } }).catch(function () {});
+          }
+        } catch (e) {}
+        return r;
+      });
+    };
+    try {
+      var X = XMLHttpRequest.prototype, srh = X.setRequestHeader, opn = X.open;
+      X.open = function (m, u) { this.__ckUrl = String(u || ''); return opn.apply(this, arguments); };
+      X.setRequestHeader = function (k, v) { var t = rd(); if (t && t.device && String(k).toLowerCase() === 'authorization' && (this.__ckUrl || '').indexOf(API) === 0) v = 'Bearer ' + t.device; return srh.call(this, k, v); };
+    } catch (e) {}
+    window.ckDevice = { upgrade: upgrade, revoke: revoke, token: function () { var t = rd(); return t && t.device || null; } };
+    setTimeout(upgrade, 0);
+  })();
   var P = Storage.prototype, g0 = P.getItem, s0 = P.setItem, r0 = P.removeItem, k0 = P.key;
   var mem = {}, seeded = false, acc = null, dirty = false, pushT = 0, lastPut = '';
   /* 1. delete old device copies */
@@ -70,7 +149,7 @@
   }
   /* 3. blocking load from the server, before the game scripts run */
   (function seed() {
-    var t = tok(); if (!t || (t.exp && Date.now() > t.exp) || navigator.onLine === false) return;
+    var t = tok(); if (!t || (!t.device && t.exp && Date.now() > t.exp) || navigator.onLine === false) return;
     try {
       var x = new XMLHttpRequest(); x.open('GET', API + '/progress?cs=2', false); x.setRequestHeader('Authorization', 'Bearer ' + t.access); x.send(null);
       if (x.status === 200) { fill(JSON.parse(x.responseText)); seeded = true; }
@@ -174,7 +253,7 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) pushState(true); });
     /* initial pull: the blocking GET already done above put the account progress in memory; do one more blocking GET only if signed in, so settings are right before the game reads them */
     function initial() {
-      var t = tok(); if (!t || (t.exp && Date.now() > t.exp) || navigator.onLine === false) return;
+      var t = tok(); if (!t || (!t.device && t.exp && Date.now() > t.exp) || navigator.onLine === false) return;
       try { var x = new XMLHttpRequest(); x.open('GET', API + '/progress?cs=2', false); x.setRequestHeader('Authorization', 'Bearer ' + t.access); x.send(null);
         if (x.status === 200) { var p = JSON.parse(x.responseText); applyAccount(p.state); pulled = true; if (!noWrite) { sDirty = true; setTimeout(function () { pushState(false); }, 1500); } } } catch (e) {}
     }
