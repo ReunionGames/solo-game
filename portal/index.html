@@ -738,4 +738,43 @@ try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'ck
 function show(){var m={baHigh:'ckBeforeAfterHighScore',baBest:'ckBeforeAfterBestStreak',baGames:'ckBeforeAfterGames',tioHigh:'ckTapInOrderHighScore',tioBest:'ckTapInOrderBestStreak',tioGames:'ckTapInOrderGames',fcHigh:'ckFallingCardsHighScore',fcBest:'ckFallingCardsBestStreak',fcGames:'ckFallingCardsGames',trHigh:'ckTimelineRushHighScore',trBest:'ckTimelineRushBestStreak',trGames:'ckTimelineRushGames'};for(var id in m){var el=document.getElementById(id);if(el)el.textContent=String(n(m[id]))}}
 show();window.addEventListener('pageshow',show);document.addEventListener('visibilitychange',function(){if(!document.hidden)show()});})();
 </script>
+<script>
+/* Dashboard embed auto-height (21 Dec 2026, Luke t1096s4417: "Auto-resize to fit every screen"). When the dashboard sits inside the Wix /game-portal embed, tell the parent page the dashboard's true content height so it can size the embed to fit, with no clipping and no blank space. The height is measured from the content wrapper (.wrap), NOT from html/body scrollHeight: body has min-height:100vh, so those grow with the iframe and would either loop or never shrink. .wrap is content-sized, so the value both grows and shrinks (e.g. on rotate or when stats load). */
+(function(){
+ if(window.self===window.top)return;
+ var last=0,pending=false;
+ function measure(){
+  var w=document.querySelector('.wrap')||document.body;
+  var r=w.getBoundingClientRect();
+  var top=r.top+(window.pageYOffset||document.documentElement.scrollTop||0);
+  var mb=parseFloat(getComputedStyle(w).marginBottom)||0;
+  var bp=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
+  return Math.ceil(top+r.height+mb+bp);
+ }
+ function send(force){
+  var h=measure();
+  if(h<=0)return;
+  if(!force&&Math.abs(h-last)<2)return;
+  last=h;
+  try{window.parent.postMessage({type:'ck-portal-height',height:h},'*')}catch(e){}
+ }
+ function schedule(){
+  if(pending)return;pending=true;
+  (window.requestAnimationFrame||function(f){setTimeout(f,16)})(function(){pending=false;send(false)});
+ }
+ window.addEventListener('message',function(e){if(e.data&&e.data.type==='ck-portal-height-request')send(true)});
+ function start(){
+  var w=document.querySelector('.wrap')||document.body;
+  if(window.ResizeObserver){try{new ResizeObserver(schedule).observe(w);new ResizeObserver(schedule).observe(document.body)}catch(e){}}
+  if(window.MutationObserver){try{new MutationObserver(schedule).observe(w,{childList:true,subtree:true,attributes:true,characterData:true})}catch(e){}}
+  send(true);
+ }
+ window.addEventListener('resize',schedule);
+ window.addEventListener('load',function(){send(true)});
+ window.addEventListener('pageshow',function(){send(true)});
+ if(document.fonts&&document.fonts.ready&&document.fonts.ready.then)document.fonts.ready.then(function(){send(true)});
+ document.addEventListener('load',schedule,true);   /* lazy images (narrative strip) */
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body></html>
