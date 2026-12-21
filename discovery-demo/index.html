@@ -1501,6 +1501,12 @@ function positionS0(){const s=$('#s0');if(s.hidden)return;
  const c=card.getBoundingClientRect(),hole=s.querySelector('.s0hole'),box=s.querySelector('.s0box');
  hole.style.cssText='left:'+(c.left-sr.left)+'px;top:'+(c.top-sr.top)+'px;width:'+c.width+'px;height:'+c.height+'px';
  if(!box)return;
+ if(innerWidth<700){
+  /* Luke t951u (20 Dec 2026): on phones the step-0 box always goes BELOW the starter card (it used to go above it and was clipped under the top bar). Same fix as /discovery/, applied here too on 21 Dec (Luke t1045u): the website's /discovery page embeds this demo page, which still had the old rule. */
+  /* Never higher than 12px below the top strip. If there is no room below, it sits as low as it can while staying on screen. Desktop keeps the box above the card, where it has always fitted. */
+  const gap=8,boxH=box.getBoundingClientRect().height,hd=document.querySelector('header'),topMin=Math.max(8,hd?Math.round(hd.getBoundingClientRect().bottom-sr.top+12):8),floor=sr.height-8;
+  let top=c.bottom-sr.top+gap;if(top+boxH>floor)top=Math.max(topMin,floor-boxH);top=Math.max(top,topMin);
+  box.style.top=Math.round(top)+'px';return}
  const gap=8,boxH=box.getBoundingClientRect().height,topMin=8,floor=sr.height-8;
  let top=topMin;
  if(topMin+boxH+gap<=c.top-sr.top)top=topMin;
