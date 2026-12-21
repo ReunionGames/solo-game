@@ -310,6 +310,23 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <a class="btn" href="../tap-in-order/" id="playTIO">Play Tap-in-Order</a>
  </section>
 
+ <section class="panel" style="margin-top:12px" aria-labelledby="hTR" id="panelTR">
+  <h2 id="hTR">Timeline Rush</h2><div class="rule"></div>
+  <div class="game">
+   <div class="art"><img src="../discovery/cards/front/7-1-holy-spirit-given-at-pentecost.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Holy Spirit Given at Pentecost"></div>
+   <div class="body">
+    <span class="tag">New game</span>
+    <p class="desc">All 52 cards on screen at once &mdash; race to tap them from earliest to latest. Every right card adds +4s, every wrong tap costs &minus;5s.</p>
+   </div>
+  </div>
+  <div class="stats" style="margin-top:10px">
+   <div class="st"><b id="trHigh">0</b><span>High score</span></div>
+   <div class="st"><b id="trBest">0</b><span>Best streak</span></div>
+   <div class="st"><b id="trGames">0</b><span>Games played</span></div>
+  </div>
+  <a class="btn" href="../timeline-rush/" id="playTR">Play Timeline Rush</a>
+ </section>
+
  <section class="panel" style="margin-top:12px" aria-labelledby="hFC" id="panelFC">
   <h2 id="hFC">Falling Cards</h2><div class="rule"></div>
   <div class="game">
@@ -718,7 +735,7 @@ try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'ck
 })();
 /* 20 Dec 2026: Before or After stats (read only; progress-store.js merges the account copy into localStorage for these keys). */
 (function(){function n(k){try{return Math.max(0,Math.floor(+localStorage.getItem(k)||0))}catch(e){return 0}}
-function show(){var m={baHigh:'ckBeforeAfterHighScore',baBest:'ckBeforeAfterBestStreak',baGames:'ckBeforeAfterGames',tioHigh:'ckTapInOrderHighScore',tioBest:'ckTapInOrderBestStreak',tioGames:'ckTapInOrderGames',fcHigh:'ckFallingCardsHighScore',fcBest:'ckFallingCardsBestStreak',fcGames:'ckFallingCardsGames'};for(var id in m){var el=document.getElementById(id);if(el)el.textContent=String(n(m[id]))}}
+function show(){var m={baHigh:'ckBeforeAfterHighScore',baBest:'ckBeforeAfterBestStreak',baGames:'ckBeforeAfterGames',tioHigh:'ckTapInOrderHighScore',tioBest:'ckTapInOrderBestStreak',tioGames:'ckTapInOrderGames',fcHigh:'ckFallingCardsHighScore',fcBest:'ckFallingCardsBestStreak',fcGames:'ckFallingCardsGames',trHigh:'ckTimelineRushHighScore',trBest:'ckTimelineRushBestStreak',trGames:'ckTimelineRushGames'};for(var id in m){var el=document.getElementById(id);if(el)el.textContent=String(n(m[id]))}}
 show();window.addEventListener('pageshow',show);document.addEventListener('visibilitychange',function(){if(!document.hidden)show()});})();
 </script>
 </body></html>

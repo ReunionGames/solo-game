@@ -159,29 +159,14 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 #contHint.show{display:inline-block}
 #sub:has(#contHint.show) #prompt,#sub:has(#contHint.show) #prog{display:none}
 #app.teaching .card{cursor:pointer}
-/* Ultimate 52 (Luke t1041u, 21 Dec 2026) */
-.db .dl{display:none}
-.db.ult{border-color:var(--gold);color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(237,179,68,.35)}
-.db.ult[aria-pressed="true"]{color:#3a1208}
-.db .star{color:var(--gold2)}.db.ult[aria-pressed="true"] .star{color:#3a1208}
-@media (min-width:700px){.db .dl{display:inline}}
-#table.ultscroll{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;align-items:flex-start;overscroll-behavior:contain}
-#board.d52 .meta{display:none}
 #tflash{position:absolute;right:44px;top:6px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:14px;z-index:4;pointer-events:none;padding:0 7px;border-radius:999px;background:rgba(26,8,7,.9)}
 #tflash.plus{color:#b8f29a;border:1.5px solid rgba(150,230,120,.8)}
 #tflash.minus{color:#ffb0a6;border:1.5px solid rgba(224,86,74,.85)}
 #tflash.show{animation:tflash 1s ease-out forwards}
 @keyframes tflash{0%{opacity:0;transform:translateY(4px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
 #tfill.penalty{box-shadow:0 0 10px 3px rgba(224,86,74,.95)}
-#app.ultmode #table{padding-left:4px;padding-right:4px}
-@media (max-width:699px){#app.ultmode #hud{padding-top:2px;padding-bottom:2px;min-height:34px}#app.ultmode #gear{width:30px;height:30px;font-size:16px}#app.ultmode #modeBadge{height:26px}
- #app.ultmode #ctrl{padding-top:2px;gap:1px}#app.ultmode .db{min-height:24px}#app.ultmode #sub{min-height:20px;font-size:14px}#app.ultmode #table{padding-top:2px;padding-bottom:4px}}
-#board.d52 .card.wrong .face.red,#board.d52 .card.wrong .face{box-shadow:0 0 0 2px #D94343,0 0 10px rgba(217,67,67,.7)}
-#board.d52 .slot.solved .card{opacity:.62;filter:saturate(.8)}
-#board.d52 .slot.solved .card .face{box-shadow:0 3px 10px rgba(0,0,0,.45)}
-#board.d52 .med{width:calc(var(--cw) * .5);height:calc(var(--cw) * .5);font-size:calc(var(--cw) * .3);border-width:2px}
 /* five hand-size pills on one row on phones */
-@media (max-width:359px){.cw_{display:none}.db{padding-left:9px;padding-right:9px}.db.ult{padding-left:7px;padding-right:7px}}
+@media (max-width:359px){.cw_{display:none}.db{padding-left:9px;padding-right:9px}}
 @media (max-width:420px){.db{font-size:13px;padding-left:8px;padding-right:8px}#diffs{gap:4px}}
 @media (max-width:389px){.db{font-size:12.5px;padding-left:6px;padding-right:6px}}
 @media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s!important}}
@@ -203,7 +188,6 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
    <button type="button" class="db" data-n="4" aria-pressed="true"><span class="cn">4</span><span class="cw_"> cards</span></button>
    <button type="button" class="db" data-n="6" aria-pressed="false"><span class="cn">6</span><span class="cw_"> cards</span></button>
    <button type="button" class="db" data-n="8" aria-pressed="false"><span class="cn">8</span><span class="cw_"> cards</span></button>
-   <button type="button" class="db ult" data-n="52" aria-pressed="false" title="Ultimate: all 52 cards on screen"><span class="dl">Ultimate </span>52<span class="star"> ★</span></button>
   </div>
   <div id="sub"><span id="prompt">Tap earliest &rarr; latest</span><span id="verdict" aria-live="polite"></span><span class="pill" id="prog">0 / 52</span><span id="contHint" role="button">Tap to continue</span><div id="pops"></div></div>
  </div>
@@ -336,9 +320,9 @@ function stopAudio(){try{if(musicSrc){musicSrc.stop();musicSrc=null}}catch(e){}t
 const semis=n=>Math.pow(2,Math.min(7,Math.max(0,n))/12);
 
 /* ================= GAME ================= */
-const T_START=25,T_CAP=30,REFILL={2:3,3:4,4:5,6:7,8:9,52:4},SWEEP={2:5,3:7,4:10,6:20,8:30},MULT={2:1,3:1.25,4:1.5,6:2,8:2.5,52:3};
-const ULT_START=60,ULT_CAP=60,ULT_PENALTY=5;const isUlt=()=>N===52;const tStart=()=>isUlt()?ULT_START:T_START,tCap=()=>isUlt()?ULT_CAP:T_CAP;
-let N=(()=>{const d=+lsGet(DIFFK);return [2,3,4,6,8,52].includes(d)?d:4})();   /* 3 cards added back as an extra option (Luke t1039u/t1040u, 21 Dec 2026) */
+const T_START=25,T_CAP=30,REFILL={2:3,3:4,4:5,6:7,8:9},SWEEP={2:5,3:7,4:10,6:20,8:30},MULT={2:1,3:1.25,4:1.5,6:2,8:2.5};
+const tStart=()=>T_START,tCap=()=>T_CAP;
+let N=(()=>{const d=+lsGet(DIFFK);return [2,3,4,6,8].includes(d)?d:4})();   /* the 52-card race is now its own game, Timeline Rush (Luke t1058u, 21 Dec 2026) */   /* 3 cards added back as an extra option (Luke t1039u/t1040u, 21 Dec 2026) */
 let deck=[],slots=[],score=0,streak=0,runBest=0,cleared=0;
 let phase='pick',settingsOpen=false,gen=0;
 const MODE_Q=(()=>{const m=new URLSearchParams(location.search).get('mode');return (m==='easy'||m==='hard')?m:null})();
@@ -391,17 +375,11 @@ function fitW(W,H,cols,rows,gap,metaH){
 function layout(){const t=$('#table'),cs=getComputedStyle(t),padL=parseFloat(cs.paddingLeft),padR=parseFloat(cs.paddingRight);
  const W=t.clientWidth-padL-padR,H=t.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2;   /* size cards to the space inside the table padding */
  const mob=window.innerWidth<700;const b=$('#board');
- t.classList.remove('ultscroll');b.classList.remove('tri');
+ b.classList.remove('tri');
  let best=null;
  const consider=(cols,rows,gap,metaH,tri)=>{
 let w=fitW(W,H,cols,rows,gap,metaH);if(w<20)w=20;
   if(!best||w>best.w)best={cols,rows,gap,metaH,tri:!!tri,w}};
- if(isUlt()){   /* Ultimate 52: every card on one screen, no bottom clipping; pick the column count that gives the biggest cards */
-  const g=mob?3:8;const UW=mob?W+padL+padR-8:W;
-  for(const cols of (mob?[6,7,8,9]:[8,10,13])){const rows=Math.ceil(52/cols);let w=Math.floor(Math.min((UW-g*(cols-1))/cols,((H-g*(rows-1))/rows)*600/838));w=Math.max(20,w);
-   if(!best||w>best.w)best={cols,rows,gap:g,w}}
-  b.style.gridTemplateColumns='repeat('+best.cols+',var(--cw))';b.classList.add('small');
-  const rr=document.documentElement.style;rr.setProperty('--cw',best.w+'px');rr.setProperty('--gap',best.gap+'px');return}
  const gN=mob?10:20,gS=mob?6:16;
  consider(2,1,gN,31,false);                                   /* 2 cards: one row of two */
  if(N===3){best=null;consider(2,2,gN,31,true)}                /* 3 cards: two on top, one centred below */
@@ -459,7 +437,7 @@ const REDUCED=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').ma
 function dealAnim(s,idx){if(REDUCED||!s.card)return;const m=s.cardEl.querySelector('.mover'),rot=(idx%2?4:-4);
  m.style.transition='none';m.style.transform='translateY(85px) scale(.82) rotate('+rot+'deg)';m.style.opacity='0';
  setTimeout(()=>{requestAnimationFrame(()=>{m.style.transition='transform .26s cubic-bezier(.2,.8,.3,1),opacity .2s ease-out';m.style.transform='';m.style.opacity='1';
-  setTimeout(()=>{m.style.transition=''},300)})},20+(isUlt()?9:45)*idx)}
+  setTimeout(()=>{m.style.transition=''},300)})},20+45*idx)}
 function dealAll(){slots.forEach((s,i)=>dealInto(s,i))}
 function lockDiffs(){const lock=started&&phase!=='over';document.querySelectorAll('.db').forEach(b=>{b.disabled=lock})}
 function renumber(){taps=taps.filter(i=>slots[i].card&&slots[i].state==='red');taps.forEach((i,k)=>{slots[i].num=k+1;const m=slots[i].cardEl.querySelector('.med');if(m)m.textContent=k+1})}
@@ -474,14 +452,14 @@ function verdict(txt,cls,ms){const v=$('#verdict');v.textContent=txt;v.className
 function newGame(keepDiff){gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
  deck=shuffle(DECK.slice());score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
  timeLeft=tStart();timerStarted=false;started=false;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
- buildBoard();dealAll();$('#app').classList.toggle('ultmode',isUlt());layout();hud();drawTimer();
+ buildBoard();dealAll();layout();hud();drawTimer();
  $('#prompt').innerHTML='Tap earliest &rarr; latest';
  if(!isFree())lsSet(K.g,num(K.g)+1);   /* ?test=1 uses its own ...Test key, so real counts stay untouched; Free Play games are not counted */
  loneCheck()}
 document.querySelectorAll('.db').forEach(btn=>btn.onclick=()=>{const n=+btn.dataset.n;unlockAudio();if(started&&phase!=='over')return;if(n===N&&phase!=='over')return;N=n;lsSet(DIFFK,N);newGame()});
 
 /* ---------- lone 52nd card guard ---------- */
-function loneCheck(){if(isUlt())return;const a=alive();if(a.length===1&&deck.length===0&&phase==='pick'){autoLone(a[0])}}
+function loneCheck(){const a=alive();if(a.length===1&&deck.length===0&&phase==='pick'){autoLone(a[0])}}
 async function autoLone(s){const g=gen;phase='reveal';taps=[];slots.forEach(clearBadge);
  badge(s,'\u2713','tick');flipClick();await sleep(140);if(g!==gen)return;
  s.cardEl.querySelector('.flip').classList.add('flipped');s.state='front';await sleep(380);if(g!==gen)return;
@@ -494,38 +472,11 @@ async function autoLone(s){const g=gen;phase='reveal';taps=[];slots.forEach(clea
 
 /* ---------- tapping ---------- */
 function onTap(s){if(phase!=='pick'||settingsOpen||chooserOpen||!s.card||s.state!=='red')return;unlockAudio();
- if(isUlt())return ultTap(s);
  started=true;if(!timerStarted){timerStarted=true;clockLast=performance.now();lockDiffs()}
  const at=taps.indexOf(s.i);
  if(at>=0){taps.splice(at,1);clearBadge(s);renumber();paperTap(0,true);return}   /* un-tap: undo this number, compact the rest */
  taps.push(s.i);s.num=taps.length;badge(s,String(s.num));paperTap(s.num);
  if(taps.length===alive().length)reveal()}
-
-/* ---------- Ultimate 52: tap single cards from earliest to latest (Luke t1041u, 21 Dec 2026) ---------- */
-function ultTap(s){
- started=true;if(!timerStarted){timerStarted=true;clockLast=performance.now();lockDiffs()}
- const rest=slots.filter(x=>x.card&&x.state==='red');const earliest=Math.min(...rest.map(x=>x.card.n));
- if(s.card.n===earliest){
-  s.state='front';s.cardEl.querySelector('.flip').classList.add('flipped');flipClick();
-  cleared++;streak++;runBest=Math.max(runBest,streak);
-  const pts=Math.round((10+Math.min(20,2*streak))*MULT[52]);score+=pts;
-  let newBest=false;if(streak>bestStreak){bestStreak=streak;if(!isFree())lsSet(K.bs,bestStreak)}
-  if(streak>bestAtStart&&!bestCelebrated&&bestAtStart>0){bestCelebrated=true;newBest=true}
-  if(streak>bestAtStart)newBestStreakThisRun=true;
-  if(!isFree()){timeLeft=Math.min(tCap(),timeLeft+REFILL[52]);flashRefill();drawTimer();timeFlash('+'+REFILL[52]+'s','plus')}
-  playBuf('chimeDs',{rate:semis(streak-1),group:'reveal'});
-  badge(s,String(s.card.n),'tick');s.el.classList.add('solved');   /* flips and ticks straight away (Luke t1043u, 21 Dec 2026) */
-  if(pointPops||!streakPops)pop('+'+pts,'');else if(streakPops&&streak>=2)pop('Streak '+streak,'');
-  if(newBest){setTimeout(()=>pop('New best streak!','best'),260);playBuf('best',{delay:.25,gain:.8,group:'best'})}
-  hud();
-  if(cleared>=52){const gg=gen;setTimeout(()=>{if(gg===gen)finish(true)},700)}
- }else{
-  s.cardEl.classList.add('wrong','shake');setTimeout(()=>s.cardEl.classList.remove('shake','wrong'),420);
-  streak=0;hud();lowThud();
-  if(!isFree()){timeLeft=Math.max(0,timeLeft-ULT_PENALTY);drawTimer();timeFlash('−'+ULT_PENALTY+'s','minus');const f=$('#tfill');f.classList.remove('penalty');void f.offsetWidth;f.classList.add('penalty');setTimeout(()=>f.classList.remove('penalty'),450);
-   if(timeLeft<=0){const gg=gen;setTimeout(()=>{if(gg===gen)finish(false)},350);return}}   /* wrong tap costs time (Luke t1043u, 21 Dec 2026) */
-  verdict(cardMode==='easy'?'Not the earliest yet — look for an earlier card!':'Not the earliest yet — try again!','no',1400);
- }}
 
 /* ---------- sequential check 1 -> N ---------- */
 async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runBest,cleared,bestStreak,timeLeft,newBestStreakThisRun};let ptsBatch=0;choke('tick');const order=taps.slice();const total=order.length;let rightCount=0,broke=false;
@@ -615,7 +566,7 @@ function finish(deckCleared){if(phase==='over')return;phase='over';gen++;
  const prevHigh=highScore;const newHigh=!free&&score>prevHigh;if(newHigh){highScore=score;lsSet(K.hs,highScore)}   /* Free Play never touches the Timed high score */
  if(runBest>bestStreak){bestStreak=runBest;if(!free)lsSet(K.bs,bestStreak)}
  hud();drawTimer();
- $('#endTitle').textContent=deckCleared?(isUlt()?'Ultimate 52 Cleared!':(isFree()?'All 52 cards cleared!':'Deck Cleared!')):"Time's up!";
+ $('#endTitle').textContent=deckCleared?(isFree()?'All 52 cards cleared!':'Deck Cleared!'):"Time's up!";
  $('#endMsg').textContent=deckCleared?bonusMsg:'The timer ran out.';
  const newBestAny=!isFree()&&((newHigh&&score>0)||(newBestStreakThisRun&&runBest>0));
  $('#badgeWrap').innerHTML=newBestAny?'<span class="badge">'+(newHigh&&score>0?'New Best!':'New Best Streak!')+'</span>':'';
@@ -656,7 +607,7 @@ function chooserText(){const free=pickClock==='free';
  $('#togTimed').setAttribute('aria-pressed',free?'false':'true');$('#togFree').setAttribute('aria-pressed',free?'true':'false');
  $('#capEasy').textContent=free?'Picture clues · No timer, wrong batches show the right order':'Picture clues · Beat the clock, wrong batches show the right order';
  $('#capHard').textContent=free?'Red backs · No timer, test your memory':'Red backs · Beat the clock';
- $('#clockHelp').textContent=CLOCK_HELP[free?'free':'timed']+(N===52&&!free?' Ultimate 52: start with 60s. Every right card flips straight away and adds +4s (up to 60s); every wrong tap costs −5s!':'')}
+ $('#clockHelp').textContent=CLOCK_HELP[free?'free':'timed']}
 function updateModeUI(){const mn=cardMode==='easy'?'Easy':'Hard';$('#modeBadge').textContent=hasPickedMode?mn+' · '+(isFree()?'Free':'Timed'):mn;$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
 function openChooser(){chooserOpen=true;pickClock=clockMode;updateModeUI();$('#modeOv').hidden=false}
 function setPickClock(c){pickClock=c;chooserText()}
