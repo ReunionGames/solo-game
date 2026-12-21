@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-GB"><head>
-<script src="../progress-store.js?v=6"></script><script src="../gate.js?v=6"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
+<script src="../progress-store.js?v=6"></script><script src="../gate.js?v=6"></script><script src="../streak-popups.js?v=1"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -150,7 +150,7 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 /* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
 #modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
 /* 21 Dec 2026 (Luke t1079u): gold hard-card congratulations pop-up */
-#hardPop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:2147483001;pointer-events:none;white-space:nowrap;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(30px,9vw,52px);line-height:1.1;padding:.18em .7em;border-radius:999px;color:#4a2500;background:linear-gradient(180deg,#FFF6D0 0%,#FFD86A 45%,#F0AE22 100%);border:3px solid #FFF3C4;box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 0 3px #C98A12,0 0 34px 8px rgba(255,196,60,.75);text-shadow:0 1px 0 rgba(255,255,255,.55);opacity:0}
+#hardPop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:2147483001;pointer-events:none;white-space:nowrap;font-family:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;font-weight:700;font-size:clamp(34px,10vw,60px);line-height:1.02;letter-spacing:.5px;text-align:center;color:#F2B81C;-webkit-text-stroke:max(5px,.09em) #551309;paint-order:stroke fill;text-shadow:0 .06em .06em rgba(40,20,14,.55);filter:drop-shadow(0 0 8px rgba(242,184,28,.55));opacity:0}   /* Conquest gold pop-up lettering (Luke t1083u) */
 #hardPop.show{animation:hardPopIn 1.5s cubic-bezier(.2,1.4,.4,1) both}
 #hardPop i{position:absolute;width:9px;height:9px;left:50%;top:50%;background:#FFE89A;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);pointer-events:none;animation:hardSpark .9s ease-out var(--dl,0s) both}
 @keyframes hardPopIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}24%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
@@ -678,7 +678,7 @@ async function resolveAtCatch(){
   const wasHard=hardIs(c.id);
   if(wasHard){hardSet(c.id,false);hardSuppressStreak=true;const hp=hardPhrase();hardShown.push({id:c.id,txt:hp});showHardPop(hp);hardChime();$('#pops').innerHTML=''}
   guardStreakPopup();
-  streak++;
+  streak++;if(!hardSuppressStreak)window.cotkStreakPopup&&window.cotkStreakPopup(streak);
   setTimeout(()=>{hardSuppressStreak=false},0);
   if(streak>runBest)runBest=streak;
   if(streak>bestStreak){bestStreak=streak;bsSave(false);bsOverall()}
