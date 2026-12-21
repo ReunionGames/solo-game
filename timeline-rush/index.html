@@ -185,6 +185,23 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @media (max-width:420px){.db{font-size:13px;padding-left:8px;padding-right:8px}#diffs{gap:4px}}
 @media (max-width:389px){.db{font-size:12.5px;padding-left:6px;padding-right:6px}}
 @media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s!important}}
+/* Time Trial (21 Dec 2026, Luke t1060u) */
+#tbar.tt #tfill{width:100%!important;opacity:.35}
+#tbar.tt #tsecs{font-variant-numeric:tabular-nums}
+.ctb{white-space:nowrap}
+@media (max-width:420px){.ctb{font-size:14px;padding-left:11px;padding-right:11px}}
+#ttLb{margin-top:10px;text-align:left}
+#ttLb h3{margin:4px 0 6px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--gold2);font-size:19px}
+#ttLb table{width:100%;border-collapse:collapse;font-size:16px}
+#ttLb td{padding:4px 6px;border-bottom:1px solid rgba(237,179,68,.18)}
+#ttLb td.r{width:2.2em;color:var(--gold2);font-weight:700}
+#ttLb td.t{text-align:right;font-variant-numeric:tabular-nums;font-family:'Fredoka',sans-serif;color:var(--gold2)}
+#ttLb tr.me td{background:rgba(237,179,68,.18)}
+#ttLb .lbmsg{margin:4px 0;text-align:center;font-size:16px;opacity:.85}
+#ttTabs{display:flex;justify-content:center;gap:6px;margin:2px 0 6px}
+#ttTabs button{font:inherit;font-weight:700;font-size:15px;padding:3px 14px;border-radius:999px;border:1.5px solid var(--gold);background:none;color:var(--ivory);cursor:pointer}
+#ttTabs button[aria-pressed=true]{background:var(--gold);color:#3a1208}
+#lbBtn{margin-top:10px}
 </style>
 </head>
 <body>
@@ -223,6 +240,8 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
  <div class="erow"><span>Best streak this game</span><b id="eRun">0</b></div>
  <div class="erow"><span>Best streak</span><b id="eBest">0</b></div>
  <div class="erow"><span>Cards cleared</span><b id="eCards">0 of 52</b></div>
+ <div id="ttLb" hidden><h3 id="ttLbTitle">Time Trial Leaderboard</h3><div id="ttTabs"><button type="button" data-m="easy">Easy</button><button type="button" data-m="hard">Hard</button></div><div id="ttLbBody"></div><p class="lbmsg" id="ttLbMsg"></p></div>
+ <button type="button" class="pbtn sec" id="lbBtn" hidden>Leaderboard</button>
  <button type="button" class="pbtn pri" id="again">Play Again</button>
  <button type="button" class="pbtn sec" id="portal">Back to Portal</button>
 </div></div>
@@ -230,8 +249,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 <div class="ov" id="modeOv" hidden role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="mpanel">
  <h2 id="modeTitle">Timeline Rush</h2>
  <p class="msub">All 52 cards on screen. Tap them from earliest to latest.</p>
- <div class="ctog" id="clockTog" role="group" aria-label="Timed or Free Play">
+ <div class="ctog" id="clockTog" role="group" aria-label="Timed, Time Trial or Free Play">
   <button type="button" class="ctb" id="togTimed" data-clock="timed" aria-pressed="true">Timed</button>
+  <button type="button" class="ctb" id="togTT" data-clock="trial" aria-pressed="false">Time Trial</button>
   <button type="button" class="ctb" id="togFree" data-clock="free" aria-pressed="false">Free Play</button>
  </div>
  <p class="chelp" id="clockHelp" aria-live="polite"></p>
@@ -255,8 +275,8 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 const DECK=[{"id":"1-1","n":1,"period":1,"title":"God's Plan to Create a Holy Family","verse":"Ephesians 1:4-5","front":"../discovery/cards/front/1-1-gods-plan-to-create-a-holy-family.webp","back":"../discovery/cards/back/1-1-gods-plan-to-create-a-holy-family.webp"},{"id":"1-2","n":2,"period":1,"title":"Creation of Heavens and Earth","verse":"Genesis 1","front":"../discovery/cards/front/1-2-creation-of-heavens-and-earth.webp","back":"../discovery/cards/back/1-2-creation-of-heavens-and-earth.webp"},{"id":"1-3","n":3,"period":1,"title":"The Fall and the Promise","verse":"Genesis 3","front":"../discovery/cards/front/1-3-the-fall-and-the-promise.webp","back":"../discovery/cards/back/1-3-the-fall-and-the-promise.webp"},{"id":"1-4","n":4,"period":1,"title":"The Sons of God Rebel","verse":"Genesis 6:1-7","front":"../discovery/cards/front/1-4-the-sons-of-god-rebel.webp","back":"../discovery/cards/back/1-4-the-sons-of-god-rebel.webp"},{"id":"1-5","n":5,"period":1,"title":"The Flood and Noah's Ark","verse":"Genesis 6-8","front":"../discovery/cards/front/1-5-the-flood-and-noahs-ark.webp","back":"../discovery/cards/back/1-5-the-flood-and-noahs-ark.webp"},{"id":"1-6","n":6,"period":1,"title":"The Tower of Babel","verse":"Genesis 11, Deut 32:7-8","front":"../discovery/cards/front/1-6-the-tower-of-babel.webp","back":"../discovery/cards/back/1-6-the-tower-of-babel.webp"},{"id":"1-7","n":7,"period":1,"title":"The Call of Abram","verse":"Genesis 12,15,17","front":"../discovery/cards/front/1-7-the-call-of-abram.webp","back":"../discovery/cards/back/1-7-the-call-of-abram.webp"},{"id":"1-8","n":8,"period":1,"title":"The Sacrifice of Isaac","verse":"Genesis 22","front":"../discovery/cards/front/1-8-the-sacrifice-of-isaac.webp","back":"../discovery/cards/back/1-8-the-sacrifice-of-isaac.webp"},{"id":"1-9","n":9,"period":1,"title":"Jacob Steals the Blessing","verse":"Genesis 27","front":"../discovery/cards/front/1-9-jacob-steals-the-blessing.webp","back":"../discovery/cards/back/1-9-jacob-steals-the-blessing.webp"},{"id":"1-10","n":10,"period":1,"title":"Joseph Rules Egypt","verse":"Genesis 37, 39-41","front":"../discovery/cards/front/1-10-joseph-rules-egypt.webp","back":"../discovery/cards/back/1-10-joseph-rules-egypt.webp"},{"id":"2-1","n":11,"period":2,"title":"The Plagues and Passover","verse":"Exodus 7-12","front":"../discovery/cards/front/2-1-the-plagues-and-passover.webp","back":"../discovery/cards/back/2-1-the-plagues-and-passover.webp"},{"id":"2-2","n":12,"period":2,"title":"Moses Parts the Sea","verse":"Exodus 13-14","front":"../discovery/cards/front/2-2-moses-parts-the-sea.webp","back":"../discovery/cards/back/2-2-moses-parts-the-sea.webp"},{"id":"2-3","n":13,"period":2,"title":"Ten Commandments and Golden Calf","verse":"Exodus 19-20, 32","front":"../discovery/cards/front/2-3-ten-commandments-and-golden-calf.webp","back":"../discovery/cards/back/2-3-ten-commandments-and-golden-calf.webp"},{"id":"2-4","n":14,"period":2,"title":"The Tabernacle and the Ark","verse":"Exodus 35-40","front":"../discovery/cards/front/2-4-the-tabernacle-and-the-ark.webp","back":"../discovery/cards/back/2-4-the-tabernacle-and-the-ark.webp"},{"id":"2-5","n":15,"period":2,"title":"12 Spies and Israel's Rebellion","verse":"Numbers 13-14","front":"../discovery/cards/front/2-5-12-spies-and-israels-rebellion.webp","back":"../discovery/cards/back/2-5-12-spies-and-israels-rebellion.webp"},{"id":"2-6","n":16,"period":2,"title":"Entering the Promised Land","verse":"Joshua 1-4","front":"../discovery/cards/front/2-6-entering-the-promised-land.webp","back":"../discovery/cards/back/2-6-entering-the-promised-land.webp"},{"id":"3-1","n":17,"period":3,"title":"The Fall of Jericho","verse":"Joshua 5-6","front":"../discovery/cards/front/3-1-the-fall-of-jericho.webp","back":"../discovery/cards/back/3-1-the-fall-of-jericho.webp"},{"id":"3-2","n":18,"period":3,"title":"Gideon and the 300 Defeat Midian","verse":"Judges 6-7","front":"../discovery/cards/front/3-2-gideon-and-the-300-defeat-midian.webp","back":"../discovery/cards/back/3-2-gideon-and-the-300-defeat-midian.webp"},{"id":"3-3","n":19,"period":3,"title":"Samson Destroys Dagon's Temple","verse":"Judges 13-16","front":"../discovery/cards/front/3-3-samson-destroys-dagons-temple.webp","back":"../discovery/cards/back/3-3-samson-destroys-dagons-temple.webp"},{"id":"3-4","n":20,"period":3,"title":"Boaz Redeems Ruth","verse":"Ruth 1-4","front":"../discovery/cards/front/3-4-boaz-redeems-ruth.webp","back":"../discovery/cards/back/3-4-boaz-redeems-ruth.webp"},{"id":"3-5","n":21,"period":3,"title":"God Calls Samuel in the Tabernacle","verse":"1 Samuel 1-3","front":"../discovery/cards/front/3-5-god-calls-samuel-in-the-tabernacle.webp","back":"../discovery/cards/back/3-5-god-calls-samuel-in-the-tabernacle.webp"},{"id":"4-1","n":22,"period":4,"title":"Saul Becomes King","verse":"1 Samuel 8-11","front":"../discovery/cards/front/4-1-saul-becomes-king.webp","back":"../discovery/cards/back/4-1-saul-becomes-king.webp"},{"id":"4-2","n":23,"period":4,"title":"David Defeats Goliath","verse":"1 Samuel 17","front":"../discovery/cards/front/4-2-david-defeats-goliath.webp","back":"../discovery/cards/back/4-2-david-defeats-goliath.webp"},{"id":"4-3","n":24,"period":4,"title":"God's Promise to King David","verse":"2 Samuel 7","front":"../discovery/cards/front/4-3-gods-promise-to-king-david.webp","back":"../discovery/cards/back/4-3-gods-promise-to-king-david.webp"},{"id":"4-4","n":25,"period":4,"title":"King Solomon Builds the Temple","verse":"1 Kings 5-8","front":"../discovery/cards/front/4-4-king-solomon-builds-the-temple.webp","back":"../discovery/cards/back/4-4-king-solomon-builds-the-temple.webp"},{"id":"4-5","n":26,"period":4,"title":"The Kingdom Splits in Two","verse":"1 Kings 11-12","front":"../discovery/cards/front/4-5-the-kingdom-splits-in-two.webp","back":"../discovery/cards/back/4-5-the-kingdom-splits-in-two.webp"},{"id":"4-6","n":27,"period":4,"title":"Jonah Sent to Nineveh","verse":"Jonah 1-4","front":"../discovery/cards/front/4-6-jonah-sent-to-nineveh.webp","back":"../discovery/cards/back/4-6-jonah-sent-to-nineveh.webp"},{"id":"4-7","n":28,"period":4,"title":"Israel Exiled by Assyria","verse":"2 Kings 17","front":"../discovery/cards/front/4-7-israel-exiled-by-assyria.webp","back":"../discovery/cards/back/4-7-israel-exiled-by-assyria.webp"},{"id":"5-1","n":29,"period":5,"title":"Babylon Exiles Judah's Elites","verse":"2 Kings 24","front":"../discovery/cards/front/5-1-babylon-exiles-judahs-elites.webp","back":"../discovery/cards/back/5-1-babylon-exiles-judahs-elites.webp"},{"id":"5-2","n":30,"period":5,"title":"The Walls and Temple Destroyed","verse":"2 Kings 25","front":"../discovery/cards/front/5-2-the-walls-and-temple-destroyed.webp","back":"../discovery/cards/back/5-2-the-walls-and-temple-destroyed.webp"},{"id":"5-3","n":31,"period":5,"title":"The Golden Statue and Fiery Furnace","verse":"Daniel 3","front":"../discovery/cards/front/5-3-the-golden-statue-and-fiery-furnace.webp","back":"../discovery/cards/back/5-3-the-golden-statue-and-fiery-furnace.webp"},{"id":"5-4","n":32,"period":5,"title":"Daniel in the Lions' Den","verse":"Daniel 6","front":"../discovery/cards/front/5-4-daniel-in-the-lions-den.webp","back":"../discovery/cards/back/5-4-daniel-in-the-lions-den.webp"},{"id":"5-5","n":33,"period":5,"title":"Cyrus Decrees the Jews Can Return","verse":"Ezra 1-4","front":"../discovery/cards/front/5-5-cyrus-decrees-the-jews-can-return.webp","back":"../discovery/cards/back/5-5-cyrus-decrees-the-jews-can-return.webp"},{"id":"5-6","n":34,"period":5,"title":"Zerubbabel Rebuilds the Temple","verse":"Ezra 5-6","front":"../discovery/cards/front/5-6-zerubbabel-rebuilds-the-temple.webp","back":"../discovery/cards/back/5-6-zerubbabel-rebuilds-the-temple.webp"},{"id":"5-7","n":35,"period":5,"title":"Esther Becomes Queen","verse":"Esther 1-8","front":"../discovery/cards/front/5-7-esther-becomes-queen.webp","back":"../discovery/cards/back/5-7-esther-becomes-queen.webp"},{"id":"5-8","n":36,"period":5,"title":"Nehemiah Rebuilds the Walls","verse":"Nehemiah 1-6","front":"../discovery/cards/front/5-8-nehemiah-rebuilds-the-walls.webp","back":"../discovery/cards/back/5-8-nehemiah-rebuilds-the-walls.webp"},{"id":"6-1","n":37,"period":6,"title":"Jesus Born in Bethlehem","verse":"Mt 1-2, Lk 1-2","front":"../discovery/cards/front/6-1-jesus-born-in-bethlehem.webp","back":"../discovery/cards/back/6-1-jesus-born-in-bethlehem.webp"},{"id":"6-2","n":38,"period":6,"title":"Jesus Baptised by John","verse":"Mt 3, Mk 1, Lk 3, Jn 1","front":"../discovery/cards/front/6-2-jesus-baptised-by-john.webp","back":"../discovery/cards/back/6-2-jesus-baptised-by-john.webp"},{"id":"6-3","n":39,"period":6,"title":"Jesus Tempted in the Wilderness","verse":"Mt 4, Mk 1, Lk 4","front":"../discovery/cards/front/6-3-jesus-tempted-in-the-wilderness.webp","back":"../discovery/cards/back/6-3-jesus-tempted-in-the-wilderness.webp"},{"id":"6-4","n":40,"period":6,"title":"Jesus Chooses 12 Disciples","verse":"Mt 10, Mk 3, Lk 6","front":"../discovery/cards/front/6-4-jesus-chooses-12-disciples.webp","back":"../discovery/cards/back/6-4-jesus-chooses-12-disciples.webp"},{"id":"6-5","n":41,"period":6,"title":"Jesus Enters Jerusalem (Palm Sunday)","verse":"Mt 21, Mk 11, Lk 19, Jn 12","front":"../discovery/cards/front/6-5-jesus-enters-jerusalem-palm-sunday.webp","back":"../discovery/cards/back/6-5-jesus-enters-jerusalem-palm-sunday.webp"},{"id":"6-6","n":42,"period":6,"title":"Jesus and Disciples' Last Supper","verse":"Mt 26, Mk 14, Lk 22","front":"../discovery/cards/front/6-6-jesus-and-disciples-last-supper.webp","back":"../discovery/cards/back/6-6-jesus-and-disciples-last-supper.webp"},{"id":"6-7","n":43,"period":6,"title":"Jesus Crucifixion and Resurrection","verse":"Mt 27+, Mk 15+, Lk 23+, Jn 19+","front":"../discovery/cards/front/6-7-jesus-crucifixion-and-resurrection.webp","back":"../discovery/cards/back/6-7-jesus-crucifixion-and-resurrection.webp"},{"id":"6-8","n":44,"period":6,"title":"Jesus Great Commission and Ascension","verse":"Matthew 28, Acts 1","front":"../discovery/cards/front/6-8-jesus-great-commission-and-ascension.webp","back":"../discovery/cards/back/6-8-jesus-great-commission-and-ascension.webp"},{"id":"7-1","n":45,"period":7,"title":"Holy Spirit Given at Pentecost","verse":"Acts 2","front":"../discovery/cards/front/7-1-holy-spirit-given-at-pentecost.webp","back":"../discovery/cards/back/7-1-holy-spirit-given-at-pentecost.webp"},{"id":"7-2","n":46,"period":7,"title":"Stephen Stoned and Church Scattered","verse":"Acts 6-8","front":"../discovery/cards/front/7-2-stephen-stoned-and-church-scattered.webp","back":"../discovery/cards/back/7-2-stephen-stoned-and-church-scattered.webp"},{"id":"7-3","n":47,"period":7,"title":"Jesus Converts Paul","verse":"Acts 9","front":"../discovery/cards/front/7-3-jesus-converts-paul.webp","back":"../discovery/cards/back/7-3-jesus-converts-paul.webp"},{"id":"7-4","n":48,"period":7,"title":"Cornelius the First Gentile Convert","verse":"Acts 10-11","front":"../discovery/cards/front/7-4-cornelius-the-first-gentile-convert.webp","back":"../discovery/cards/back/7-4-cornelius-the-first-gentile-convert.webp"},{"id":"7-5","n":49,"period":7,"title":"The Council of Jerusalem","verse":"Acts 15","front":"../discovery/cards/front/7-5-the-council-of-jerusalem.webp","back":"../discovery/cards/back/7-5-the-council-of-jerusalem.webp"},{"id":"7-6","n":50,"period":7,"title":"Jesus Visits John on Patmos","verse":"Revelation 1, 22","front":"../discovery/cards/front/7-6-jesus-visits-john-on-patmos.webp","back":"../discovery/cards/back/7-6-jesus-visits-john-on-patmos.webp"},{"id":"7-7","n":51,"period":7,"title":"Jesus' Return and the Resurrection","verse":"Matt 24, Dan 12, Rev 21","front":"../discovery/cards/front/7-7-jesus-return-and-the-resurrection.webp","back":"../discovery/cards/back/7-7-jesus-return-and-the-resurrection.webp"},{"id":"7-8","n":52,"period":7,"title":"The New Jerusalem","verse":"Revelation 21-22","front":"../discovery/cards/front/7-8-the-new-jerusalem.webp","back":"../discovery/cards/back/7-8-the-new-jerusalem.webp"}];
 const TEST=/[?&]test=1\b/.test(location.search);
 /* storage keys. ?test=1 keeps its own copies so automated runs never change a real player's scores. */
-const K={hs:'ckTimelineRushHighScore',bs:'ckTimelineRushBestStreak',g:'ckTimelineRushGames'};   /* Timeline Rush keeps its own scores, separate from Tap-in-Order (21 Dec 2026) */
-if(TEST){K.hs+='Test';K.bs+='Test';K.g+='Test'}
+const K={hs:'ckTimelineRushHighScore',bs:'ckTimelineRushBestStreak',g:'ckTimelineRushGames',tte:'ckTimelineRushTTBestEasy',tth:'ckTimelineRushTTBestHard'};   /* Timeline Rush keeps its own scores, separate from Tap-in-Order (21 Dec 2026) */
+if(TEST){K.hs+='Test';K.bs+='Test';K.g+='Test';K.tte+='Test';K.tth+='Test'}
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const num=k=>Math.max(0,Math.floor(+lsGet(k)||0));
@@ -336,14 +356,28 @@ let phase='pick',settingsOpen=false,gen=0;
 const MODE_Q=(()=>{const m=new URLSearchParams(location.search).get('mode');return (m==='easy'||m==='hard')?m:null})();
 let cardMode=MODE_Q||'hard',chooserOpen=false,hasPickedMode=false;
 /* Timed (default) vs Free Play, no timer (Luke t1034u, 21 Dec 2026) */
-const CLOCK_Q=(()=>{const c=new URLSearchParams(location.search).get('clock');return (c==='timed'||c==='free')?c:null})();
+const CLOCK_Q=(()=>{const c=new URLSearchParams(location.search).get('clock');return (c==='timed'||c==='free'||c==='trial')?c:null})();
 const CLOCKK=TEST?'ckTimelineRushClockTest':'ckTimelineRushClock';
-let clockMode=CLOCK_Q||(lsGet(CLOCKK)==='free'?'free':'timed'),pickClock=clockMode;
+let clockMode=CLOCK_Q||(['free','trial'].includes(lsGet(CLOCKK))?lsGet(CLOCKK):'timed'),pickClock=clockMode;
+const isTT=()=>clockMode==='trial';
+const isTimed=()=>clockMode==='timed';
 const isFree=()=>clockMode==='free';
 let started=false;   /* first tap of this game (locks the hand size in both clock modes) */
 const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back.replace('../discovery/cards/back/','../falling-cards/cards-title/');   /* Hard: title-only backs, same as Falling Cards (Luke t1049u, 21 Dec 2026) */
 let timeLeft=tStart(),timerStarted=false,clockLast=0,lastTickSec=null;
 let highScore=num(K.hs),bestStreak=num(K.bs);
+/* 21 Dec 2026 (Luke t1063u): best streak kept separately for each difficulty and mode. bestStreak = the current bucket's best; the old flat key stays as the overall best for the Game Portal. */
+const BSMK='ckTimelineRushBestStreakByMode'+(TEST?'Test':'');
+const bsBucket=()=>cardMode+'_'+clockMode;
+const bsLabel=()=>(cardMode==='easy'?'Easy':'Hard')+' · '+clockWord(clockMode);
+function bsMap(){try{const o=JSON.parse(lsGet(BSMK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function bsRead(){return Math.max(0,Math.floor(+bsMap()[bsBucket()]||0))}
+function bsSave(down){const m=bsMap(),k=bsBucket();if(down||bestStreak>(+m[k]||0)){m[k]=bestStreak;lsSet(BSMK,JSON.stringify(m))}}
+function bsOverall(){if(bestStreak>num(K.bs))lsSet(K.bs,bestStreak)}
+function bsOverallBack(v){lsSet(K.bs,Math.max(Math.max(0,Math.floor(+v||0)),...Object.values(bsMap()).map(x=>Math.max(0,Math.floor(+x||0)))))}
+function bsLabelUI(){const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
+function bsSync(){bestStreak=bsRead();const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
+bestStreak=bsRead();
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
 let taps=[];   /* slot indices in tap order */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -408,23 +442,35 @@ let w=fitW(W,H,cols,rows,gap,metaH);if(w<20)w=20;
 window.addEventListener('resize',relayout);
 
 /* ---------- HUD / timer ---------- */
-function hud(){$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;$('#prog').textContent=cleared+' / 52';
+function hud(){bsLabelUI();$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;$('#prog').textContent=cleared+' / 52';
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1')}
 function drawTimer(){const f=$('#tfill'),p=clamp(timeLeft/tCap(),0,1);f.style.width=(p*100)+'%';
  f.classList.toggle('amber',timeLeft<tCap()*.3&&timeLeft>5);f.classList.toggle('low',timeLeft<=5&&timerStarted&&phase!=='over');f.classList.toggle('idle',!timerStarted);
  $('#tsecs').textContent=Math.ceil(timeLeft)+'s';
- const free=isFree(),tb=$('#tbar');tb.classList.toggle('free',free);$('#freeBadge').hidden=!free;
+ const free=isFree(),tb=$('#tbar');tb.classList.toggle('free',free);$('#freeBadge').hidden=!free;tb.classList.toggle('tt',isTT());
+ if(isTT()){$('#tsecs').textContent=fmtTT(ttShown());f.classList.remove('amber','low');f.classList.add('idle');tb.setAttribute('aria-label','Time Trial stopwatch');return}
  tb.setAttribute('aria-label',free?'Free Play, no timer':'Time left')}
 function refillAmount(){const base=REFILL[N];return Math.max(1.5,base-(cleared>20?.5:0))}
 let tflashT=0;function timeFlash(txt,cls){const e=$('#tflash');e.textContent=txt;e.hidden=false;e.className=cls;void e.offsetWidth;e.classList.add('show');clearTimeout(tflashT);tflashT=setTimeout(()=>{e.hidden=true},1000)}
 function flashRefill(){const f=$('#tfill');f.classList.remove('refill');void f.offsetWidth;f.classList.add('refill');setTimeout(()=>f.classList.remove('refill'),420)}
-function clockActive(){return !isFree()&&timerStarted&&phase==='pick'&&!settingsOpen&&!chooserOpen&&!pageHidden&&!document.hidden}
+function clockActive(){return isTimed()&&timerStarted&&phase==='pick'&&!settingsOpen&&!chooserOpen&&!pageHidden&&!document.hidden}
 function clockLoop(now){const dt=(now-clockLast)/1000;clockLast=now;
  if(clockActive()&&dt>0&&dt<1){timeLeft-=dt;
   if(timeLeft<=5&&timeLeft>0){const s=Math.ceil(timeLeft);if(s!==lastTickSec){lastTickSec=s;playBuf('tick',{gain:.22,group:'tick'})}}else lastTickSec=null;
   if(timeLeft<=0){timeLeft=0;drawTimer();finish(false);requestAnimationFrame(clockLoop);return}}
+ if(isTT()&&ttRun&&phase!=='over')ttTick(now);
  drawTimer();requestAnimationFrame(clockLoop)}
-requestAnimationFrame(t=>{clockLast=t;clockLoop(t)});
+requestAnimationFrame(t=>{clockLast=t;ttLast=t;clockLoop(t)});
+
+/* ---------- Time Trial stopwatch (Luke t1060u, 21 Dec 2026): counts up from 0:00.00 in M:SS.cc, pure finish time, no bonuses or penalties ---------- */
+let ttMs=0,ttLast=0,ttRun=false,ttFinal=null,ttTaps=[];
+const ttActive=()=>ttRun&&phase!=='over'&&!settingsOpen&&!chooserOpen&&!pageHidden&&!document.hidden;   /* pauses like the Timed clock: settings, mode chooser, or the page in the background */
+function ttTick(now){const dt=now-ttLast;ttLast=now;if(ttActive()&&dt>0)ttMs+=dt}
+function ttShown(){if(ttFinal!=null)return ttFinal;let ms=ttMs;const now=performance.now();if(ttActive())ms+=Math.max(0,now-ttLast);return Math.floor(ms)}
+function fmtTT(ms){ms=Math.max(0,Math.floor(ms));const cc=Math.floor((ms%1000)/10),sec=Math.floor(ms/1000)%60,m=Math.floor(ms/60000);return m+':'+(sec<10?'0':'')+sec+'.'+(cc<10?'0':'')+cc}
+const ttBestKey=()=>cardMode==='easy'?K.tte:K.tth;
+function ttStartClock(){ttMs=0;ttFinal=null;ttTaps=[];ttRun=true;ttLast=performance.now()}
+function ttStopClock(){const now=performance.now();if(ttActive())ttMs+=Math.max(0,now-ttLast);ttLast=now;ttRun=false;ttFinal=Math.floor(ttMs);return ttFinal}
 
 /* ---------- board ---------- */
 function buildBoard(){const b=$('#board');b.innerHTML='';b.className='d'+N;slots=[];
@@ -463,11 +509,12 @@ let verdictT=0;
 function verdict(txt,cls,ms){const v=$('#verdict');v.textContent=txt;v.className='show '+cls;clearTimeout(verdictT);if(ms)verdictT=setTimeout(()=>v.className='',ms)}
 
 /* ---------- new game ---------- */
-function newGame(keepDiff){gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
+function newGame(keepDiff){bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
  deck=shuffle(DECK.slice());score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
- timeLeft=tStart();timerStarted=false;started=false;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
+ timeLeft=tStart();timerStarted=false;started=false;ttRun=false;ttFinal=null;ttMs=0;ttTaps=[];$('#ttLb').hidden=true;$('#lbBtn').hidden=true;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
  buildBoard();dealAll();$('#app').classList.toggle('ultmode',isUlt());layout();hud();drawTimer();
  $('#prompt').innerHTML='Tap earliest &rarr; latest';
+ if(isTT())ttStartClock();   /* the stopwatch starts as soon as the board is dealt */
  if(!isFree())lsSet(K.g,num(K.g)+1);   /* ?test=1 uses its own ...Test key, so real counts stay untouched; Free Play games are not counted */
  loneCheck()}
 document.querySelectorAll('.db').forEach(btn=>btn.onclick=()=>{const n=+btn.dataset.n;unlockAudio();if(started&&phase!=='over')return;if(n===N&&phase!=='over')return;N=n;lsSet(DIFFK,N);newGame()});
@@ -478,7 +525,7 @@ async function autoLone(s){const g=gen;phase='reveal';taps=[];slots.forEach(clea
  badge(s,'\u2713','tick');flipClick();await sleep(140);if(g!==gen)return;
  s.cardEl.querySelector('.flip').classList.add('flipped');s.state='front';await sleep(380);if(g!==gen)return;
  clearBadge(s);showPill(s);cleared++;streak++;runBest=Math.max(runBest,streak);score+=Math.round((10+Math.min(20,2*streak))*MULT[N]);
- if(streak>bestStreak){bestStreak=streak;if(!isFree())lsSet(K.bs,bestStreak)}
+ if(streak>bestStreak){bestStreak=streak;bsSave(false);if(!isFree())bsOverall()}
  if(streak>bestAtStart)newBestStreakThisRun=true;
  hud();
  playBuf('chimeDs',{rate:semis(streak-1),group:'reveal'});
@@ -501,26 +548,28 @@ function ultTap(s){
   s.state='front';s.cardEl.querySelector('.flip').classList.add('flipped');flipClick();
   cleared++;streak++;runBest=Math.max(runBest,streak);
   const pts=Math.round((10+Math.min(20,2*streak))*MULT[52]);score+=pts;
-  let newBest=false;if(streak>bestStreak){bestStreak=streak;if(!isFree())lsSet(K.bs,bestStreak)}
+  let newBest=false;if(streak>bestStreak){bestStreak=streak;bsSave(false);if(!isFree())bsOverall()}
   if(streak>bestAtStart&&!bestCelebrated&&bestAtStart>0){bestCelebrated=true;newBest=true}
   if(streak>bestAtStart)newBestStreakThisRun=true;
-  if(!isFree()){timeLeft=Math.min(tCap(),timeLeft+REFILL[52]);flashRefill();drawTimer();timeFlash('+'+REFILL[52]+'s','plus')}
+  if(isTT())ttTaps.push({n:s.card.n,ok:true,t:ttShown()});
+  if(isTimed()){timeLeft=Math.min(tCap(),timeLeft+REFILL[52]);flashRefill();drawTimer();timeFlash('+'+REFILL[52]+'s','plus')}
   playBuf('chimeDs',{rate:semis(streak-1),group:'reveal'});
   badge(s,String(s.card.n),'tick');s.el.classList.add('solved');   /* flips and ticks straight away (Luke t1043u, 21 Dec 2026) */
   if(pointPops||!streakPops)pop('+'+pts,'');else if(streakPops&&streak>=2)pop('Streak '+streak,'');
   if(newBest){setTimeout(()=>pop('New best streak!','best'),260);playBuf('best',{delay:.25,gain:.8,group:'best'})}
   hud();
-  if(cleared>=52){const gg=gen;setTimeout(()=>{if(gg===gen)finish(true)},700)}
+  if(cleared>=52){if(isTT()){ttStopClock();finish(true);return}const gg=gen;setTimeout(()=>{if(gg===gen)finish(true)},700)}   /* Time Trial stops the clock the moment the 52nd card is cleared */
  }else{
   s.cardEl.classList.add('wrong','shake');setTimeout(()=>s.cardEl.classList.remove('shake','wrong'),420);
   streak=0;hud();lowThud();
-  if(!isFree()){timeLeft=Math.max(0,timeLeft-ULT_PENALTY);drawTimer();timeFlash('−'+ULT_PENALTY+'s','minus');const f=$('#tfill');f.classList.remove('penalty');void f.offsetWidth;f.classList.add('penalty');setTimeout(()=>f.classList.remove('penalty'),450);
+  if(isTT())ttTaps.push({n:s.card.n,ok:false,t:ttShown()});
+  if(isTimed()){timeLeft=Math.max(0,timeLeft-ULT_PENALTY);drawTimer();timeFlash('−'+ULT_PENALTY+'s','minus');const f=$('#tfill');f.classList.remove('penalty');void f.offsetWidth;f.classList.add('penalty');setTimeout(()=>f.classList.remove('penalty'),450);
    if(timeLeft<=0){const gg=gen;setTimeout(()=>{if(gg===gen)finish(false)},350);return}}   /* wrong tap costs time (Luke t1043u, 21 Dec 2026) */
   verdict(cardMode==='easy'?'Not the earliest yet — look for an earlier card!':'Not the earliest yet — try again!','no',1400);
  }}
 
 /* ---------- sequential check 1 -> N ---------- */
-async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runBest,cleared,bestStreak,timeLeft,newBestStreakThisRun};let ptsBatch=0;choke('tick');const order=taps.slice();const total=order.length;let rightCount=0,broke=false;
+async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runBest,cleared,bestStreak,bsAll:num(K.bs),timeLeft,newBestStreakThisRun};let ptsBatch=0;choke('tick');const order=taps.slice();const total=order.length;let rightCount=0,broke=false;
  const checked=new Set();
  for(let k=0;k<total;k++){const s=slots[order[k]];
   const rest=alive().filter(x=>x.state==='red');const earliest=Math.min(...rest.map(x=>x.card.n));
@@ -531,7 +580,7 @@ async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runB
    clearBadge(s);showPill(s);
    streak++;runBest=Math.max(runBest,streak);cleared++;rightCount++;
    const sb=Math.min(20,2*streak),pts=Math.round((10+sb)*MULT[N]);score+=pts;ptsBatch+=pts;
-   let newBest=false;if(streak>bestStreak){bestStreak=streak;if(!isFree())lsSet(K.bs,bestStreak)}
+   let newBest=false;if(streak>bestStreak){bestStreak=streak;bsSave(false);if(!isFree())bsOverall()}
    if(streak>bestAtStart&&!bestCelebrated&&bestAtStart>0){bestCelebrated=true;newBest=true}
    if(streak>bestAtStart)newBestStreakThisRun=true;
    if(!isFree()){const add=refillAmount();timeLeft=Math.min(tCap(),timeLeft+add);flashRefill();drawTimer();}
@@ -574,7 +623,7 @@ async function teachOrder(g,snap){
  await sleep(700);if(g!==gen)return;
  /* none of this batch counts as cleared: undo the cards that were right before the mistake */
  score=snap.score;cleared=snap.cleared;runBest=snap.runBest;timeLeft=snap.timeLeft;newBestStreakThisRun=snap.newBestStreakThisRun;
- if(bestStreak>snap.bestStreak){bestStreak=snap.bestStreak;if(!isFree())lsSet(K.bs,bestStreak)}
+ if(bestStreak>snap.bestStreak){bestStreak=snap.bestStreak;bsSave(true);if(!isFree())bsOverallBack(snap.bsAll)}
  streak=0;hud();drawTimer();
  const batch=alive().slice().sort((a,b)=>a.card.n-b.card.n);
  $('#verdict').className='';
@@ -604,18 +653,59 @@ function finish(deckCleared){if(phase==='over')return;phase='over';gen++;
  let bonusMsg='';
  const free=isFree();
  if(deckCleared){if(free){bonusMsg='You worked through all 52 cards at your own pace.'}else{const tb=5*Math.floor(timeLeft)+100;score+=tb;bonusMsg='Deck cleared! +'+tb+' bonus ('+Math.floor(timeLeft)+'s left).'}}
- const prevHigh=highScore;const newHigh=!free&&score>prevHigh;if(newHigh){highScore=score;lsSet(K.hs,highScore)}   /* Free Play never touches the Timed high score */
- if(runBest>bestStreak){bestStreak=runBest;if(!free)lsSet(K.bs,bestStreak)}
+ const prevHigh=highScore;const newHigh=isTimed()&&score>prevHigh;if(newHigh){highScore=score;lsSet(K.hs,highScore)}   /* Free Play never touches the Timed high score */
+ if(runBest>bestStreak){bestStreak=runBest;bsSave(false);if(isTimed())bsOverall()}
  hud();drawTimer();
  $('#endTitle').textContent=deckCleared?(isFree()?'All 52 cards cleared!':'Timeline Rush Cleared!'):"Time's up!";
  $('#endMsg').textContent=deckCleared?bonusMsg:'The timer ran out.';
- const newBestAny=!isFree()&&((newHigh&&score>0)||(newBestStreakThisRun&&runBest>0));
+ const newBestAny=isTimed()&&((newHigh&&score>0)||(newBestStreakThisRun&&runBest>0));
  $('#badgeWrap').innerHTML=newBestAny?'<span class="badge">'+(newHigh&&score>0?'New Best!':'New Best Streak!')+'</span>':'';
  $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;$('#eCards').textContent=cleared+' of 52';
+ if(isTT())ttEndUI(deckCleared);
  $('#end').hidden=false;
  lockDiffs();choke('tick');chokeReveal();
  if(deckCleared||(newHigh&&score>0))playBuf('choral',{gain:.9,group:'end'});else playBuf('end',{gain:.9,group:'end'});
  if(newHigh&&score>0&&!deckCleared)playBuf('best',{delay:.4,gain:.8,group:'best'})}
+
+/* ---------- Time Trial finish screen + leaderboard (Luke t1060u, 21 Dec 2026) ---------- */
+const TR_API='https://cotk-game-api.chronicles-kingdom.workers.dev';
+function acctTok(){try{const t=JSON.parse(lsGet('ckAcctV1'));return t&&t.access?t.access:null}catch(e){return null}}
+const EROWS=()=>[...document.querySelectorAll('#end .erow')];
+const EROW_LABELS=EROWS().map(r=>r.querySelector('span').textContent);
+function ttEndUI(done){
+ const rows=EROWS(),bk=ttBestKey(),prev=num(bk),t=ttFinal;
+ const isNew=done&&t>0&&(!prev||t<prev);
+ if(isNew)lsSet(bk,t);
+ const best=num(bk);
+ $('#endTitle').textContent=done?'Time Trial finished!':'Time Trial ended';
+ $('#endMsg').textContent=done?(isNew?(prev?'New personal best!':'Your first Time Trial finish!'):'Personal best ('+(cardMode==='easy'?'Easy':'Hard')+'): '+fmtTT(best)):'';
+ $('#badgeWrap').innerHTML=isNew&&prev?'<span class="badge">New Best!</span>':'';
+ const vals=[[done?'Your time':'Time',done?fmtTT(t):'–'],['Personal best ('+(cardMode==='easy'?'Easy':'Hard')+')',best?fmtTT(best):'–'],['Best streak this game',runBest],['Cards cleared',cleared+' of 52'],null];
+ rows.forEach((r,i)=>{const v=vals[i];r.hidden=!v;if(v){r.querySelector('span').textContent=v[0];r.querySelector('b').textContent=v[1]}});
+ $('#lbBtn').hidden=false;
+ if(done){ttShowLb(cardMode);ttSubmit(t)}
+}
+function restoreEndRows(){EROWS().forEach((r,i)=>{r.hidden=false;r.querySelector('span').textContent=EROW_LABELS[i]});$('#ttLb').hidden=true;$('#lbBtn').hidden=true}
+const _finish=finish;finish=function(d){if(!isTT())restoreEndRows();return _finish(d)};
+let lbMode='easy',lbSeq=0;
+function ttShowLb(mode){lbMode=mode;$('#ttLb').hidden=false;$('#ttLbTitle').textContent='Time Trial Leaderboard · '+(mode==='easy'?'Easy':'Hard');
+ document.querySelectorAll('#ttTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode?'true':'false'));
+ const seq=++lbSeq,body=$('#ttLbBody'),msg=$('#ttLbMsg');body.innerHTML='';msg.textContent='Loading the leaderboard...';
+ const h={};const tk=acctTok();if(tk)h.Authorization='Bearer '+tk;
+ fetch(TR_API+'/leaderboard?board=timeline_rush_'+mode,{headers:h,cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{if(seq!==lbSeq)return;
+  const top=Array.isArray(j.top)?j.top:[];
+  if(!top.length){msg.textContent='No Time Trial finishes on the '+(mode==='easy'?'Easy':'Hard')+' leaderboard yet. Be the first!';return}
+  const tb=document.createElement('table');top.forEach(x=>{const tr=document.createElement('tr');const me=j.me&&j.me.listed&&j.me.rank===x.rank&&j.me.nickname===x.nickname;if(me)tr.className='me';
+   [String(x.rank),String(x.nickname||'')+(me?' (You)':''),fmtTT(+x.timeMs||0)].forEach((c,k)=>{const td=document.createElement('td');td.textContent=c;if(k===0)td.className='r';if(k===2)td.className='t';tr.appendChild(td)});tb.appendChild(tr)});
+  body.appendChild(tb);
+  msg.textContent=(j.me&&j.me.listed&&!top.some(x=>x.rank===j.me.rank))?'You are #'+j.me.rank+' with '+fmtTT(j.me.timeMs)+'.':'Fastest time ranks highest.';
+ }).catch(()=>{if(seq===lbSeq)msg.textContent='The leaderboard could not be loaded just now.'})}
+document.querySelectorAll('#ttTabs button').forEach(b=>b.onclick=()=>ttShowLb(b.dataset.m));
+$('#lbBtn').onclick=()=>{if($('#ttLb').hidden)ttShowLb(cardMode);else $('#ttLb').hidden=true};
+function ttSubmit(t){
+ const tk=acctTok();if(!tk||TEST){$('#endMsg').textContent+=tk?'':' Sign in to put your time on the leaderboard.';return}
+ fetch(TR_API+'/timeline-rush/time',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({mode:cardMode,timeMs:t,cleared,taps:ttTaps,input:matchMedia('(pointer: coarse)').matches?'touch':'mouse'})})
+  .then(r=>r.json()).then(j=>{if(j&&j.ok){if(j.me&&!j.me.listed)$('#endMsg').textContent+=' Choose a nickname on the Game Dashboard to appear on the leaderboard.';else if(j.me&&j.me.listed)$('#endMsg').textContent+=' You are #'+j.me.rank+' on the leaderboard.';ttShowLb(lbMode)}}).catch(()=>{})}
 
 /* ================= settings ================= */
 function tog(id,on){$(id).setAttribute('aria-checked',on?'true':'false')}
@@ -643,18 +733,20 @@ document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:tr
 
 const CLOCK_HELP={
  timed:'Start with 60 seconds. Tap each card from earliest to latest: every right card flips straight away and adds +4s (up to 60s), and every wrong tap costs −5s.',
+ trial:'Time Trial: a stopwatch starts as soon as the board appears. Clear all 52 cards from earliest to latest as fast as you can. Right and wrong taps never change the clock. Your fastest time goes on the leaderboard.',
  free:'No clock and no rush — tap all 52 cards from earliest to latest at your own pace. Wrong taps shake and let you try again. Free Play scores aren’t added to your timed high score.'};
-function chooserText(){const free=pickClock==='free';
- $('#togTimed').setAttribute('aria-pressed',free?'false':'true');$('#togFree').setAttribute('aria-pressed',free?'true':'false');
- $('#capEasy').textContent=free?'Picture clues · No timer':'Picture clues · Beat the clock';
- $('#capHard').textContent=free?'Title-only backs · No timer':'Title-only backs · Beat the clock';
- $('#clockHelp').textContent=CLOCK_HELP[free?'free':'timed']}
-function updateModeUI(){const mn=cardMode==='easy'?'Easy':'Hard';$('#modeBadge').textContent=hasPickedMode?mn+' · '+(isFree()?'Free':'Timed'):mn;$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
+const clockWord=c=>c==='free'?'Free':c==='trial'?'Time Trial':'Timed';
+function chooserText(){const free=pickClock==='free',tt=pickClock==='trial';
+ $('#togTimed').setAttribute('aria-pressed',pickClock==='timed'?'true':'false');$('#togFree').setAttribute('aria-pressed',free?'true':'false');$('#togTT').setAttribute('aria-pressed',tt?'true':'false');
+ $('#capEasy').textContent=free?'Picture clues · No timer':tt?'Picture clues · Fastest time':'Picture clues · Beat the clock';
+ $('#capHard').textContent=free?'Title-only backs · No timer':tt?'Title-only backs · Fastest time':'Title-only backs · Beat the clock';
+ $('#clockHelp').textContent=CLOCK_HELP[pickClock]||CLOCK_HELP.timed}
+function updateModeUI(){const mn=cardMode==='easy'?'Easy':'Hard';$('#modeBadge').textContent=hasPickedMode?mn+' · '+clockWord(clockMode):mn;$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
 function openChooser(){chooserOpen=true;pickClock=clockMode;updateModeUI();$('#modeOv').hidden=false}
 function setPickClock(c){pickClock=c;chooserText()}
-$('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
+$('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');$('#togTT').onclick=()=>setPickClock('trial');
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;clockLast=performance.now();$('#modeOv').hidden=true}
-function chooseMode(m){unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);const first=!hasPickedMode;hasPickedMode=true;closeChooser();
+function chooseMode(m){unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);const first=!hasPickedMode;hasPickedMode=true;closeChooser();bsSync();hud();
  if(first||clockChanged||phase==='over'){newGame()}else if(changed){slots.forEach(s=>{if(s.card)setFaces(s)})}
  updateModeUI()}
 $('#modeBadge').onclick=()=>openChooser();
@@ -670,7 +762,7 @@ if(TEST)window.__tio={
    const used=new Set(board.concat(rest||[]));deck=(rest||[]).map(by).concat(shuffle(DECK.filter(c=>!used.has(c.n))));taps=[];if(exact)deck=deck.slice(0,(rest||[]).length);},
  setDeckOnly:rest=>{deck=(rest||[]).map(n=>DECK.find(c=>c.n===n))},
  setTime:t=>{timeLeft=t;drawTimer()},setCleared:c=>{cleared=c;hud()},startTimer:()=>{timerStarted=true},
- sounds:()=>sndLog.slice(),deckNs:()=>deck.map(c=>c.n),setBestAtStart:b=>{bestAtStart=b},audioState:()=>actx?actx.state:null,newGame,finish};
+ tt:()=>({ttMs:Math.round(ttMs),ttFinal,ttRun,taps:ttTaps.slice(),shown:$('#tsecs').textContent}),sounds:()=>sndLog.slice(),deckNs:()=>deck.map(c=>c.n),setBestAtStart:b=>{bestAtStart=b},audioState:()=>actx?actx.state:null,newGame,finish};
 
 layout();drawTimer();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser()}
 </script>

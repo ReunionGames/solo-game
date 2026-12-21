@@ -120,7 +120,26 @@ function fromLive(j){
  if(list.length>=MIN_REAL)draw(list,false,me);else draw(exampleRows(),true,null);
 }
 var hdr={};try{var t=JSON.parse(rd('ckAcctV1'));if(t&&t.access)hdr.Authorization='Bearer '+t.access}catch(e){}
-function load(){var b=board;fetch(API+'/leaderboard'+(b==='conquest'?'':'?board='+encodeURIComponent(b)),{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){if(b!==board)return;if(j&&Array.isArray(j.boards)&&j.boards.length)BOARDS=j.boards;if(!BOARDS.some(function(x){return x.id===board})){board='conquest'}fromLive(j)}).catch(function(){if(b===board)draw(board==='conquest'?exampleRows():[],board==='conquest',null)})}
+/* 21 Dec 2026 (Luke t1060u): Timeline Rush Time Trial boards, ?board=timeline_rush_easy or timeline_rush_hard. Fastest time first, shown M:SS.cc. */
+var TRB={timeline_rush_easy:'Easy',timeline_rush_hard:'Hard'};
+function fmtTT(ms){ms=Math.max(0,Math.floor(ms));var cc=Math.floor((ms%1000)/10),sec=Math.floor(ms/1000)%60;return Math.floor(ms/60000)+':'+(sec<10?'0':'')+sec+'.'+(cc<10?'0':'')+cc}
+function trTabs(){var n=$('boardTabs');n.innerHTML='';[['timeline_rush_easy','Timeline Rush Easy'],['timeline_rush_hard','Timeline Rush Hard']].forEach(function(b){var t=document.createElement('button');t.type='button';t.textContent=b[1];t.setAttribute('aria-selected',b[0]===board?'true':'false');t.onclick=function(){location.search='?board='+b[0]};n.appendChild(t)});n.hidden=false}
+function trDraw(j){var tb=$('tb');tb.innerHTML='';trTabs();var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;
+ document.querySelector('.brand h1').textContent='Timeline Rush Time Trial';document.title='Chronicles of the Kingdom: Timeline Rush Time Trial Leaderboard';
+ $('introP').textContent='Timeline Rush Time Trial ('+TRB[board]+'): clear all 52 cards from earliest to latest as fast as you can. The stopwatch shows minutes, seconds and hundredths.';
+ var ps=document.querySelectorAll('.summary p');if(ps[1])ps[1].textContent='Fastest time ranks highest. Easy and Hard have separate leaderboards.';
+ $('bh').textContent='Fastest times · '+TRB[board];$('exTag').hidden=true;
+ var ths=document.querySelectorAll('#tbl th');ths[2].textContent='Time';ths[3].hidden=true;
+ if(!top.length){$('tbl').hidden=true;$('msg').hidden=false;$('msg').textContent='No Timeline Rush Time Trial finishes on the '+TRB[board]+' leaderboard yet. Be the first!';$('meLine').hidden=true;$('footNote').textContent='Only finished Time Trial runs with a nickname reach the leaderboard.';return}
+ top.forEach(function(x){var tr=document.createElement('tr');var mine=!!(me&&me.listed&&me.rank===x.rank&&me.nickname===x.nickname);if(mine)tr.className='me';
+  var a=document.createElement('td');a.textContent=x.rank;var b=document.createElement('td');b.className='nm';b.textContent=String(x.nickname||'');if(mine&&x.nickname!=='You'){var y=document.createElement('span');y.className='you';y.textContent='You';b.appendChild(y)}
+  var c=document.createElement('td');c.className='n sc';c.textContent=fmtTT(+x.timeMs||0);var d=document.createElement('td');d.hidden=true;tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);tr.appendChild(d);tb.appendChild(tr)});
+ $('tbl').hidden=false;$('msg').hidden=true;var ml=$('meLine');ml.hidden=true;
+ if(me&&me.listed&&!top.some(function(x){return x.rank===me.rank})){ml.hidden=false;ml.textContent='You are #'+me.rank+' with '+fmtTT(me.timeMs)+'.'}
+ else if(me&&!me.listed){ml.hidden=false;ml.textContent='Choose a nickname to appear on the leaderboard.'}
+ $('footNote').textContent='Only finished Time Trial runs with a nickname reach the leaderboard.'}
+function load(){var b=board;if(TRB[b]){fetch(API+'/leaderboard?board='+encodeURIComponent(b),{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){if(b===board)trDraw(j)}).catch(function(){if(b===board)trDraw(null)});return}
+fetch(API+'/leaderboard'+(b==='conquest'?'':'?board='+encodeURIComponent(b)),{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){if(b!==board)return;if(j&&Array.isArray(j.boards)&&j.boards.length)BOARDS=j.boards;if(!BOARDS.some(function(x){return x.id===board})){board='conquest'}fromLive(j)}).catch(function(){if(b===board)draw(board==='conquest'?exampleRows():[],board==='conquest',null)})}
 load();
 /* 13 Dec 2026 (Luke pt787u): the account username is the one username on every device; progress-store.js copies it to ckPlayerName. Redraw if it arrives after this page drew. */
 window.addEventListener('ck-username',load);

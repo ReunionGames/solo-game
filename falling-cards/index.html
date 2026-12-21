@@ -322,6 +322,16 @@ let deck=[],card=null,cardIdx=0;
 let score=0,streak=0,runBest=0,matched=0,missed=0,resolved=0;
 let lives=DIFFS[1].lives,maxLives=DIFFS[1].lives;
 let highScore=num(K.hs),bestStreak=num(K.bs),games=num(K.g);
+/* 21 Dec 2026 (Luke t1063u): best streak kept separately for each difficulty and mode. bestStreak = the current bucket's best; the old flat key stays as the overall best for the Game Portal. */
+const BSMK='ckFallingCardsBestStreakByMode'+(TEST?'Test':'');
+const bsBucket=()=>cardMode+'_'+((DIFFS[diffId]||{}).name||'Slow').toLowerCase();
+const bsLabel=()=>(cardMode==='easy'?'Easy':'Hard')+' · '+((DIFFS[diffId]||{}).name||'Slow');
+function bsMap(){try{const o=JSON.parse(lsGet(BSMK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function bsRead(){return Math.max(0,Math.floor(+bsMap()[bsBucket()]||0))}
+function bsSave(down){const m=bsMap(),k=bsBucket();if(down||bestStreak>(+m[k]||0)){m[k]=bestStreak;lsSet(BSMK,JSON.stringify(m))}}
+function bsOverall(){if(bestStreak>num(K.bs))lsSet(K.bs,bestStreak)}
+function bsLabelUI(){const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
+function bsSync(){bestStreak=bsRead();const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
 let phase='ready'; /* ready | fall | resolve | over */
 let started=false,settingsOpen=false,chooserOpen=false,hasPickedMode=false,fastDropping=false,gen=0;
@@ -454,7 +464,7 @@ function drawLives(){
  $('#lives').innerHTML=h;
  $('#lives').setAttribute('aria-label',lives+' of '+maxLives+' lives remaining');
 }
-function hud(){
+function hud(){bsLabelUI();
  $('#score').textContent=score;
  $('#streak').textContent=streak;
  $('#best').textContent=bestStreak;
@@ -568,7 +578,7 @@ async function resolveAtCatch(){
   matched++;
   streak++;
   if(streak>runBest)runBest=streak;
-  if(streak>bestStreak){bestStreak=streak;lsSet(K.bs,bestStreak)}
+  if(streak>bestStreak){bestStreak=streak;bsSave(false);bsOverall()}
   if(streak>bestAtStart){
    newBestStreakThisRun=true;
    if(bestAtStart>0&&!bestCelebrated){
@@ -662,7 +672,7 @@ requestAnimationFrame(tick);
 function newGame(requestedDiff){
  if(requestedDiff&&DIFFS[requestedDiff]&&requestedDiff<=unlockedDiff)diffId=requestedDiff;
  if(diffId>unlockedDiff)diffId=unlockedDiff;
- gen++;
+ bsSync();gen++;
  const d=DIFFS[diffId];
  deck=shuffle(DECK.slice());
  card=null;cardIdx=0;
@@ -699,7 +709,7 @@ function finish(){
  }
  const isNewBest=(score>highScore&&score>0);
  if(score>highScore){highScore=score;lsSet(K.hs,highScore)}
- if(runBest>bestStreak){bestStreak=runBest;lsSet(K.bs,bestStreak)}
+ if(runBest>bestStreak){bestStreak=runBest;bsSave(false);bsOverall()}
  const isNewBestStreak=(newBestStreakThisRun&&runBest>0);
  hud();
  /* audio */
@@ -792,7 +802,7 @@ document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:tr
 function updateModeUI(){$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
 function openChooser(){chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;lastFrame=performance.now();$('#modeOv').hidden=true}
-function chooseMode(m){unlockAudio();const changed=m!==cardMode;cardMode=m;const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first){newGame(diffId)}else if(changed&&card){$('#imgBack').src=cardBackSrc(card)}}
+function chooseMode(m){unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first){newGame(diffId)}else if(changed&&card){$('#imgBack').src=cardBackSrc(card)}}
 $('#modeBadge').onclick=()=>openChooser();
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');

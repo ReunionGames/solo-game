@@ -336,6 +336,18 @@ let started=false;   /* first tap of this game (locks the hand size in both cloc
 const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back.replace('../discovery/cards/back/','../falling-cards/cards-title/');   /* Hard: title-only backs, same as Falling Cards (Luke t1049u, 21 Dec 2026) */
 let timeLeft=tStart(),timerStarted=false,clockLast=0,lastTickSec=null;
 let highScore=num(K.hs),bestStreak=num(K.bs);
+/* 21 Dec 2026 (Luke t1063u): best streak kept separately for each difficulty and mode. bestStreak = the current bucket's best; the old flat key stays as the overall best for the Game Portal. */
+const BSMK='ckTapInOrderBestStreakByMode'+(TEST?'Test':'');
+const bsBucket=()=>cardMode+'_'+clockMode;
+const bsLabel=()=>(cardMode==='easy'?'Easy':'Hard')+' · '+(isFree()?'Free Play':'Timed');
+function bsMap(){try{const o=JSON.parse(lsGet(BSMK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function bsRead(){return Math.max(0,Math.floor(+bsMap()[bsBucket()]||0))}
+function bsSave(down){const m=bsMap(),k=bsBucket();if(down||bestStreak>(+m[k]||0)){m[k]=bestStreak;lsSet(BSMK,JSON.stringify(m))}}
+function bsOverall(){if(bestStreak>num(K.bs))lsSet(K.bs,bestStreak)}
+function bsOverallBack(v){lsSet(K.bs,Math.max(Math.max(0,Math.floor(+v||0)),...Object.values(bsMap()).map(x=>Math.max(0,Math.floor(+x||0)))))}
+function bsLabelUI(){const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
+function bsSync(){bestStreak=bsRead();const l=$('#eBest')&&$('#eBest').previousElementSibling;if(l)l.textContent='Best streak ('+bsLabel()+')'}
+bestStreak=bsRead();
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
 let taps=[];   /* slot indices in tap order */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -394,7 +406,7 @@ let w=fitW(W,H,cols,rows,gap,metaH);if(w<20)w=20;
 window.addEventListener('resize',relayout);
 
 /* ---------- HUD / timer ---------- */
-function hud(){$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;$('#prog').textContent=cleared+' / 52';
+function hud(){bsLabelUI();$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;$('#prog').textContent=cleared+' / 52';
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1')}
 function drawTimer(){const f=$('#tfill'),p=clamp(timeLeft/tCap(),0,1);f.style.width=(p*100)+'%';
  f.classList.toggle('amber',timeLeft<tCap()*.3&&timeLeft>5);f.classList.toggle('low',timeLeft<=5&&timerStarted&&phase!=='over');f.classList.toggle('idle',!timerStarted);
@@ -449,7 +461,7 @@ let verdictT=0;
 function verdict(txt,cls,ms){const v=$('#verdict');v.textContent=txt;v.className='show '+cls;clearTimeout(verdictT);if(ms)verdictT=setTimeout(()=>v.className='',ms)}
 
 /* ---------- new game ---------- */
-function newGame(keepDiff){gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
+function newGame(keepDiff){bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
  deck=shuffle(DECK.slice());score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
  timeLeft=tStart();timerStarted=false;started=false;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
  buildBoard();dealAll();layout();hud();drawTimer();
@@ -464,7 +476,7 @@ async function autoLone(s){const g=gen;phase='reveal';taps=[];slots.forEach(clea
  badge(s,'\u2713','tick');flipClick();await sleep(140);if(g!==gen)return;
  s.cardEl.querySelector('.flip').classList.add('flipped');s.state='front';await sleep(380);if(g!==gen)return;
  clearBadge(s);showPill(s);cleared++;streak++;runBest=Math.max(runBest,streak);score+=Math.round((10+Math.min(20,2*streak))*MULT[N]);
- if(streak>bestStreak){bestStreak=streak;if(!isFree())lsSet(K.bs,bestStreak)}
+ if(streak>bestStreak){bestStreak=streak;bsSave(false);if(!isFree())bsOverall()}
  if(streak>bestAtStart)newBestStreakThisRun=true;
  hud();
  playBuf('chimeDs',{rate:semis(streak-1),group:'reveal'});
@@ -479,7 +491,7 @@ function onTap(s){if(phase!=='pick'||settingsOpen||chooserOpen||!s.card||s.state
  if(taps.length===alive().length)reveal()}
 
 /* ---------- sequential check 1 -> N ---------- */
-async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runBest,cleared,bestStreak,timeLeft,newBestStreakThisRun};let ptsBatch=0;choke('tick');const order=taps.slice();const total=order.length;let rightCount=0,broke=false;
+async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runBest,cleared,bestStreak,bsAll:num(K.bs),timeLeft,newBestStreakThisRun};let ptsBatch=0;choke('tick');const order=taps.slice();const total=order.length;let rightCount=0,broke=false;
  const checked=new Set();
  for(let k=0;k<total;k++){const s=slots[order[k]];
   const rest=alive().filter(x=>x.state==='red');const earliest=Math.min(...rest.map(x=>x.card.n));
@@ -490,7 +502,7 @@ async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runB
    clearBadge(s);showPill(s);
    streak++;runBest=Math.max(runBest,streak);cleared++;rightCount++;
    const sb=Math.min(20,2*streak),pts=Math.round((10+sb)*MULT[N]);score+=pts;ptsBatch+=pts;
-   let newBest=false;if(streak>bestStreak){bestStreak=streak;if(!isFree())lsSet(K.bs,bestStreak)}
+   let newBest=false;if(streak>bestStreak){bestStreak=streak;bsSave(false);if(!isFree())bsOverall()}
    if(streak>bestAtStart&&!bestCelebrated&&bestAtStart>0){bestCelebrated=true;newBest=true}
    if(streak>bestAtStart)newBestStreakThisRun=true;
    if(!isFree()){const add=refillAmount();timeLeft=Math.min(tCap(),timeLeft+add);flashRefill();drawTimer();}
@@ -533,7 +545,7 @@ async function teachOrder(g,snap){
  await sleep(700);if(g!==gen)return;
  /* none of this batch counts as cleared: undo the cards that were right before the mistake */
  score=snap.score;cleared=snap.cleared;runBest=snap.runBest;timeLeft=snap.timeLeft;newBestStreakThisRun=snap.newBestStreakThisRun;
- if(bestStreak>snap.bestStreak){bestStreak=snap.bestStreak;if(!isFree())lsSet(K.bs,bestStreak)}
+ if(bestStreak>snap.bestStreak){bestStreak=snap.bestStreak;bsSave(true);if(!isFree())bsOverallBack(snap.bsAll)}
  streak=0;hud();drawTimer();
  const batch=alive().slice().sort((a,b)=>a.card.n-b.card.n);
  $('#verdict').className='';
@@ -564,7 +576,7 @@ function finish(deckCleared){if(phase==='over')return;phase='over';gen++;
  const free=isFree();
  if(deckCleared){if(free){bonusMsg='You worked through all 52 cards at your own pace.'}else{const tb=5*Math.floor(timeLeft)+100;score+=tb;bonusMsg='Deck cleared! +'+tb+' bonus ('+Math.floor(timeLeft)+'s left).'}}
  const prevHigh=highScore;const newHigh=!free&&score>prevHigh;if(newHigh){highScore=score;lsSet(K.hs,highScore)}   /* Free Play never touches the Timed high score */
- if(runBest>bestStreak){bestStreak=runBest;if(!free)lsSet(K.bs,bestStreak)}
+ if(runBest>bestStreak){bestStreak=runBest;bsSave(false);if(!free)bsOverall()}
  hud();drawTimer();
  $('#endTitle').textContent=deckCleared?(isFree()?'All 52 cards cleared!':'Deck Cleared!'):"Time's up!";
  $('#endMsg').textContent=deckCleared?bonusMsg:'The timer ran out.';
@@ -613,7 +625,7 @@ function openChooser(){chooserOpen=true;pickClock=clockMode;updateModeUI();$('#m
 function setPickClock(c){pickClock=c;chooserText()}
 $('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;clockLast=performance.now();$('#modeOv').hidden=true}
-function chooseMode(m){unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);const first=!hasPickedMode;hasPickedMode=true;closeChooser();
+function chooseMode(m){unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);const first=!hasPickedMode;hasPickedMode=true;closeChooser();bsSync();hud();
  if(first||clockChanged||phase==='over'){newGame()}else if(changed){slots.forEach(s=>{if(s.card)setFaces(s)})}
  updateModeUI()}
 $('#modeBadge').onclick=()=>openChooser();
