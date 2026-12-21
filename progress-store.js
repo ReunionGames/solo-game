@@ -78,7 +78,7 @@
           var t = rd();
           if (t && t.access && !t.device && url.indexOf(API + '/auth/') !== 0) upgrade();
           if (r.status === 401 && t && t.device && url.indexOf(API + '/auth/logout') !== 0) {
-            r.clone().json().then(function (j) { if (j && j.error === 'revoked') { try { L.removeItem('ckAcctV1'); L.removeItem('ckAccessV1'); } catch (e) {} } }).catch(function () {});
+            r.clone().json().then(function (j) { if (j && j.error === 'revoked') { try { L.removeItem('ckAcctV1'); L.removeItem('ckAccessV1'); } catch (e) {} try { if (location.pathname.indexOf('/solo-game/auth-spike') !== 0) location.replace('/solo-game/auth-spike/?next=' + encodeURIComponent(location.pathname + location.search)); } catch (e) {} } }).catch(function () {});
           }
         } catch (e) {}
         return r;
@@ -87,6 +87,7 @@
     try {
       var X = XMLHttpRequest.prototype, srh = X.setRequestHeader, opn = X.open;
       X.open = function (m, u) { this.__ckUrl = String(u || ''); return opn.apply(this, arguments); };
+      var snd = X.send; X.send = function () { var self = this; try { if ((self.__ckUrl || '').indexOf(API) === 0) self.addEventListener('load', function () { try { var t = rd(); if (self.status === 401 && t && t.device && /"revoked"/.test(self.responseText || '')) { L.removeItem('ckAcctV1'); L.removeItem('ckAccessV1'); if (location.pathname.indexOf('/solo-game/auth-spike') !== 0) location.replace('/solo-game/auth-spike/?next=' + encodeURIComponent(location.pathname + location.search)); } } catch (e) {} }); } catch (e) {} return snd.apply(this, arguments); };
       X.setRequestHeader = function (k, v) { var t = rd(); if (t && t.device && String(k).toLowerCase() === 'authorization' && (this.__ckUrl || '').indexOf(API) === 0) v = 'Bearer ' + t.device; return srh.call(this, k, v); };
     } catch (e) {}
     window.ckDevice = { upgrade: upgrade, revoke: revoke, token: function () { var t = rd(); return t && t.device || null; } };
