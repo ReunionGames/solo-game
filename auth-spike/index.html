@@ -51,6 +51,42 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
     });
   }
   function saveTok(t, old) { var v = { access: t.access_token, refresh: t.refresh_token || (old && old.refresh), exp: Date.now() + (t.expires_in || 14400) * 1000 - 60000 }; lsSet(KEY, JSON.stringify(v)); return v; }
+  /* 21 Dec 2026 (Luke t1035u): signing up on the Wix Game Portal page makes the visitor a logged-in Wix member, but the game
+     inside the frame keeps its own login (ckAcctV1), so new members were shown "Log in to play" and had to log in again.
+     When this page is inside the website frame and nobody is logged in to the game, first ask Wix quietly (prompt=none, hidden
+     frame): if the visitor is already a Wix member, Wix sends the one-time code straight back and they go into the portal.
+     If not (login_required), the normal Log in button is shown. Tried once per tab session so it can never loop. */
+  var SILENT = 'ckSilentTried';
+  function ss(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function silentLogin() {
+    ssSet(SILENT, '1'); box.hidden = false; btn.disabled = true; setMsg('Signing you in...');
+    var verifier = rand(48), state = rand(24), f = null, done = false, t0 = Date.now(), iv = 0;
+    function stop() { done = true; window.removeEventListener('message', onMsg); clearInterval(iv); if (f) { try { f.remove(); } catch (e) {} } }
+    function giveUp() { if (done) return; stop(); show(''); }
+    function onMsg(ev) {
+      if (ev.origin !== location.origin || done) return; var d = ev.data || {};
+      if (d.type !== 'ckSilentCode' || d.state !== state) return;
+      if (!d.code) return giveUp();
+      stop(); setMsg('Signing you in...');
+      post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'authorization_code', redirectUri: REDIRECT, code: d.code, codeVerifier: verifier }).then(function (t) {
+        var v = saveTok(t, null); return sync(v.access);
+      }).then(go).catch(function () { lsDel(KEY); show(''); });
+    }
+    window.addEventListener('message', onMsg);
+    iv = setInterval(function () { if (!done && Date.now() - t0 > 15000) giveUp(); }, 1000);
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (d) {
+      var challenge = b64url(d);
+      return post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'anonymous' }).then(function (v) {
+        return post(WIX + '/_api/redirects-api/v1/redirect-session', { auth: { authRequest: { redirectUri: REDIRECT, clientId: CLIENT_ID, codeChallenge: challenge, codeChallengeMethod: 'S256', responseMode: 'fragment', responseType: 'code', scope: 'offline_access', state: state } } }, v.access_token);
+      });
+    }).then(function (rs) {
+      if (done) return;
+      lsSet(PEND, JSON.stringify({ verifier: verifier, state: state, next: next, t: Date.now(), silent: true }));
+      f = document.createElement('iframe'); f.hidden = true; f.setAttribute('aria-hidden', 'true'); f.style.display = 'none';
+      f.src = rs.redirectSession.fullUrl + '&prompt=none'; document.body.appendChild(f);
+    }).catch(giveUp);
+  }
   function startLogin() {
     btn.disabled = true; setMsg('Opening the login page...');
     var verifier = rand(48), state = rand(24);
@@ -92,7 +128,7 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
   function offline() { show('We could not check your login. Check your connection and try again. You are still logged in.'); }
   function resume() {   /* already logged in? renew if needed, check the session is real, then carry on */
     var t = jget(KEY, null);
-    if (!t || !t.access) return show('');
+    if (!t || !t.access) { if (inFrame && !ss(SILENT)) return silentLogin(); return show(''); }
     function chk(cur, retried) { return fetch(API + '/progress', { headers: { Authorization: 'Bearer ' + cur.access } }).then(function (r) {
       if (r.status === 200) return go();
       if (r.status === 401 || r.status === 403) {
@@ -144,6 +180,12 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
   ownPage.href = location.href; 
   /* this page was opened as the login popup and Wix sent us back with the code: hand it to the page that opened us, then close */
   var H0 = new URLSearchParams(location.hash.replace(/^#/, ''));
+  /* hidden prompt=none frame coming back from Wix: pass the code (or the error) to the login page around it */
+  if (window.name !== 'ckLogin' && window.parent !== window && (H0.get('code') || H0.get('error')) && (jget(PEND, {}) || {}).silent) {
+    history.replaceState(null, '', location.pathname);
+    try { window.parent.postMessage({ type: 'ckSilentCode', code: H0.get('code'), state: H0.get('state'), error: H0.get('error') }, location.origin); } catch (e) {}
+    return;
+  }
   if (window.name === 'ckLogin' && (H0.get('code') || H0.get('error'))) {
     var c0 = H0.get('code'), s0 = H0.get('state'), e0 = H0.get('error');
     history.replaceState(null, '', location.pathname);
