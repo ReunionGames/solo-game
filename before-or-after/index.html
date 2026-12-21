@@ -299,7 +299,7 @@ function drawNext(){if(!pool.length)return null;let cands=pool.filter(c=>!EDGE.i
 function setImg(slot,card){const s=$(slot);s.querySelector('.face.red img').src=cardBackSrc(card);s.querySelector('.face.pic img').src=card.front;
  s.querySelector('.face.pic img').alt=card.title;s.querySelector('.face.red img').alt=card.title}
 function layout(){const t=$('#table'),app=$('#app'),W=t.clientWidth-16;const mob=window.innerWidth<700;const gap=mob?14:40;
- const bh=30;document.documentElement.style.setProperty('--bh',bh+'px');
+ const bh=76;document.documentElement.style.setProperty('--bh',bh+'px');
  /* size the cards from the visible height of #app and the real HUD / bottom heights, so HUD + cards + buttons always fit */
  const metaH=mob?50:66;const avail=app.clientHeight-$('#hud').offsetHeight-$('#bottom').offsetHeight-bh-metaH-14;
  let cw=Math.floor((W-gap)/2);cw=Math.min(cw,Math.floor(avail*600/838),mob?190:300);cw=Math.max(80,cw);
