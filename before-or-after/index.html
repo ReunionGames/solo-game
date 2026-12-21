@@ -131,6 +131,83 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .mlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(17px,4.4vw,22px);color:var(--gold2);line-height:1.1;margin-top:2px}
 .mcap{font-size:clamp(13px,3.2vw,15px);color:#e6d6b8;line-height:1.15}
 @media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s}}
+/* 21 Dec 2026 (Luke t1052u, t1053u): Conquest colours, and Conquest-style points pop-ups centred over the revealed card. Sounds unchanged (Luke t1055u). */
+:root{--parch:#F4E8CB;--burg:#551309;--cqgold:#E9D29E;--cqred:#9c1c14;--ink:#2b1a10;--lab2:#40110C;--soft:#7F5C4F;--gold:#E9D29E;--gold2:#F2DDA8;--ivory:#2b1a10;--lea1:#F4E8CB;--lea2:#F4E8CB}
+html,body{background:var(--parch);color:var(--ink)}
+body{background:var(--parch)}
+#hud{border-bottom:1px solid #d8c79c;background:var(--parch)}
+.hs .k{color:var(--soft)}
+.hs .v{color:var(--burg)}
+.hs .v small{color:var(--soft)}
+#stk{border-color:#cdb98a;background:#fbf3de}
+#stk.hot1{border-color:var(--burg);box-shadow:0 0 8px rgba(233,210,158,.9)}
+#stk.hot2{border-color:var(--burg);box-shadow:0 0 12px rgba(242,184,28,.7)}
+#stk.hot3{border-color:#F2B81C;box-shadow:0 0 18px rgba(242,184,28,.9)}
+#lives span{color:var(--cqred);text-shadow:none}
+#lives span.lost{color:#d8c3a4;text-shadow:none}
+#gear{border-color:var(--burg);color:var(--burg);background:#fbf3de}
+#modeBadge{border-color:var(--burg);background:#fbf3de;color:var(--burg)}
+#modeBadge:hover,#modeBadge:focus-visible{border-color:var(--burg);box-shadow:0 0 8px rgba(233,210,158,.9)}
+.lab{color:var(--lab2)}
+.ctitle{color:var(--ink)}
+.ctitle.small{color:var(--soft)}
+.pill{border-color:var(--burg);color:var(--burg);background:#fbf3de}
+.pill.good{background:var(--cqgold);color:var(--burg);border-color:var(--burg)}
+.pill.bad{border-color:var(--cqred);color:var(--cqred);background:#fbf3de}
+#anchor .card.glow1 .face{box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 2px rgba(85,19,9,.45),0 0 14px rgba(233,210,158,.9)}
+#anchor .card.glow2 .face{box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 3px rgba(85,19,9,.6),0 0 22px rgba(242,184,28,.6)}
+#anchor .card.glow3 .face{box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 3px #F2B81C,0 0 32px rgba(242,184,28,.8)}
+.face{box-shadow:0 6px 16px rgba(43,26,16,.35)}
+#verdict.ok{background:var(--cqgold);color:var(--burg);border:1.5px solid var(--burg)}
+#verdict.no{background:var(--cqred);color:#FFF4EE;border:1.5px solid var(--burg)}
+#prompt{color:var(--ink)}
+#prompt b{color:var(--burg)}
+.gb{border:2px solid var(--cqgold);background:var(--burg);color:var(--parch);box-shadow:0 4px 0 #330b05,0 6px 14px rgba(43,26,16,.25)}
+.gb:active{box-shadow:0 2px 0 #330b05}
+.ov{background:rgba(43,26,16,.55)}
+.panel{background:var(--parch);border-color:var(--burg);color:var(--ink)}
+.panel h2{color:var(--burg)}
+.srow{border-bottom-color:#d8c79c}
+.srow .sl{color:var(--ink)}
+.tog{border-color:#cdb98a;background:#efe3c4}
+.tog:after{background:var(--burg)}
+.tog[aria-checked="true"]{background:var(--burg);border-color:var(--burg)}
+.tog[aria-checked="true"]:after{background:var(--parch)}
+.srow input[type=range]{accent-color:var(--burg)}
+.pbtn.pri{background:var(--burg);color:var(--parch);border:2px solid var(--cqgold)}
+.pbtn.sec{background:none;color:var(--burg);border:1.5px solid #cdb98a}
+.quit-row{border-top-color:#d8c79c}
+.badge{background:var(--cqgold);color:var(--burg)}
+.erow{border-bottom-color:#d8c79c}
+.erow b{color:var(--burg)}
+#endMsg{color:var(--soft)}
+#zoom{background:rgba(43,26,16,.9)}
+#zoom p{color:var(--parch)}
+.mpanel{background:var(--parch);border-color:var(--burg)}
+#modeTitle{color:var(--burg)}
+.msub{color:var(--soft)}
+.mbtn{border-color:#cdb98a;background:#fbf3de;color:var(--ink)}
+.mbtn:hover,.mbtn:focus-visible{border-color:var(--burg);box-shadow:0 0 0 2px rgba(233,210,158,.9),0 8px 22px rgba(43,26,16,.25)}
+.mbtn.cur{border-color:var(--burg);box-shadow:0 0 0 2px var(--cqgold)}
+.mshot{border-color:#d8c79c;background:#efe3c4}
+.mlab{color:var(--burg)}
+.mcap{color:var(--soft)}
+/* points pop-ups: Conquest's .ptstack / .ptpop lettering, centred on the revealed card */
+#ptsfx{position:fixed;inset:0;z-index:43;pointer-events:none;overflow:visible}
+.ptstack{position:fixed;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;animation:ptstack 1.5s ease-out both}
+@keyframes ptstack{0%{opacity:1;transform:translate(-50%,-50%) translateY(0)}70%{opacity:1;transform:translate(-50%,-50%) translateY(-24px)}100%{opacity:0;transform:translate(-50%,-50%) translateY(-36px)}}
+.ptstack.rm{animation:ptstackFade 1.5s ease-out both}
+@keyframes ptstackFade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.ptpop{position:relative;font-family:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;font-weight:700;font-size:31px;line-height:1.05;letter-spacing:.3px;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:max(3px,.11em) #28140E;text-shadow:0 .06em .06em rgba(40,20,14,.5);pointer-events:none;opacity:1;animation:ptline .28s ease-out var(--dl,0s) both}
+.ptpop.base{color:#FFFDF8;-webkit-text-stroke:max(3px,.12em) #28140E;text-shadow:0 1px 0 #28140E,0 .06em .08em rgba(40,20,14,.55)}
+.ptpop.streak{color:#C084FC;-webkit-text-stroke-color:#3B1D63}
+.ptpop.quick{color:#2EE0E6;-webkit-text-stroke-color:#0F4A4E}
+.ptpop.steady{color:#5B8F99;-webkit-text-stroke-color:#1A3A44}
+.ptpop.gold{color:#F2B81C;-webkit-text-stroke-color:#551309}
+@keyframes ptline{0%{opacity:0;transform:scale(.84)}100%{opacity:1;transform:scale(1)}}
+@media (max-width:699px){.ptpop{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.ptstack{animation:ptstackFade 1.5s ease-out both}}
+#challenger{z-index:2}
 </style>
 </head>
 <body>
@@ -298,6 +375,24 @@ function drawNext(){if(!pool.length)return null;let cands=pool.filter(c=>!EDGE.i
  const c=pick(cands,anchor.n,streak);pool.splice(pool.indexOf(c),1);st.draws.push(c.n);return c}
 function setImg(slot,card){const s=$(slot);s.querySelector('.face.red img').src=cardBackSrc(card);s.querySelector('.face.pic img').src=card.front;
  s.querySelector('.face.pic img').alt=card.title;s.querySelector('.face.red img').alt=card.title}
+/* 21 Dec 2026 (Luke t1052u): decode card images before they are shown, so a reused <img> never shows the previous card for a frame */
+const imgCache=new Map();
+function imgReady(src){if(!src)return Promise.resolve();if(imgCache.has(src))return imgCache.get(src);
+ const p=new Promise(res=>{const im=new Image();let done=false;const fin=()=>{if(done)return;done=true;res()};
+  const t=setTimeout(fin,2500);
+  const dec=()=>{if(im.decode){im.decode().then(()=>{clearTimeout(t);fin()},()=>{clearTimeout(t);fin()})}else{clearTimeout(t);fin()}};
+  im.onload=dec;im.onerror=()=>{clearTimeout(t);fin()};im.src=src;if(im.complete&&im.naturalWidth)dec()});
+ imgCache.set(src,p);return p}
+function cardImagesReady(card){return card?Promise.all([imgReady(cardBackSrc(card)),imgReady(card.front)]):Promise.resolve()}
+function preloadPool(){pool.forEach(c=>{imgReady(c.front);imgReady(cardBackSrc(c))})}
+function slotShift(){const a=$('#anchor .card').getBoundingClientRect(),b=$('#challenger .card').getBoundingClientRect();return b.left-a.left}
+let swapped=false,pendingAnchor=null;
+function doSwap(){const d=slotShift(),m=$('#cMov'),am=$('#anchor .mover');swapped=true;
+ m.style.transition='transform .3s cubic-bezier(.3,.8,.4,1)';m.style.transform='translateX('+(-d)+'px)';
+ am.style.transition='transform .3s cubic-bezier(.3,.8,.4,1)';am.style.transform='translateX('+d+'px)'}
+function clearSwap(hideChall){const m=$('#cMov'),am=$('#anchor .mover');
+ if(hideChall){m.style.transition='none';m.style.opacity='0'}
+ am.style.transition='none';am.style.transform='';am.style.opacity='1';swapped=false}
 function layout(){const t=$('#table'),app=$('#app'),W=t.clientWidth-16;const mob=window.innerWidth<700;const gap=mob?14:40;
  const bh=76;document.documentElement.style.setProperty('--bh',bh+'px');
  /* size the cards from the visible height of #app and the real HUD / bottom heights, so HUD + cards + buttons always fit */
@@ -335,28 +430,46 @@ function hud(){$('#score').textContent=score;$('#streak').textContent=streak;$('
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1');
  const a=$('#anchor .card');a.classList.remove('glow1','glow2','glow3');if(streak>=9)a.classList.add('glow3');else if(streak>=6)a.classList.add('glow2');else if(streak>=3)a.classList.add('glow1')}
 function prompt(){$('#prompt').innerHTML='';if(chall){$('#prompt').append('Before or after ');const b=document.createElement('b');b.textContent=anchor.title;$('#prompt').append(b,'?')}}
-function showChallenger(animate){const f=$('#cFlip'),m=$('#cMov');f.style.transition='none';f.classList.remove('flipped');m.style.transition='none';m.style.transform='';m.style.opacity='1';
- setImg('#challenger',chall);$('#cTitle').textContent=chall.title;$('#cTitle').className='ctitle';const p=$('#cNum');p.hidden=true;p.className='pill';
+function restoreMeta(){const am=$('#anchor .meta'),cm=$('#challenger .meta');if($('#aNum').parentElement!==am)am.appendChild($('#aNum'));if($('#cNum').parentElement!==cm)cm.appendChild($('#cNum'));if($('#cTitle').parentElement!==cm)cm.insertBefore($('#cTitle'),$('#cNum'));$('#challenger .meta .lab').textContent='Next card';$('#cTitle').hidden=false}
+function showChallenger(animate){restoreMeta();const f=$('#cFlip'),m=$('#cMov');f.style.transition='none';f.classList.remove('flipped');m.style.transition='none';m.style.transform='';m.style.opacity='0';
+ setImg('#challenger',chall);   /* images were decoded before this call, so they are painted straight away */
+ if(!animate)m.style.opacity='1';$('#cTitle').textContent=chall.title;$('#cTitle').className='ctitle';const p=$('#cNum');p.hidden=true;p.className='pill';
  $('#anchor .meta .lab').textContent='On the timeline';
  if(animate){m.style.transform='translateX(60%) scale(.92)';m.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.transition='';m.style.transform='';m.style.opacity='1'}))}
  setTimeout(()=>{f.style.transition=''},40)}
 function buttons(on){$('#btnBefore').disabled=!on;$('#btnAfter').disabled=!on}
 function land(){/* challenger has landed and is readable: speed clock starts now */
  phase='ready';landedAt=performance.now();pausedMs=0;buttons(true);prompt()}
-function dealChallenger(animate){chall=drawNext();if(!chall){finish(true);return}showChallenger(animate);phase='dealing';buttons(false);setTimeout(()=>land(),animate?300:60)}
+let dealSeq=0;
+async function dealChallenger(animate){const seq=++dealSeq;const next=drawNext();if(!next){finish(true);return}
+ phase='dealing';buttons(false);
+ const m=$('#cMov');if(animate){m.style.transition='none';m.style.opacity='0'}   /* hide the old card before its images change */
+ await cardImagesReady(next);if(seq!==dealSeq||phase==='over')return;
+ chall=next;showChallenger(animate);setTimeout(()=>land(),animate?300:60);preloadPool()}
 
 function newGame(){$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;
  const rest=shuffle(DECK.filter(c=>!EDGE.includes(c.n)).slice());
  pool=DECK.slice();anchor=rest[0];pool.splice(pool.indexOf(anchor),1);
  score=0;streak=0;runBest=0;lives=3;bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
- setImg('#anchor',anchor);$('#aNum').textContent=anchor.n+' / 52';$('#anchor .mover').style.opacity='1';
+ {const am0=$('#anchor .mover');am0.style.opacity='0';const a0=anchor;cardImagesReady(a0).then(()=>{if(anchor===a0){setImg('#anchor',a0);am0.style.opacity='1'}})}
+ $('#aNum').textContent=anchor.n+' / 52';clearSwap(false);$('#cMov').style.transform='';
  $('#verdict').className='';layout();hud();dealChallenger(false);
  if(!TEST)lsSet(K.g,num(K.g)+1)}
 
-function pop(text,cls,dx,dy){const p=document.createElement('div');p.className='pop '+(cls||'');p.textContent=text;const t=$('#table').getBoundingClientRect();
- p.style.left=(dx)+'px';p.style.top=(dy)+'px';$('#pops').appendChild(p);setTimeout(()=>p.remove(),1150)}
-function popSpot(){const r=$('#challenger .meta').getBoundingClientRect(),t=$('#table').getBoundingClientRect();return {x:r.left-t.left+r.width/2,y:r.bottom-t.top+4}}
-function slotCentre(sel){const r=$(sel+' .card').getBoundingClientRect(),t=$('#table').getBoundingClientRect();return {x:r.left-t.left+r.width/2,y:r.top-t.top+r.height*.35}}
+const RM=window.matchMedia?matchMedia('(prefers-reduced-motion:reduce)'):{matches:false};
+/* Luke t1053u: points pop-ups as a Conquest-style stack centred over the revealed card */
+function pointsPop(el,items){if(!items||!items.length)return;let host=$('#ptsfx');if(!host){host=document.createElement('div');host.id='ptsfx';document.body.appendChild(host)}
+ const stack=document.createElement('div');stack.className='ptstack'+(RM.matches?' rm':'');
+ items.forEach((it,k)=>{const n=document.createElement('div');n.className='ptpop '+(it.cls||'base');n.textContent=it.text;n.style.setProperty('--dl',(k*150)+'ms');stack.appendChild(n)});
+ stack.style.visibility='hidden';host.appendChild(stack);
+ const pad=8,hd=$('#hud'),top=Math.max(0,hd?Math.round(hd.getBoundingClientRect().bottom):0);
+ const r=(el&&el.isConnected&&el.getBoundingClientRect())||{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+ const sw=stack.offsetWidth,sh=stack.offsetHeight,cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const minX=pad+sw/2,maxX=innerWidth-pad-sw/2,x=(minX<=maxX)?Math.max(minX,Math.min(maxX,cx)):innerWidth/2;
+ const minY=top+pad+sh/2,maxY=innerHeight-pad-sh/2,y=(minY<=maxY)?Math.max(minY,Math.min(maxY,cy)):innerHeight/2;
+ stack.style.left=x+'px';stack.style.top=y+'px';stack.style.visibility='';
+ setTimeout(()=>{if(stack.parentNode)stack.remove()},1550)}
+function revealedCardEl(){return swapped?$('#cMov'):$('#cMov')}
 function verdict(txt,cls){const v=$('#verdict');v.textContent=txt;v.className='show '+cls}
 
 function nudgePx(saidBefore){const c=$('#challenger .card').getBoundingClientRect(),t=$('#table').getBoundingClientRect();const want=Math.max(6,Math.min(14,c.width*.06));if(saidBefore)return -want;const room=Math.max(0,t.right-6-c.right);return Math.min(want,room)}
@@ -365,10 +478,14 @@ function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom')
  const saidBefore=dir==='before';const isBefore=chall.n<anchor.n;const ok=saidBefore===isBefore;
  const m=$('#cMov'),f=$('#cFlip');
  flipClick();
- m.style.transform='translateX('+nudgePx(saidBefore)+'px)';           /* nudge in the chosen direction */
- setTimeout(()=>{f.classList.add('flipped')},120);                        /* suspense beat, then the flip */
+ /* Luke t1052u: when the card really comes BEFORE the anchor, move it to the left place first, and only then flip */
+ let flipAt=120;
+ if(isBefore){doSwap();flipAt=340}
+ else{m.style.transform='translateX('+nudgePx(saidBefore)+'px)'}           /* nudge in the chosen direction */
+ setTimeout(()=>{f.classList.add('flipped')},flipAt);                        /* suspense beat (or the move), then the flip */
  setTimeout(()=>{ const p=$('#cNum');p.textContent=chall.n+' / 52';p.hidden=false;p.classList.add('bump');
-   if(ok)right(think);else wrong(isBefore)},120+380)}
+   if(isBefore){const cm=$('#challenger .meta'),am2=$('#anchor .meta');am2.appendChild($('#cTitle'));am2.appendChild(p);cm.appendChild($('#aNum'));$('#challenger .meta .lab').textContent='On the timeline'}   /* numbers follow the cards to their new places */
+   if(ok)right(think);else wrong(isBefore)},flipAt+380)}
 
 function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  const sb=Math.min(20,2*streak);const spd=think<2500?3:think<5000?1:0;const pts=10+sb+spd;score+=pts;
@@ -377,10 +494,9 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  if(streak>bestAtStart)newBestStreakThisRun=true;
  $('#cNum').classList.add('good');verdict('Correct!','ok');
  const fl=$('#flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
- const c=popSpot();
- if(pointPops||!streakPops){pop('+'+pts,'',c.x,c.y);if(sb&&pointPops)setTimeout(()=>pop('Streak +'+sb,'bonus',c.x,c.y+26),120);if(spd&&pointPops)setTimeout(()=>pop('Speed +'+spd,'bonus',c.x,c.y+48),220)}
- else if(streakPops&&streak>=2){pop('Streak '+streak,'',c.x,c.y)}
- if(newBest)setTimeout(()=>pop('New best streak!','best',c.x,c.y+28),260);
+ const cardEl=$('#cMov');
+ if(pointPops||!streakPops){const items=[{text:'+10',cls:'base'}];if(spd===3)items.push({text:'Speed +3',cls:'quick'});else if(spd)items.push({text:'Speed +'+spd,cls:'steady'});if(sb&&pointPops)items.push({text:'Streak +'+sb,cls:'streak'});if(newBest)items.push({text:'New best streak!',cls:'gold'});pointsPop(cardEl,items)}
+ else{const items=[];if(streakPops&&streak>=2)items.push({text:'Streak '+streak,cls:'streak'});if(newBest)items.push({text:'New best streak!',cls:'gold'});pointsPop(cardEl,items)}
  const sv=$('#streak');sv.parentElement.classList.remove('bump');void sv.offsetWidth;sv.parentElement.classList.add('bump');
  hud();
  const rate=semis(streak-1);
@@ -388,27 +504,45 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  playBuf(spd===3?'chimeFs':'chimeDs',{rate,group:'chime'});
  if(streak>=3)playBuf('chimeB',{rate,gain:.7,delay:.12,group:'chimeB'});
  if(newBest)playBuf('best',{delay:.25,gain:.8,group:'best'});
- /* glide: challenger moves to the anchor slot, old anchor fades */
- setTimeout(()=>{ $('#verdict').className='';
-   const a=$('#anchor .card').getBoundingClientRect(),b=$('#challenger .card').getBoundingClientRect(),dx=a.left-b.left;
-   const m=$('#cMov');m.style.transition='transform .42s cubic-bezier(.3,.7,.3,1)';m.style.transform='translateX('+dx+'px)';
-   const am=$('#anchor .mover');am.style.transition='opacity .35s';am.style.opacity='0';
-   setTimeout(()=>{ const old=anchor;anchor=chall;st.order.push(anchor.n);setImg('#anchor',anchor);$('#aNum').textContent=anchor.n+' / 52';am.style.transition='none';am.style.opacity='1';
-     m.style.transition='none';m.style.transform='';
-     dealChallenger(true)},440)},650)}
+ const seq=dealSeq;
+ setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';
+   const am=$('#anchor .mover'),m=$('#cMov');
+   const becomeAnchor=async()=>{const old=anchor;anchor=chall;st.order.push(anchor.n);
+     await cardImagesReady(anchor); if(seq!==dealSeq)return;
+     setImg('#anchor',anchor);$('#aNum').textContent=anchor.n+' / 52';
+     am.style.transition='none';am.style.transform='';am.style.opacity='1';
+     m.style.transition='none';m.style.opacity='0';m.style.transform='';swapped=false;
+     dealChallenger(true)};
+   if(swapped){
+     /* the revealed card already sits in the left (anchor) place: fade the old anchor out on the right, then hand the left place over without moving anything */
+     am.style.transition='opacity .32s';am.style.opacity='0';
+     setTimeout(becomeAnchor,340);
+   }else{
+     /* glide: challenger moves to the anchor slot, old anchor fades */
+     const a=$('#anchor .card').getBoundingClientRect(),b=$('#challenger .card').getBoundingClientRect(),dx=a.left-b.left;
+     m.style.transition='transform .42s cubic-bezier(.3,.7,.3,1)';m.style.transform='translateX('+dx+'px)';
+     am.style.transition='opacity .35s';am.style.opacity='0';
+     setTimeout(becomeAnchor,440)}
+   },650)}
 
 function wrong(isBefore){missed++;lives--;streak=0;hud();
  const L=$('#lives').children;if(lives>=0&&L[lives]){L[lives].classList.add('hit');setTimeout(()=>L[lives].classList.remove('hit'),450)}
  $('#cNum').classList.add('bad');$('#aNum').classList.add('bump');
  verdict(chall.title+' happened '+(isBefore?'BEFORE':'AFTER')+' '+anchor.title,'no');
  chokeChimes();lowThud();
+ const seq=dealSeq;
  /* ~900 ms readable hold with both event numbers, then the wrong challenger slides off; the anchor stays */
- setTimeout(()=>{ const m=$('#cMov');m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translateX(160%) rotate(8deg)';   /* always dismissed off to the right, never across the Anchor */m.style.opacity='0';
-   setTimeout(()=>{ $('#verdict').className='';$('#aNum').classList.remove('bump');
+ setTimeout(()=>{ if(seq!==dealSeq)return; const m=$('#cMov'),am=$('#anchor .mover');
+   if(swapped){ /* wrong card sits on the left: slide it off to the left, and the anchor slides back to its left place */
+     const d=slotShift();m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translateX('+(-d-m.offsetWidth*1.3)+'px) rotate(-8deg)';m.style.opacity='0';
+     am.style.transition='transform .4s cubic-bezier(.3,.7,.3,1)';am.style.transform='';
+   }else{
+     m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translateX(160%) rotate(8deg)';   /* always dismissed off to the right, never across the Anchor */m.style.opacity='0';}
+   setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';$('#aNum').classList.remove('bump');
      if(lives<=0){finish(false);return}
-     dealChallenger(true)},410)},900)}
+     swapped=false;dealChallenger(true)},410)},900)}
 
-function finish(cleared){phase='over';buttons(false);chall=null;
+function finish(cleared){phase='over';dealSeq++;buttons(false);chall=null;
  if(cleared&&missed===0){score+=50}
  const prevHigh=highScore,prevBest=bestStreak;
  const newHigh=score>prevHigh;if(newHigh){highScore=score;lsSet(K.hs,highScore)}
@@ -458,7 +592,7 @@ $('#anchor .card').onclick=()=>{if(!anchor)return;$('#zoomImg').src=anchor.front
 function updateModeUI(){$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
 function openChooser(initial){chooserOpen=true;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;$('#modeOv').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
-function chooseMode(m){unlockAudio();const changed=m!==cardMode;cardMode=m;const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first){newGame()}else if(changed){if(chall)setImg('#challenger',chall);if(anchor)setImg('#anchor',anchor)}}
+function chooseMode(m){unlockAudio();const changed=m!==cardMode;cardMode=m;const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first){newGame()}else if(changed){const c0=chall,a0=anchor;Promise.all([cardImagesReady(c0),cardImagesReady(a0)]).then(()=>{if(chall&&chall===c0)setImg('#challenger',chall);if(anchor&&anchor===a0)setImg('#anchor',anchor)})}}
 $('#modeBadge').onclick=()=>openChooser(false);
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');
