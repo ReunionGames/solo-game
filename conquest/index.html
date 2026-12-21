@@ -281,7 +281,7 @@ header{position:relative;z-index:7}
 /* Luke t934u/t935u (20 Dec 2026): One-tap placing (hardcore) setting, off by default. While on, the + markers invert to burgundy with gold +, and the board gets a slim burgundy frame. */
 #vol .ot-note{margin:-4px 0 2px;font-size:13px;line-height:1.3;color:var(--ink)}
 #vol .ot-row{min-height:38px}
-#tlw.onetap{box-shadow:inset 0 0 0 3px var(--burg)}
+/* Luke t1090u (21 Dec 2026): the slim burgundy frame around the board while One-tap placing is on is removed; the inverted + markers still show the mode. */
 #tlw.onetap #tl .tab span{background:var(--burg)!important;border-color:var(--gold)!important;color:var(--gold)!important}
 #tlw.onetap #tl .tab:hover span,#tlw.onetap #tl .tab.lit span{background:#7a1f12!important}
 #vol input[type=range]{grid-column:2;grid-row:1;width:100%;min-width:0;height:44px;margin:0;accent-color:#551309;cursor:pointer}
@@ -1384,7 +1384,13 @@ function applyFrame(){const full=layoutH();let t=0,h=full;
  r.style.setProperty('--vt',FT+'px');r.style.setProperty('--vh',FH+'px');r.classList.toggle('short',FH<=600)}
 try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersectionRect;
   vis=e.isIntersecting&&ir.height>0?{top:ir.top,h:ir.height}:null;window.__vis=vis;
-  if(!visSeen){visSeen=true;relayout()}},{threshold:Array.from({length:101},(_,i)=>i/100)});io.observe(document.getElementById('vs'))}catch(e){}
+  if(!visSeen){visSeen=true;relayout()}else{followVis()}},{threshold:Array.from({length:101},(_,i)=>i/100)});io.observe(document.getElementById('vs'))}catch(e){}
+/* Luke t1091u (21 Dec 2026): the Conquest demo opened from the dashboard's Play Demo plays inside the tall dashboard embed on /game-portal. The first tap asks the page to slide the embed under the site header, and the enlarged first card can move the page again, but the game stayed laid out for the slice that was on screen before, leaving a big empty gap above or below the play area. Now, once the visible slice has stopped changing for a moment, the game lays itself out inside the slice that is on screen. */
+let fvT=0;
+function followVis(){clearTimeout(fvT);fvT=setTimeout(()=>{let t=0,h=layoutH();const full=layoutH();
+ if(vis&&vis.h>0){t=Math.max(0,Math.min(vis.top,full));h=Math.min(full-t,vis.h)}
+ const MIN=Math.min(full,desk()?380:360);if(h<MIN){h=MIN;t=Math.min(t,full-h)}
+ if(Math.abs(Math.round(t)-FT)>2||Math.abs(Math.round(h)-FH)>2)relayout()},220)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function build(c,o){const el=document.createElement('div');el.className='card'+(o.up?' up':'');
   const inner=document.createElement('div');inner.className='inner';
