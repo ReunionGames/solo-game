@@ -35,7 +35,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @keyframes tpulse{50%{filter:brightness(1.45)}}
 #tsecs{position:absolute;right:8px;top:9px;font-family:'Fredoka',sans-serif;font-size:11px;color:#d9bf8a;z-index:3;pointer-events:none}
 /* controls */
-#ctrl{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px 2px}
+#ctrl{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 12px 2px}
 #diffs{display:flex;gap:6px}
 .db{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;padding:3px 12px;border-radius:999px;border:1.5px solid rgba(237,179,68,.45);background:rgba(0,0,0,.2);color:#e6d6b8;cursor:pointer;min-height:30px}
 .db:disabled{opacity:.45;cursor:default}
@@ -45,8 +45,8 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .pill{display:inline-block;min-width:38px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--gold);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;line-height:1.35;background:rgba(0,0,0,.25);white-space:nowrap}
 .pill.good{background:var(--gold);color:#3a1208;border-color:var(--gold2)}
 /* stage */
-#table{flex:1 1 auto;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px))}
-#board{display:grid;gap:var(--gap);justify-content:center;align-content:center;grid-template-columns:repeat(2,var(--cw))}
+#table{flex:1 1 auto;position:relative;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:8px 12px calc(18px + env(safe-area-inset-bottom,0px))}
+#board{display:grid;gap:var(--gap);justify-content:center;align-content:start;grid-template-columns:repeat(2,var(--cw))}
 #board.d3 .slot:nth-child(3){grid-column:1 / span 2;justify-self:center}
 .slot{position:relative;width:var(--cw);display:flex;flex-direction:column;align-items:center}
 .card{position:relative;width:var(--cw);height:calc(var(--cw) * 838 / 600);perspective:1100px;cursor:pointer;border-radius:var(--rx) / var(--ry)}
@@ -254,7 +254,7 @@ function layout(){const t=$('#table'),cs=getComputedStyle(t),W=t.clientWidth-24,
  const gap=mob?10:22;let cols,rows;
  if(N===2){cols=2;rows=1}else if(N===3){if(mob){cols=2;rows=2}else{cols=3;rows=1}}else{if(mob){cols=2;rows=2}else{cols=4;rows=1}}
  const metaH=31;let cw=Math.floor((W-gap*(cols-1))/cols);
- cw=Math.min(cw,Math.floor(((H-gap*(rows-1))/rows-metaH)*600/838),mob?230:250);cw=Math.max(70,cw);
+ cw=Math.min(cw,Math.floor(((H-gap*(rows-1))/rows-metaH)*600/838),mob?230:400);cw=Math.max(70,cw);
  const r=document.documentElement.style;r.setProperty('--cw',cw+'px');r.setProperty('--gap',gap+'px')}
 window.addEventListener('resize',layout);
 
