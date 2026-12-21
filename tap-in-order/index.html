@@ -113,6 +113,24 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @media (min-width:700px){
  .hs .v{font-size:24px}#sub{font-size:19px}.db{font-size:16px;padding:4px 16px}
 }
+
+/* Easy / Hard mode badge & visual entry chooser */
+.hud-r{display:flex;align-items:center;gap:6px;flex:none}
+#modeBadge{height:30px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(237,179,68,.55);background:rgba(46,16,14,.85);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;letter-spacing:.02em;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#modeBadge:hover,#modeBadge:focus-visible{border-color:var(--gold2);box-shadow:0 0 8px rgba(237,179,68,.4);outline:none}
+#modeOv{z-index:55;padding:10px}
+.mpanel{width:min(96%,600px);max-height:96%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 12px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+#modeTitle{margin:0;font-family:'Fredoka',sans-serif;font-size:clamp(20px,5vw,28px);color:var(--gold);line-height:1.1}
+.msub{margin:0 0 4px;font-size:clamp(14px,3.6vw,17px);color:#e6d6b8}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+.mbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border-radius:12px;border:2px solid rgba(237,179,68,.55);background:linear-gradient(180deg,rgba(62,21,20,.94),rgba(28,9,8,.98));color:var(--ivory);cursor:pointer;font:inherit;transition:transform .14s,border-color .14s,box-shadow .14s;min-width:0}
+.mbtn:hover,.mbtn:focus-visible{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(237,179,68,.38),0 8px 22px rgba(0,0,0,.55);transform:translateY(-2px);outline:none}
+.mbtn:active{transform:scale(.98)}
+.mbtn.cur{border-color:var(--gold);box-shadow:0 0 12px rgba(237,179,68,.42)}
+.mshot{display:block;width:100%;aspect-ratio:3/4;max-height:min(46vh,360px);border-radius:8px;overflow:hidden;border:1px solid rgba(237,179,68,.35);background:#1a0807}
+.mshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.mlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(17px,4.4vw,22px);color:var(--gold2);line-height:1.1;margin-top:2px}
+.mcap{font-size:clamp(13px,3.2vw,15px);color:#e6d6b8;line-height:1.15}
 @media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s}}
 </style>
 </head>
@@ -121,15 +139,15 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
  <header id="hud">
   <div class="hs"><span class="k">Score</span><span class="v" id="score">0</span></div>
   <div class="hs" id="stk"><span class="k">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small>&middot; <span id="best">0</span></small></span></div>
-  <button type="button" id="gear" aria-label="Settings" title="Settings">&#9881;</button>
+  <div class="hud-r"><button type="button" id="modeBadge" aria-label="Change mode" title="Switch Easy or Hard mode">Hard</button><button type="button" id="gear" aria-label="Settings" title="Settings">&#9881;</button></div>
  </header>
  <div id="tbar" role="progressbar" aria-label="Time left"><div id="tfill" class="idle"></div><span id="tsecs">25s</span></div>
  <div id="ctrl">
-  <div id="diffs" role="group" aria-label="Difficulty">
-   <button type="button" class="db" data-n="2" aria-pressed="false">Easy &middot; 2</button>
-   <button type="button" class="db" data-n="4" aria-pressed="true">Medium &middot; 4</button>
-   <button type="button" class="db" data-n="6" aria-pressed="false">Hard &middot; 6</button>
-   <button type="button" class="db" data-n="8" aria-pressed="false">Expert &middot; 8</button>
+  <div id="diffs" role="group" aria-label="Cards per round">
+   <button type="button" class="db" data-n="2" aria-pressed="false">2 cards</button>
+   <button type="button" class="db" data-n="4" aria-pressed="true">4 cards</button>
+   <button type="button" class="db" data-n="6" aria-pressed="false">6 cards</button>
+   <button type="button" class="db" data-n="8" aria-pressed="false">8 cards</button>
   </div>
   <div id="sub"><span id="prompt">Tap earliest &rarr; latest</span><span id="verdict" aria-live="polite"></span><span class="pill" id="prog">0 / 52</span><div id="pops"></div></div>
  </div>
@@ -159,6 +177,23 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
  <div class="erow"><span>Cards cleared</span><b id="eCards">0 of 52</b></div>
  <button type="button" class="pbtn pri" id="again">Play Again</button>
  <button type="button" class="pbtn sec" id="portal">Back to Portal</button>
+</div></div>
+
+<div class="ov" id="modeOv" hidden role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="mpanel">
+ <h2 id="modeTitle">Tap-in-Order</h2>
+ <p class="msub">Choose your mode</p>
+ <div class="mgrid">
+  <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
+   <span class="mshot"><img src="./preview-easy.webp" alt="Tap-in-Order in Easy mode with picture clues" draggable="false"></span>
+   <span class="mlab">Easy</span>
+   <span class="mcap">Picture clues</span>
+  </button>
+  <button type="button" class="mbtn" id="pickHard" data-mode="hard">
+   <span class="mshot"><img src="./preview-hard.webp" alt="Tap-in-Order in Hard mode with red card backs" draggable="false"></span>
+   <span class="mlab">Hard</span>
+   <span class="mcap">Red backs</span>
+  </button>
+ </div>
 </div></div>
 
 <div class="ov" id="zoom" hidden role="dialog" aria-label="Card, larger"><img alt="" id="zoomImg"><p>Tap anywhere to close</p></div>
@@ -244,6 +279,9 @@ const T_START=25,T_CAP=30,REFILL={2:3,4:5,6:7,8:9},SWEEP={2:5,4:10,6:20,8:30},MU
 let N=(()=>{const d=+lsGet(DIFFK);if(d===3)return 4;return [2,4,6,8].includes(d)?d:4})();   /* old Medium (3) now maps to Medium (4); old Hard (4) keeps 4 = new Medium */
 let deck=[],slots=[],score=0,streak=0,runBest=0,cleared=0;
 let phase='pick',settingsOpen=false,gen=0;
+const MODE_Q=(()=>{const m=new URLSearchParams(location.search).get('mode');return (m==='easy'||m==='hard')?m:null})();
+let cardMode=MODE_Q||'hard',chooserOpen=false,hasPickedMode=false;
+const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back;
 let timeLeft=T_START,timerStarted=false,clockLast=0,lastTickSec=null;
 let highScore=num(K.hs),bestStreak=num(K.bs);
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
@@ -272,7 +310,7 @@ function drawTimer(){const f=$('#tfill'),p=clamp(timeLeft/T_CAP,0,1);f.style.wid
  $('#tsecs').textContent=Math.ceil(timeLeft)+'s'}
 function refillAmount(){const base=REFILL[N];return Math.max(1.5,base-(cleared>20?.5:0))}
 function flashRefill(){const f=$('#tfill');f.classList.remove('refill');void f.offsetWidth;f.classList.add('refill');setTimeout(()=>f.classList.remove('refill'),420)}
-function clockActive(){return timerStarted&&phase==='pick'&&!settingsOpen&&!pageHidden&&!document.hidden}
+function clockActive(){return timerStarted&&phase==='pick'&&!settingsOpen&&!chooserOpen&&!pageHidden&&!document.hidden}
 function clockLoop(now){const dt=(now-clockLast)/1000;clockLast=now;
  if(clockActive()&&dt>0&&dt<1){timeLeft-=dt;
   if(timeLeft<=5&&timeLeft>0){const s=Math.ceil(timeLeft);if(s!==lastTickSec){lastTickSec=s;playBuf('tick',{gain:.22,group:'tick'})}}else lastTickSec=null;
@@ -287,7 +325,7 @@ function buildBoard(){const b=$('#board');b.innerHTML='';b.className='d'+N;slots
   b.appendChild(el);const s={i,el,cardEl:el.querySelector('.card'),card:null,num:0,state:'red'};slots.push(s);
   s.cardEl.addEventListener('click',()=>onTap(s))}
  document.querySelectorAll('.db').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===N?'true':'false'))}
-function setFaces(s){if(!s.card)return;s.cardEl.querySelector('.face.red img').src=s.card.back;s.cardEl.querySelector('.face.pic img').src=s.card.front;
+function setFaces(s){if(!s.card)return;s.cardEl.querySelector('.face.red img').src=cardBackSrc(s.card);s.cardEl.querySelector('.face.pic img').src=s.card.front;
  s.cardEl.querySelector('.face.red img').alt=s.card.title;s.cardEl.querySelector('.face.pic img').alt=s.card.title}
 function clearBadge(s){s.cardEl.querySelectorAll('.med').forEach(m=>m.remove());s.num=0}
 function badge(s,txt,cls){clearBadge(s);const m=document.createElement('div');m.className='med'+(cls?' '+cls:'');m.textContent=txt;s.cardEl.appendChild(m);return m}
@@ -333,7 +371,7 @@ async function autoLone(s){const g=gen;phase='reveal';taps=[];slots.forEach(clea
  await sleep(500);if(g!==gen)return;finish(true)}
 
 /* ---------- tapping ---------- */
-function onTap(s){if(phase!=='pick'||settingsOpen||!s.card||s.state!=='red')return;unlockAudio();
+function onTap(s){if(phase!=='pick'||settingsOpen||chooserOpen||!s.card||s.state!=='red')return;unlockAudio();
  if(!timerStarted){timerStarted=true;clockLast=performance.now();lockDiffs()}
  const at=taps.indexOf(s.i);
  if(at>=0){taps.splice(at,1);clearBadge(s);renumber();paperTap(0,true);return}   /* un-tap: undo this number, compact the rest */
@@ -423,11 +461,19 @@ function goPortal(){stopAudio();
  else location.href=url}
 $('#quitgame').onclick=e=>{e.preventDefault();goPortal()};$('#portal').onclick=goPortal;
 $('#again').onclick=()=>{unlockAudio();newGame()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(settingsOpen)closeSettings()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(chooserOpen&&hasPickedMode)closeChooser();else if(settingsOpen)closeSettings()}});
 document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
 
+function updateModeUI(){$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
+function openChooser(){chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
+function closeChooser(){if(!chooserOpen)return;chooserOpen=false;clockLast=performance.now();$('#modeOv').hidden=true}
+function chooseMode(m){unlockAudio();const changed=m!==cardMode;cardMode=m;const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first){newGame()}else if(changed){slots.forEach(s=>{if(s.card)setFaces(s)})}}
+$('#modeBadge').onclick=()=>openChooser();
+$('#pickEasy').onclick=()=>chooseMode('easy');
+$('#pickHard').onclick=()=>chooseMode('hard');
+$('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)closeChooser()});
 if(TEST)window.__tio={
- state:()=>({phase,N,score,streak,runBest,cleared,timeLeft:+timeLeft.toFixed(2),timerStarted,settingsOpen,deckLeft:deck.length,taps:taps.slice(),highScore,bestStreak,bestCelebrated,
+ state:()=>({phase,cardMode,chooserOpen,N,score,streak,runBest,cleared,timeLeft:+timeLeft.toFixed(2),timerStarted,settingsOpen,deckLeft:deck.length,taps:taps.slice(),highScore,bestStreak,bestCelebrated,
    slots:slots.map(s=>({i:s.i,n:s.card?s.card.n:null,num:s.num,st:s.state,pill:s.el.querySelector('.pill').classList.contains('on'),badge:(s.cardEl.querySelector('.med')||{}).textContent||null}))}),
  tap:i=>onTap(slots[i]),
  /* arrange: board card numbers left-to-right/top order, then the upcoming deck order */
@@ -437,6 +483,6 @@ if(TEST)window.__tio={
  setTime:t=>{timeLeft=t;drawTimer()},setCleared:c=>{cleared=c;hud()},startTimer:()=>{timerStarted=true},
  sounds:()=>sndLog.slice(),setBestAtStart:b=>{bestAtStart=b},audioState:()=>actx?actx.state:null,newGame,finish};
 
-newGame();
+layout();drawTimer();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser()}
 </script>
 </body></html>

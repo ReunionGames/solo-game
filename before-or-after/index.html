@@ -109,6 +109,24 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @media (min-width:700px){
  .hs .v{font-size:24px}.ctitle{font-size:19px}.gb{min-height:64px;font-size:26px}#prompt{font-size:20px}
 }
+
+/* Easy / Hard mode badge & visual entry chooser */
+.hud-r{display:flex;align-items:center;gap:6px;flex:none}
+#modeBadge{height:30px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(237,179,68,.55);background:rgba(46,16,14,.85);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;letter-spacing:.02em;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#modeBadge:hover,#modeBadge:focus-visible{border-color:var(--gold2);box-shadow:0 0 8px rgba(237,179,68,.4);outline:none}
+#modeOv{z-index:55;padding:10px}
+.mpanel{width:min(96%,600px);max-height:96%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 12px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+#modeTitle{margin:0;font-family:'Fredoka',sans-serif;font-size:clamp(20px,5vw,28px);color:var(--gold);line-height:1.1}
+.msub{margin:0 0 4px;font-size:clamp(14px,3.6vw,17px);color:#e6d6b8}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+.mbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border-radius:12px;border:2px solid rgba(237,179,68,.55);background:linear-gradient(180deg,rgba(62,21,20,.94),rgba(28,9,8,.98));color:var(--ivory);cursor:pointer;font:inherit;transition:transform .14s,border-color .14s,box-shadow .14s;min-width:0}
+.mbtn:hover,.mbtn:focus-visible{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(237,179,68,.38),0 8px 22px rgba(0,0,0,.55);transform:translateY(-2px);outline:none}
+.mbtn:active{transform:scale(.98)}
+.mbtn.cur{border-color:var(--gold);box-shadow:0 0 12px rgba(237,179,68,.42)}
+.mshot{display:block;width:100%;aspect-ratio:3/4;max-height:min(46vh,360px);border-radius:8px;overflow:hidden;border:1px solid rgba(237,179,68,.35);background:#1a0807}
+.mshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.mlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(17px,4.4vw,22px);color:var(--gold2);line-height:1.1;margin-top:2px}
+.mcap{font-size:clamp(13px,3.2vw,15px);color:#e6d6b8;line-height:1.15}
 @media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s}}
 </style>
 </head>
@@ -118,7 +136,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
   <div class="hs"><span class="k">Score</span><span class="v" id="score">0</span></div>
   <div class="hs" id="stk"><span class="k">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small>&middot; <span id="best">0</span></small></span></div>
   <div class="hs"><span class="k">Lives</span><span class="v" id="lives"><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span></span></div>
-  <button type="button" id="gear" aria-label="Settings" title="Settings">&#9881;</button>
+  <div class="hud-r"><button type="button" id="modeBadge" aria-label="Change mode" title="Switch Easy or Hard mode">Hard</button><button type="button" id="gear" aria-label="Settings" title="Settings">&#9881;</button></div>
  </header>
  <main id="table">
   <div id="banner"><div id="verdict" aria-live="polite"></div></div>
@@ -167,6 +185,23 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 </div></div>
 
 <div class="ov" id="zoom" hidden role="dialog" aria-label="Card, larger"><img alt="" id="zoomImg"><p>Tap anywhere to close</p></div>
+
+<div class="ov" id="modeOv" hidden role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="mpanel">
+ <h2 id="modeTitle">Before or After</h2>
+ <p class="msub">Choose your mode</p>
+ <div class="mgrid">
+  <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
+   <span class="mshot"><img src="./preview-easy.webp" alt="Before or After in Easy mode with picture clues" draggable="false"></span>
+   <span class="mlab">Easy</span>
+   <span class="mcap">Picture clues</span>
+  </button>
+  <button type="button" class="mbtn" id="pickHard" data-mode="hard">
+   <span class="mshot"><img src="./preview-hard.webp" alt="Before or After in Hard mode with red card backs" draggable="false"></span>
+   <span class="mlab">Hard</span>
+   <span class="mcap">Red backs</span>
+  </button>
+ </div>
+</div></div>
 
 <script>
 /* ===== CARD DATA: the real 52 Bible Event cards, copied from conquest/index.html (DECK_ALL). Art: ../discovery/cards/{front,back}/ (Oholiab web cards). ===== */
@@ -241,6 +276,9 @@ const semis=n=>Math.pow(2,Math.min(7,Math.max(0,n))/12);
 const EDGE=[1,52];
 let pool=[],anchor=null,chall=null,score=0,streak=0,runBest=0,lives=3,correct=0,missed=0,dealt=0;
 let phase='idle',landedAt=0,pausedMs=0,pauseStart=0,settingsOpen=false;
+const MODE_Q=(()=>{const m=new URLSearchParams(location.search).get('mode');return (m==='easy'||m==='hard')?m:null})();
+let cardMode=MODE_Q||'hard',chooserOpen=false,hasPickedMode=false;
+const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back;
 let highScore=num(K.hs),bestStreak=num(K.bs);
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
 const st={draws:[],order:[]};
@@ -254,7 +292,7 @@ function pick(cands,anchorN,strk){
 /* draw the next challenger. Cards #1 and #52 are held back until the final 2 draws of the deck. */
 function drawNext(){if(!pool.length)return null;let cands=pool.filter(c=>!EDGE.includes(c.n));if(!cands.length)cands=pool.slice();
  const c=pick(cands,anchor.n,streak);pool.splice(pool.indexOf(c),1);st.draws.push(c.n);return c}
-function setImg(slot,card){const s=$(slot);s.querySelector('.face.red img').src=card.back;s.querySelector('.face.pic img').src=card.front;
+function setImg(slot,card){const s=$(slot);s.querySelector('.face.red img').src=cardBackSrc(card);s.querySelector('.face.pic img').src=card.front;
  s.querySelector('.face.pic img').alt=card.title;s.querySelector('.face.red img').alt=card.title}
 function layout(){const t=$('#table'),W=t.clientWidth-16,H=t.clientHeight-8;const gap=W<700?14:40;
  const bh=W<700?76:64;document.documentElement.style.setProperty('--bh',bh+'px');const H2=H-bh;
@@ -292,7 +330,7 @@ function slotCentre(sel){const r=$(sel+' .card').getBoundingClientRect(),t=$('#t
 function verdict(txt,cls){const v=$('#verdict');v.textContent=txt;v.className='show '+cls}
 
 function nudgePx(saidBefore){const c=$('#challenger .card').getBoundingClientRect(),t=$('#table').getBoundingClientRect();const want=Math.max(6,Math.min(14,c.width*.06));if(saidBefore)return -want;const room=Math.max(0,t.right-6-c.right);return Math.min(want,room)}
-function answer(dir){ if(phase!=='ready'||settingsOpen||!$('#zoom').hidden)return;phase='judging';buttons(false);unlockAudio();
+function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom').hidden)return;phase='judging';buttons(false);unlockAudio();
  const think=Math.max(0,performance.now()-landedAt-pausedMs);
  const saidBefore=dir==='before';const isBefore=chall.n<anchor.n;const ok=saidBefore===isBefore;
  const m=$('#cMov'),f=$('#cFlip');
@@ -377,19 +415,27 @@ $('#again').onclick=()=>{unlockAudio();newGame()};
 
 /* ================= input ================= */
 $('#btnBefore').onclick=()=>answer('before');$('#btnAfter').onclick=()=>answer('after');
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();answer('before')}else if(e.key==='ArrowRight'){e.preventDefault();answer('after')}else if(e.key==='Escape'){if(!$('#zoom').hidden)closeZoom();else if(settingsOpen)closeSettings()}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();answer('before')}else if(e.key==='ArrowRight'){e.preventDefault();answer('after')}else if(e.key==='Escape'){if(!$('#zoom').hidden)closeZoom();else if(chooserOpen&&hasPickedMode)closeChooser();else if(settingsOpen)closeSettings()}});
 document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
 /* tap the challenger to see it larger (read the red-side text), without getting in the way of play */
 let zoomOpened=0;
-function openZoom(){if(!chall||phase==='over')return;const pic=$('#cFlip').classList.contains('flipped');$('#zoomImg').src=pic?chall.front:chall.back;$('#zoomImg').alt=chall.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()}
+function openZoom(){if(!chall||phase==='over')return;const pic=$('#cFlip').classList.contains('flipped');$('#zoomImg').src=pic?chall.front:cardBackSrc(chall);$('#zoomImg').alt=chall.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()}
 function closeZoom(){if($('#zoom').hidden)return;$('#zoom').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
 $('#cCard').onclick=()=>openZoom();$('#cCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom()}};
 $('#zoom').onclick=()=>{if(Date.now()-zoomOpened>150)closeZoom()};
 $('#anchor .card').onclick=()=>{if(!anchor)return;$('#zoomImg').src=anchor.front;$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
 
-if(TEST)window.__boa={state:()=>({phase,score,streak,runBest,lives,correct,missed,anchor:anchor&&anchor.n,chall:chall&&chall.n,pool:pool.map(c=>c.n),draws:st.draws.slice(),order:st.order.slice(),highScore,bestStreak,landedAt}),
+function updateModeUI(){$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
+function openChooser(initial){chooserOpen=true;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
+function closeChooser(){if(!chooserOpen)return;chooserOpen=false;$('#modeOv').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
+function chooseMode(m){unlockAudio();const changed=m!==cardMode;cardMode=m;const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first){newGame()}else if(changed){if(chall)setImg('#challenger',chall);if(anchor)setImg('#anchor',anchor)}}
+$('#modeBadge').onclick=()=>openChooser(false);
+$('#pickEasy').onclick=()=>chooseMode('easy');
+$('#pickHard').onclick=()=>chooseMode('hard');
+$('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)closeChooser()});
+if(TEST)window.__boa={state:()=>({phase,cardMode,chooserOpen,score,streak,runBest,lives,correct,missed,anchor:anchor&&anchor.n,chall:chall&&chall.n,pool:pool.map(c=>c.n),draws:st.draws.slice(),order:st.order.slice(),highScore,bestStreak,landedAt}),
  answerRight:()=>{if(!chall)return;answer(chall.n<anchor.n?'before':'after')},answerWrong:()=>{if(!chall)return;answer(chall.n<anchor.n?'after':'before')},newGame,audioState:()=>actx?actx.state:null};
 
-layout();newGame();
+layout();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser(true)}
 </script>
 </body></html>
