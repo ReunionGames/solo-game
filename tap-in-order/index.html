@@ -375,6 +375,7 @@ try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersec
   if(a>=0){let top=a*step,bot=(z+1)*step;
    if(a===0&&vis&&vis.top<=step)top=vis.top;
    if(z===NM-1&&vis&&vis.top+vis.h>=H-step)bot=vis.top+vis.h;
+   else if(vis&&vis.top+vis.h<H-step)bot=Math.min(bot,vis.top+vis.h);   /* the strip's own visible slice is exact: never size past it (52-card bottom row clipped by up to ~13px in a tall Wix frame) */
    vis=bot>top?{top:top,h:bot-top}:vis}
   applyViewport();layout()},{threshold:[0]});marks.forEach(m=>io2.observe(m));
 }catch(e){}
