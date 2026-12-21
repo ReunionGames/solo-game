@@ -64,6 +64,11 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 .flip.flipped{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--rx) / var(--ry);overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.6)}
 .face img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+/* 21 Dec 2026 (Luke t1078u): while a card picture is still loading, hide it so the previous card's picture can never show; the plain card colour shows instead */
+.face img.imgwait{visibility:hidden}
+.face.red{background:#2e1110}
+.face.pic{background:#8a5a26}
+#fcard.easy .face.red{background:#8a5a26}
 .face.pic{transform:rotateY(180deg)}
 #fcard.wrong .face.red{box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 3px #D94343,0 0 20px rgba(217,67,67,.8)}
 #fcard.match .face.pic{box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 3px var(--gold),0 0 22px var(--sel-glow)}
@@ -514,6 +519,43 @@ function flashCatch(cls){
  setTimeout(()=>c.classList.remove(cls),320);
 }
 
+/* 21 Dec 2026 (Luke t1078u): the falling card reuses the same two <img> elements, and a browser keeps
+   painting the OLD picture after src changes until the new picture has loaded. So: (1) keep the next few
+   cards preloaded and decoded, (2) give each spawn fresh <img> elements that never held the old picture,
+   kept hidden until the new picture is loaded/decoded, and (3) ignore any late load from an older spawn. */
+let cardImgTok=0;
+const warmedImgs=new Map();
+function warmImg(src){
+ if(!src)return null;
+ let im=warmedImgs.get(src);
+ if(im)return im;
+ im=new Image();im.decoding='async';im.src=src;
+ if(im.decode)im.decode().catch(()=>{});
+ warmedImgs.set(src,im);
+ if(warmedImgs.size>40){const k=warmedImgs.keys().next().value;warmedImgs.delete(k)}
+ return im;
+}
+function preloadAhead(){
+ for(let i=0;i<4&&i<deck.length;i++){const c=deck[i];warmImg(c.front);warmImg(c.back);warmImg(c.front.replace('/cards/front/','/cards/mystery/'))}
+}
+function setCardImg(id,src,alt){
+ const old=$('#'+id);if(!old)return;
+ const tok=cardImgTok;
+ const img=document.createElement('img');
+ img.id=id;img.alt=alt||'';img.decoding='async';img.draggable=false;
+ const abs=new URL(src,location.href).href;
+ const ready=()=>img.isConnected&&img.dataset.tok===String(tok)&&img.src===abs&&img.complete&&img.naturalWidth>0;
+ const show=()=>{if(ready())img.classList.remove('imgwait')};
+ img.dataset.tok=String(tok);
+ img.classList.add('imgwait');
+ old.replaceWith(img);
+ img.onload=show;
+ img.onerror=()=>{/* stays hidden: plain card colour, never the previous card */};
+ img.src=src;
+ if(ready())show();
+ else if(img.decode)img.decode().then(show).catch(()=>{});
+}
+
 /* ---------- card spawning & falling ---------- */
 function currentFallDuration(idx){
  const d=DIFFS[diffId];
@@ -530,10 +572,10 @@ function spawnCard(isFirst){
  $('#cflip').classList.remove('flipped');
  $('#cardPill').className='pill';
  $('#cardPill').textContent=card.n+' / 52';
- $('#imgBack').src=cardBackSrc(card);
- $('#imgBack').alt=card.title;
- $('#imgFront').src=card.front;
- $('#imgFront').alt=card.title+' ('+card.verse+')';
+ fc.classList.toggle('easy',cardMode==='easy');
+ setCardImg('imgBack',cardBackSrc(card),card.title);
+ setCardImg('imgFront',card.front,card.title+' ('+card.verse+')');
+ cardImgTok++;
  if(isFirst){
   phase='ready';
   cardY=spawnY;
@@ -546,8 +588,7 @@ function spawnCard(isFirst){
   $('#prompt').textContent='Match the period colour before it lands';
  }
  drawCardPos();
- /* preload next card images silently */
- if(deck[0]){const i1=new Image(),i2=new Image();i1.src=deck[0].back;i2.src=deck[0].front}
+ preloadAhead();
 }
 
 function beginFall(){
@@ -858,7 +899,7 @@ document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:tr
 function updateModeUI(){diffLockUI();$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
 function openChooser(){if(hasPickedMode&&diffInPlay())return;chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;lastFrame=performance.now();$('#modeOv').hidden=true}
-function chooseMode(m){if(hasPickedMode&&diffInPlay())return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame(diffId)}else if(changed&&card){$('#imgBack').src=cardBackSrc(card)}}
+function chooseMode(m){if(hasPickedMode&&diffInPlay())return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame(diffId)}else if(changed&&card){$('#fcard').classList.toggle('easy',cardMode==='easy');setCardImg('imgBack',cardBackSrc(card),card.title);cardImgTok++}}
 
 function diffInPlay(){return phase==='fall'||phase==='resolve'}
 function diffLockUI(){const lock=hasPickedMode&&diffInPlay();const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode';document.querySelectorAll('.db').forEach(x=>{x.disabled=lock})}
