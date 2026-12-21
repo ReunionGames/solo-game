@@ -209,7 +209,7 @@
     /* 20 Dec 2026: Falling Cards high score, best streak, games played and unlocked difficulty (1..3), saved to the account (higher wins). */
     var FCX = ['ckFallingCardsHighScore', 'ckFallingCardsBestStreak', 'ckFallingCardsGames', 'ckFallingCardsUnlocked'];
     /* 21 Dec 2026 (Luke t1060u): Timeline Rush high score, best streak, games played (higher wins) and Time Trial best times for Easy and Hard in ms (lower wins), saved to the account. */
-    var TRX = ['ckTimelineRushHighScore', 'ckTimelineRushBestStreak', 'ckTimelineRushGames', 'ckTimelineRushTTBestEasy', 'ckTimelineRushTTBestHard', 'ckBeforeAfterBestStreakByMode', 'ckTapInOrderBestStreakByMode', 'ckFallingCardsBestStreakByMode', 'ckTimelineRushBestStreakByMode'];   /* 21 Dec 2026 (Luke t1063u): best streak per difficulty and mode, each entry higher wins */
+    var TRX = ['ckTimelineRushHighScore', 'ckTimelineRushBestStreak', 'ckTimelineRushGames', 'ckTimelineRushTTBestEasy', 'ckTimelineRushTTBestHard', 'ckBeforeAfterBestStreakByMode', 'ckTapInOrderBestStreakByMode', 'ckFallingCardsBestStreakByMode', 'ckTimelineRushBestStreakByMode', 'ckFallingCardsHard'];   /* 21 Dec 2026 (Luke t1063u): best streak per difficulty and mode, each entry higher wins */
     var ALLX = MEMX.concat(DEVX, BOAX, TIOX, FCX, TRX), isMem = {}; MEMX.forEach(function (k) { isMem[k] = 1; });
     var OBJMAX = { ckConquestModeBestStreaks: 1, ckConquestModeBests: 1, ckDiscoveryRowBests: 1, ckConquestRowBests: 1, ckBeforeAfterBestStreakByMode: 1, ckTapInOrderBestStreakByMode: 1, ckFallingCardsBestStreakByMode: 1, ckTimelineRushBestStreakByMode: 1 };
     var NUMMAX = { ckDiscoveryBestPoints: 1, ckConquestBestPoints: 1, ckBeforeAfterHighScore: 1, ckBeforeAfterBestStreak: 1, ckBeforeAfterGames: 1, ckTapInOrderHighScore: 1, ckTapInOrderBestStreak: 1, ckTapInOrderGames: 1, ckFallingCardsHighScore: 1, ckFallingCardsBestStreak: 1, ckFallingCardsGames: 1, ckFallingCardsUnlocked: 1, ckTimelineRushHighScore: 1, ckTimelineRushBestStreak: 1, ckTimelineRushGames: 1 }, NUMMIN = { ckTimelineRushTTBestEasy: 1, ckTimelineRushTTBestHard: 1 }, SEEN = { ckDiscoverySeen: 1, ckConquestSeen: 1 }, STRUG = { ckDiscoveryStruggle: 1, ckConquestStruggle: 1 };
@@ -230,8 +230,11 @@
       if (OBJMAX[k]) { var x = pj(lv) || {}, y = pj(a.v) || {}, o = {}; Object.keys(x).concat(Object.keys(y)).forEach(function (f) { o[f] = Math.max(pn(x[f]), pn(y[f])); }); return JSON.stringify(o); }
       if (SEEN[k]) { var sx = pj(lv) || {}, sy = pj(a.v) || {}, ids = []; (Array.isArray(sx.ids) ? sx.ids : []).concat(Array.isArray(sy.ids) ? sy.ids : []).forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); return JSON.stringify({ v: 1, ids: ids }); }
       if (STRUG[k]) { var gx = pj(lv) || {}, gy = pj(a.v) || {}, m = {}; Object.keys(gy).forEach(function (f) { m[f] = gy[f]; }); Object.keys(gx).forEach(function (f) { var p = gx[f] || {}, q = m[f] || {}; var e = {}; for (var z in q) e[z] = q[z]; for (var w in p) e[w] = p[w]; e.miss = Math.max(pn(p.miss), pn(q.miss)); if (p.flagged || q.flagged) e.flagged = true; m[f] = e; }); return JSON.stringify(m); }
+      if (HARDK[k]) return JSON.stringify(mergeHard(pj(lv), pj(a.v)));   /* 21 Dec 2026 (Luke t1079u): Falling Cards hard cards, per card the newest change wins, so a cleared card stays cleared */
       return (a.t || 0) > (lt || 0) || !(lt > 0) ? a.v : null;   /* settings, mode times: newest change wins; a local value never changed on this device yields to the account */
     }
+    var HARDK = { ckFallingCardsHard: 1 };
+    function mergeHard(x, y) { x = x || {}; y = y || {}; var o = {}, f; function e(v) { return Array.isArray(v) ? [v[0] ? 1 : 0, +v[1] || 0] : [v ? 1 : 0, 0]; } for (f in y) if (f.length < 40) o[f] = e(y[f]); for (f in x) { if (f.length >= 40) continue; var p = e(x[f]); if (!o[f] || p[1] >= o[f][1]) o[f] = p; } return o; }
     var pulled = false, sDirty = false, sT = 0, applying = false, pushed = '';
     function applyAccount(st) {
       if (!st || typeof st !== 'object') return;

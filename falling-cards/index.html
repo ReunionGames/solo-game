@@ -136,6 +136,12 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 
 /* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
 #modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
+/* 21 Dec 2026 (Luke t1079u): gold hard-card congratulations pop-up */
+#hardPop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:2147483001;pointer-events:none;white-space:nowrap;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(30px,9vw,52px);line-height:1.1;padding:.18em .7em;border-radius:999px;color:#4a2500;background:linear-gradient(180deg,#FFF6D0 0%,#FFD86A 45%,#F0AE22 100%);border:3px solid #FFF3C4;box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 0 3px #C98A12,0 0 34px 8px rgba(255,196,60,.75);text-shadow:0 1px 0 rgba(255,255,255,.55);opacity:0}
+#hardPop.show{animation:hardPopIn 1.5s cubic-bezier(.2,1.4,.4,1) both}
+#hardPop i{position:absolute;width:9px;height:9px;left:50%;top:50%;background:#FFE89A;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);pointer-events:none;animation:hardSpark .9s ease-out var(--dl,0s) both}
+@keyframes hardPopIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}24%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+@keyframes hardSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(90deg)}}
 </style>
 </head>
 <body>
@@ -569,6 +575,44 @@ $('#fcard').addEventListener('keydown',e=>{
  if(e.key==='Enter'||e.key===' '){e.preventDefault();triggerFastDrop()}
 });
 
+/* ================= HARD CARDS (Luke t1079u, 21 Dec 2026) =================
+   A card answered wrong (wrong colour, or it lands with no match) is logged as a hard card for the player.
+   Next time that card is answered correctly: gold congratulatory pop-up, then the card is cleared from the log.
+   Saved in localStorage as {cardId:[hard?1:0, changedAtMs]} and synced to the account by progress-store.js;
+   each card is merged by its own change time, so a clear stays cleared across reloads and devices. */
+const HARDK=TEST?'ckFallingCardsHardTest':'ckFallingCardsHard';
+function hardMap(){try{const o=JSON.parse(lsGet(HARDK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function hardIs(id){const e=hardMap()[id];return !!(Array.isArray(e)?e[0]:e)}
+function hardSet(id,on){const m=hardMap();m[id]=[on?1:0,Date.now()];lsSet(HARDK,JSON.stringify(m))}
+function hardList(){const m=hardMap();return Object.keys(m).filter(k=>Array.isArray(m[k])?m[k][0]:m[k])}
+const HARD_PHRASES=['You got it!','Nailed it!','Cracked it!','Got it now!','Redemption!','Well remembered!','Spot on!','Mastered it!','That\u2019s the one!','Knew you had it!'];
+let hardBag=[],hardLast=null;const hardShown=[];
+function hardPhrase(){
+ if(!hardBag.length){hardBag=HARD_PHRASES.slice();for(let i=hardBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[hardBag[i],hardBag[j]]=[hardBag[j],hardBag[i]]}
+  if(hardBag.length>1&&hardBag[hardBag.length-1]===hardLast){[hardBag[0],hardBag[hardBag.length-1]]=[hardBag[hardBag.length-1],hardBag[0]]}}
+ hardLast=hardBag.pop();return hardLast}
+let hardPopT=0;
+function showHardPop(txt){
+ const el=$('#hardPop');el.innerHTML='';const sp=document.createElement('span');sp.textContent=txt;el.appendChild(sp);
+ for(let i=0;i<10;i++){const d=document.createElement('i'),a=(i/10)*Math.PI*2+Math.random()*.4,r=70+Math.random()*50;d.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');d.style.setProperty('--dy',Math.round(Math.sin(a)*r)+'px');d.style.setProperty('--dl',(Math.random()*.12).toFixed(2)+'s');el.appendChild(d)}
+ el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ clearTimeout(hardPopT);hardPopT=setTimeout(()=>el.classList.remove('show'),1600);
+}
+function hardChime(){ /* short snappy two-note sparkle, no fanfare */
+ const c=ac();if(!c||sfxQuiet()){sndLog.push({name:'hardChime',t:Math.round(performance.now()),group:'hard',quiet:true});return}
+ try{if(c.state==='suspended')c.resume();const t0=c.currentTime+.02;
+  [[1046.5,0],[1568,0.09],[2093,0.18]].forEach(([f,dt],i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i===2?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+dt);g.gain.exponentialRampToValueAtTime(i===2?.18:.3,t0+dt+.012);g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+.32);o.connect(g);g.connect(master);o.start(t0+dt);o.stop(t0+dt+.36)});
+  sndLog.push({name:'hardChime',t:Math.round(performance.now()),group:'hard'});}catch(e){}
+}
+/* Clash rule: a hard-card congratulations replaces the streak encouragement pop-up. */
+let hardSuppressStreak=false;
+function guardStreakPopup(){
+ const f=window.cotkStreakPopup;if(typeof f!=='function'||f.__hardGuard)return;
+ const g=function(n){if(hardSuppressStreak){hardSuppressStreak=false;return false}return f.apply(this,arguments)};
+ g.__hardGuard=true;window.cotkStreakPopup=g;
+}
+guardStreakPopup();
+
 /* ---------- resolve match vs miss at catch line ---------- */
 async function resolveAtCatch(){
  if(phase!=='fall'||!card)return;
@@ -582,7 +626,11 @@ async function resolveAtCatch(){
 
  if(isMatch){
   matched++;
+  const wasHard=hardIs(c.id);
+  if(wasHard){hardSet(c.id,false);hardSuppressStreak=true;const hp=hardPhrase();hardShown.push({id:c.id,txt:hp});showHardPop(hp);hardChime();$('#pops').innerHTML=''}
+  guardStreakPopup();
   streak++;
+  setTimeout(()=>{hardSuppressStreak=false},0);
   if(streak>runBest)runBest=streak;
   if(streak>bestStreak){bestStreak=streak;bsSave(false);bsOverall()}
   if(streak>bestAtStart){
@@ -604,7 +652,8 @@ async function resolveAtCatch(){
   playBuf('chimeDs',{rate,gain:.9,group:'catch'});
   if(streak>=3)playBuf('chimeB',{delay:.08,rate,gain:.82,group:'streak'});
   /* top-strip pop-up (never overlaps card art!) */
-  if(streakPops&&streak>=2)showPop('Streak '+streak);
+  if(wasHard){/* gold hard-card pop-up replaces it */}
+  else if(streakPops&&streak>=2)showPop('Streak '+streak);
   else if(pointPops)showPop('+'+pts,'pts');
   /* lock card cleanly at catch line, flip to untouched picture front, show briefly, then fly away */
   cardY=Math.max(spawnY,catchY-cardH-32);
@@ -621,6 +670,7 @@ async function resolveAtCatch(){
  }else{
   /* MISS: stays red-side up, brief crimson shake, slides BEHIND the colour bar off-screen */
   missed++;
+  hardSet(c.id,true);
   streak=0;
   lives=Math.max(0,lives-1);
   hud();
@@ -826,10 +876,12 @@ if(TEST)window.__fc={
  setUnlocked:u=>{unlockedDiff=clamp(u,1,3);lsSet(K.un,unlockedDiff);renderDiffs()},
  setCardY:y=>{cardY=y;drawCardPos()},
  sounds:()=>sndLog.slice(),
+ hard:()=>({list:hardList(),map:hardMap(),shown:hardShown.slice()}),
  audioState:()=>actx?actx.state:null,
  newGame,finish
 };
 
 renderDiffs();hud();layout();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame(1)}else{openChooser()}
 </script>
+<div id="hardPop" aria-hidden="true"></div>
 </body></html>
