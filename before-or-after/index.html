@@ -46,6 +46,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .flip.flipped{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--rx) / var(--ry);overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.55)}
 .face img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+/* 21 Dec 2026 (Luke t1082u): hide a card picture while its new image loads, so the previous card can never show */
+.face img.imgwait,#zoomImg.imgwait{visibility:hidden}
+.face.red,.face.pic{background:#2a1210}
 .face.pic{transform:rotateY(180deg)}
 #anchor .flip{transform:rotateY(180deg)}  /* anchor always picture side */
 #anchor .card{transition:box-shadow .4s}
@@ -335,7 +338,23 @@ function pick(cands,anchorN,strk){
 /* draw the next challenger. Cards #1 and #52 are held back until the final 2 draws of the deck. */
 function drawNext(){if(!pool.length)return null;let cands=pool.filter(c=>!EDGE.includes(c.n));if(!cands.length)cands=pool.slice();
  const c=pick(cands,anchor.n,streak);pool.splice(pool.indexOf(c),1);st.draws.push(c.n);return c}
-function setImg(slot,card){const s=$(slot);s.querySelector('.face.red img').src=cardBackSrc(card);s.querySelector('.face.pic img').src=card.front;
+
+/* 21 Dec 2026 (Luke t1082u): a reused <img> keeps painting the OLD picture after src changes until the new one has loaded
+   (e.g. the zoom view, or a card whose preload timed out on a slow connection). Hide it until the new picture is loaded;
+   a per-image token stops a late load from an older card revealing the wrong picture. */
+function setCardImg(img,src){
+ if(!img)return;
+ const abs=new URL(src,location.href).href;
+ if(img.getAttribute('src')&&img.src===abs&&img.complete&&img.naturalWidth>0){img.classList.remove('imgwait');return}
+ const tok=String((+img.dataset.tok||0)+1);img.dataset.tok=tok;
+ img.classList.add('imgwait');
+ const show=()=>{if(img.dataset.tok===tok&&img.src===abs&&img.complete&&img.naturalWidth>0)img.classList.remove('imgwait')};
+ img.onload=show;
+ img.onerror=()=>{/* stays hidden, never the previous card */};
+ img.src=src;
+ if(img.complete&&img.naturalWidth>0)show();
+}
+function setImg(slot,card){const s=$(slot);setCardImg(s.querySelector('.face.red img'),cardBackSrc(card));setCardImg(s.querySelector('.face.pic img'),card.front);
  s.querySelector('.face.pic img').alt=card.title;s.querySelector('.face.red img').alt=card.title}
 /* 21 Dec 2026 (Luke t1052u): decode card images before they are shown, so a reused <img> never shows the previous card for a frame */
 const imgCache=new Map();
@@ -549,11 +568,11 @@ document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault
 document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
 /* tap the challenger to see it larger (read the red-side text), without getting in the way of play */
 let zoomOpened=0;
-function openZoom(){if(!chall||phase==='over')return;const pic=$('#cFlip').classList.contains('flipped');$('#zoomImg').src=pic?chall.front:cardBackSrc(chall);$('#zoomImg').alt=chall.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()}
+function openZoom(){if(!chall||phase==='over')return;const pic=$('#cFlip').classList.contains('flipped');setCardImg($('#zoomImg'),pic?chall.front:cardBackSrc(chall));$('#zoomImg').alt=chall.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()}
 function closeZoom(){if($('#zoom').hidden)return;$('#zoom').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
 $('#cCard').onclick=()=>openZoom();$('#cCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom()}};
 $('#zoom').onclick=()=>{if(Date.now()-zoomOpened>150)closeZoom()};
-$('#anchor .card').onclick=()=>{if(!anchor)return;$('#zoomImg').src=anchor.front;$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
+$('#anchor .card').onclick=()=>{if(!anchor)return;setCardImg($('#zoomImg'),anchor.front);$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
 
 function updateModeUI(){diffLockUI();$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
 function openChooser(initial){if(!initial&&hasPickedMode&&phase!=='over')return;chooserOpen=true;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}

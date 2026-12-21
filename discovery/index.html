@@ -1671,7 +1671,15 @@ let demoCard=null,demoLeaving=false;addEventListener('pagehide',()=>{demoLeaving
    A saved token counts as logged in even while it is being renewed, so a member is never wrongly gated. */
 function demoLoggedIn(){try{if(window.ckAcct&&typeof window.ckAcct.loggedIn==='function')return !!window.ckAcct.loggedIn()}catch(e){}try{const t=JSON.parse(localStorage.getItem('ckAcctV1'));return !!(t&&t.access)}catch(e){return false}}
 function demoIsGate(){return !demoLoggedIn()&&ownedIds().size+1>=DEMO_GATE_AT}
-function demoShowGate(){const g=$('#dgate');if(!g)return;const d=window.__disc;if(d&&d.unlockCard)demoCard=d.unlockCard;const fb=$('#dgfb');if(fb)fb.hidden=true;const dn=$('#dgn');if(dn)dn.textContent=String((d&&d.owned)||ownedDeck().length);const gi=$('#dgcard');if(gi&&demoCard){gi.alt=demoCard.title||'';gi.src=revealArt(demoCard);gi.hidden=false}g.classList.add('on');window.__ev&&window.__ev.push('demoGate');const b=$('#dgo');if(b)b.focus({preventScroll:true})}
+
+/* 21 Dec 2026 (Luke t1082u): the unlock-gate card image is reused; hide it while a new card's picture loads so the previous card can never show */
+let dgTok=0;
+function dgSetCard(gi,src){const abs=new URL(src,location.href).href;
+ if(gi.getAttribute('src')&&gi.src===abs&&gi.complete&&gi.naturalWidth>0){gi.style.visibility='';return}
+ const tok=String(++dgTok);gi.dataset.tok=tok;gi.style.visibility='hidden';
+ const show=()=>{if(gi.dataset.tok===tok&&gi.src===abs&&gi.complete&&gi.naturalWidth>0)gi.style.visibility=''};
+ gi.onload=show;gi.onerror=()=>{};gi.src=src;if(gi.complete&&gi.naturalWidth>0)show()}
+function demoShowGate(){const g=$('#dgate');if(!g)return;const d=window.__disc;if(d&&d.unlockCard)demoCard=d.unlockCard;const fb=$('#dgfb');if(fb)fb.hidden=true;const dn=$('#dgn');if(dn)dn.textContent=String((d&&d.owned)||ownedDeck().length);const gi=$('#dgcard');if(gi&&demoCard){gi.alt=demoCard.title||'';dgSetCard(gi,revealArt(demoCard));gi.hidden=false}g.classList.add('on');window.__ev&&window.__ev.push('demoGate');const b=$('#dgo');if(b)b.focus({preventScroll:true})}
 function demoHideGate(){const g=$('#dgate');if(!g)return;const was=g.classList.contains('on');g.classList.remove('on');const d=window.__disc;if(was&&d&&d.style==='perfect'&&phase==='over')newRun()}   /* Not now / close: carry on with the next round (the card stays locked) */
 function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}if(d&&d.style==='perfect'&&phase==='over')newRun()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
 function demoSignup(){

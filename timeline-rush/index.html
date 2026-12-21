@@ -60,6 +60,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .flip.flipped{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--rx) / var(--ry);overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.55)}
 .face img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+/* 21 Dec 2026 (Luke t1082u): hide a card picture while its new image loads, so the previous card can never show */
+.face img.imgwait{visibility:hidden}
+.face.red,.face.pic{background:#2a1210}
 .face.pic{transform:rotateY(180deg)}
 .card.wrong .face.red{box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 3px #D94343,0 0 18px rgba(217,67,67,.7)}
 .med{position:absolute;left:50%;top:50%;width:calc(var(--cw) * .42);height:calc(var(--cw) * .42);max-width:86px;max-height:86px;transform:translate(-50%,-50%) scale(1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:calc(var(--cw) * .26);line-height:1;pointer-events:none;z-index:4;background:radial-gradient(circle at 38% 32%,#F8DE9A 0%,#EDB344 55%,#c4902c 100%);color:#260D0C;border:3px solid #FBE8B4;box-shadow:0 0 0 3px rgba(237,179,68,.45),0 0 18px rgba(237,179,68,.85),0 4px 10px rgba(0,0,0,.55);animation:medpop .22s ease-out}
@@ -490,7 +493,27 @@ function buildBoard(){const b=$('#board');b.innerHTML='';b.className='d'+N;slots
   b.appendChild(el);const s={i,el,cardEl:el.querySelector('.card'),card:null,num:0,state:'red'};slots.push(s);
   s.cardEl.addEventListener('click',()=>onTap(s))}
  document.querySelectorAll('.db').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===N?'true':'false'))}
-function setFaces(s){if(!s.card)return;s.cardEl.querySelector('.face.red img').src=cardBackSrc(s.card);s.cardEl.querySelector('.face.pic img').src=s.card.front;
+
+/* 21 Dec 2026 (Luke t1082u): the slot <img> elements are reused, and a browser keeps painting the OLD picture after src
+   changes until the new one has loaded. So a reused <img> is hidden while it points at a new picture and shown once that
+   picture is loaded; a per-image token stops a late load from an older card revealing the wrong picture. The next few
+   cards in the deck are preloaded so on normal connections cards appear straight away. */
+const cardImgWarm=new Map();
+function warmCardImg(src){if(!src||cardImgWarm.has(src))return;const im=new Image();im.decoding='async';im.src=src;cardImgWarm.set(src,im);if(cardImgWarm.size>60)cardImgWarm.delete(cardImgWarm.keys().next().value)}
+function preloadCardAhead(){try{for(let i=0;i<3&&i<deck.length;i++){const c=deck[i];if(!c)continue;warmCardImg(c.front);warmCardImg(cardBackSrc(c))}}catch(e){}}
+function setCardImg(img,src){
+ if(!img)return;
+ const abs=new URL(src,location.href).href;
+ if(img.getAttribute('src')&&img.src===abs&&img.complete&&img.naturalWidth>0){img.classList.remove('imgwait');return}
+ const tok=String((+img.dataset.tok||0)+1);img.dataset.tok=tok;
+ img.classList.add('imgwait');
+ const show=()=>{if(img.dataset.tok===tok&&img.src===abs&&img.complete&&img.naturalWidth>0)img.classList.remove('imgwait')};
+ img.onload=show;
+ img.onerror=()=>{/* stays hidden: plain card colour, never the previous card */};
+ img.src=src;
+ if(img.complete&&img.naturalWidth>0)show();
+}
+function setFaces(s){if(!s.card)return;setCardImg(s.cardEl.querySelector('.face.red img'),cardBackSrc(s.card));setCardImg(s.cardEl.querySelector('.face.pic img'),s.card.front);preloadCardAhead();
  s.cardEl.querySelector('.face.red img').alt=s.card.title;s.cardEl.querySelector('.face.pic img').alt=s.card.title}
 function clearBadge(s){s.cardEl.querySelectorAll('.med').forEach(m=>m.remove());s.num=0}
 function badge(s,txt,cls){clearBadge(s);const m=document.createElement('div');m.className='med'+(cls?' '+cls:'');m.textContent=txt;s.cardEl.appendChild(m);return m}
