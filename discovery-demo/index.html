@@ -693,6 +693,8 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 @media (max-width:699px){
 #zoom{top:calc(var(--vt,0px) + var(--hh,43px));height:calc(var(--vh,100%) - var(--hh,43px));justify-content:flex-start;padding-top:12px}
 }
+/* Back to dashboard on the end panel (Luke t1092u, 21 Dec 2026) */
+.miss .backdash{min-height:40px;font-size:16px;padding:0 22px;border-color:#c9b07c}
 </style><!--ckacct:begin--><script>window.CK_GAME='discovery';</script><script>
 /* ck-account: optional Wix-member login + server save for Chronicles of the Kingdom (TEST BUILD).
    Logged-out play is unchanged. Everything here is a no-op until the player taps "Log in to save". */
@@ -1881,6 +1883,10 @@ function renderEnd(){if(!lastRun)return;
  if(!lastRun.perfect&&demoPending()&&!demoLoggedIn()&&ownedIds().size>=DEMO_GATE_AT-1)setTimeout(()=>{if(phase==='over'&&demoPending())demoPendingPanel()},TEST?300:1400);const keepLock=ulWant;clearEnd();if(keepLock)setUlLock(true);endOld(lastRun);window.__ev.push('end:old')}   /* Luke t430u: one scoreboard per mode, test toggles removed */
 function hideSbt(){const t=$('#sbt');if(t)t.hidden=true;const tb=$('#tbt');if(tb)tb.hidden=true;const p=$('#tpanel');if(p)p.hidden=true}
 /* Discovery (13 Dec 2026): no scoreboard. A missed round ends on a have-another-go panel: what was wrong, what to do to unlock the next card, Have another go. */
+/* Luke t1092u (21 Dec 2026): Back to dashboard on the end panel. Same destination as Quit game: members go to the Wix Game Dashboard (game-portal) at top level when embedded, or ../portal/ when opened on its own; logged-out demo visitors go to Ways to play. */
+function dashUrl(){var framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
+ var member=false;try{var t=JSON.parse(localStorage.getItem('ckAcctV1'));member=!!(t&&t.access)}catch(e){}
+ return member?(framed?'https://www.chroniclesofthekingdom.co.uk/game-portal':'../portal/'):'https://www.chroniclesofthekingdom.co.uk/ways-to-play'}
 function endOld(r){const {nRight,perfect,stillLocked}=r,total=r.total,earned=(typeof conqEarned==='function')?conqEarned():!!(window.ckStore&&window.ckStore.conquest&&window.ckStore.conquest());   /* /discovery/ reads the account's access via conqEarned; the demo and preview copies via ckStore */
  window.__disc=Object.assign({},r,{style:'miss'});window.__skipCount=null;
  const missed=(r.placeLog||[]).filter(e=>!e.ok).map(e=>byId(e.id)).filter(Boolean);
@@ -1897,9 +1903,11 @@ function endOld(r){const {nRight,perfect,stillLocked}=r,total=r.total,earned=(ty
   '<button type="button" class="btn playagain" id="again">Have another go</button>'+
   '<p class="tryn">Your cards come in a new order each round.</p>'+
   '<button type="button" class="btn gold mview" id="viewtl">See the right order</button>'+
+  '<a class="btn plain backdash" id="backdash" target="_top">Back to dashboard</a>'+
   (boxLine?'<div class="e2">'+boxLine+'</div>':'')+'</div></div>';
  end.style.display='flex';endShownAt=performance.now();
  $('#viewtl').onclick=()=>{ui('tap');viewTimeline()};$('#again').onclick=()=>doRestart();
+ {const a=$('#backdash');if(a){a.href=dashUrl();a.onclick=()=>{try{ui('tap')}catch(e){}}}}
  window.__ev.push('miss:panel');$('#again').focus({preventScroll:true})}
 document.addEventListener('click',ev=>{if(!window.__skipCount||performance.now()-endShownAt<450)return;const u=$('#ulock');if(u&&!u.hidden)return;if(ev.target.closest&&ev.target.closest('a,button,[role=button],#ulock'))return;window.__skipCount()});
 var highScore={t:0,u:0};   /* timers shared with the Perfect! pop-up; the New high score pop-up is gone */

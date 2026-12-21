@@ -1967,10 +1967,14 @@ function demoEndScreen(){
    '<p style="margin:0 0 8px;font-size:18px;line-height:1.35"><b>Or buy the physical game and unlock everything for free!</b></p>'+
    '<a class="cta boxb" id="demoBuy" href="'+boxUrl+'" target="_blank" rel="noopener"><img src="'+BOX+'" alt="The Chronicles of the Kingdom game box"><span class="ct">Buy the boxed card game</span></a>'+
   '</div>'+
-  '<a href="../portal/" style="color:var(--burg);font-size:16px;margin-top:2px">Back to Dashboard</a>'+
  '</div>';
  const u=$('#demoUnlock');if(u)u.onclick=()=>{ui('tap');const n=$('#demoUnlockNote');if(n){n.textContent='Coming soon. No payment is taken in the beta.';n.classList.add('soon')}};   /* no £4.99 checkout exists yet: never takes a payment */
 }
+/* Luke t1092u (21 Dec 2026): every game scoreboard has a Back to dashboard button. Same destination as Quit game: members go to the Wix Game Dashboard (game-portal) at top level when embedded, or ../portal/ when opened on its own; logged-out demo visitors go to Ways to play. */
+function dashUrl(){var framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
+ var member=false;try{var t=JSON.parse(localStorage.getItem('ckAcctV1'));member=!!(t&&t.access)}catch(e){}
+ return member?(framed?'https://www.chroniclesofthekingdom.co.uk/game-portal':'../portal/'):'https://www.chroniclesofthekingdom.co.uk/ways-to-play'}
+function wireBackDash(){const a=$('#backdash');if(!a)return;a.href=dashUrl();a.onclick=()=>{try{ui('tap')}catch(e){}}}
 function renderEnd(){if(!lastRun)return;clearEnd();endNew(lastRun);demoEndScreen();window.__ev.push('end:new')}   /* Luke t430u: one scoreboard per mode, test toggles removed */
 function hideSbt(){const t=$('#sbt');if(t)t.hidden=true;const tb=$('#tbt');if(tb)tb.hidden=true;const p=$('#tpanel');if(p)p.hidden=true}
 function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
@@ -1993,7 +1997,7 @@ function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
    '<div class="nbt" aria-live="polite"></div>'+
    '<div class="yb">Your best: <span>'+fmtScoreTime(r.prevHS,r.prevHSTime)+'</span></div></div>'+
    '<div class="rows">'+row('r1','Correct ('+r.nRight+' &times; 10)',r.ptsC,'correct')+subs(rollBits)+row('r2'+(rollBits.length?' has-sub subtot':''),'On a roll',r.ptsRoll,'roll')+subs(speedBits)+row('r3'+(speedBits.length?' has-sub subtot':''),'Speed',r.ptsSpeed,'speed')+(r.finish?row('r4','Perfect +50',r.finish,'perfect'):'')+'</div></div>'+
-  '<div class="acts"><div class="a2"><button class="btn" id="again">Play again</button><button class="btn gold" id="viewtl">View the timeline</button></div></div>'+
+  '<div class="acts"><div class="a2"><button class="btn" id="again">Play again</button><button class="btn gold" id="viewtl">View the timeline</button></div><a class="btn plain backdash" id="backdash" target="_top">Back to dashboard</a></div>'+
   '<div class="e2">'+
    '<a class="cta boxb" id="buy" href="'+BUY_D+'" target="_blank" rel="noopener"><img src="'+BOX+'" alt="The Chronicles of the Kingdom game box"><span class="ct">Get the box for game night with family and friends</span></a>'+
    (line?'<p class="pline"><i>'+line+'</i></p>':'')+
@@ -2002,7 +2006,7 @@ function endNew(r){window.__disc=Object.assign({},r,{style:'new'});
  end.style.display='flex';$('#again').onclick=()=>{ui('tap');cutScore();if(CK_DEMO||placedSession)newRun();else openModePicker()};$('#viewtl').onclick=()=>{ui('tap');cutScore();viewTimeline()};$('#buy').addEventListener('click',()=>ui('tap'));
  const wu=$('#webu');if(wu)wu.onclick=()=>{ui('tap');const n=$('#wnote');n.textContent='Coming soon. No payment is taken in the beta.';n.classList.add('soon');window.__ev.push('webUnlockTap')};   /* no checkout yet: never takes a payment */
  const eb=$('#endb');if(eb)eb.addEventListener('click',()=>ui('tap'));
- $('#again').focus({preventScroll:true});countUp()}
+ $('#again').focus({preventScroll:true});wireBackDash();countUp()}
 /* Scoreboard v1, Luke t331u: each row tots up one at a time (one harp tick per row, rising), then the rows add together into the
    big total with the rising ticks, then end-note, or on a new best the ding + stars + shimmer + 'New best!'. Tap the score to skip.
    Reduced motion: everything shown at once with a steady glow. */
@@ -2209,6 +2213,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vol .quit-row{margin-top:6px;padding-top:12px;border-top:1.5px solid #cdb98a;display:flex;justify-content:center}
 #vol .quit-row .quit-btn{width:100%;min-height:44px;font:inherit;font-size:17px;font-weight:600;background:none;color:var(--burg,#551309);border:1.5px solid #cdb98a;border-radius:8px;cursor:pointer;touch-action:manipulation}
 #vol .quit-row .quit-btn:hover{background:#efe3c4}
+/* Back to dashboard on the scoreboard (Luke t1092u, 21 Dec 2026) */
+.sb .acts .backdash,.miss .backdash{margin-top:4px;min-height:42px;font-size:16px;padding:0 22px;border-color:#c9b07c}
 </style>
 <script>
 (function(){
