@@ -131,67 +131,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .mlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(17px,4.4vw,22px);color:var(--gold2);line-height:1.1;margin-top:2px}
 .mcap{font-size:clamp(13px,3.2vw,15px);color:#e6d6b8;line-height:1.15}
 @media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s}}
-/* 21 Dec 2026 (Luke t1052u, t1053u): Conquest colours, and Conquest-style points pop-ups centred over the revealed card. Sounds unchanged (Luke t1055u). */
-:root{--parch:#F4E8CB;--burg:#551309;--cqgold:#E9D29E;--cqred:#9c1c14;--ink:#2b1a10;--lab2:#40110C;--soft:#7F5C4F;--gold:#E9D29E;--gold2:#F2DDA8;--ivory:#2b1a10;--lea1:#F4E8CB;--lea2:#F4E8CB}
-html,body{background:var(--parch);color:var(--ink)}
-body{background:var(--parch)}
-#hud{border-bottom:1px solid #d8c79c;background:var(--parch)}
-.hs .k{color:var(--soft)}
-.hs .v{color:var(--burg)}
-.hs .v small{color:var(--soft)}
-#stk{border-color:#cdb98a;background:#fbf3de}
-#stk.hot1{border-color:var(--burg);box-shadow:0 0 8px rgba(233,210,158,.9)}
-#stk.hot2{border-color:var(--burg);box-shadow:0 0 12px rgba(242,184,28,.7)}
-#stk.hot3{border-color:#F2B81C;box-shadow:0 0 18px rgba(242,184,28,.9)}
-#lives span{color:var(--cqred);text-shadow:none}
-#lives span.lost{color:#d8c3a4;text-shadow:none}
-#gear{border-color:var(--burg);color:var(--burg);background:#fbf3de}
-#modeBadge{border-color:var(--burg);background:#fbf3de;color:var(--burg)}
-#modeBadge:hover,#modeBadge:focus-visible{border-color:var(--burg);box-shadow:0 0 8px rgba(233,210,158,.9)}
-.lab{color:var(--lab2)}
-.ctitle{color:var(--ink)}
-.ctitle.small{color:var(--soft)}
-.pill{border-color:var(--burg);color:var(--burg);background:#fbf3de}
-.pill.good{background:var(--cqgold);color:var(--burg);border-color:var(--burg)}
-.pill.bad{border-color:var(--cqred);color:var(--cqred);background:#fbf3de}
-#anchor .card.glow1 .face{box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 2px rgba(85,19,9,.45),0 0 14px rgba(233,210,158,.9)}
-#anchor .card.glow2 .face{box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 3px rgba(85,19,9,.6),0 0 22px rgba(242,184,28,.6)}
-#anchor .card.glow3 .face{box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 3px #F2B81C,0 0 32px rgba(242,184,28,.8)}
-.face{box-shadow:0 6px 16px rgba(43,26,16,.35)}
-#verdict.ok{background:var(--cqgold);color:var(--burg);border:1.5px solid var(--burg)}
-#verdict.no{background:var(--cqred);color:#FFF4EE;border:1.5px solid var(--burg)}
-#prompt{color:var(--ink)}
-#prompt b{color:var(--burg)}
-.gb{border:2px solid var(--cqgold);background:var(--burg);color:var(--parch);box-shadow:0 4px 0 #330b05,0 6px 14px rgba(43,26,16,.25)}
-.gb:active{box-shadow:0 2px 0 #330b05}
-.ov{background:rgba(43,26,16,.55)}
-.panel{background:var(--parch);border-color:var(--burg);color:var(--ink)}
-.panel h2{color:var(--burg)}
-.srow{border-bottom-color:#d8c79c}
-.srow .sl{color:var(--ink)}
-.tog{border-color:#cdb98a;background:#efe3c4}
-.tog:after{background:var(--burg)}
-.tog[aria-checked="true"]{background:var(--burg);border-color:var(--burg)}
-.tog[aria-checked="true"]:after{background:var(--parch)}
-.srow input[type=range]{accent-color:var(--burg)}
-.pbtn.pri{background:var(--burg);color:var(--parch);border:2px solid var(--cqgold)}
-.pbtn.sec{background:none;color:var(--burg);border:1.5px solid #cdb98a}
-.quit-row{border-top-color:#d8c79c}
-.badge{background:var(--cqgold);color:var(--burg)}
-.erow{border-bottom-color:#d8c79c}
-.erow b{color:var(--burg)}
-#endMsg{color:var(--soft)}
-#zoom{background:rgba(43,26,16,.9)}
-#zoom p{color:var(--parch)}
-.mpanel{background:var(--parch);border-color:var(--burg)}
-#modeTitle{color:var(--burg)}
-.msub{color:var(--soft)}
-.mbtn{border-color:#cdb98a;background:#fbf3de;color:var(--ink)}
-.mbtn:hover,.mbtn:focus-visible{border-color:var(--burg);box-shadow:0 0 0 2px rgba(233,210,158,.9),0 8px 22px rgba(43,26,16,.25)}
-.mbtn.cur{border-color:var(--burg);box-shadow:0 0 0 2px var(--cqgold)}
-.mshot{border-color:#d8c79c;background:#efe3c4}
-.mlab{color:var(--burg)}
-.mcap{color:var(--soft)}
+/* 21 Dec 2026 (Luke t1053u, t1057u): points pop-ups in Conquest's style and score colours, centred over the revealed card. Page colours are Before or After's original ones (Luke t1057u rolled the Conquest page colours back). */
 /* points pop-ups: Conquest's .ptstack / .ptpop lettering, centred on the revealed card */
 #ptsfx{position:fixed;inset:0;z-index:43;pointer-events:none;overflow:visible}
 .ptstack{position:fixed;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;animation:ptstack 1.5s ease-out both}
