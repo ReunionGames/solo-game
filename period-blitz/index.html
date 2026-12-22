@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-GB"><head>
-<script src="../progress-store.js?v=6"></script><script src="../gate.js?v=6"></script><script src="../streak-popups.js?v=1"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
+<script src="../progress-store.js?v=6"></script><script src="../collection.js?v=1"></script><script src="../gate.js?v=6"></script><script src="../streak-popups.js?v=1"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -220,6 +220,7 @@ html.pb-locked #app{visibility:hidden}
   </div>
   <div id="startOv">
    <h1>Period Blitz</h1>
+   <p class="ck-deck-note" id="deckNote"></p>
    <p>Cards keep falling in three columns. Tap the period colour of the glowing card &mdash; always the lowest one on the board.</p>
    <span class="cue">Tap any colour to start</span>
   </div>
@@ -253,6 +254,7 @@ html.pb-locked #app{visibility:hidden}
  <div class="erow" id="eLivesRow" hidden><span>Lives bonus</span><b id="eLivesBonus">+0</b></div>
  <div class="erow" id="eFlawRow" hidden><span>Flawless bonus</span><b id="eFlawBonus">+100</b></div>
  <button type="button" class="pbtn pri" id="playNext" hidden>Play Medium &rarr;</button>
+ <div id="endNudge" hidden></div>
  <button type="button" class="pbtn pri" id="again">Play Again</button>
  <button type="button" class="pbtn sec" id="portal">Back to dashboard</button>
 </div></div>
@@ -314,10 +316,16 @@ function noiseBurst(freq,dur,gain,group){const c=ac();if(!c||sfxQuiet())return;i
  const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.8;
  const g=c.createGain();g.gain.value=gain*sfxVol/100;s.connect(f);f.connect(g);g.connect(master);s.start();
  const v={s,g:group};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
-function flipClick(){noiseBurst(2600,.07,.55,'flip');sndLog.push({name:'flip',t:Math.round(performance.now()),group:'flip'})}
+function softTap(freq,gain,group){const c=ac();if(!c||sfxQuiet())return;if(group)choke(group);const t=c.currentTime;
+ const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*0.62,t+.065);
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(gain*sfxVol/100,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.085);
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=650;
+ o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.095);
+ const v={s:o,g:group||'tap'};voices.push(v);o.onended=()=>{voices=voices.filter(x=>x!==v)}}
+function flipClick(){softTap(290,.24,'flip');sndLog.push({name:'flip',t:Math.round(performance.now()),group:'flip'})}
 let lastDialAt=0;
 function dialClick(periodIdx){const now=performance.now();if(now-lastDialAt<40)return;lastDialAt=now;
- noiseBurst(1800+periodIdx*240,.03,.25,'dial');
+ softTap(220+periodIdx*14,.16,'dial');
  sndLog.push({name:'dial',t:Math.round(now),group:'dial',freq:1800+periodIdx*240})}
 function lowThud(){const c=ac();if(!c||sfxQuiet()){sndLog.push({name:'thud',t:Math.round(performance.now()),group:'thud',quiet:true});return}
  choke('thud');const t=c.currentTime;
@@ -339,7 +347,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendForB
 window.addEventListener('pagehide',suspendForBackground);
 window.addEventListener('pageshow',resumeFromBackground);
 function stopAudio(){try{if(musicSrc){musicSrc.stop();musicSrc=null}}catch(e){}try{if(actx&&actx.state==='running')actx.suspend()}catch(e){}}
-const semis=n=>Math.pow(2,Math.min(7,Math.max(0,n))/12);
+const semis=()=>1; /* 22 Dec 2026 (Luke t1144u): steady pitch */
 
 
 /* ================= PERIOD BLITZ GAME (22 Dec 2026, Luke pt1101u) =================
@@ -458,7 +466,7 @@ function drawLives(){
 }
 function hud(){
  $('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;
- $('#prog').textContent=resolved+' / 52';drawLives();
+ $('#prog').textContent=resolved+' / '+(deck.length||52);drawLives();
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');
  if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1');
 }
@@ -629,7 +637,9 @@ requestAnimationFrame(tick);
 function clearBoard(){active.forEach(a=>{if(a.el)a.el.remove()});active=[]}
 function newGame(){
  gen++;clearBoard();
- deck=shuffle(DECK.slice());spawned=0;lastCol=-1;spawnTimer=0;
+ const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,15):{deck:DECK.slice(),ownedCount:DECK.length};
+ const _dn=$('#deckNote');if(_dn&&window.ckCollection)_dn.textContent='Playing with your '+_res.ownedCount+' discovered cards';
+ deck=shuffle(_res.deck.slice());spawned=0;lastCol=-1;spawnTimer=0;
  score=0;streak=0;runBest=0;matched=0;missed=0;resolved=0;lives=LIVES;maxLives=LIVES;
  bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
  phase='ready';
@@ -667,7 +677,7 @@ function finish(){
  $('#endMsg').textContent=flawless?'Flawless 52-card mastery!':(clearedAll?'All 52 cards complete! Try for a flawless run next.':(matched>=25?'Great run — try again to beat your best!':'Tap the period colour of the glowing card before it reaches the bottom.'));
  nbRow('eHigh',isNewBest);nbRow('eBest',isNewBestStreak);
  $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;
- $('#eCards').textContent=matched+' of 52';
+ $('#eCards').textContent=matched+' of '+(deck.length||52);
  $('#eLivesRow').hidden=!(livesBonus>0);$('#eLivesBonus').textContent='+'+livesBonus;
  $('#eFlawRow').hidden=!(flawlessBonus>0);$('#eFlawBonus').textContent='+'+flawlessBonus;
  setTimeout(()=>{$('#end').hidden=false},lives<=0?500:250);

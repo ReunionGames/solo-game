@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-GB"><head>
-<script src="../progress-store.js?v=6"></script><script src="../gate.js?v=6"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
+<script src="../progress-store.js?v=6"></script><script src="../collection.js?v=1"></script><script src="../gate.js?v=6"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -178,6 +178,18 @@ body.timedmode #tbar{display:block}
 @keyframes turg{from{transform:scale(1)}to{transform:scale(1.14)}}
 /* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
 #modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
+
+/* Before or After Theme Pilot: strictly Chronicles burgundy, antique gold & parchment (Luke t1137u-t1138u, 22 Dec 2026) */
+#btnBefore{background:linear-gradient(180deg,#641f1a,#3a100d);color:#f7e4b4;border:2px solid var(--gold);box-shadow:0 4px 0 #1c0706,0 6px 14px rgba(0,0,0,.4)}
+#btnAfter{background:linear-gradient(180deg,#f3e0b2,#d3a756);color:#2d0e0c;border:2px solid #fff0c4;box-shadow:0 4px 0 #5c3a0f,0 6px 14px rgba(0,0,0,.35)}
+#btnBefore:hover:not(:disabled){filter:brightness(1.08)}
+#btnAfter:hover:not(:disabled){filter:brightness(1.04)}
+.boa-emblem{width:clamp(60px,16vw,84px);height:clamp(60px,16vw,84px);margin:0 auto 2px;display:block;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+@keyframes boaWobble{0%,100%{transform:rotate(0deg)}22%{transform:rotate(-5deg)}48%{transform:rotate(4.5deg)}72%{transform:rotate(-2.5deg)}}
+.card.wobble .mover{animation:boaWobble .38s ease-in-out}
+@media (prefers-reduced-motion:reduce){.card.wobble .mover{animation:none}}
+.card .flip:not(.flipped) .face.pic{visibility:hidden;opacity:0}
+.card .flip.flipped .face.pic{visibility:visible;opacity:1}
 </style>
 </head>
 <body>
@@ -232,6 +244,7 @@ body.timedmode #tbar{display:block}
  <div class="erow"><span>Best streak this game</span><b id="eRun">0</b></div>
  <div class="erow"><span>Best streak</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eBest">0</b></span></div>
  <div class="erow"><span>Cards right</span><b id="eCards">0</b></div>
+ <div id="endNudge" hidden></div>
  <button type="button" class="pbtn pri" id="again">Play Again</button>
  <button type="button" class="pbtn sec" id="portal">Back to dashboard</button>
 </div></div>
@@ -239,7 +252,9 @@ body.timedmode #tbar{display:block}
 <div class="ov" id="zoom" hidden role="dialog" aria-label="Card, larger"><img alt="" id="zoomImg"><p>Tap anywhere to close</p></div>
 
 <div class="ov" id="modeOv" hidden role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="mpanel">
+ <img class="boa-emblem" src="../assets/emblems/before-or-after.png" width="256" height="256" alt="Before or After hourglass medallion">
  <h2 id="modeTitle">Before or After</h2>
+ <p class="ck-deck-note" id="deckNote"></p>
  <p class="mhow" id="modeHow">Decide whether each new card happened before or after the card on screen.</p>
  <p class="msub">Choose your mode</p>
  <div class="ctog" id="clockTog" role="group" aria-label="Free Play or Timed">
@@ -312,6 +327,22 @@ function flipClick(){const c=ac();if(!c||sfxQuiet())return;if(!flipBuf){loadFlip
  const s=c.createBufferSource();s.buffer=flipBuf;const g=c.createGain();g.gain.value=.7*sfxVol/100;s.connect(g);g.connect(master);s.start();
  const v={s,g:'flip'};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
 /* synthesised soft muted low thud */
+/* Directional soft wood/cardboard tap (warmer for Before, brighter for After) + soft paper glide + final-3s gentle wooden tick */
+function dirClick(dir){const c=ac();if(!c||sfxQuiet())return;const t=c.currentTime;const o=c.createOscillator();const g=c.createGain();
+ o.type='triangle';const f0=dir==='before'?240:350,f1=dir==='before'?125:210;
+ o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.055);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22*sfxVol/100,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+.08)}
+function paperGlide(){const c=ac();if(!c||sfxQuiet())return;const t=c.currentTime;
+ const len=Math.floor(c.sampleRate*0.14);const buf=c.createBuffer(1,len,c.sampleRate);const d=buf.getChannelData(0);
+ for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len)*.25}
+ const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(750,t+.14);f.Q.value=1.2;
+ const g=c.createGain();g.gain.setValueAtTime(.18*sfxVol/100,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+ s.connect(f);f.connect(g);g.connect(master);s.start(t)}
+function woodTick(){const c=ac();if(!c||sfxQuiet())return;const t=c.currentTime;
+ const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(340,t+.035);
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.14*sfxVol/100,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+.06)}
 function lowThud(){const c=ac();if(!c||sfxQuiet())return;choke('thud');const t=c.currentTime;
  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(55,t+.22);
  const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6*sfxVol/100,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
@@ -330,10 +361,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendForB
 window.addEventListener('pagehide',suspendForBackground);
 window.addEventListener('pageshow',resumeFromBackground);
 function stopAudio(){try{if(musicSrc){musicSrc.stop();musicSrc=null}}catch(e){}try{if(actx&&actx.state==='running')actx.suspend()}catch(e){}}
-const semis=n=>Math.pow(2,Math.min(7,Math.max(0,n))/12);
+const semis=()=>1; /* 22 Dec 2026 (Luke t1144u): steady pitch */
 
 /* ================= GAME ================= */
-const EDGE=[1,52];
+let activeDeck=DECK.slice();
+let EDGE=[1,52];
+function refreshActiveDeck(){
+ if(window.ckCollection){
+  const res=window.ckCollection.filterDeck(DECK,6);
+  activeDeck=res.deck.slice();
+  const dn=$('#deckNote');
+  if(dn)dn.textContent='Playing with your '+res.ownedCount+' discovered cards';
+ }else{activeDeck=DECK.slice()}
+ const ns=activeDeck.map(c=>c.n).sort((a,b)=>a-b);
+ EDGE=ns.length>=2?[ns[0],ns[ns.length-1]]:[];
+}
 let pool=[],anchor=null,chall=null,score=0,streak=0,runBest=0,lives=3,correct=0,missed=0,dealt=0;
 let phase='idle',landedAt=0,pausedMs=0,pauseStart=0,settingsOpen=false;
 const MODE_Q=(()=>{const m=new URLSearchParams(location.search).get('mode');return (m==='easy'||m==='hard')?m:null})();
@@ -467,8 +509,9 @@ async function dealChallenger(animate){const seq=++dealSeq;const next=drawNext()
  chall=next;showChallenger(animate);setTimeout(()=>land(),animate?300:60);preloadPool()}
 
 function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;
- const rest=shuffle(DECK.filter(c=>!EDGE.includes(c.n)).slice());
- pool=DECK.slice();anchor=rest[0];pool.splice(pool.indexOf(anchor),1);
+ refreshActiveDeck();
+ const rest=shuffle(activeDeck.filter(c=>!EDGE.includes(c.n)).slice());
+ pool=activeDeck.slice();anchor=(rest[0]||pool[0]);pool.splice(pool.indexOf(anchor),1);
  score=0;streak=0;runBest=0;lives=3;timeLeft=TIMED_S;clockOn=false;timedOut=false;lastTickSec=null;highScore=hsRead();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
  {const am0=$('#anchor .mover');am0.style.opacity='0';const a0=anchor;cardImagesReady(a0).then(()=>{if(anchor===a0){setImg('#anchor',a0);am0.style.opacity='1'}})}
  $('#aNum').textContent=anchor.n+' / 52';clearSwap(false);$('#cMov').style.transform='';
@@ -496,7 +539,7 @@ function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom')
  const think=Math.max(0,performance.now()-landedAt-pausedMs);
  const saidBefore=dir==='before';const isBefore=chall.n<anchor.n;const ok=saidBefore===isBefore;
  const m=$('#cMov'),f=$('#cFlip');
- flipClick();
+ dirClick(dir);flipClick();
  /* Luke t1052u: when the card really comes BEFORE the anchor, move it to the left place first, and only then flip */
  let flipAt=120;
  if(isBefore){doSwap();flipAt=340}
@@ -520,8 +563,8 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  hud();
  const rate=1;   /* 22 Dec 2026 (Luke t1109u): keep the streak / correct sounds at one steady normal pitch */
  chokeChimes();
- playBuf(spd===3?'chimeFs':'chimeDs',{rate,group:'chime'});
- if(streak>=3)playBuf('chimeB',{rate,gain:.7,delay:.12,group:'chimeB'});
+ playBuf('chimeB',{rate:1,gain:.75,group:'chime'});paperGlide();
+ if(streak>=3)playBuf('chimeFs',{rate:1,gain:.55,delay:.11,group:'chimeB'});
  if(newBest)playBuf('best',{delay:.25,gain:.8,group:'best'});
  const seq=dealSeq;
  setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';
@@ -542,13 +585,13 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
      m.style.transition='transform .42s cubic-bezier(.3,.7,.3,1)';m.style.transform='translateX('+dx+'px)';
      am.style.transition='opacity .35s';am.style.opacity='0';
      setTimeout(becomeAnchor,440)}
-   },650)}
+   },480)}
 
 function wrong(isBefore){missed++;lives--;streak=0;hud();
  const L=$('#lives').children;if(lives>=0&&L[lives]){L[lives].classList.add('hit');setTimeout(()=>L[lives].classList.remove('hit'),450)}
  $('#cNum').classList.add('bad');$('#aNum').classList.add('bump');
  verdict(chall.title+' happened '+(isBefore?'BEFORE':'AFTER')+' '+anchor.title,'no');
- chokeChimes();lowThud();
+ chokeChimes();lowThud();const cc=$('#cCard');if(cc){cc.classList.remove('wobble');void cc.offsetWidth;cc.classList.add('wobble');setTimeout(()=>cc.classList.remove('wobble'),420)}
  const seq=dealSeq;
  /* ~900 ms readable hold with both event numbers, then the wrong challenger slides off; the anchor stays */
  setTimeout(()=>{ if(seq!==dealSeq)return; const m=$('#cMov'),am=$('#anchor .mover');
@@ -559,7 +602,7 @@ function wrong(isBefore){missed++;lives--;streak=0;hud();
      m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translateX(160%) rotate(8deg)';   /* always dismissed off to the right, never across the Anchor */m.style.opacity='0';}
    setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';$('#aNum').classList.remove('bump');
      if(lives<=0){finish(false);return}
-     swapped=false;dealChallenger(true)},410)},900)}
+     swapped=false;dealChallenger(true)},410)},680)}
 
 /* Inline NEW BEST badges: mark the end-screen row whose record was just beaten (Luke t1068u-t1071u, 21 Dec 2026) */
 function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
@@ -571,11 +614,12 @@ function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dea
  if(runBest>bestStreak){bestStreak=runBest;bsSave(false);bsOverall()}
  hud();
  $('#endTitle').textContent=cleared?'Deck cleared!':(timedOut?"Time's up!":'Game over');
- $('#endMsg').textContent=cleared?(missed===0?'Perfect deck! +50 bonus.':'You made it through all 52 cards.'):(timedOut?'Time ran out on your last heart.':'You ran out of lives.');
+ $('#endMsg').textContent=cleared?(missed===0?'Perfect deck! +50 bonus.':'You made it through all '+activeDeck.length+' cards.'):(timedOut?'Time ran out on your last heart.':'You ran out of lives.');
  const newBestAny=(newHigh&&score>0)||(newBestStreakThisRun&&runBest>0);
  nbRow('eHigh',newHigh&&score>0&&prevHigh>0);nbRow('eBest',newBestStreakThisRun&&runBest>0);$('#badgeWrap').innerHTML='';
 
  $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;$('#eCards').textContent=correct+' of 51';
+ if(window.ckCollection)window.ckCollection.renderNudge($('#endNudge'));
  $('#end').hidden=false;playBuf('end',{gain:.9});if(newHigh&&score>0)playBuf('best',{delay:.4,gain:.8,group:'best'})}
 
 /* 22 Dec 2026 (Luke t1107u): Timed (60s) countdown. Runs while a Timed game is on, paused while Settings or the zoom view is open or the page is hidden. */
@@ -587,7 +631,7 @@ function pairTimeout(){if(phase!=='ready'||!chall)return;phase='judging';buttons
   setTimeout(()=>{if(seq!==dealSeq)return;$('#verdict').className='';if(lives<=0){finish(false);return}swapped=false;dealChallenger(true)},410)},1100)}
 function clockPaused(){return settingsOpen||!$('#zoom').hidden||document.hidden}
 function clockLoop(now){const dt=(now-clockLast)/1000;clockLast=now;
- if(isTimed()&&clockOn&&phase==='ready'&&!clockPaused()&&dt>0&&dt<1){timeLeft-=dt;
+ if(isTimed()&&clockOn&&phase==='ready'&&!clockPaused()&&dt>0&&dt<1){timeLeft-=dt;const _s=Math.ceil(timeLeft);if(_s<=3&&_s>=1&&_s!==lastTickSec){lastTickSec=_s;woodTick()}
   if(timeLeft<=0){timeLeft=0;clockOn=false;hud();pairTimeout();requestAnimationFrame(clockLoop);return}
   const t=Math.ceil(timeLeft),e=$('#tsecs');if(e&&e.textContent!==t+'s')hud()}
  requestAnimationFrame(clockLoop)}
@@ -644,6 +688,10 @@ $('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedM
 if(TEST)window.__boa={state:()=>({phase,cardMode,clockMode,pickClock,timeLeft:+timeLeft.toFixed(2),clockOn,timedOut,bucket:bsBucket(),chooserOpen,score,streak,runBest,lives,correct,missed,anchor:anchor&&anchor.n,chall:chall&&chall.n,pool:pool.map(c=>c.n),draws:st.draws.slice(),order:st.order.slice(),highScore,bestStreak,landedAt}),
  answerRight:()=>{if(!chall)return;answer(chall.n<anchor.n?'before':'after')},answerWrong:()=>{if(!chall)return;answer(chall.n<anchor.n?'after':'before')},newGame,audioState:()=>actx?actx.state:null};
 
-layout();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser(true)}
+if(window.ckCollection&&!window.ckCollection.isUnlocked('beforeAfter')){
+ window.ckCollection.showLockScreen({title:'Before or After',needed:6});
+}else{
+ refreshActiveDeck();layout();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser(true)}
+}
 </script>
 </body></html>

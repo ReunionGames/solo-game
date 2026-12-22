@@ -96,7 +96,7 @@ function playSound(tier,n){
   }else if(tier===3){ /* energetic higher 4-note rising arpeggio + crisp shimmer */
    bell(c,1568,t,.16,.14);bell(c,1976,t+.07,.16,.14);bell(c,2349,t+.14,.16,.14);bell(c,3136,t+.21,.4,.15);sparkle(c,t+.3,3136,4,2,.04);
   }else if(tier===4){ /* electric rising pitch-stepped chime bursts, higher each card 46..51 */
-   var k=Math.max(0,Math.min(5,n-46)),mul=Math.pow(2,k*2/12);
+   var mul=1; /* 22 Dec 2026 (Luke t1144u): steady pitch, no rising pitch on streaks */
    for(var b=0;b<3;b++){var tb=t+b*.11;bell(c,1047*mul*Math.pow(2,b*3/12),tb,.16,.13);bell(c,1319*mul*Math.pow(2,b*3/12),tb+.045,.18,.11)}
    sparkle(c,t+.34,2637*mul,3+k,2,.035+k*.004);
   }else{ /* 52: bright euphoric rapid ascending sparkle cascade + warm resonant high chime */

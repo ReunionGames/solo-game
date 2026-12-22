@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-GB"><head>
-<script src="../progress-store.js?v=6"></script><script src="../gate.js?v=6"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
+<script src="../progress-store.js?v=6"></script><script src="../collection.js?v=1"></script><script src="../gate.js?v=6"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -196,6 +196,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .tlfly img{display:block;width:100%;height:100%;object-fit:cover}
 .card.gone .mover{opacity:0!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.tls.land img{animation:none}}
+.card .flip:not(.flipped) .face.pic{visibility:hidden;opacity:0}
+.card .flip.flipped .face.pic{visibility:visible;opacity:1}
+.db.locked{opacity:.52;cursor:not-allowed;filter:grayscale(.4)}
 </style>
 </head>
 <body>
@@ -241,12 +244,14 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
  <div class="erow"><span>Best streak this game</span><b id="eRun">0</b></div>
  <div class="erow"><span>Best streak</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eBest">0</b></span></div>
  <div class="erow"><span>Cards cleared</span><b id="eCards">0 of 52</b></div>
+ <div id="endNudge" hidden></div>
  <button type="button" class="pbtn pri" id="again">Play Again</button>
  <button type="button" class="pbtn sec" id="portal">Back to dashboard</button>
 </div></div>
 
 <div class="ov" id="modeOv" hidden role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="mpanel">
  <h2 id="modeTitle">Timeline Sort</h2>
+ <p class="ck-deck-note" id="deckNote"></p>
  <p class="mhow" id="modeHow">Tap all the cards in order from earliest to latest.</p>
  <p class="msub">Choose your mode</p>
  <div class="ctog" id="clockTog" role="group" aria-label="Timed or Free Play">
@@ -344,7 +349,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendForB
 window.addEventListener('pagehide',suspendForBackground);
 window.addEventListener('pageshow',resumeFromBackground);
 function stopAudio(){try{if(musicSrc){musicSrc.stop();musicSrc=null}}catch(e){}try{if(actx&&actx.state==='running')actx.suspend()}catch(e){}}
-const semis=n=>Math.pow(2,Math.min(7,Math.max(0,n))/12);
+const semis=()=>1; /* 22 Dec 2026 (Luke t1144u): steady pitch */
 
 /* ================= GAME ================= */
 const T_START=25,T_CAP=30,REFILL={2:3,3:4,4:5,6:7,8:9},SWEEP={2:5,3:7,4:10,6:20,8:30},MULT={2:1,3:1.25,4:1.5,6:2,8:2.5};
@@ -533,7 +538,8 @@ function verdict(txt,cls,ms){const v=$('#verdict');v.textContent=txt;v.className
 
 /* ---------- new game ---------- */
 function newGame(keepDiff){setTimeout(diffLockUI,0);bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
- deck=shuffle(DECK.slice());score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
+ const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,Math.max(N,9)):{deck:DECK.slice(),ownedCount:DECK.length};
+ deck=shuffle(_res.deck.slice());score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
  timeLeft=tStart();timerStarted=false;started=false;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
  tlReset();buildBoard();dealAll();layout();hud();drawTimer();
  $('#prompt').innerHTML='Tap earliest &rarr; latest';
@@ -657,6 +663,7 @@ function finish(deckCleared){setTimeout(diffLockUI,0);if(phase==='over')return;p
  nbRow('eHigh',!isFree()&&newHigh&&score>0);nbRow('eBest',!isFree()&&newBestStreakThisRun&&runBest>0);$('#badgeWrap').innerHTML='';
 
  $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;$('#eCards').textContent=cleared+' of 52';
+ if(window.ckCollection)window.ckCollection.renderNudge($('#endNudge'));
  $('#end').hidden=false;
  lockDiffs();choke('tick');chokeReveal();
  if(deckCleared||(newHigh&&score>0))playBuf('choral',{gain:.9,group:'end'});else playBuf('end',{gain:.9,group:'end'});
@@ -695,7 +702,27 @@ function chooserText(){const free=pickClock==='free';
  $('#capHard').textContent=free?'Red backs · No timer, test your memory':'Red backs · Beat the clock';
  $('#clockHelp').textContent=CLOCK_HELP[free?'free':'timed']}
 function updateModeUI(){diffLockUI();const mn=cardMode==='easy'?'Easy':'Hard';$('#modeBadge').textContent=hasPickedMode?mn+' · '+(isFree()?'Free':'Timed'):mn;$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
-function openChooser(){if(hasPickedMode&&phase!=='over')return;chooserOpen=true;pickClock=clockMode;updateModeUI();$('#modeOv').hidden=false}
+
+function tioHandUnlocked(sz){
+ if(!window.ckCollection)return true;
+ if(sz<=3)return window.ckCollection.isUnlocked('timelineSort3');
+ if(sz<=4)return window.ckCollection.isUnlocked('timelineSort4');
+ if(sz<=6)return window.ckCollection.isUnlocked('timelineSort6');
+ return window.ckCollection.isUnlocked('timelineSort8');
+}
+function tioNeedCards(sz){return sz<=3?9:(sz<=4?12:(sz<=6?18:32))}
+function paintTioLocks(){
+ const dn=$('#deckNote');if(dn&&window.ckCollection)dn.textContent='Playing with your '+window.ckCollection.ownedCount()+' discovered cards';
+ if(!tioHandUnlocked(N))N=tioHandUnlocked(8)?8:(tioHandUnlocked(6)?6:(tioHandUnlocked(4)?4:3));
+ document.querySelectorAll('#diffs .db').forEach(b=>{
+  const sz=+b.dataset.n,open=tioHandUnlocked(sz);
+  b.classList.toggle('locked',!open);
+  b.disabled=!open;
+  b.innerHTML=(open?'':'&#128274; ')+sz+' cards';
+  b.title=open?('Play '+sz+' cards'):('Discover '+tioNeedCards(sz)+' cards in Discovery to unlock');
+ });
+}
+function openChooser(){paintTioLocks();if(hasPickedMode&&phase!=='over')return;chooserOpen=true;pickClock=clockMode;updateModeUI();$('#modeOv').hidden=false}
 function setPickClock(c){pickClock=c;chooserText()}
 $('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;clockLast=performance.now();$('#modeOv').hidden=true}
@@ -719,6 +746,10 @@ if(TEST)window.__tio={
  setTime:t=>{timeLeft=t;drawTimer()},setCleared:c=>{cleared=c;hud()},startTimer:()=>{timerStarted=true},
  sounds:()=>sndLog.slice(),deckNs:()=>deck.map(c=>c.n),setBestAtStart:b=>{bestAtStart=b},audioState:()=>actx?actx.state:null,newGame,finish};
 
-layout();drawTimer();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser()}
+if(window.ckCollection&&!window.ckCollection.isUnlocked('timelineSort')){
+ window.ckCollection.showLockScreen({title:'Timeline Sort',needed:9});
+}else{
+ paintTioLocks();layout();drawTimer();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser()}
+}
 </script>
 </body></html>
