@@ -135,6 +135,7 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 #modeOv{z-index:55;padding:10px}
 .mpanel{width:min(96%,600px);max-height:96%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 12px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 #modeTitle{margin:0;font-family:'Fredoka',sans-serif;font-size:clamp(20px,5vw,28px);color:var(--gold);line-height:1.1}
+.mhow{margin:0;font-size:clamp(14px,3.8vw,18px);line-height:1.25;color:var(--ivory);font-weight:600}
 .msub{margin:0 0 4px;font-size:clamp(14px,3.6vw,17px);color:#e6d6b8}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
 .mbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border-radius:12px;border:2px solid rgba(237,179,68,.55);background:linear-gradient(180deg,rgba(62,21,20,.94),rgba(28,9,8,.98));color:var(--ivory);cursor:pointer;font:inherit;transition:transform .14s,border-color .14s,box-shadow .14s;min-width:0}
@@ -232,6 +233,7 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 
 <div class="ov" id="modeOv" hidden role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="mpanel">
  <h2 id="modeTitle">Period Catch</h2>
+ <p class="mhow" id="modeHow">Tap the matching period colour before each falling card hits the bottom.</p>
  <p class="msub">Choose your mode</p>
  <div class="mgrid">
   <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
@@ -261,8 +263,8 @@ const PERIODS=[
 const DIFFS={
  /* 22 Dec 2026 (Luke t1100u): Slow, Medium and Fast now fall at clearly different speeds (about 1.5x apart), not just different lives */
  1:{id:1,name:'Slow',lives:5,startDur:9.0,endDur:5.6,mult:1.0,req:''},
- 2:{id:2,name:'Medium',lives:3,startDur:6.0,endDur:3.6,mult:1.5,req:'Get all 52 cards right on Slow with all lives to unlock'},
- 3:{id:3,name:'Fast',lives:1,startDur:3.8,endDur:2.2,mult:2.0,req:'Get all 52 cards right on Medium with all lives to unlock'}
+ 2:{id:2,name:'Medium',lives:3,startDur:6.0,endDur:3.6,mult:1.5,req:'Finish Slow with all lives to unlock'},
+ 3:{id:3,name:'Fast',lives:1,startDur:3.8,endDur:2.2,mult:2.0,req:'Finish Medium with all lives to unlock'}
 };
 
 const TEST=/[?&]test=1\b/.test(location.search);

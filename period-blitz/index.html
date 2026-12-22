@@ -559,8 +559,9 @@ function loseLife(c,txt){
 }
 function resolveCard(a,ok,picked){
  if(a.done)return;
- a.done=true;resolved++;
  const myGen=gen,c=a.card,el=a.el;
+ if(!el)return;   /* no element yet (pictures still loading): nothing to resolve */
+ a.done=true;resolved++;
  el.classList.remove('low');
  if(ok){
   matched++;
@@ -606,7 +607,8 @@ function tick(now){
  for(const a of active.slice()){
   if(a.done)continue;
   a.y+=sp*dt;
-  if(a.y+cardH>=bottomY){a.y=bottomY-cardH;if(a.el)drawPos(a);resolveCard(a,false,null);continue}
+  if(a.y+cardH>=bottomY){if(!a.el){a.y=bottomY-cardH-1;continue}   /* still loading its pictures: wait just above the bottom instead of landing unseen */
+   a.y=bottomY-cardH;drawPos(a);resolveCard(a,false,null);continue}
   if(a.el)drawPos(a);
  }
  if(phase!=='play')return;
