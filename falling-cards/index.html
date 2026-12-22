@@ -148,6 +148,10 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 
 /* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
 #modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
+.mbtn.ck-lock-tile{opacity:.68;cursor:pointer}
+.mbtn.ck-lock-tile .mshot img{filter:grayscale(.55) brightness(.82)}
+.db[data-locked='1']{display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.db[data-locked='1'] .ck-lock-ico{margin-right:0}
 /* 21 Dec 2026 (Luke t1079u): gold hard-card congratulations pop-up */
 #hardPop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:2147483001;pointer-events:none;white-space:nowrap;font-family:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;font-weight:700;font-size:clamp(34px,10vw,60px);line-height:1.02;letter-spacing:.5px;text-align:center;color:#F2B81C;-webkit-text-stroke:max(5px,.09em) #551309;paint-order:stroke fill;text-shadow:0 .06em .06em rgba(40,20,14,.55);filter:drop-shadow(0 0 8px rgba(242,184,28,.55));opacity:0}   /* Conquest gold pop-up lettering (Luke t1083u) */
 #hardPop.show{animation:hardPopIn 1.5s cubic-bezier(.2,1.4,.4,1) both}
@@ -391,7 +395,9 @@ let started=false,settingsOpen=false,chooserOpen=false,hasPickedMode=false,fastD
 /* 21 Dec 2026 (Luke t1059u): hold a colour button to drop the falling card faster until released */
 let holdDrop=false,holdBlocked=false,holdPointer=null;
 const MODE_Q=(()=>{const m=new URLSearchParams(location.search).get('mode');return (m==='easy'||m==='hard')?m:null})();
-let cardMode=MODE_Q||'hard';
+function fcHardOpen(){return !window.ckCollection||window.ckCollection.isUnlocked('periodCatchHard')}
+function fcPadIco(){return (window.ckCollection&&window.ckCollection.brassPadlockSvg)?('<span class="ck-lock-ico" aria-hidden="true">'+window.ckCollection.brassPadlockSvg()+'</span>'):''}
+let cardMode=(MODE_Q==='hard'&&fcHardOpen())?'hard':'easy';
 const cardBackSrc=c=>cardMode==='easy'?c.front.replace('/cards/front/','/cards/mystery/'):c.back;
 let cardY=10,cardW=166,cardH=232,catchY=420,stageH=510,spawnY=8;
 let fallDur=7.5,lastFrame=0,verdictTimer=0;
@@ -529,12 +535,15 @@ function hud(){bsLabelUI();
 function renderDiffs(){
  document.querySelectorAll('.db').forEach(b=>{
   const d=+b.dataset.d,locked=d>unlockedDiff;
+  const nodeId=d===2?'periodCatchMedium':(d===3?'periodCatchFast':'periodCatch');
+  const tip=locked?(window.ckCollection?window.ckCollection.lockTooltipText(nodeId):DIFFS[d].req):('Play '+DIFFS[d].name);
   b.dataset.locked=locked?'1':'0';
-  b.innerHTML=(locked?'&#128274; ':'')+DIFFS[d].name;
-  b.title=locked?DIFFS[d].req:'Play '+DIFFS[d].name;
-  b.setAttribute('aria-label',locked?DIFFS[d].name+' (locked: '+DIFFS[d].req+')':DIFFS[d].name);
+  b.innerHTML=(locked?fcPadIco():'')+DIFFS[d].name;
+  b.title=tip;
+  b.setAttribute('aria-label',locked?DIFFS[d].name+' (locked: '+tip+')':DIFFS[d].name);
   b.setAttribute('aria-pressed',d===diffId?'true':'false');
-  b.disabled=hasPickedMode&&diffInPlay();
+  b.setAttribute('aria-disabled',locked?'true':'false');
+  b.disabled=hasPickedMode&&diffInPlay()&&!locked;
  });
 }
 function lockDiffs(on){document.querySelectorAll('.db').forEach(b=>{b.disabled=!!on})}
@@ -709,6 +718,7 @@ async function resolveAtCatch(){
   streak++;if(!hardSuppressStreak)window.cotkStreakPopup&&window.cotkStreakPopup(streak);
   setTimeout(()=>{hardSuppressStreak=false},0);
   if(streak>runBest)runBest=streak;
+  if(cardMode==='easy'&&window.ckCollection){const _rh=window.ckCollection.recordSkillProgress('periodCatchHard',runBest,false);if(_rh&&_rh.newlyUnlocked){window.__fcUnlockedHard=true;showVerdict('Hard mode unlocked!','ok',2400)}}
   {const _tM=(window.ckCollection&&window.ckCollection.getNode('periodCatchMedium')?.gate?.target)||15;
    const _tF=(window.ckCollection&&window.ckCollection.getNode('periodCatchFast')?.gate?.target)||20;
    const _tB=(window.ckCollection&&window.ckCollection.getNode('periodBlitz')?.gate?.target)||15;
@@ -812,7 +822,7 @@ function newGame(requestedDiff){setTimeout(diffLockUI,0);
  if(diffId>unlockedDiff)diffId=unlockedDiff;
  bsSync();gen++;
  const d=DIFFS[diffId];
- const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,15):{deck:DECK.slice(),ownedCount:DECK.length};
+ const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,(window.ckCollection&&window.ckCollection.THRESHOLDS.periodCatch)||9):{deck:DECK.slice(),ownedCount:DECK.length};
  deck=shuffle(_res.deck.slice());
  deckTotal=deck.length;
  card=null;cardIdx=0;
@@ -910,7 +920,7 @@ document.querySelectorAll('.db').forEach(b=>b.addEventListener('click',()=>{
  if(phase!=='over'&&phase!=='ready')return;
  unlockAudio();
  const d=+b.dataset.d;
- if(d>unlockedDiff){showVerdict(DIFFS[d].req,'hint',2200);return}
+ if(d>unlockedDiff){const nodeId=d===2?'periodCatchMedium':(d===3?'periodCatchFast':'periodCatch');if(window.ckCollection&&window.ckCollection.showLockTooltip)window.ckCollection.showLockTooltip(b,window.ckCollection.lockTooltipText(nodeId));else showVerdict(DIFFS[d].req,'hint',2200);return}
  if(d===diffId)return;
  newGame(d);
 }));
@@ -955,10 +965,32 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
 
-function updateModeUI(){diffLockUI();$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
+function updateModeUI(){
+ diffLockUI();
+ const hardOpen=fcHardOpen();
+ if(!hardOpen&&cardMode==='hard')cardMode='easy';
+ $('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';
+ $('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');
+ const ph=$('#pickHard');
+ if(ph){
+  ph.classList.toggle('cur',hasPickedMode&&hardOpen&&cardMode==='hard');
+  ph.classList.toggle('ck-lock-tile',!hardOpen);
+  ph.setAttribute('aria-disabled',hardOpen?'false':'true');
+  ph.title=hardOpen?'Hard mode':(window.ckCollection?window.ckCollection.lockTooltipText('periodCatchHard'):'Hit a streak of 10 on Easy to unlock Hard mode');
+  let pad=ph.querySelector('.ck-tile-pad');
+  if(!hardOpen&&!pad){pad=document.createElement('span');pad.className='ck-tile-pad';pad.setAttribute('aria-hidden','true');pad.innerHTML=(window.ckCollection&&window.ckCollection.brassPadlockSvg)?window.ckCollection.brassPadlockSvg():'';ph.appendChild(pad)}
+  else if(hardOpen&&pad)pad.remove();
+ }
+}
 function openChooser(){const dn=$('#deckNote');if(dn&&window.ckCollection)dn.textContent='Playing with the '+window.ckCollection.ownedCount()+' unlocked cards in your collection';if(hasPickedMode&&diffInPlay())return;chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
-function closeChooser(){if(!chooserOpen)return;chooserOpen=false;lastFrame=performance.now();$('#modeOv').hidden=true}
-function chooseMode(m){if(hasPickedMode&&diffInPlay())return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame(diffId)}else if(changed&&card){$('#fcard').classList.toggle('easy',cardMode==='easy');setCardImg('imgBack',cardBackSrc(card),card.title);cardImgTok++}}
+function closeChooser(){if(!chooserOpen)return;chooserOpen=false;if(window.ckCollection&&window.ckCollection.hideLockTooltip)window.ckCollection.hideLockTooltip();lastFrame=performance.now();$('#modeOv').hidden=true}
+function chooseMode(m){
+ if(m==='hard'&&!fcHardOpen()){
+  if(window.ckCollection&&window.ckCollection.showLockTooltip)window.ckCollection.showLockTooltip($('#pickHard'),window.ckCollection.lockTooltipText('periodCatchHard'));
+  return;
+ }
+ if(hasPickedMode&&diffInPlay())return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame(diffId)}else if(changed&&card){$('#fcard').classList.toggle('easy',cardMode==='easy');setCardImg('imgBack',cardBackSrc(card),card.title);cardImgTok++}
+}
 
 function diffInPlay(){return phase==='fall'||phase==='resolve'}
 function diffLockUI(){const lock=hasPickedMode&&diffInPlay();const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode';document.querySelectorAll('.db').forEach(x=>{x.disabled=lock})}
@@ -983,7 +1015,7 @@ if(TEST)window.__fc={
 };
 
 if(window.ckCollection&&!window.ckCollection.isUnlocked('periodCatch')){
- window.ckCollection.showLockScreen({title:'Period Catch',needed:15});
+ window.ckCollection.showLockScreen({id:'periodCatch',title:'Period Catch',needed:(window.ckCollection&&window.ckCollection.THRESHOLDS.periodCatch)||9});
 }else{
  renderDiffs();hud();layout();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame(1)}else{openChooser()}
 }

@@ -178,7 +178,11 @@ body.timedmode #tbar{display:block}
 .ctb{font-family:'Cinzel',serif;font-weight:600;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:999px;border:1px solid transparent;background:none;color:#d9c49f;text-shadow:0 1px 1px rgba(0,0,0,.7);cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:4px;transition:color .14s,background .14s,box-shadow .14s}
 .ctb[aria-pressed="false"]:hover,.ctb[aria-pressed="false"]:focus-visible{color:#f0dfbe}
 .ctb[aria-pressed="true"]{color:#2c1006;text-shadow:0 1px 0 rgba(255,240,200,.55);border-color:#7a5218;background:linear-gradient(180deg,#f4dc9a 0%,#dcaf55 34%,#c08f36 66%,#9a6b22 100%);box-shadow:inset 0 1px 0 rgba(255,246,214,.9),inset 0 -2px 0 rgba(84,48,10,.6),0 1px 3px rgba(0,0,0,.6)}
-.ctb.ck-lock-pill{opacity:.62;color:#c9b48e}
+.ctb.ck-lock-pill{opacity:.72;color:#c9b48e;cursor:pointer}
+.mbtn.ck-lock-tile{opacity:.68;cursor:pointer}
+.mbtn.ck-lock-tile .mshot img{filter:grayscale(.55) brightness(.82)}
+.hb.locked{display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.hb.locked .ck-lock-ico{margin-right:0}
 .chelp{margin:0;display:grid;align-items:center;justify-items:center;width:100%;font-size:clamp(12.5px,3.2vw,14.5px);line-height:1.25;color:#e6d6b8}
 .chelp .chv{grid-area:1/1;text-align:center}
 .chelp .chv:not(.on){visibility:hidden;opacity:0;pointer-events:none}
@@ -302,17 +306,40 @@ body.timedmode #tbar{display:block}
 }
 /* 22 Dec 2026 (Luke t1297u): inside the Wix iPhone iframe the frame is taller than the visible screen, so @media (max-height) does not see the short visible slice. JS adds html.tio-short when the visible height is <= 660px; the media query covers short standalone windows. Keeps Play and Back to Games inside the start panel. */
 @media (max-height:660px){
-  .mpanel{gap:4px;padding-top:44px;padding-bottom:40px}
-  .mshot{width:min(100%,56px)}
+  .mpanel{gap:4px;padding-top:34px;padding-bottom:28px}
+  .mshot{width:min(100%,54px)}
   .mbtn{padding:5px 6px 4px;gap:2px}
-  .hhint:empty{display:none}
+  .hhint{display:none}
   #startPortal{margin-top:0}
 }
-html.tio-short .mpanel{gap:4px;padding-top:44px;padding-bottom:40px}
-html.tio-short .mshot{width:min(100%,56px)}
-html.tio-short .mbtn{padding:5px 6px 4px;gap:2px}
-html.tio-short .hhint:empty{display:none}
-html.tio-short #startPortal{margin-top:0}
+@media (max-height:540px){
+  #modeOv{padding:4px 8px}
+  .mpanel{gap:3px;padding:24px 26px 20px}
+  #modeTitle{font-size:clamp(18px,5vw,22px)}
+  .chelp{font-size:12px;line-height:1.2}
+  .mshot{width:min(100%,44px)}
+  .mbtn{padding:4px 5px 3px;gap:1px}
+  .mlab{font-size:12px}.mcap{font-size:11px}
+  .hb{min-height:30px;padding:4px 6px;font-size:12px}
+  .pbtn.pri{min-height:38px;padding:7px 14px;font-size:15px}
+  #startPortal{font-size:12px;padding:2px 6px}
+}
+/* 22 Dec 2026 (Lydia & Oholiab review): on short phone slices the old 24/26/20 padding put the start content on panel-frame.webp's carved limestone border (inner burgundy starts ~12% in from the sides, ~8-9% from top/bottom, corners deeper). Keep padding at the frame's inner rectangle (~13% sides, ~11-12% top/bottom; cqw = panel width) and tighten the inside so everything still fits with no scrolling. */
+html.tio-short .mpanel{gap:2px;padding:11.5cqw 13.5cqw 11cqw}
+html.tio-short #modeOv{padding:4px 6px}
+html.tio-short .decknote{font-size:12px;line-height:1.15}
+html.tio-short .howto{font-size:12.5px;line-height:1.15}
+html.tio-short .ctb{min-height:26px;padding:3px 12px}
+html.tio-short .hwrap{gap:2px}
+html.tio-short .mgrid{gap:8px}
+html.tio-short #modeTitle{font-size:clamp(17px,5vw,21px)}
+html.tio-short .chelp{font-size:12px;line-height:1.2}
+html.tio-short .mshot{width:min(100%,40px)}
+html.tio-short .mbtn{padding:4px 5px 3px;gap:1px}
+html.tio-short .hb{min-height:30px;padding:4px 6px;font-size:12px}
+html.tio-short .pbtn.pri{min-height:38px;padding:7px 14px;font-size:15px}
+html.tio-short .hhint{display:none}
+html.tio-short #startPortal{margin-top:0;font-size:12px;padding:2px 6px}
 @media (min-width:700px){
   .hs .v{font-size:25px}
   #table{padding:14px 20px 20px}
@@ -718,6 +745,10 @@ function tioTimedOpen(){
   try{if(window.ckCollection)return window.ckCollection.isUnlocked('timelineSortTimed')}catch(e){}
   return true;
 }
+function tioHardOpen(){
+  try{if(window.ckCollection)return window.ckCollection.isUnlocked('timelineSortHard')}catch(e){}
+  return true;
+}
 function cleanHandsTotal(){
   try{if(window.ckCollection)return window.ckCollection.getSkillProgress('timelineSortTimed').current}catch(e){}
   return 0;
@@ -729,7 +760,7 @@ const CLOCK_Q=(QP.get('clock')==='free'||QP.get('clock')==='timed')?QP.get('cloc
 const HAND_Q=[3,4,6,8].includes(+QP.get('hand'))?+QP.get('hand'):null;
 
 let activeDeck=DECK.slice();
-let cardMode=MODE_Q||(lsGet(K.mode)==='easy'?'easy':'hard');
+let cardMode=(tioHardOpen()?(MODE_Q||(lsGet(K.mode)==='easy'?'easy':'hard')):'easy');
 let clockMode=CLOCK_Q||((lsGet(K.clock)==='timed'&&tioTimedOpen())?'timed':'free');
 let pickClock=clockMode;
 const isFree=()=>clockMode==='free';
@@ -1058,6 +1089,10 @@ async function evaluateHand(){
   if(firstMissIdx===-1){
     /* CLEAN HAND! */
     runCleanHands++;
+    if(cardMode==='easy'&&window.ckCollection){
+      const rh=window.ckCollection.recordSkillProgress('timelineSortHard',1,true);
+      if(rh&&rh.newlyUnlocked){window.__tioUnlockedHard=true;showCalmToast('hard')}
+    }
     if(isFree()){
       streak++;if(streak>runBest)runBest=streak;
       if(streak>bestStreak){bestStreak=streak;bsSave(bestStreak)}
@@ -1295,32 +1330,41 @@ function finish(){
 }
 
 /* ================= START CHOOSER & CLICK-ANYWHERE 2-STATE TOGGLE ================= */
+function tioPadIco(){return (window.ckCollection&&window.ckCollection.brassPadlockSvg)?('<span class="ck-lock-ico" aria-hidden="true">'+window.ckCollection.brassPadlockSvg()+'</span>'):''}
 function paintChooser(){
   refreshActiveDeck();
-  const timedOpen=tioTimedOpen();
+  const timedOpen=tioTimedOpen(),hardOpen=tioHardOpen();
   if(!timedOpen&&pickClock==='timed')pickClock='free';
+  if(!hardOpen&&cardMode==='hard')cardMode='easy';
   $('#pickFree').setAttribute('aria-pressed',pickClock==='free'?'true':'false');
   $('#pickTimed').setAttribute('aria-pressed',pickClock==='timed'?'true':'false');
   $('#pickTimed').classList.toggle('ck-lock-pill',!timedOpen);
-  /* Add subtle lock icon SVG if locked and not already present */
+  $('#pickTimed').setAttribute('aria-disabled',timedOpen?'false':'true');
   const pt=$('#pickTimed');
-  if(!timedOpen&&!pt.querySelector('.ck-lock-ico')){
-    pt.innerHTML='<svg class="ck-lock-ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Timed';
-  }else if(timedOpen&&pt.querySelector('.ck-lock-ico')){
-    pt.textContent='Timed';
-  }
+  pt.innerHTML=(timedOpen?'':tioPadIco())+'Timed';
+  pt.title=timedOpen?'Timed mode':(window.ckCollection?window.ckCollection.lockTooltipText('timelineSortTimed'):'Clear 3 clean hands in Free Play to unlock Timed');
   showClockDesc(pickClock==='timed'?'timed':'free');
 
   $('#pickEasy').classList.toggle('cur',cardMode==='easy');
   $('#pickEasy').setAttribute('aria-pressed',cardMode==='easy'?'true':'false');
-  $('#pickHard').classList.toggle('cur',cardMode==='hard');
-  $('#pickHard').setAttribute('aria-pressed',cardMode==='hard'?'true':'false');
+  const ph=$('#pickHard');
+  ph.classList.toggle('cur',hardOpen&&cardMode==='hard');
+  ph.classList.toggle('ck-lock-tile',!hardOpen);
+  ph.setAttribute('aria-pressed',hardOpen&&cardMode==='hard'?'true':'false');
+  ph.setAttribute('aria-disabled',hardOpen?'false':'true');
+  ph.title=hardOpen?'Hard mode':(window.ckCollection?window.ckCollection.lockTooltipText('timelineSortHard'):'Clear 5 clean hands on Easy to unlock Hard mode');
+  let pad=ph.querySelector('.ck-tile-pad');
+  if(!hardOpen&&!pad){pad=document.createElement('span');pad.className='ck-tile-pad';pad.setAttribute('aria-hidden','true');pad.innerHTML=(window.ckCollection&&window.ckCollection.brassPadlockSvg)?window.ckCollection.brassPadlockSvg():'';ph.appendChild(pad)}
+  else if(hardOpen&&pad)pad.remove();
 
   $$('#handRow .hb').forEach(b=>{
     const n=+b.dataset.n,ok=handUnlocked(n);
     b.classList.toggle('locked',!ok);
+    b.removeAttribute('disabled');
     b.setAttribute('aria-pressed',ok&&N===n?'true':'false');
     b.setAttribute('aria-disabled',ok?'false':'true');
+    b.innerHTML=(ok?'':tioPadIco())+n+' cards';
+    b.title=ok?(n+'-card hand'):(window.ckCollection?window.ckCollection.lockTooltipText(HAND_NODE[n]):('Unlock '+n+'-card hands in Discovery'));
   });
   $('#handHint').textContent='';
 }
@@ -1330,15 +1374,15 @@ function showClockDesc(which){
   $('#chLock').classList.toggle('on',which==='lock');
 }
 function openChooser(){chooserOpen=true;pickClock=clockMode;paintChooser();$('#modeOv').hidden=false}
-function closeChooser(){chooserOpen=false;$('#modeOv').hidden=true}
+function closeChooser(){chooserOpen=false;$('#modeOv').hidden=true;if(window.ckCollection&&window.ckCollection.hideLockTooltip)window.ckCollection.hideLockTooltip()}
 
 /* Click-anywhere 2-state toggle: clicking ANYWHERE on #clockTog flips Free Play <-> Timed whenever Timed is unlocked! */
 $('#clockTog').addEventListener('click',e=>{
   e.preventDefault();unlockAudio();
   if(!tioTimedOpen()){
-    const prog=cleanHandsTotal();
-    $('#chLock').textContent='Clear 3 clean hands in Free Play to unlock Timed ('+Math.min(prog,3)+'/3).';
-    showClockDesc('lock');
+    if(window.ckCollection&&window.ckCollection.showLockTooltip){
+      window.ckCollection.showLockTooltip($('#pickTimed'),window.ckCollection.lockTooltipText('timelineSortTimed'));
+    }
     return;
   }
   pickClock=pickClock==='free'?'timed':'free';
@@ -1347,14 +1391,24 @@ $('#clockTog').addEventListener('click',e=>{
   showClockDesc(pickClock);
 });
 $('#pickEasy').onclick=()=>{unlockAudio();cardMode='easy';lsSet(K.mode,'easy');paintChooser()};
-$('#pickHard').onclick=()=>{unlockAudio();cardMode='hard';lsSet(K.mode,'hard');paintChooser()};
+$('#pickHard').onclick=()=>{
+  unlockAudio();
+  if(!tioHardOpen()){
+    if(window.ckCollection&&window.ckCollection.showLockTooltip){
+      window.ckCollection.showLockTooltip($('#pickHard'),window.ckCollection.lockTooltipText('timelineSortHard'));
+    }
+    return;
+  }
+  cardMode='hard';lsSet(K.mode,'hard');paintChooser();
+};
 $$('#handRow .hb').forEach(b=>{
   b.onclick=()=>{
     unlockAudio();
     const n=+b.dataset.n;
     if(!handUnlocked(n)){
-      const need=handThreshold(n);
-      $('#handHint').textContent='Unlock '+n+'-card hands with '+need+' unlocked cards in Discovery ('+ownedCount()+'/'+need+').';
+      if(window.ckCollection&&window.ckCollection.showLockTooltip){
+        window.ckCollection.showLockTooltip(b,window.ckCollection.lockTooltipText(HAND_NODE[n]));
+      }
       return;
     }
     N=n;lsSet(K.hand,N);paintChooser();
@@ -1362,7 +1416,7 @@ $$('#handRow .hb').forEach(b=>{
 });
 $('#startBtn').onclick=()=>{
   unlockAudio();
-  clockMode=tioTimedOpen()?pickClock:'free';
+  clockMode=tioTimedOpen()?pickClock:'free';if(!tioHardOpen()&&cardMode==='hard')cardMode='easy';
   lsSet(K.clock,clockMode);lsSet(K.mode,cardMode);lsSet(K.hand,N);
   newGame();
 };
@@ -1400,13 +1454,17 @@ function goPortal(){location.href='../portal/'}
 $('#portal').onclick=goPortal;
 $('#startPortal').onclick=goPortal;
 
-let toastTimer=0;
-function showCalmToast(){
+let toastTimer=0,toastKind='timed';
+function showCalmToast(kind){
+  toastKind=kind||'timed';
+  const msg=$('#calmToastMsg'),go=$('#calmToastGo');
+  if(toastKind==='hard'){if(msg)msg.textContent='Hard mode unlocked!';if(go)go.innerHTML='Try Hard &rarr;';}
+  else{if(msg)msg.textContent='Timed mode unlocked!';if(go)go.innerHTML='Try Timed &rarr;';}
   $('#calmToast').hidden=false;clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>{$('#calmToast').hidden=true},10000);
 }
 $('#calmToastX').onclick=()=>{$('#calmToast').hidden=true};
-$('#calmToastGo').onclick=()=>{$('#calmToast').hidden=true;clockMode='timed';pickClock='timed';lsSet(K.clock,'timed');newGame()};
+$('#calmToastGo').onclick=()=>{$('#calmToast').hidden=true;if(toastKind==='hard'){cardMode='hard';lsSet(K.mode,'hard');newGame();}else{clockMode='timed';pickClock='timed';lsSet(K.clock,'timed');newGame();}};
 
 function openZoom(s){
   if(!s.card)return;
@@ -1448,7 +1506,7 @@ if(TEST){
 
 /* ================= BOOT ================= */
 if(window.ckCollection&&!window.ckCollection.isUnlocked('timelineSort')){
-  window.ckCollection.showLockScreen({title:'Timeline Sort',needed:9});
+  window.ckCollection.showLockScreen({id:'timelineSort',title:'Timeline Sort',needed:(window.ckCollection&&window.ckCollection.THRESHOLDS.timelineSort)||11});
 }else{
   refreshActiveDeck();layout();drawTimer();hud();
   if(MODE_Q||CLOCK_Q||HAND_Q){newGame()}else{openChooser()}

@@ -355,7 +355,9 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
 .mpanel .ctb{border:1px solid transparent;color:#d9c49f;text-shadow:0 1px 1px rgba(0,0,0,.7);transition:color .14s,background .14s,box-shadow .14s}
 .mpanel .ctb[aria-pressed="false"]:hover,.mpanel .ctb[aria-pressed="false"]:focus-visible{color:#f0dfbe}
 .mpanel .ctb[aria-pressed="true"]{color:#2c1006;text-shadow:0 1px 0 rgba(255,240,200,.55);border-color:#7a5218;background:linear-gradient(180deg,#f4dc9a 0%,#dcaf55 34%,#c08f36 66%,#9a6b22 100%);box-shadow:inset 0 1px 0 rgba(255,246,214,.9),inset 0 -2px 0 rgba(84,48,10,.6),inset 1px 0 0 rgba(255,232,170,.35),inset -1px 0 0 rgba(84,48,10,.3),0 1px 3px rgba(0,0,0,.6)}
-.mpanel .ctb.ck-lock-pill{opacity:.6;cursor:default;color:#c9b48e}
+.mpanel .ctb.ck-lock-pill{opacity:.72;cursor:pointer;color:#c9b48e}
+.mbtn.ck-lock-tile{opacity:.68;cursor:pointer}
+.mbtn.ck-lock-tile .mshot img{filter:grayscale(.55) brightness(.82)}
 .mpanel .ctb.ck-lock-pill .ck-lock-ico{opacity:.95}
 /* Easy / Hard: quiet recessed bronze plaques with a slim 2px bevelled antique-bronze border (no heavy carved frame); warm brass lift on hover/tap. */
 .mpanel .mbtn{position:relative;border:2px solid #9c6f2a;border-radius:5px;background:linear-gradient(180deg,rgba(18,5,4,.5),rgba(10,3,2,.25)),linear-gradient(180deg,#2a0d0c 0%,#1b0706 100%);box-shadow:inset 0 1px 0 rgba(240,206,130,.42),inset 0 -2px 0 rgba(52,28,6,.75),inset 2px 0 0 rgba(160,110,40,.18),inset -2px 0 0 rgba(52,28,6,.3),inset 0 4px 10px rgba(0,0,0,.55),0 1px 0 rgba(214,164,80,.3),0 4px 10px rgba(0,0,0,.45)}
@@ -675,7 +677,8 @@ function refreshActiveDeck(){
 let pool=[],anchor=null,chall=null,score=0,streak=0,runBest=0,lives=3,correct=0,missed=0,dealt=0;
 let phase='idle',landedAt=0,pausedMs=0,pauseStart=0,settingsOpen=false;
 const MODE_Q=(()=>{const m=new URLSearchParams(location.search).get('mode');return (m==='easy'||m==='hard')?m:null})();
-let cardMode=MODE_Q||'hard',chooserOpen=false,hasPickedMode=false;
+function boaHardOpen(){return !window.ckCollection||window.ckCollection.isUnlocked('beforeAfterHard')}
+let cardMode=(MODE_Q==='hard'&&boaHardOpen())?'hard':'easy',chooserOpen=false,hasPickedMode=false;
 /* 22 Dec 2026 (Luke t1107u): Free Play (the original game, 3 lives) or Timed (60s). Chosen on the start screen only. */
 const CLOCK_Q=(()=>{const c=new URLSearchParams(location.search).get('clock');return (c==='timed'||c==='free')?c:null})();
 const CLOCKK=TEST?'ckBeforeAfterClockTest':'ckBeforeAfterClock';
@@ -871,7 +874,7 @@ function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||tutOpen||!$
    if(ok)right(think);else wrong(isBefore)},flipAt+380)}
 
 function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
- if(!isTimed()&&window.ckCollection){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked){window.__boaUnlockedTimed=true;calmUnlockToast()}}
+ if(window.ckCollection){if(!isTimed()){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked){window.__boaUnlockedTimed=true;calmUnlockToast('timed')}}if(cardMode==='easy'){const _rh=window.ckCollection.recordSkillProgress('beforeAfterHard',runBest,false);if(_rh&&_rh.newlyUnlocked){window.__boaUnlockedHard=true;calmUnlockToast('hard')}}}
  const sb=Math.min(20,2*streak);const spd=think<2500?3:think<5000?1:0;const pts=10+sb+spd;score+=pts;
  let newBest=false;if(streak>bestStreak){bestStreak=streak;bsSave(false);bsOverall()}
  if(streak>bestAtStart&&!bestCelebrated&&bestAtStart>0){bestCelebrated=true;newBest=true}   /* celebrate once per run, the first time the previous record is beaten */
@@ -981,7 +984,7 @@ function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dea
  const nbStreak=newBestStreakThisRun&&runBest>0,sn=$('#eStreakNote');sn.textContent=nbStreak?'New record!':'Record: '+bestStreak;sn.classList.toggle('gold',nbStreak);sn.hidden=!nbStreak&&!(bestStreak>runBest);   /* Lydia 22 Dec 2026: hide 'Record: X' when it only repeats this run's Best Streak (e.g. 0 / Record: 0, or a tied run) */
  $('#eScore').textContent=score;$('#eRun').textContent=runBest;$('#eCards').textContent=correct;
  if(window.ckCollection){
-  if(!isTimed()){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked)window.__boaUnlockedTimed=true;}
+  if(!isTimed()){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked)window.__boaUnlockedTimed=true;}if(cardMode==='easy'){const _rh=window.ckCollection.recordSkillProgress('beforeAfterHard',runBest,false);if(_rh&&_rh.newlyUnlocked)window.__boaUnlockedHard=true;}
   const uId=window.__boaUnlockedTimed?'beforeAfterTimed':null;
   const ctaFn=uId?()=>{clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');$('#end').hidden=true;updateModeUI();newGame();}:null;
   window.ckCollection.renderNextMilestone($('#endNudge'),{game:'beforeAfter',unlockedId:uId,onCta:ctaFn,runValue:!isTimed()?runBest:0,bestScore:highScore,score:score,isNewBest:newHigh&&score>0});
@@ -1092,51 +1095,77 @@ function setClockHelp(which){
  $('#clockHelp').querySelectorAll('.chv').forEach(el=>{const k=el.dataset.ch;if(el.textContent!==texts[k])el.textContent=texts[k];const on=k===which;el.classList.toggle('on',on);if(on)el.removeAttribute('aria-hidden');else el.setAttribute('aria-hidden','true')});
 }
 function boaTimedOpen(){return !window.ckCollection||window.ckCollection.isUnlocked('beforeAfterTimed')}
+function boaPadIco(){return (window.ckCollection&&window.ckCollection.brassPadlockSvg)?('<span class="ck-lock-ico" aria-hidden="true">'+window.ckCollection.brassPadlockSvg()+'</span>'):''}
 function chooserText(){
- const open=boaTimedOpen();
+ const open=boaTimedOpen(),hardOpen=boaHardOpen();
  if(!open&&pickClock==='timed')pickClock='free';
+ if(!hardOpen&&cardMode==='hard')cardMode='easy';
  const t=pickClock==='timed';
  const bt=$('#togTimed');
  if(bt){
   bt.classList.toggle('ck-lock-pill',!open);
-  bt.innerHTML=(open?'':'<span class="ck-lock-ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 64 76"><defs><linearGradient id="cBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#cBr)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#cBr)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span>')+'Timed';
-  bt.title=open?'Timed mode':(window.ckCollection?window.ckCollection.gateHint('beforeAfterTimed'):'Hit a streak of 8 in Free Play to unlock Timed');
+  bt.setAttribute('aria-disabled',open?'false':'true');
+  bt.innerHTML=(open?'':boaPadIco())+'Timed';
+  bt.title=open?'Timed mode':(window.ckCollection?window.ckCollection.lockTooltipText('beforeAfterTimed'):'Hit a streak of 8 in Free Play to unlock Timed');
+ }
+ const ph=$('#pickHard');
+ if(ph){
+  ph.classList.toggle('ck-lock-tile',!hardOpen);
+  ph.setAttribute('aria-disabled',hardOpen?'false':'true');
+  ph.title=hardOpen?'Hard mode':(window.ckCollection?window.ckCollection.lockTooltipText('beforeAfterHard'):'Reach a streak of 10 on Easy to unlock Hard mode');
+  let pad=ph.querySelector('.ck-tile-pad');
+  if(!hardOpen&&!pad){pad=document.createElement('span');pad.className='ck-tile-pad';pad.setAttribute('aria-hidden','true');pad.innerHTML=(window.ckCollection&&window.ckCollection.brassPadlockSvg)?window.ckCollection.brassPadlockSvg():'';ph.appendChild(pad)}
+  else if(hardOpen&&pad)pad.remove();
  }
  $('#togTimed').setAttribute('aria-pressed',t?'true':'false');
  $('#togFree').setAttribute('aria-pressed',t?'false':'true');
- setClockHelp(t?'timed':(!open?'freeLocked':'free'));
+ setClockHelp(t?'timed':'free');
 }
 function setPickClock(c){
  if(hasPickedMode&&phase!=='over')return;
- if(c==='timed'&&!boaTimedOpen()){setClockHelp('lockedHint');return}
+ if(c==='timed'&&!boaTimedOpen()){
+  if(window.ckCollection&&window.ckCollection.showLockTooltip)window.ckCollection.showLockTooltip($('#togTimed'),window.ckCollection.lockTooltipText('beforeAfterTimed'));
+  return;
+ }
  pickClock=c;chooserText();
 }
 /* 22 Dec 2026 (Luke t1258u): a click anywhere on the Free Play / Timed toggle (either side or the track) flips it */
 $('#clockTog').addEventListener('click',()=>{
- if(!boaTimedOpen()){setPickClock('timed');return}   /* locked: stays on Free Play and shows the lock hint */
+ if(!boaTimedOpen()){setPickClock('timed');return}   /* locked: stays on Free Play and shows the floating lock tooltip */
  setPickClock(pickClock==='timed'?'free':'timed')});
-function updateModeUI(){diffLockUI();$('#modeBadge').textContent=(cardMode==='easy'?'Easy':'Hard')+(hasPickedMode?' · '+(isTimed()?'Timed':'Free'):'');$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
+function updateModeUI(){diffLockUI();if(!boaHardOpen()&&cardMode==='hard')cardMode='easy';$('#modeBadge').textContent=(cardMode==='easy'?'Easy':'Hard')+(hasPickedMode?' · '+(isTimed()?'Timed':'Free'):'');$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
 function openChooser(initial){if(!initial&&hasPickedMode&&phase!=='over'&&isTimed())return;chooserOpen=true;pickClock=clockMode;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
-function closeChooser(){if(!chooserOpen)return;chooserOpen=false;$('#modeOv').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
-function chooseMode(m){if(hasPickedMode&&phase!=='over'&&isTimed())return;unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'||clockChanged){newGame()}else if(changed){const c0=chall,a0=anchor;Promise.all([cardImagesReady(c0),cardImagesReady(a0)]).then(()=>{if(chall&&chall===c0)setImg('#challenger',chall);if(anchor&&anchor===a0)setImg('#anchor',anchor)})}}
-
+function closeChooser(){if(!chooserOpen)return;chooserOpen=false;$('#modeOv').hidden=true;if(window.ckCollection&&window.ckCollection.hideLockTooltip)window.ckCollection.hideLockTooltip();if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
+function chooseMode(m){
+ if(m==='hard'&&!boaHardOpen()){
+  if(window.ckCollection&&window.ckCollection.showLockTooltip)window.ckCollection.showLockTooltip($('#pickHard'),window.ckCollection.lockTooltipText('beforeAfterHard'));
+  return;
+ }
+ if(hasPickedMode&&phase!=='over'&&isTimed())return;unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'||clockChanged){newGame()}else if(changed){const c0=chall,a0=anchor;Promise.all([cardImagesReady(c0),cardImagesReady(a0)]).then(()=>{if(chall&&chall===c0)setImg('#challenger',chall);if(anchor&&anchor===a0)setImg('#anchor',anchor)})}
+}
 function diffLockUI(){const lock=hasPickedMode&&phase!=='over'&&isTimed();const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode'}
 $('#modeBadge').onclick=()=>openChooser(false);
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');
 $('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)closeChooser()});
-/* 22 Dec 2026 (Luke t1202u): calm inline toast when Timed unlocks during endless Free Play */
-let calmToastT=0;
-function calmUnlockToast(){const t=$('#calmToast');if(!t)return;t.hidden=false;clearTimeout(calmToastT);calmToastT=setTimeout(hideCalmToast,9000)}
+/* 22 Dec 2026 (Luke t1202u): calm inline toast when Timed or Hard unlocks during play */
+let calmToastT=0,calmToastKind='timed';
+function calmUnlockToast(kind){
+ calmToastKind=kind||'timed';
+ const t=$('#calmToast'),msg=$('#calmToastMsg'),go=$('#calmToastGo');if(!t)return;
+ if(calmToastKind==='hard'){if(msg)msg.textContent='Hard mode unlocked! Try red card backs anytime.';if(go)go.textContent='Try Hard';}
+ else{if(msg)msg.textContent='Timed mode unlocked! Try Timed anytime, or keep playing Free Play.';if(go)go.textContent='Try Timed';}
+ t.hidden=false;clearTimeout(calmToastT);calmToastT=setTimeout(hideCalmToast,9000);
+}
 function hideCalmToast(){const t=$('#calmToast');if(t)t.hidden=true;clearTimeout(calmToastT)}
 $('#calmToastX').onclick=hideCalmToast;
-$('#calmToastGo').onclick=()=>{hideCalmToast();clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');updateModeUI();newGame()};
+$('#calmToastGo').onclick=()=>{hideCalmToast();if(calmToastKind==='hard'){cardMode='hard';updateModeUI();newGame();}else{clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');updateModeUI();newGame();}};
 
 if(TEST)window.__boa={state:()=>({phase,cardMode,clockMode,pickClock,timeLeft:+timeLeft.toFixed(2),clockOn,timedOut,bucket:bsBucket(),chooserOpen,score,streak,runBest,lives,correct,missed,anchor:anchor&&anchor.n,chall:chall&&chall.n,pool:pool.map(c=>c.n),draws:st.draws.slice(),order:st.order.slice(),highScore,bestStreak,landedAt}),
  answerRight:()=>{if(!chall)return;answer(chall.n<anchor.n?'before':'after')},answerWrong:()=>{if(!chall)return;answer(chall.n<anchor.n?'after':'before')},newGame,openTut,closeTut,tutOpen:()=>tutOpen,audioState:()=>actx?actx.state:null,musicState:()=>({live:musicLive,ducked:musicDucked,ogg:OGG_OK,on:musicOn,mode:themeMode(),free:{loaded:!!themes.free.buf,playing:!!themes.free.src,gain:themes.free.gain?+themes.free.gain.gain.value.toFixed(3):null},timed:{loaded:!!themes.timed.buf,playing:!!themes.timed.src,gain:themes.timed.gain?+themes.timed.gain.gain.value.toFixed(3):null}})};
 
 if(window.ckCollection&&!window.ckCollection.isUnlocked('beforeAfter')){
- window.ckCollection.showLockScreen({title:'Before or After',needed:6});
+ window.ckCollection.showLockScreen({id:'beforeAfter',title:'Before or After',needed:(window.ckCollection&&window.ckCollection.THRESHOLDS.beforeAfter)||6});
 }else{
  refreshActiveDeck();layout();updateModeUI();if(MODE_Q){hasPickedMode=true;updateModeUI();newGame()}else{openChooser(true)}
 }

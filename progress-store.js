@@ -59,7 +59,7 @@
     send({ type: 'ck-auth-get', reqId: reqId }, true);
     setTimeout(finish, 420);
   })();
-  if (/\/conquest\/?$/.test(location.pathname) && /[?&]demo=1\b/.test(location.search)) window.ckConquestDemo = 1;   /* 19 Dec 2026 (Luke t869u/t870u): 13-card Conquest demo, never writes progress to the account */
+  /* 22 Dec 2026 (Luke t1320u): Conquest ?demo=1 access removed for now */
   var API = 'https://cotk-game-api.chronicles-kingdom.workers.dev', TOKKEY = 'ckAcctV1';
   var RX = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime|BestPoints|Games|RowBests|Struggle|TimingLog|Seen|EnduranceUnlocked)$/;
   var SYNCED = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime|Games)$/;   /* Games = play count, kept on the account since 14 Dec 2026 (Luke pt832u) */

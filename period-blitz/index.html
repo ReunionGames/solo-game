@@ -635,7 +635,7 @@ requestAnimationFrame(tick);
 function clearBoard(){active.forEach(a=>{if(a.el)a.el.remove()});active=[]}
 function newGame(){
  gen++;clearBoard();
- const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,15):{deck:DECK.slice(),ownedCount:DECK.length};
+ const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,(window.ckCollection&&window.ckCollection.THRESHOLDS.periodBlitz)||9):{deck:DECK.slice(),ownedCount:DECK.length};
  const _dn=$('#deckNote');if(_dn&&window.ckCollection)_dn.textContent='Playing with the '+_res.ownedCount+' unlocked cards in your collection';
  deck=shuffle(_res.deck.slice());spawned=0;lastCol=-1;spawnTimer=0;
  score=0;streak=0;runBest=0;matched=0;missed=0;resolved=0;lives=LIVES;maxLives=LIVES;

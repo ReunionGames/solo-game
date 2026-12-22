@@ -103,7 +103,7 @@
   document.documentElement.classList.add('ckg-wait');
   function gateStart() {   /* 22 Dec 2026: if the login is being restored from the Wix page's copy, wait for it before sending the player to the login page */
   var t = tok();
-  if (!t && /\/conquest\/?$/.test(location.pathname) && /[?&]demo=1\b/.test(location.search)) { document.documentElement.classList.remove('ckg-wait'); return; }   /* 19 Dec 2026 (Luke t869u/t870u): the 13-card Conquest demo is open without logging in */
+  /* 22 Dec 2026 (Luke t1320u): Conquest ?demo=1 access removed for now */
   if (!t) { toHub(); return; }
   function save(n, old) { var v = { access: n.access_token, refresh: n.refresh_token || old.refresh, exp: Date.now() + (n.expires_in || 14400) * 1000 - 60000 }; if (old && old.device) v.device = old.device; else { var pv = tok(); if (pv && pv.device) v.device = pv.device; } try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} return v; }
   function clearAll() { try { localStorage.removeItem(KEY); localStorage.removeItem(ACCESS); } catch (e) {} }

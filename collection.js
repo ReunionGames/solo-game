@@ -20,15 +20,33 @@
     { id: 'beforeAfterTimed',  game: 'beforeAfter',  expansion: 'base', kind: 'mode', cards: 6,  slug: 'before-or-after', title: 'Timed mode', shortLabel: 'Timed',
       gate: { type: 'streak', target: 8, key: 'ckBoaTimedUnlocked', mapKey: 'ckBeforeAfterBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_freeBestStreak',
               label: 'Hit a streak of 8 in Free Play to unlock Timed', gapWord: 'more in a row', cta: 'Try Timed' } },
+    { id: 'beforeAfterHard',   game: 'beforeAfter',  expansion: 'base', kind: 'mode', cards: 6,  slug: 'before-or-after', title: 'Hard mode', shortLabel: 'Hard',
+      gate: { type: 'streak', target: 10, mapKey: 'ckBeforeAfterBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyBestStreak',
+              label: 'Reach a streak of 10 on Easy to unlock Hard mode', gapWord: 'more in a row on Easy', cta: 'Try Hard' } },
+
+    /* --- Period Catch -> Period Blitz (fixed, deck-size-independent streaks!) --- */
+    { id: 'periodCatch',       game: 'periodCatch',  expansion: 'base', kind: 'game', cards: 9,  slug: 'falling-cards',   title: 'Period Catch',    desc: 'Slow speed is now open!', icon: 'catch', gate: null },
+    { id: 'periodCatchMedium', game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 9,  slug: 'falling-cards',   title: 'Medium', shortLabel: 'Medium',
+      gate: { type: 'fcLevel', diff: 1, target: 15, level: 2, label: 'Hit a streak of 15 on Slow to unlock Medium', gapWord: 'more in a row', cta: 'Play Medium' } },
+    { id: 'periodCatchFast',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 9,  slug: 'falling-cards',   title: 'Fast', shortLabel: 'Fast',
+      gate: { type: 'fcLevel', diff: 2, target: 20, level: 3, requires: 'periodCatchMedium', label: 'Hit a streak of 20 on Medium to unlock Fast', gapWord: 'more in a row', cta: 'Play Fast' } },
+    { id: 'periodCatchHard',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 9,  slug: 'falling-cards',   title: 'Hard mode', shortLabel: 'Hard',
+      gate: { type: 'streak', target: 10, mapKey: 'ckFallingCardsBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyBestStreak',
+              label: 'Hit a streak of 10 on Easy to unlock Hard mode', gapWord: 'more in a row on Easy', cta: 'Try Hard' } },
+    { id: 'periodBlitz',       game: 'periodBlitz',  expansion: 'base', kind: 'game', cards: 9,  slug: 'period-blitz',    title: 'Period Blitz',    desc: 'Three-column falling card blitz!', icon: 'catch',
+      gate: { type: 'fcLevel', diff: 3, target: 15, level: 4, requires: 'periodCatchFast', label: 'Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz', gapWord: 'more in a row', cta: 'Play Period Blitz' } },
 
     /* --- Timeline Sort (Tap-in-Order) --- */
-    { id: 'timelineSort',      game: 'timelineSort', expansion: 'base', kind: 'game', cards: 9,  slug: 'tap-in-order',    title: 'Timeline Sort',   desc: '3-card hand is now open!', icon: 'sort', gate: null },
-    { id: 'timelineSort4',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 12, slug: 'tap-in-order',    title: '4-card hands', shortLabel: '4 cards', desc: '4-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
-    { id: 'timelineSort6',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 18, slug: 'tap-in-order',    title: '6-card hands', shortLabel: '6 cards', desc: '6-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
+    { id: 'timelineSort',      game: 'timelineSort', expansion: 'base', kind: 'game', cards: 11, slug: 'tap-in-order',    title: 'Timeline Sort',   desc: '3-card hand is now open!', emblem: '../assets/emblems/timeline-sort.png', icon: 'sort', gate: null },
+    { id: 'timelineSort4',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 15, slug: 'tap-in-order',    title: '4-card hands', shortLabel: '4 cards', desc: '4-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
+    { id: 'timelineSort6',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 20, slug: 'tap-in-order',    title: '6-card hands', shortLabel: '6 cards', desc: '6-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
     { id: 'timelineSort8',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 32, slug: 'tap-in-order',    title: '8-card hands', shortLabel: '8 cards', desc: '8-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
-    { id: 'timelineSortTimed', game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 9,  slug: 'tap-in-order',    title: 'Timed mode', shortLabel: 'Timed',
+    { id: 'timelineSortTimed', game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 11, slug: 'tap-in-order',    title: 'Timed mode', shortLabel: 'Timed',
       gate: { type: 'count', target: 3, key: 'ckTioTimedUnlocked', countKey: 'ckTioCleanFreeHands', mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_cleanFreeHands',
               label: 'Clear 3 clean hands in Free Play to unlock Timed', gapWord: 'more clean hand', pluralWord: 'more clean hands', cta: 'Try Timed' } },
+    { id: 'timelineSortHard',  game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 11, slug: 'tap-in-order',    title: 'Hard mode', shortLabel: 'Hard',
+      gate: { type: 'count', target: 5, mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyCleanHands',
+              label: 'Clear 5 clean hands on Easy to unlock Hard mode', gapWord: 'more clean hand on Easy', pluralWord: 'more clean hands on Easy', cta: 'Try Hard' } },
 
     /* --- Timeline Rush --- */
     { id: 'timelineRush',      game: 'timelineRush', expansion: 'base', kind: 'game', cards: 13, slug: 'timeline-rush',   title: 'Timeline Rush',   desc: '13-card Timeline Rush is now open!', icon: 'rush', gate: null },
@@ -40,15 +58,9 @@
     { id: 'timelineRushTrial', game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 13, slug: 'timeline-rush',   title: 'Time Trial', shortLabel: 'Time Trial',
       gate: { type: 'count', target: 1, key: 'ckTrTimeTrialUnlocked', countKey: 'ckTrTimedClears', mapKey: 'ckTimelineRushBestStreakByMode', mapFlag: '_trialUnlocked', mapProgress: '_timedClears',
               requires: 'timelineRushTimed', label: 'Finish 1 Timed run to unlock Time Trial', gapWord: 'Timed run', pluralWord: 'Timed runs', cta: 'Try Time Trial' } },
-
-    /* --- Period Catch -> Period Blitz (fixed, deck-size-independent streaks!) --- */
-    { id: 'periodCatch',       game: 'periodCatch',  expansion: 'base', kind: 'game', cards: 15, slug: 'falling-cards',   title: 'Period Catch',    desc: 'Slow speed is now open!', icon: 'catch', gate: null },
-    { id: 'periodCatchMedium', game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 15, slug: 'falling-cards',   title: 'Medium', shortLabel: 'Medium',
-      gate: { type: 'fcLevel', diff: 1, target: 15, level: 2, label: 'Hit a streak of 15 on Slow to unlock', gapWord: 'more in a row', cta: 'Play Medium' } },
-    { id: 'periodCatchFast',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 15, slug: 'falling-cards',   title: 'Fast', shortLabel: 'Fast',
-      gate: { type: 'fcLevel', diff: 2, target: 20, level: 3, requires: 'periodCatchMedium', label: 'Hit a streak of 20 on Medium to unlock', gapWord: 'more in a row', cta: 'Play Fast' } },
-    { id: 'periodBlitz',       game: 'periodBlitz',  expansion: 'base', kind: 'game', cards: 15, slug: 'period-blitz',    title: 'Period Blitz',    desc: 'Three-column falling card blitz!', icon: 'catch',
-      gate: { type: 'fcLevel', diff: 3, target: 15, level: 4, requires: 'periodCatchFast', label: 'Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz', gapWord: 'more in a row', cta: 'Play Period Blitz' } },
+    { id: 'timelineRushHard',  game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 13, slug: 'timeline-rush',   title: 'Hard mode', shortLabel: 'Hard',
+      gate: { type: 'streak', target: 10, mapKey: 'ckTimelineRushBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyBestPlaced',
+              label: 'Place 10 events right in one Easy run to unlock Hard mode', gapWord: 'more right in one Easy run', cta: 'Try Hard' } },
 
     /* --- Ultimate Endgame --- */
     { id: 'conquest',          game: 'conquest',     expansion: 'base', kind: 'game', cards: 52, slug: 'conquest',        title: 'Conquest',        desc: 'All 52 cards collected — The Ultimate 52-Card Challenge is open!', icon: 'conquest', gate: null }
@@ -146,6 +158,18 @@
     if (game === 'timelineRushTimed') return num('ckTimelineRushGames') > 0 || num('ckTimelineRushHighScore') > 0;
     if (game === 'timelineRushTrial') return num('ckTimelineRushTTBestEasy') > 0 || num('ckTimelineRushTTBestHard') > 0;
     if (game === 'periodCatch') return num('ckFallingCardsGames') > 0 || num('ckFallingCardsHighScore') > 0 || num('ckFallingCardsUnlocked') > 1;
+    function hasHardStat(mapKey) {
+      var mp = rdMap(mapKey);
+      var ks = Object.keys(mp);
+      for (var i = 0; i < ks.length; i++) {
+        if ((ks[i] === 'hard' || ks[i].indexOf('hard_') === 0 || ks[i].indexOf('hs_hard') === 0) && Math.floor(+mp[ks[i]] || 0) > 0) return true;
+      }
+      return false;
+    }
+    if (game === 'beforeAfterHard') return hasHardStat('ckBeforeAfterBestStreakByMode');
+    if (game === 'timelineSortHard') return hasHardStat('ckTapInOrderBestStreakByMode');
+    if (game === 'timelineRushHard') return hasHardStat('ckTimelineRushBestStreakByMode') || num('ckTimelineRushTTBestHard') > 0;
+    if (game === 'periodCatchHard') return hasHardStat('ckFallingCardsBestStreakByMode');
     if (game === 'periodBlitz') {
       var fp = fallingProgress();
       return fp.maxLevel >= 4 || fp.perfectFast || num('ckPeriodBlitzGames') > 0 || num('ckPeriodBlitzHighScore') > 0;
@@ -236,6 +260,61 @@
     return '';
   }
 
+  function unmetGates(id) {
+    var node = getNode(id);
+    if (!node || node.id === 'discovery') return [];
+    var out = [];
+    var have = ownedCount();
+    var cardsNeed = node.cards || 0;
+    var cardsOk = cardsNeed <= 0 || have >= cardsNeed || (node.id !== 'conquest' && hasLegacyAccess(node.game));
+    if (!cardsOk) {
+      var left = Math.max(0, cardsNeed - have);
+      out.push({
+        type: 'cards',
+        current: have,
+        target: cardsNeed,
+        text: 'Unlock ' + cardsNeed + ' cards in Discovery (' + have + '/' + cardsNeed + ')'
+      });
+    }
+    if (node.gate) {
+      var sk = getSkillProgress(node.id);
+      if (!sk.unlocked) {
+        out.push({
+          type: 'skill',
+          current: sk.current,
+          target: sk.target,
+          text: (node.gate.label || gateHint(node.id)) + ' (' + Math.min(sk.current, sk.target) + '/' + sk.target + ')'
+        });
+      }
+    }
+    return out;
+  }
+
+  function lockTooltipText(id) {
+    var node = getNode(id);
+    if (!node) return '';
+    if (node.gate) {
+      if (node.gate.requires && !isUnlocked(node.gate.requires)) {
+        var req = getNode(node.gate.requires);
+        var reqSk = getSkillProgress(node.gate.requires);
+        if (req && req.gate && !reqSk.unlocked) {
+          return (req.gate.label || gateHint(req.id)) + ' (' + Math.min(reqSk.current, reqSk.target) + '/' + reqSk.target + ')';
+        }
+      }
+      var sk = getSkillProgress(node.id);
+      var lbl = node.gate.label || gateHint(node.id);
+      return lbl + ' (' + Math.min(sk.current, sk.target) + '/' + sk.target + ')';
+    }
+    if (node.cards > 0) {
+      var have = ownedCount();
+      if (node.kind === 'tier') {
+        return 'Unlock ' + node.title + ' with ' + node.cards + ' unlocked cards in Discovery (' + have + '/' + node.cards + ')';
+      }
+      return 'Unlock ' + node.cards + ' cards in Discovery to unlock ' + node.title + ' (' + have + '/' + node.cards + ')';
+    }
+    return gateHint(id);
+  }
+
   function filterDeck(fullDeck, minCards) {
     var set = ownedSet();
     var owned = fullDeck.filter(function (c) { return c && set[c.id]; });
@@ -265,11 +344,14 @@
     return '<svg viewBox="0 0 96 96" aria-hidden="true">' + ring + '<circle cx="48" cy="48" r="16" fill="#f3d285"/></svg>';
   }
 
-  function brassPadlockSvg() {
-    return '<svg viewBox="0 0 64 76" aria-hidden="true">' +
-      '<defs><linearGradient id="ckBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="45%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs>' +
-      '<path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#ckBrass)" stroke-width="7" stroke-linecap="round"/>' +
-      '<rect x="10" y="30" width="44" height="38" rx="8" fill="url(#ckBrass)" stroke="#4c2d08" stroke-width="2.5"/>' +
+  var _ckPadSeq = 0;
+  function brassPadlockSvg(cls) {
+    var gid = 'ckBr' + (++_ckPadSeq);
+    var cAttr = cls ? (' class="' + cls + '"') : '';
+    return '<svg' + cAttr + ' viewBox="0 0 64 76" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="45%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs>' +
+      '<path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#' + gid + ')" stroke-width="7" stroke-linecap="round"/>' +
+      '<rect x="10" y="30" width="44" height="38" rx="8" fill="url(#' + gid + ')" stroke="#4c2d08" stroke-width="2.5"/>' +
       '<circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/>' +
       '</svg>';
   }
@@ -308,7 +390,14 @@
       '.ck-lock-pill{opacity:.68;position:relative}' +
       '.ck-lock-ico{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;flex:none;flex-shrink:0;vertical-align:-1px;margin-right:4px;line-height:1}' +
       '.ck-lock-ico svg{display:inline-block;width:12px!important;height:12px!important;max-width:12px;max-height:12px;flex-shrink:0;vertical-align:-1px}' +
-      '.ck-lock-pill{white-space:nowrap}';
+      '.ck-lock-pill{white-space:nowrap}' +
+      '.ck-lock-tile{position:relative}' +
+      '.ck-lock-tile .ck-tile-pad{position:absolute;top:7px;right:7px;z-index:4;width:22px;height:26px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65));pointer-events:none}' +
+      '.ck-lock-tile .ck-tile-pad svg{width:100%;height:100%;display:block}' +
+      '.ck-lock-tip{position:fixed;z-index:9999;max-width:min(280px,calc(100vw - 16px));padding:9px 13px;border-radius:11px;background:linear-gradient(180deg,#3d1613,#240b09);border:1.5px solid #e2b862;color:#faf0d7;font-family:"EB Garamond",Georgia,serif;font-size:15px;font-weight:600;line-height:1.28;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,240,188,.25);pointer-events:auto;box-sizing:border-box;opacity:0;transform:translateY(4px);transition:opacity .16s ease,transform .16s ease}' +
+      '.ck-lock-tip.on{opacity:1;transform:translateY(0)}' +
+      '.ck-lock-tip .ck-tip-arr{position:absolute;width:10px;height:10px;background:#240b09;border-right:1.5px solid #e2b862;border-bottom:1.5px solid #e2b862;transform:rotate(45deg);bottom:-6px;left:50%;margin-left:-5px}' +
+      '.ck-lock-tip.below .ck-tip-arr{background:#3d1613;border-right:0;border-bottom:0;border-left:1.5px solid #e2b862;border-top:1.5px solid #e2b862;bottom:auto;top:-6px}';
     document.head.appendChild(st);
   }
 
@@ -453,6 +542,67 @@
     renderNextMilestone(container, { game: '' });
   }
 
+  var _ckTipEl = null, _ckTipTimer = 0, _ckTipBound = false, _ckTipAnchor = null;
+  function hideLockTooltip() {
+    clearTimeout(_ckTipTimer);
+    _ckTipAnchor = null;
+    if (_ckTipEl && _ckTipEl.parentNode) _ckTipEl.parentNode.removeChild(_ckTipEl);
+    _ckTipEl = null;
+  }
+  function showLockTooltip(anchorEl, text) {
+    injectSharedCss();
+    if (!anchorEl || !text) return;
+    if (_ckTipEl && _ckTipAnchor === anchorEl && _ckTipEl.getAttribute('data-txt') === text) {
+      hideLockTooltip();
+      return;
+    }
+    hideLockTooltip();
+    var tip = document.createElement('div');
+    tip.className = 'ck-lock-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.setAttribute('data-txt', text);
+    tip.textContent = text;
+    var arr = document.createElement('span');
+    arr.className = 'ck-tip-arr';
+    arr.setAttribute('aria-hidden', 'true');
+    tip.appendChild(arr);
+    document.body.appendChild(tip);
+    var r = anchorEl.getBoundingClientRect();
+    var tw = tip.offsetWidth;
+    var th = tip.offsetHeight;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 640;
+    var cx = r.left + r.width / 2;
+    var left = Math.max(8, Math.min(vw - tw - 8, cx - tw / 2));
+    var below = false;
+    var top = r.top - th - 10;
+    if (top < 8) {
+      below = true;
+      top = Math.min(vh - th - 8, r.bottom + 10);
+    }
+    tip.classList.toggle('below', below);
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+    var arrX = Math.max(14, Math.min(tw - 14, cx - left));
+    arr.style.left = Math.round(arrX) + 'px';
+    _ckTipEl = tip;
+    _ckTipAnchor = anchorEl;
+    requestAnimationFrame(function () { if (_ckTipEl === tip) tip.classList.add('on'); });
+    _ckTipTimer = setTimeout(hideLockTooltip, 4500);
+    if (!_ckTipBound) {
+      _ckTipBound = true;
+      document.addEventListener('pointerdown', function (ev) {
+        if (!_ckTipEl) return;
+        if (_ckTipEl.contains(ev.target)) { hideLockTooltip(); return; }
+        if (_ckTipAnchor && (_ckTipAnchor === ev.target || _ckTipAnchor.contains(ev.target))) return;
+        hideLockTooltip();
+      }, true);
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') hideLockTooltip(); });
+      window.addEventListener('resize', hideLockTooltip);
+      window.addEventListener('scroll', hideLockTooltip, true);
+    }
+  }
+
   window.ckCollection = {
     UNLOCK_TREE: UNLOCK_TREE,
     ALL_IDS: ALL_IDS,
@@ -460,6 +610,10 @@
     MILESTONES: MILESTONES,
     getNode: getNode,
     gateHint: gateHint,
+    unmetGates: unmetGates,
+    lockTooltipText: lockTooltipText,
+    showLockTooltip: showLockTooltip,
+    hideLockTooltip: hideLockTooltip,
     ownedSet: ownedSet,
     ownedIds: ownedIds,
     ownedCount: ownedCount,

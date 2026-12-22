@@ -1106,7 +1106,7 @@ let placedSession=false,placedPending=!!PLACED;
 function loadUnlockState(){try{const raw=JSON.parse(localStorage.getItem(UNLOCKCARDSKEY)||'null');if(raw&&raw.v===1&&Array.isArray(raw.ids))return{v:1,ids:raw.ids.filter(id=>typeof id==='string')}}catch(e){}return{v:1,ids:[]}}
 function saveUnlockState(st){if(placedSession)return;try{localStorage.setItem(UNLOCKCARDSKEY,JSON.stringify({v:1,ids:(st&&st.ids)||[]}))}catch(e){}}
 function ownedIds(){return new Set(STARTER_IDS.concat(loadUnlockState().ids))}
-const CK_DEMO=!!window.ckConquestDemo;   /* 19 Dec 2026 (Luke t869u/t870u): ?demo=1 = 13-card Conquest demo */
+const CK_DEMO=false;   /* 22 Dec 2026 (Luke t1320u): Conquest demo access removed for now */
 const CK_DEMO13=['1-2','1-7','2-2','2-5','3-2','3-5','4-6','5-3','5-7','6-3','6-7','7-3','7-6'];   /* the 13 Discovery demo cards (STARTER_ALL / promo13) */
 let runCards=CK_DEMO?13:52,runBoard=CK_DEMO?'conquest_demo':'conquest';   /* 19 Dec 2026 (Luke t893u): 13 / 26 / 52-card Conquest modes */
 function ownedDeck(){const all=playableDeck();return CK_DEMO?all.filter(c=>CK_DEMO13.indexOf(c.id)>=0):all}   /* Conquest (Luke t427u): every playable card from the start, no unlocking */

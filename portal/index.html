@@ -76,7 +76,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .panel.locked .tag{background:var(--soft);color:var(--parch)}
 #cTag{display:inline-flex;align-items:center}
 .tag .lock-ico,.btn .lock-ico{width:14px;height:14px;margin-right:5px;vertical-align:-2px;flex:none}
-.btn.locked,button.btn.locked[disabled]{background:#cfc0a0;color:#5a4338;border-color:#b9a57c;box-shadow:none;cursor:not-allowed;opacity:1}
+.btn.locked,button.btn.locked[disabled],button.btn.locked[aria-disabled='true']{background:#cfc0a0;color:#5a4338;border-color:#b9a57c;box-shadow:none;cursor:pointer;opacity:1}
 .btn.locked:active{transform:none}
 /* 19 Dec 2026 (Luke t869u/t870u, t873u): while Conquest is locked, a small Play Demo button sits next to the Locked lozenge and opens the 13-card Conquest demo */
 .tagrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 6px}
@@ -210,7 +210,12 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .panel.locked .art.emblem-art img{filter:grayscale(1) brightness(.74) drop-shadow(0 2px 4px rgba(0,0,0,.25));opacity:.6}
 .art .art-lock{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none;z-index:2}
 .panel.locked .art .art-lock{display:flex}
+.art .art-lock{gap:4px}
 .art .art-lock svg{width:46%;max-width:44px;height:auto;filter:drop-shadow(0 3px 6px rgba(20,6,5,.65))}
+.art .art-lock.multi svg{width:38%;max-width:30px}
+.tag .lock-ico,.btn .lock-ico{width:13px;height:15px;margin-right:4px;vertical-align:-2px;flex:none;display:inline-block}
+.tag .lock-ico+.lock-ico,.btn .lock-ico+.lock-ico{margin-left:-1px}
+.panel.locked .tag{cursor:pointer}
 .panel.locked .art{filter:none;opacity:1}
 .lock-prog{margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(85,19,9,.08);border:1px solid rgba(85,19,9,.22)}
 .lock-prog[hidden]{display:none}
@@ -272,7 +277,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
  <section class="panel" style="margin-top:12px" aria-labelledby="hBA" id="panelBA" data-gate="beforeAfter" data-need="6">
   <h2 id="hBA">Before or After</h2><div class="rule"></div>
   <div class="game">
-   <div class="art emblem-art"><img src="../assets/emblems/before-or-after.png" width="256" height="256" loading="lazy" alt="Before or After hourglass medallion"><span class="art-lock" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="pBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#pBrass)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#pBrass)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span></div>
+   <div class="art emblem-art"><img src="../assets/emblems/before-or-after.png" width="256" height="256" loading="lazy" alt="Before or After hourglass medallion"><span class="art-lock" aria-hidden="true"></span></div>
    <div class="body">
     <span class="tag" id="baTag">6+ cards</span>
     <p class="desc">Before or after? Quick-fire showdown calling the order of the events in your collection. 3 lives, Free Play or Timed, streak and speed bonuses.</p>
@@ -288,12 +293,51 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/discovery" target="_top" id="discBA" hidden>Play Discovery &rarr;</a>
  </section>
 
- <section class="panel" style="margin-top:12px" aria-labelledby="hTIO" id="panelTIO" data-gate="timelineSort" data-need="9">
+ <section class="panel" style="margin-top:12px" aria-labelledby="hFC" id="panelFC" data-gate="periodCatch" data-need="9">
+  <h2 id="hFC">Period Catch</h2><div class="rule"></div>
+  <div class="game">
+   <div class="art"><img src="../discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Daniel in the Lions&#x27; Den"><span class="art-lock" aria-hidden="true"></span></div>
+   <div class="body">
+    <span class="tag" id="fcTag">9+ cards</span>
+    <p class="desc">Catch each falling card on its Bible period colour &mdash; unlock Slow, Medium and Fast as your deck grows.</p>
+   </div>
+  </div>
+  <div class="lock-prog" id="fcProg" hidden><div class="lp-row"><span class="lp-msg"></span><span class="lp-cnt"></span></div><div class="lp-bar"><i></i></div></div>
+  <div class="stats" style="margin-top:10px">
+   <div class="st"><b id="fcHigh">0</b><span>High score</span></div>
+   <div class="st"><b id="fcBest">0</b><span>Best streak</span></div>
+   <div class="st"><b id="fcGames">0</b><span>Games played</span></div>
+  </div>
+  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/falling-cards" target="_top" id="playFC">Play Period Catch</a>
+  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/discovery" target="_top" id="discFC" hidden>Play Discovery &rarr;</a>
+ </section>
+
+ <section class="panel locked" style="margin-top:12px" aria-labelledby="hPB" id="panelPB" data-gate="periodBlitz" data-need="9">
+  <h2 id="hPB">Period Blitz</h2><div class="rule"></div>
+  <div class="game">
+   <div class="art"><img src="../discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Daniel in the Lions&#x27; Den"><span class="art-lock" aria-hidden="true"></span></div>
+   <div class="body">
+    <span class="tag" id="pbTag">Locked</span>
+    <p class="desc" id="pbDesc">Cards keep falling in three columns &mdash; tap the period colour of the lowest glowing card before it reaches the bottom.</p>
+   </div>
+  </div>
+  <div class="lock-prog" id="pbCardProg" hidden><div class="lp-row"><span class="lp-msg"></span><span class="lp-cnt"></span></div><div class="lp-bar"><i></i></div></div>
+  <div class="lock-prog" id="pbProg" hidden><div class="lp-row"><span class="lp-msg"></span><span class="lp-cnt"></span></div><div class="lp-bar"><i></i></div></div>
+  <div class="stats" style="margin-top:10px">
+   <div class="st"><b id="pbHigh">0</b><span>High score</span></div>
+   <div class="st"><b id="pbBest">0</b><span>Best streak</span></div>
+   <div class="st"><b id="pbGames">0</b><span>Games played</span></div>
+  </div>
+  <button type="button" class="btn locked" id="playPBLocked" aria-disabled="true">Locked</button>
+  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/period-blitz" target="_top" id="playPB" hidden>Play Period Blitz</a>
+ </section>
+
+ <section class="panel" style="margin-top:12px" aria-labelledby="hTIO" id="panelTIO" data-gate="timelineSort" data-need="11">
   <h2 id="hTIO">Timeline Sort</h2><div class="rule"></div>
   <div class="game">
-   <div class="art"><img src="../discovery/cards/front/2-2-moses-parts-the-sea.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Moses Parts the Sea"><span class="art-lock" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="pBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#pBrass)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#pBrass)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span></div>
+   <div class="art emblem-art"><img src="../assets/emblems/timeline-sort.png" width="256" height="256" loading="lazy" alt="Timeline Sort courtyard arch emblem"><span class="art-lock" aria-hidden="true"></span></div>
    <div class="body">
-    <span class="tag" id="tioTag">9+ cards</span>
+    <span class="tag" id="tioTag">11+ cards</span>
     <p class="desc">Tap every card in order from earliest to latest. Unlock 3, 4, 6 and 8-card hands as your Discovery deck grows.</p>
    </div>
   </div>
@@ -310,7 +354,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
  <section class="panel" style="margin-top:12px" aria-labelledby="hTR" id="panelTR" data-gate="timelineRush" data-need="13">
   <h2 id="hTR">Timeline Rush</h2><div class="rule"></div>
   <div class="game">
-   <div class="art"><img src="../discovery/cards/front/7-1-holy-spirit-given-at-pentecost.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Holy Spirit Given at Pentecost"><span class="art-lock" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="pBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#pBrass)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#pBrass)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span></div>
+   <div class="art"><img src="../discovery/cards/front/7-1-holy-spirit-given-at-pentecost.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Holy Spirit Given at Pentecost"><span class="art-lock" aria-hidden="true"></span></div>
    <div class="body">
     <span class="tag" id="trTag">13 / 26 / 52 cards</span>
     <p class="desc">All your cards on screen at once &mdash; race to tap them from earliest to latest in 13, 26, or 52-card rushes.</p>
@@ -326,53 +370,13 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/discovery" target="_top" id="discTR" hidden>Play Discovery &rarr;</a>
  </section>
 
- <section class="panel" style="margin-top:12px" aria-labelledby="hFC" id="panelFC" data-gate="periodCatch" data-need="15">
-  <h2 id="hFC">Period Catch</h2><div class="rule"></div>
-  <div class="game">
-   <div class="art"><img src="../discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Daniel in the Lions&#x27; Den"><span class="art-lock" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="pBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#pBrass)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#pBrass)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span></div>
-   <div class="body">
-    <span class="tag" id="fcTag">15+ cards</span>
-    <p class="desc">Catch each falling card on its Bible period colour &mdash; unlock Slow, Medium and Fast as your deck grows.</p>
-   </div>
-  </div>
-  <div class="lock-prog" id="fcProg" hidden><div class="lp-row"><span class="lp-msg"></span><span class="lp-cnt"></span></div><div class="lp-bar"><i></i></div></div>
-  <div class="stats" style="margin-top:10px">
-   <div class="st"><b id="fcHigh">0</b><span>High score</span></div>
-   <div class="st"><b id="fcBest">0</b><span>Best streak</span></div>
-   <div class="st"><b id="fcGames">0</b><span>Games played</span></div>
-  </div>
-  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/falling-cards" target="_top" id="playFC">Play Period Catch</a>
-  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/discovery" target="_top" id="discFC" hidden>Play Discovery &rarr;</a>
- </section>
-
- <section class="panel locked" style="margin-top:12px" aria-labelledby="hPB" id="panelPB">
-  <h2 id="hPB">Period Blitz</h2><div class="rule"></div>
-  <div class="game">
-   <div class="art"><img src="../discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Daniel in the Lions&#x27; Den"><span class="art-lock" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="pBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#pBrass)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#pBrass)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span></div>
-   <div class="body">
-    <span class="tag" id="pbTag"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg> Locked</span>
-    <p class="desc" id="pbDesc">Cards keep falling in three columns &mdash; tap the period colour of the lowest glowing card before it reaches the bottom.</p>
-   </div>
-  </div>
-  <div class="lock-prog" id="pbCardProg" hidden><div class="lp-row"><span class="lp-msg"></span><span class="lp-cnt"></span></div><div class="lp-bar"><i></i></div></div>
-  <div class="lock-prog" id="pbProg" hidden><div class="lp-row"><span class="lp-msg"></span><span class="lp-cnt"></span></div><div class="lp-bar"><i></i></div></div>
-  <div class="stats" style="margin-top:10px">
-   <div class="st"><b id="pbHigh">0</b><span>High score</span></div>
-   <div class="st"><b id="pbBest">0</b><span>Best streak</span></div>
-   <div class="st"><b id="pbGames">0</b><span>Games played</span></div>
-  </div>
-  <button type="button" class="btn locked" id="playPBLocked" disabled aria-disabled="true"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg>Locked</button>
-  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/period-blitz" target="_top" id="playPB" hidden>Play Period Blitz</a>
- </section>
-
- <section class="panel locked ultimate" style="margin-top:12px" id="panelC" aria-labelledby="hC">
+ <section class="panel locked ultimate" style="margin-top:12px" id="panelC" aria-labelledby="hC" data-gate="conquest" data-need="52">
   <h2 id="hC">Conquest</h2><div class="rule"></div>
   <p class="ultimate-sub">The Ultimate 52-Card Challenge</p>
   <div class="game">
-   <div class="art"><img src="../discovery/cards/front/7-8-the-new-jerusalem.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: The New Jerusalem"><span class="art-lock" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="pBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#pBrass)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#pBrass)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span></div>
+   <div class="art"><img src="../discovery/cards/front/7-8-the-new-jerusalem.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: The New Jerusalem"><span class="art-lock" aria-hidden="true"></span></div>
    <div class="body">
-    <div class="tagrow"><span class="tag" id="cTag"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg> Locked</span>
-    <a class="btn demo-mini" id="playDemo" href="../conquest/?demo=1">Play Demo</a></div>
+    <span class="tag" id="cTag">Unlock at 52 cards</span>
     <p class="desc" id="cDesc">The full timeline, against the clock. All 52 cards, streak and speed bonuses, and +50 for a perfect run. Climb the leaderboard and see if you can finish on top. Unlock all 52 cards in Discovery to take it on.</p>
    </div>
   </div>
@@ -390,8 +394,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
     <a href="../leaderboard/?board=conquest_demo" class="viewc-link" id="lbView"><span>View full leaderboard</span> &rsaquo;</a>
    </div>
   </div>
-  <button type="button" class="btn locked" id="playC" disabled aria-disabled="true"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg>Play Conquest</button>
-  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/discovery" target="_top" id="discC" hidden>Play Discovery &rarr;</a>
+  <button type="button" class="btn locked" id="playC" aria-disabled="true">Locked</button>
  </section>
 
 <section class="panel" style="margin-top:12px" aria-labelledby="hNar">
@@ -457,22 +460,31 @@ function discoveryAllOwned(){return Object.keys(owned('D')).length>=52}
 var CDESC='Pick 13, 26 or all 52 cards and race the clock to put the story of Scripture in order. Build streaks and speed bonuses to earn stars, beat your high score and climb the leaderboards.';   /* 20 Dec 2026 (Luke t932u) */
 function paintConquestLock(open){
  var panel=$('panelC'),tag=$('cTag'),desc=$('cDesc'),btn=$('playC');
- if(panel)panel.className='panel'+(open?'':' locked');
- if(tag){tag.innerHTML=open?'':LOCK_SVG+'Locked';tag.hidden=!!open}   /* 20 Dec 2026 (Luke t932u): no 'All 52 cards playable' pill once Conquest is open */
+ var pad=(window.ckCollection&&window.ckCollection.brassPadlockSvg)?window.ckCollection.brassPadlockSvg('lock-ico'):LOCK_SVG;
+ if(panel)panel.className='panel ultimate'+(open?'':' locked');
+ if(tag){tag.innerHTML=open?'':pad+'Unlock at 52 cards';tag.hidden=!!open}   /* 20 Dec 2026 (Luke t932u): no 'All 52 cards playable' pill once Conquest is open */
  if(desc)desc.textContent=open?CDESC:'The full timeline, against the clock. All 52 cards, streak and speed bonuses, and +50 for a perfect run. Climb the leaderboard and see if you can finish on top. Unlock all 52 cards in Discovery to take it on.';
- var demo=$('playDemo');if(demo)demo.hidden=!!open;   /* 19 Dec 2026 (Luke t869u): Play Demo only while Conquest is locked */
  if(btn){
   if(open){
    if(btn.tagName!=='A'){
     var a=document.createElement('a');
-    a.className='btn';a.id='playC';a.href='https://www.chroniclesofthekingdom.co.uk/conquest';a.target='_top';a.textContent='Play Conquest';   /* 19 Dec 2026 (Luke t891u): open the Wix /conquest page in the top window, like Play Discovery; ../conquest/ loaded Conquest inside the tall dashboard frame (gaps above/below, jump after each card) */
+    a.className='btn';a.id='playC';a.href='https://www.chroniclesofthekingdom.co.uk/conquest';a.target='_top';a.textContent='Play Conquest';
     btn.replaceWith(a);
    }
-  }else if(btn.tagName!=='BUTTON'||!btn.disabled){
-   var b=document.createElement('button');
-   b.type='button';b.className='btn locked';b.id='playC';b.disabled=true;b.setAttribute('aria-disabled','true');
-   b.innerHTML=LOCK_SVG+'Play Conquest';
-   btn.replaceWith(b);
+  }else{
+   if(btn.tagName!=='BUTTON'){
+    var b=document.createElement('button');
+    b.type='button';b.className='btn locked';b.id='playC';b.setAttribute('aria-disabled','true');
+    btn.replaceWith(b);btn=b;
+   }
+   btn.removeAttribute('disabled');
+   btn.setAttribute('aria-disabled','true');
+   btn.innerHTML=pad+'Locked';   /* 22 Dec 2026 (Lydia review): locked Conquest CTA says 'Locked' like every other locked Game Portal card */
+   btn.onclick=function(){
+    if(window.ckCollection&&window.ckCollection.showLockTooltip){
+     window.ckCollection.showLockTooltip(btn,window.ckCollection.lockTooltipText('conquest'));
+    }
+   };
   }
  }
 }
@@ -859,54 +871,45 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
 })();
 </script>
 <script>
-/* 22 Dec 2026 (Luke t1102u): Period Blitz is locked until a perfect run on Fast in Period Catch (Falling Cards).
-   Unlocked when the Period Catch level is 4 or more (ckFallingCardsUnlocked, saved to the account, higher wins) or ckFallingCardsProgress says maxLevel>=4 / perfectFast:true. */
-(function(){
- function rd(k){try{return localStorage.getItem(k)}catch(e){return null}}
- function unlocked(){
-  if(Math.floor(+rd('ckFallingCardsUnlocked')||0)>=4)return true;
-  try{var p=JSON.parse(rd('ckFallingCardsProgress')||'null');if(p&&typeof p==='object'&&(Math.floor(+p.maxLevel||0)>=4||p.perfectFast===true))return true}catch(e){}
-  return false}
- function paintPBReqs(open){
-  var C=window.ckCollection,cb=document.getElementById('pbCardProg'),sb=document.getElementById('pbProg');
-  if(!cb||!sb)return;
-  if(open||!C){cb.hidden=true;sb.hidden=true;return}
-  function fill(box,msg,cur,need){need=Math.max(1,need||1);cur=Math.max(0,Math.min(cur,need));box.hidden=false;box.querySelector('.lp-msg').textContent=msg;box.querySelector('.lp-cnt').textContent=cur+' / '+need;box.querySelector('.lp-bar i').style.width=Math.round(cur/need*100)+'%'}
-  var node=C.getNode('periodBlitz')||{},have=C.ownedCount(),need=node.cards||0;
-  var cardsUnmet=need>0&&have<need&&!C.isUnlocked('periodCatch');
-  if(cardsUnmet){var left=need-have;fill(cb,left+' more card'+(left===1?'':'s')+' in Discovery to unlock',have,need)}else cb.hidden=true;
-  var g=node.gate,sk=C.getSkillProgress('periodBlitz');
-  if(g&&(!sk.unlocked||!cardsUnmet)){
-   var label=String(g.label||C.gateHint('periodBlitz')).replace(/\s+to unlock Period Blitz\.?$/,'');
-   fill(sb,label,sk.unlocked?sk.target:sk.current,sk.target||g.target);
-  }else sb.hidden=true;
- }
- function paint(){
-  var open=unlocked(),panel=document.getElementById('panelPB');if(!panel)return;
-  panel.classList.toggle('locked',!open);
-  var tag=document.getElementById('pbTag');if(tag){tag.innerHTML=open?'New game':"<svg class=\"lock-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z\"/></svg>"+' Locked'}
-  var lb=document.getElementById('playPBLocked');if(lb)lb.hidden=open;
-  var a=document.getElementById('playPB');if(a)a.hidden=!open;
-  var d=document.getElementById('pbDesc');if(d){/* the unlock requirement now lives in the progress box below, stated exactly once */var base=(d.dataset.base||d.textContent);var cut=base.search(/\s*Hit a streak of 15 on Fast in Period Catch to unlock/);if(cut>=0)base=base.slice(0,cut);d.dataset.base=base.trim();d.textContent=d.dataset.base}
-  /* 22 Dec 2026 (Luke t1278u): locked Period Blitz shows every unmet unlock requirement with live progress, read from UNLOCK_TREE */
-  paintPBReqs(open);
- }
- paint();window.addEventListener('pageshow',paint);document.addEventListener('visibilitychange',function(){if(!document.hidden)paint()});window.addEventListener('storage',paint);setTimeout(paint,1500);setTimeout(paint,4000);
-})();
-</script>
-
-<script>
-/* Unified Discovery card collection gating on Game Portal (Luke t1119u-t1120u, t1141u-t1142u, 22 Dec 2026) */
+/* Unified Discovery card collection + multi-padlock gating + tap tooltips on Game Portal (22 Dec 2026) */
 (function(){
  if(!window.ckCollection)return;
  var C=window.ckCollection;
- var LOCK_ICO='<svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg>';
+ function brassIco(n){
+  var s='',cnt=Math.max(1,n||1);
+  for(var i=0;i<cnt;i++)s+=C.brassPadlockSvg('lock-ico');
+  return s;
+ }
+ function paintArtLocks(panel,count){
+  if(!panel)return;
+  var box=panel.querySelector('.art-lock');if(!box)return;
+  var n=Math.max(1,count||1);
+  box.classList.toggle('multi',n>1);
+  var h='';for(var i=0;i<n;i++)h+=C.brassPadlockSvg();
+  box.innerHTML=h;
+ }
+ function gateTooltip(gateId){
+  var unmet=C.unmetGates(gateId);
+  if(unmet.length)return unmet.map(function(u){return u.text}).join(' · ');
+  return C.lockTooltipText(gateId);
+ }
+ function bindLockedTip(el,gateId){
+  if(!el)return;
+  el.onclick=function(ev){
+   var panel=el.closest('.panel');
+   if(panel&&!panel.classList.contains('locked'))return;
+   ev.preventDefault();
+   C.showLockTooltip(el,gateTooltip(gateId));
+  };
+ }
+
  var ITEMS=[
   {panel:'panelBA', gate:'beforeAfter',  tag:'baTag',  openTag:'Unlocked', prog:'baProg',  play:'playBA',  disc:'discBA'},
+  {panel:'panelFC', gate:'periodCatch',  tag:'fcTag',  openTag:'Unlocked', prog:'fcProg',  play:'playFC',  disc:'discFC'},
   {panel:'panelTIO',gate:'timelineSort', tag:'tioTag', openTag:'Unlocked', prog:'tioProg', play:'playTIO', disc:'discTIO'},
-  {panel:'panelTR', gate:'timelineRush', tag:'trTag',  openTag:'13 / 26 / 52 cards', prog:'trProg', play:'playTR', disc:'discTR'},
-  {panel:'panelFC', gate:'periodCatch',  tag:'fcTag',  openTag:'Unlocked', prog:'fcProg',  play:'playFC',  disc:'discFC'}
+  {panel:'panelTR', gate:'timelineRush', tag:'trTag',  openTag:'13 / 26 / 52 cards', prog:'trProg', play:'playTR', disc:'discTR'}
  ].map(function(it){var nd=C.getNode(it.gate)||{};it.need=nd.cards||0;it.slug=nd.slug||'';return it;});
+
  function setProg(elId, have, need){
   var box=document.getElementById(elId);if(!box)return;
   var left=Math.max(0,need-have),pct=Math.max(0,Math.min(100,Math.round((have/need)*100)));
@@ -916,6 +919,51 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
   if(cnt)cnt.textContent=Math.min(have,need)+' / '+need;
   if(bar)bar.style.width=pct+'%';
  }
+
+ function paintPeriodBlitz(){
+  var open=C.isUnlocked('periodBlitz');
+  var panel=document.getElementById('panelPB');if(!panel)return;
+  panel.classList.toggle('locked',!open);
+  var unmet=open?[]:C.unmetGates('periodBlitz');
+  var lockCount=Math.max(1,unmet.length);
+  paintArtLocks(panel,lockCount);
+  var tag=document.getElementById('pbTag');
+  if(tag){
+   tag.innerHTML=open?'New game':(brassIco(lockCount)+'Locked');
+   bindLockedTip(tag,'periodBlitz');
+  }
+  var lb=document.getElementById('playPBLocked');
+  if(lb){
+   lb.hidden=open;
+   lb.removeAttribute('disabled');
+   lb.setAttribute('aria-disabled','true');
+   lb.innerHTML=brassIco(lockCount)+'Locked';
+   lb.onclick=function(){C.showLockTooltip(lb,gateTooltip('periodBlitz'))};
+  }
+  var a=document.getElementById('playPB');
+  if(a){
+   a.hidden=!open;
+   var la=C.linkAttrs('period-blitz');
+   a.href=la.href;
+   if(la.target==='_top')a.target='_top';else a.removeAttribute('target');
+  }
+  var cb=document.getElementById('pbCardProg'),sb=document.getElementById('pbProg');
+  if(cb&&sb){
+   if(open){cb.hidden=true;sb.hidden=true;}
+   else{
+    function fill(box,msg,cur,need){need=Math.max(1,need||1);cur=Math.max(0,Math.min(cur,need));box.hidden=false;box.querySelector('.lp-msg').textContent=msg;box.querySelector('.lp-cnt').textContent=cur+' / '+need;box.querySelector('.lp-bar i').style.width=Math.round(cur/need*100)+'%'}
+    var node=C.getNode('periodBlitz')||{},have=C.ownedCount(),need=node.cards||0;
+    var cardsUnmet=need>0&&have<need&&!C.isUnlocked('periodCatch');
+    if(cardsUnmet){var left=need-have;fill(cb,left+' more card'+(left===1?'':'s')+' in Discovery to unlock',have,need)}else cb.hidden=true;
+    var g=node.gate,sk=C.getSkillProgress('periodBlitz');
+    if(g&&(!sk.unlocked||!cardsUnmet)){
+     var label=String(g.label||C.gateHint('periodBlitz')).replace(/\s+to unlock Period Blitz\.?$/,'');
+     fill(sb,label,sk.unlocked?sk.target:sk.current,sk.target||g.target);
+    }else sb.hidden=true;
+   }
+  }
+ }
+
  function paintGates(){
   var have=C.ownedCount();
   var discLink=C.linkAttrs('discovery');
@@ -923,8 +971,14 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
    var open=C.isUnlocked(it.gate);
    var panel=document.getElementById(it.panel);if(!panel)return;
    panel.classList.toggle('locked',!open);
+   var unmet=open?[]:C.unmetGates(it.gate);
+   var lockCount=Math.max(1,unmet.length);
+   paintArtLocks(panel,lockCount);
    var tag=document.getElementById(it.tag);
-   if(tag)tag.innerHTML=open?it.openTag:(LOCK_ICO+' Unlock at '+it.need+' cards');
+   if(tag){
+    tag.innerHTML=open?it.openTag:(brassIco(lockCount)+'Unlock at '+it.need+' cards');
+    bindLockedTip(tag,it.gate);
+   }
    var prog=document.getElementById(it.prog);
    if(prog){if(open)prog.hidden=true;else setProg(it.prog,have,it.need);}
    var play=document.getElementById(it.play),disc=document.getElementById(it.disc);
@@ -940,14 +994,15 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
     if(discLink.target==='_top')disc.target='_top';else disc.removeAttribute('target');
    }
   });
-  /* Conquest bottom panel progress bar + Play Discovery CTA when locked */
+  paintPeriodBlitz();
+  /* Conquest bottom panel progress bar + brass padlock art + tooltip (treated like the other locked cards, no Play Demo, no Play Discovery button) */
   var cOpen=C.isUnlocked('conquest');
-  var cProg=document.getElementById('cProg'),playC=document.getElementById('playC'),discC=document.getElementById('discC');
+  var panelC=document.getElementById('panelC');
+  paintArtLocks(panelC,1);
+  var cTag=document.getElementById('cTag');
+  if(cTag)bindLockedTip(cTag,'conquest');
+  var cProg=document.getElementById('cProg');
   if(cProg){if(cOpen)cProg.hidden=true;else setProg('cProg',have,(C.getNode('conquest')||{cards:52}).cards);}
-  if(playC&&discC){
-   if(cOpen){playC.hidden=false;discC.hidden=true;}
-   else{playC.hidden=true;discC.hidden=false;discC.href=discLink.href;if(discLink.target==='_top')discC.target='_top';else discC.removeAttribute('target');}
-  }
   /* Standalone Discovery link */
   var pd=document.getElementById('playD');
   if(pd&&window.top===window.self){pd.href='../discovery/';pd.removeAttribute('target');}
@@ -957,6 +1012,7 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
  document.addEventListener('visibilitychange',function(){if(!document.hidden)paintGates()});
  window.addEventListener('storage',paintGates);
  setTimeout(paintGates,800);
+ setTimeout(paintGates,2000);
 })();
 </script>
 </body></html>
