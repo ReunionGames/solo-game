@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Chronicles of the Kingdom: Tap in Order</title>
+<title>Chronicles of the Kingdom: Timeline Sort</title>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--lea1:#260D0C;--lea2:#3E1514;--gold:#EDB344;--gold2:#F6D58A;--ivory:#F7EEDC;--rx:4.7619047619%;--ry:3.4090909091%;--cw:158px;--gap:10px}
@@ -135,6 +135,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 #modeOv{z-index:55;padding:10px}
 .mpanel{width:min(96%,600px);max-height:96%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 12px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 #modeTitle{margin:0;font-family:'Fredoka',sans-serif;font-size:clamp(20px,5vw,28px);color:var(--gold);line-height:1.1}
+.mhow{margin:0;font-size:clamp(14px,3.8vw,18px);line-height:1.25;color:var(--ivory);font-weight:600}
 .msub{margin:0 0 4px;font-size:clamp(14px,3.6vw,17px);color:#e6d6b8}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
 .mbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border-radius:12px;border:2px solid rgba(237,179,68,.55);background:linear-gradient(180deg,rgba(62,21,20,.94),rgba(28,9,8,.98));color:var(--ivory);cursor:pointer;font:inherit;transition:transform .14s,border-color .14s,box-shadow .14s;min-width:0}
@@ -184,6 +185,17 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 
 /* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
 #modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
+/* 22 Dec 2026 (Luke t1115u/t1116u): subtle 52-card chronological background timeline. Cleared cards fly into their slot (1-52) and stay as faint thumbnails. Empty slots are invisible. */
+#tl{position:absolute;left:0;right:0;top:0;bottom:0;display:grid;pointer-events:none;z-index:0;padding:4px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+#board{position:relative;z-index:1}
+.tls{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+.tls img{display:block;height:92%;width:auto;max-width:94%;aspect-ratio:600/838;object-fit:cover;border-radius:2px;opacity:.42;filter:saturate(.85)}
+.tls.land img{animation:tlland .28s ease-out}
+@keyframes tlland{0%{opacity:.95;transform:scale(1.12)}100%{opacity:.42;transform:scale(1)}}
+.tlfly{position:absolute;z-index:20;pointer-events:none;border-radius:var(--rx) / var(--ry);overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.5);transform-origin:0 0;will-change:transform,opacity;transition:transform .4s cubic-bezier(.4,0,.2,1),opacity .4s ease-in}
+.tlfly img{display:block;width:100%;height:100%;object-fit:cover}
+.card.gone .mover{opacity:0!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.tls.land img{animation:none}}
 </style>
 </head>
 <body>
@@ -205,6 +217,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
   <div id="sub"><span id="prompt">Tap earliest &rarr; latest</span><span id="verdict" aria-live="polite"></span><span class="pill" id="prog">0 / 52</span><span id="contHint" role="button">Tap to continue</span><div id="pops"></div></div>
  </div>
  <main id="table">
+  <div id="tl" aria-hidden="true"></div>
   <div id="board" class="d4"></div>
    </main>
 </div>
@@ -233,7 +246,8 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 </div></div>
 
 <div class="ov" id="modeOv" hidden role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="mpanel">
- <h2 id="modeTitle">Tap-in-Order</h2>
+ <h2 id="modeTitle">Timeline Sort</h2>
+ <p class="mhow" id="modeHow">Tap all the cards in order from earliest to latest.</p>
  <p class="msub">Choose your mode</p>
  <div class="ctog" id="clockTog" role="group" aria-label="Timed or Free Play">
   <button type="button" class="ctb" id="togTimed" data-clock="timed" aria-pressed="true">Timed</button>
@@ -242,12 +256,12 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
  <p class="chelp" id="clockHelp" aria-live="polite"></p>
  <div class="mgrid">
   <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
-   <span class="mshot"><img src="./preview-easy.webp" alt="Tap-in-Order in Easy mode with picture clues" draggable="false"></span>
+   <span class="mshot"><img src="./preview-easy.webp" alt="Timeline Sort in Easy mode with picture clues" draggable="false"></span>
    <span class="mlab">Easy</span>
    <span class="mcap" id="capEasy">Picture clues</span>
   </button>
   <button type="button" class="mbtn" id="pickHard" data-mode="hard">
-   <span class="mshot"><img src="./preview-hard.webp" alt="Tap-in-Order in Hard mode with red card backs" draggable="false"></span>
+   <span class="mshot"><img src="./preview-hard.webp" alt="Timeline Sort in Hard mode with red card backs" draggable="false"></span>
    <span class="mlab">Hard</span>
    <span class="mcap" id="capHard">Red backs</span>
   </button>
@@ -415,7 +429,7 @@ let w=fitW(W,H,cols,rows,gap,metaH);if(w<20)w=20;
  b.classList.toggle('tri',best.tri);
  b.style.gridTemplateColumns='repeat('+best.cols+',var(--cw))';
  b.classList.toggle('small',small);
- const r=document.documentElement.style;r.setProperty('--cw',best.w+'px');r.setProperty('--gap',best.gap+'px')}
+ const r=document.documentElement.style;r.setProperty('--cw',best.w+'px');r.setProperty('--gap',best.gap+'px');tlLayout()}
 window.addEventListener('resize',relayout);
 
 /* ---------- HUD / timer ---------- */
@@ -438,6 +452,30 @@ function clockLoop(now){const dt=(now-clockLast)/1000;clockLast=now;
 requestAnimationFrame(t=>{clockLast=t;clockLoop(t)});
 
 /* ---------- board ---------- */
+/* ---------- 52-card background timeline (Luke t1115u/t1116u, 22 Dec 2026) ---------- */
+const tl=$('#tl');let tlSlots=[];
+function tlBuild(){if(tlSlots.length)return;for(let n=1;n<=52;n++){const d=document.createElement('div');d.className='tls';d.dataset.n=n;tl.appendChild(d);tlSlots.push(d)}}
+function tlLayout(){tlBuild();const t=$('#table'),W=t.clientWidth,H=t.clientHeight;if(!W||!H)return;
+ /* pick the column count whose cells best match the card shape (600x838), so thumbnails fill their cells */
+ let best=13,bs=1e9;for(let c=4;c<=26;c++){const rows=Math.ceil(52/c),ratio=(W/c)/(H/rows);const sc=Math.abs(Math.log(ratio/(600/838)))+(c*rows-52)*0.03;if(sc<bs){bs=sc;best=c}}
+ tl.style.gridTemplateColumns='repeat('+best+',1fr)';tl.style.gridTemplateRows='repeat('+Math.ceil(52/best)+',1fr)'}
+function tlReset(){tlBuild();tl.querySelectorAll('.tlfly').forEach(f=>f.remove());tlSlots.forEach(d=>{d.innerHTML='';d.classList.remove('land')})}
+function tlPut(card,land){const d=tlSlots[card.n-1];if(!d)return;if(!d.querySelector('img')){const im=document.createElement('img');im.alt='';im.draggable=false;im.src=card.front;d.appendChild(im)}if(land&&!REDUCED){d.classList.remove('land');void d.offsetWidth;d.classList.add('land')}}
+/* fly cleared cards (picture side up) from where they sit into their chronological slot; resolves when they land */
+async function tlFly(list){tlBuild();const cards=list.filter(s=>s.card);if(!cards.length)return;
+ if(REDUCED){cards.forEach(s=>{s.cardEl.classList.add('gone');tlPut(s.card,false)});return}
+ const tr=tl.getBoundingClientRect(),flies=[];
+ cards.forEach(s=>{const r=s.cardEl.getBoundingClientRect(),d=tlSlots[s.card.n-1],im=d.querySelector('img');
+  const t=im?im.getBoundingClientRect():d.getBoundingClientRect();
+  const f=document.createElement('div');f.className='tlfly';f.style.left=(r.left-tr.left)+'px';f.style.top=(r.top-tr.top)+'px';f.style.width=r.width+'px';f.style.height=r.height+'px';
+  const pic=document.createElement('img');pic.alt='';pic.src=s.card.front;f.appendChild(pic);tl.appendChild(f);
+  s.cardEl.classList.add('gone');hidePill(s);
+  flies.push({f,card:s.card,dx:(t.left-r.left),dy:(t.top-r.top),sx:t.width/r.width,sy:t.height/r.height})});
+ tl.getBoundingClientRect();
+ requestAnimationFrame(()=>flies.forEach(x=>{x.f.style.transform='translate('+x.dx+'px,'+x.dy+'px) scale('+x.sx+','+x.sy+')';x.f.style.opacity='.55'}));
+ await sleep(410);
+ flies.forEach(x=>{tlPut(x.card,true);x.f.remove()})}
+
 function buildBoard(){const b=$('#board');b.innerHTML='';b.className='d'+N;slots=[];
  for(let i=0;i<N;i++){const el=document.createElement('div');el.className='slot';el.dataset.i=i;
   el.innerHTML='<div class="card" role="button" tabindex="0" aria-label="Event card, red side"><div class="mover"><div class="flip"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div></div></div><div class="meta"><span class="pill"></span></div>';
@@ -471,7 +509,7 @@ function badge(s,txt,cls){clearBadge(s);const m=document.createElement('div');m.
 function showPill(s){const p=s.el.querySelector('.pill');p.textContent=s.card.n+' / 52';p.className='pill on bump'}
 function hidePill(s){const p=s.el.querySelector('.pill');p.className='pill'}
 function resetSlotVisual(s){const m=s.cardEl.querySelector('.mover'),f=s.cardEl.querySelector('.flip');
- m.style.transition='none';m.style.transform='';m.style.opacity='1';f.style.transition='none';f.classList.remove('flipped');s.cardEl.classList.remove('wrong','shake','empty');
+ m.style.transition='none';m.style.transform='';m.style.opacity='1';f.style.transition='none';f.classList.remove('flipped');s.cardEl.classList.remove('wrong','shake','empty','gone');
  requestAnimationFrame(()=>{m.style.transition='';f.style.transition=''})}
 function dealInto(s,animate){s.card=deck.shift()||null;s.state='red';clearBadge(s);hidePill(s);resetSlotVisual(s);
  if(!s.card){s.cardEl.classList.add('empty');return}
@@ -497,7 +535,7 @@ function verdict(txt,cls,ms){const v=$('#verdict');v.textContent=txt;v.className
 function newGame(keepDiff){setTimeout(diffLockUI,0);bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
  deck=shuffle(DECK.slice());score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
  timeLeft=tStart();timerStarted=false;started=false;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
- buildBoard();dealAll();layout();hud();drawTimer();
+ tlReset();buildBoard();dealAll();layout();hud();drawTimer();
  $('#prompt').innerHTML='Tap earliest &rarr; latest';
  if(!isFree())lsSet(K.g,num(K.g)+1);   /* ?test=1 uses its own ...Test key, so real counts stay untouched; Free Play games are not counted */
  loneCheck()}
@@ -513,7 +551,7 @@ async function autoLone(s){const g=gen;phase='reveal';taps=[];slots.forEach(clea
  if(streak>bestAtStart)newBestStreakThisRun=true;
  hud();
  playBuf('chimeDs',{rate:semis(streak-1),group:'reveal'});
- await sleep(500);if(g!==gen)return;finish(true)}
+ await sleep(500);if(g!==gen)return;await tlFly([s]);if(g!==gen)return;finish(true)}
 
 /* ---------- tapping ---------- */
 function onTap(s){if(phase!=='pick'||settingsOpen||chooserOpen||!s.card||s.state!=='red')return;unlockAudio();
@@ -557,9 +595,8 @@ async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runB
  await sleep(broke?650:520);if(g!==gen)return;
  $('#verdict').className='';
  const good=slots.filter(s=>s.state==='front');
- good.forEach(s=>{const m=s.cardEl.querySelector('.mover');m.style.transition='transform .34s ease-in,opacity .34s';m.style.transform='translateY(-120vh) rotate(-4deg)';m.style.opacity='0'});
  if(good.length)flipClick();
- await sleep(good.length?360:0);if(g!==gen)return;
+ if(good.length){await tlFly(good);if(g!==gen)return}
  const holes=[];good.forEach(s=>{s.card=null;holes.push(s)});
  slots.forEach(s=>{if(s.card){clearBadge(s);s.cardEl.classList.remove('wrong');s.state='red'}});
  taps=[];
