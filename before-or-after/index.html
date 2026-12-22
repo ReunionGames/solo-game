@@ -30,6 +30,12 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 #lives span{color:#e0564a;text-shadow:0 0 6px rgba(224,86,74,.5);transition:color .3s,transform .3s}
 #lives span.lost{color:#5a3a33;text-shadow:none;transform:scale(.85)}
 #lives span.hit{animation:shake .4s}
+/* 22 Dec 2026 (Luke t1111u): Timed = per-pair countdown bar (8s Easy / 6s Hard), resets on every new pair */
+#tbar{display:none;flex:none;position:relative;height:20px;background:rgba(0,0,0,.38);border-bottom:1px solid rgba(237,179,68,.22);overflow:hidden}
+body.timedmode #tbar{display:block}
+#tfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#b8862e,var(--gold));transition:width .1s linear}
+#tfill.low{background:linear-gradient(90deg,#a8322a,#e0564a)}
+#tsecs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;color:var(--ivory);text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
 @keyframes shake{25%{transform:translateX(-3px) scale(1.2)}75%{transform:translateX(3px)}}
 #gear{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(237,179,68,.55);background:none;color:var(--gold);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 /* table */
@@ -160,6 +166,15 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @media (prefers-reduced-motion:reduce){.ptstack{animation:ptstackFade 1.5s ease-out both}}
 #challenger{z-index:2}
 
+/* 22 Dec 2026 (Luke t1107u): Free Play / Timed (60s) toggle on the chooser, same style as Tap-in-Order */
+.ctog{display:inline-flex;align-self:center;gap:3px;padding:3px;border-radius:999px;border:1.5px solid rgba(237,179,68,.5);background:rgba(0,0,0,.28)}
+.ctb{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:4px 16px;border-radius:999px;border:0;background:none;color:#e6d6b8;cursor:pointer;min-height:30px}
+.ctb[aria-pressed="true"]{background:var(--gold);color:#3a1208}
+.chelp{margin:0;font-size:clamp(12.5px,3.3vw,15px);line-height:1.25;color:#e6d6b8;max-width:520px;align-self:center}
+.mpanel .mshot{max-height:min(40vh,calc(var(--vh,100vh) * 0.36),330px)}
+#tsecs{font-family:'Fredoka',sans-serif;font-weight:700;font-size:21px;color:var(--gold2);font-variant-numeric:tabular-nums}
+#livesBox.urgent #tsecs{color:#ff6b5a;animation:turg .8s ease-in-out infinite alternate}
+@keyframes turg{from{transform:scale(1)}to{transform:scale(1.14)}}
 /* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
 #modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
 </style>
@@ -170,9 +185,10 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
  <header id="hud">
   <div class="hs"><span class="k">Score</span><span class="v" id="score">0</span></div>
   <div class="hs" id="stk"><span class="k">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small>&middot; <span id="best">0</span></small></span></div>
-  <div class="hs"><span class="k">Lives</span><span class="v" id="lives"><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span></span></div>
+  <div class="hs" id="livesBox"><span class="k" id="livesLab">Lives</span><span class="v" id="lives"><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span></span></div>
   <div class="hud-r"><button type="button" id="modeBadge" aria-label="Change mode" title="Switch Easy or Hard mode">Hard</button><button type="button" id="gear" aria-label="Settings" title="Settings">&#9881;</button></div>
  </header>
+ <div id="tbar" role="progressbar" aria-label="Time left for this pair"><div id="tfill"></div><span id="tsecs"></span></div>
  <main id="table">
   <div id="banner"><div id="verdict" aria-live="polite"></div></div>
   <div id="stage"><div id="row">
@@ -224,6 +240,11 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 <div class="ov" id="modeOv" hidden role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="mpanel">
  <h2 id="modeTitle">Before or After</h2>
  <p class="msub">Choose your mode</p>
+ <div class="ctog" id="clockTog" role="group" aria-label="Free Play or Timed">
+  <button type="button" class="ctb" id="togFree" data-clock="free" aria-pressed="true">Free Play</button>
+  <button type="button" class="ctb" id="togTimed" data-clock="timed" aria-pressed="false">Timed</button>
+ </div>
+ <p class="chelp" id="clockHelp" aria-live="polite"></p>
  <div class="mgrid">
   <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
    <span class="mshot"><img src="./preview-easy.webp" alt="Before or After in Easy mode with picture clues" draggable="false"></span>
@@ -269,7 +290,7 @@ function preload(){if(!ac())return;loadBuf('chimeDs',['chime-card-Ds.mp3']);load
 function unlockAudio(){const c=ac();if(!c)return;if(c.state!=='running'){try{c.resume()}catch(e){}}
  if(!unlocked){unlocked=true;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  preload()}
+  preload();loadFlip()}
  startMusic()}
 /* choke: stop voices of the same group so rapid taps stay clean */
 function chokeChimes(){choke('chime');choke('chimeB')}   /* also cancels a delayed streak chime that has not started yet */
@@ -281,11 +302,13 @@ function playBuf(name,o){o=o||{};const c=ac();if(!c||!bufs[name])return;if(o.sfx
  s.connect(g);g.connect(o.dest||master);s.start(c.currentTime+(o.delay||0));
  const v={s,g:o.group};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
 /* synthesised paper card-flip click: short band-passed noise burst */
-function flipClick(){const c=ac();if(!c||sfxQuiet())return;choke('flip');
- const len=Math.floor(c.sampleRate*.07),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
- const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.9;
- const g=c.createGain();g.gain.value=.55*sfxVol/100;s.connect(f);f.connect(g);g.connect(master);s.start();const v={s,g:'flip'};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
+/* 22 Dec 2026 (Luke t1108u): the normal card flip sound from Discovery / Conquest (Casino Audio card-slide-4), replacing the synthesised noise burst */
+const FLIP_B64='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';
+let flipBuf=null,flipLoading=false;
+function loadFlip(){const c=ac();if(!c||flipBuf||flipLoading)return;flipLoading=true;try{const bin=atob(FLIP_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);c.decodeAudioData(u.buffer,b=>{flipBuf=b;flipLoading=false},()=>{flipLoading=false})}catch(e){flipLoading=false}}
+function flipClick(){const c=ac();if(!c||sfxQuiet())return;if(!flipBuf){loadFlip();return}choke('flip');
+ const s=c.createBufferSource();s.buffer=flipBuf;const g=c.createGain();g.gain.value=.7*sfxVol/100;s.connect(g);g.connect(master);s.start();
+ const v={s,g:'flip'};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
 /* synthesised soft muted low thud */
 function lowThud(){const c=ac();if(!c||sfxQuiet())return;choke('thud');const t=c.currentTime;
  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(55,t+.22);
@@ -313,12 +336,22 @@ let pool=[],anchor=null,chall=null,score=0,streak=0,runBest=0,lives=3,correct=0,
 let phase='idle',landedAt=0,pausedMs=0,pauseStart=0,settingsOpen=false;
 const MODE_Q=(()=>{const m=new URLSearchParams(location.search).get('mode');return (m==='easy'||m==='hard')?m:null})();
 let cardMode=MODE_Q||'hard',chooserOpen=false,hasPickedMode=false;
+/* 22 Dec 2026 (Luke t1107u): Free Play (the original game, 3 lives) or Timed (60s). Chosen on the start screen only. */
+const CLOCK_Q=(()=>{const c=new URLSearchParams(location.search).get('clock');return (c==='timed'||c==='free')?c:null})();
+const CLOCKK=TEST?'ckBeforeAfterClockTest':'ckBeforeAfterClock';
+let clockMode=CLOCK_Q||(lsGet(CLOCKK)==='timed'?'timed':'free'),pickClock=clockMode;
+const isTimed=()=>clockMode==='timed';
+const pairSecs=()=>cardMode==='easy'?8:6;   /* per-pair clock: 8s Easy, 6s Hard */
+const TIMED_S=8;let timeLeft=TIMED_S,clockOn=false,clockLast=0,lastTickSec=null,timedOut=false;
 const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back;
 let highScore=num(K.hs),bestStreak=num(K.bs);
 /* 21 Dec 2026 (Luke t1063u): best streak kept separately for each difficulty and mode. bestStreak = the current bucket's best; the old flat key stays as the overall best for the Game Portal. */
 const BSMK='ckBeforeAfterBestStreakByMode'+(TEST?'Test':'');
-const bsBucket=()=>cardMode;
-const bsLabel=()=>cardMode==='easy'?'Easy':'Hard';
+const bsBucket=()=>isTimed()?cardMode+'_timed':cardMode;   /* Free Play keeps the original easy / hard buckets; Timed gets easy_timed / hard_timed */
+const hsKey=()=>'hs:'+cardMode+(isTimed()?'_timed':'_free');
+const bsLabel=()=>(cardMode==='easy'?'Easy':'Hard')+' · '+(isTimed()?'Timed':'Free');
+function hsRead(){const m=bsMap();if(hsKey() in m)return Math.max(0,Math.floor(+m[hsKey()]||0));return isTimed()?0:num(K.hs)}   /* older Free Play high score carries over */
+function hsWrite(v){const m=bsMap();m[hsKey()]=v;lsSet(BSMK,JSON.stringify(m))}
 function bsMap(){try{const o=JSON.parse(lsGet(BSMK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
 function bsRead(){return Math.max(0,Math.floor(+bsMap()[bsBucket()]||0))}
 function bsSave(down){const m=bsMap(),k=bsBucket();if(down||bestStreak>(+m[k]||0)){m[k]=bestStreak;lsSet(BSMK,JSON.stringify(m))}}
@@ -407,7 +440,10 @@ applyViewport();
 window.addEventListener('resize',()=>{applyViewport();layout()});
 
 function hud(){bsLabelUI();$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;
- const L=$('#lives').children;for(let i=0;i<3;i++)L[i].classList.toggle('lost',i>=lives);
+ const lb=$('#livesBox');lb.classList.toggle('timed',isTimed());
+ document.body.classList.toggle('timedmode',isTimed());
+ if(isTimed()){const cap=pairSecs();$('#tfill').style.width=(Math.max(0,timeLeft)/cap*100)+'%';$('#tfill').classList.toggle('low',timeLeft<=2);$('#tsecs').textContent=Math.max(0,timeLeft).toFixed(1)+'s'}
+{$('#livesLab').textContent='Lives';if($('#tsecs').parentElement===$('#lives'))$('#lives').innerHTML='<span>&#9829;</span><span>&#9829;</span><span>&#9829;</span>';const L=$('#lives').children;for(let k=0;k<3;k++)L[k].classList.toggle('lost',k>=lives)}
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1');
  const a=$('#anchor .card');a.classList.remove('glow1','glow2','glow3');if(streak>=9)a.classList.add('glow3');else if(streak>=6)a.classList.add('glow2');else if(streak>=3)a.classList.add('glow1')}
 function prompt(){$('#prompt').innerHTML='';if(chall){$('#prompt').append('Before or after ');const b=document.createElement('b');b.textContent=anchor.title;$('#prompt').append(b,'?')}}
@@ -420,7 +456,7 @@ function showChallenger(animate){restoreMeta();const f=$('#cFlip'),m=$('#cMov');
  setTimeout(()=>{f.style.transition=''},40)}
 function buttons(on){$('#btnBefore').disabled=!on;$('#btnAfter').disabled=!on}
 function land(){/* challenger has landed and is readable: speed clock starts now */
- phase='ready';landedAt=performance.now();pausedMs=0;buttons(true);prompt()}
+ phase='ready';landedAt=performance.now();pausedMs=0;buttons(true);prompt();if(isTimed()){timeLeft=pairSecs();clockOn=true;clockLast=performance.now();hud()}}
 let dealSeq=0;
 async function dealChallenger(animate){const seq=++dealSeq;const next=drawNext();if(!next){finish(true);return}
  phase='dealing';buttons(false);
@@ -431,7 +467,7 @@ async function dealChallenger(animate){const seq=++dealSeq;const next=drawNext()
 function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;
  const rest=shuffle(DECK.filter(c=>!EDGE.includes(c.n)).slice());
  pool=DECK.slice();anchor=rest[0];pool.splice(pool.indexOf(anchor),1);
- score=0;streak=0;runBest=0;lives=3;bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
+ score=0;streak=0;runBest=0;lives=3;timeLeft=TIMED_S;clockOn=false;timedOut=false;lastTickSec=null;highScore=hsRead();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
  {const am0=$('#anchor .mover');am0.style.opacity='0';const a0=anchor;cardImagesReady(a0).then(()=>{if(anchor===a0){setImg('#anchor',a0);am0.style.opacity='1'}})}
  $('#aNum').textContent=anchor.n+' / 52';clearSwap(false);$('#cMov').style.transform='';
  $('#verdict').className='';layout();hud();dealChallenger(false);
@@ -454,7 +490,7 @@ function revealedCardEl(){return swapped?$('#cMov'):$('#cMov')}
 function verdict(txt,cls){const v=$('#verdict');v.textContent=txt;v.className='show '+cls}
 
 function nudgePx(saidBefore){const c=$('#challenger .card').getBoundingClientRect(),t=$('#table').getBoundingClientRect();const want=Math.max(6,Math.min(14,c.width*.06));if(saidBefore)return -want;const room=Math.max(0,t.right-6-c.right);return Math.min(want,room)}
-function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom').hidden)return;phase='judging';buttons(false);unlockAudio();
+function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom').hidden)return;phase='judging';clockOn=false;buttons(false);unlockAudio();
  const think=Math.max(0,performance.now()-landedAt-pausedMs);
  const saidBefore=dir==='before';const isBefore=chall.n<anchor.n;const ok=saidBefore===isBefore;
  const m=$('#cMov'),f=$('#cFlip');
@@ -480,7 +516,7 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  else{const items=[];if(streakPops&&streak>=2)items.push({text:'Streak '+streak,cls:'streak'});if(newBest)items.push({text:'New best streak!',cls:'gold'});pointsPop(cardEl,items)}
  const sv=$('#streak');sv.parentElement.classList.remove('bump');void sv.offsetWidth;sv.parentElement.classList.add('bump');
  hud();
- const rate=semis(streak-1);
+ const rate=1;   /* 22 Dec 2026 (Luke t1109u): keep the streak / correct sounds at one steady normal pitch */
  chokeChimes();
  playBuf(spd===3?'chimeFs':'chimeDs',{rate,group:'chime'});
  if(streak>=3)playBuf('chimeB',{rate,gain:.7,delay:.12,group:'chimeB'});
@@ -526,19 +562,34 @@ function wrong(isBefore){missed++;lives--;streak=0;hud();
 /* Inline NEW BEST badges: mark the end-screen row whose record was just beaten (Luke t1068u-t1071u, 21 Dec 2026) */
 function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
 function nbClear(){nbRow('eHigh',false);nbRow('eBest',false)}
-function finish(cleared){setTimeout(diffLockUI,0);phase='over';dealSeq++;buttons(false);chall=null;
+function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dealSeq++;buttons(false);chall=null;
  if(cleared&&missed===0){score+=50}
- const prevHigh=highScore,prevBest=bestStreak;
- const newHigh=score>prevHigh;if(newHigh){highScore=score;lsSet(K.hs,highScore)}
+ highScore=hsRead();const prevHigh=highScore,prevBest=bestStreak;
+ const newHigh=score>prevHigh;if(newHigh){highScore=score;hsWrite(highScore);if(!isTimed())lsSet(K.hs,Math.max(num(K.hs),highScore))}
  if(runBest>bestStreak){bestStreak=runBest;bsSave(false);bsOverall()}
  hud();
- $('#endTitle').textContent=cleared?'Deck cleared!':'Game over';
- $('#endMsg').textContent=cleared?(missed===0?'Perfect deck! +50 bonus.':'You made it through all 52 cards.'):'You ran out of lives.';
+ $('#endTitle').textContent=cleared?'Deck cleared!':(timedOut?"Time's up!":'Game over');
+ $('#endMsg').textContent=cleared?(missed===0?'Perfect deck! +50 bonus.':'You made it through all 52 cards.'):(timedOut?'Time ran out on your last heart.':'You ran out of lives.');
  const newBestAny=(newHigh&&score>0)||(newBestStreakThisRun&&runBest>0);
- nbRow('eHigh',newHigh&&score>0);nbRow('eBest',newBestStreakThisRun&&runBest>0);$('#badgeWrap').innerHTML='';
+ nbRow('eHigh',newHigh&&score>0&&prevHigh>0);nbRow('eBest',newBestStreakThisRun&&runBest>0);$('#badgeWrap').innerHTML='';
 
  $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;$('#eCards').textContent=correct+' of 51';
  $('#end').hidden=false;playBuf('end',{gain:.9});if(newHigh&&score>0)playBuf('best',{delay:.4,gain:.8,group:'best'})}
+
+/* 22 Dec 2026 (Luke t1107u): Timed (60s) countdown. Runs while a Timed game is on, paused while Settings or the zoom view is open or the page is hidden. */
+function pairTimeout(){if(phase!=='ready'||!chall)return;phase='judging';buttons(false);missed++;lives--;streak=0;timedOut=lives<=0;hud();
+ const L=$('#lives').children;if(lives>=0&&L[lives]){L[lives].classList.add('hit');setTimeout(()=>L[lives].classList.remove('hit'),450)}
+ verdict("Time's up! −1 heart",'no');chokeChimes();lowThud();
+ const seq=dealSeq,m=$('#cMov');
+ setTimeout(()=>{if(seq!==dealSeq)return;m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translateX(160%) rotate(8deg)';m.style.opacity='0';
+  setTimeout(()=>{if(seq!==dealSeq)return;$('#verdict').className='';if(lives<=0){finish(false);return}swapped=false;dealChallenger(true)},410)},1100)}
+function clockPaused(){return settingsOpen||!$('#zoom').hidden||document.hidden}
+function clockLoop(now){const dt=(now-clockLast)/1000;clockLast=now;
+ if(isTimed()&&clockOn&&phase==='ready'&&!clockPaused()&&dt>0&&dt<1){timeLeft-=dt;
+  if(timeLeft<=0){timeLeft=0;clockOn=false;hud();pairTimeout();requestAnimationFrame(clockLoop);return}
+  const t=Math.ceil(timeLeft),e=$('#tsecs');if(e&&e.textContent!==t+'s')hud()}
+ requestAnimationFrame(clockLoop)}
+requestAnimationFrame(t=>{clockLast=t;clockLoop(t)});
 
 /* ================= settings ================= */
 function tog(id,on){$(id).setAttribute('aria-checked',on?'true':'false')}
@@ -574,17 +625,21 @@ $('#cCard').onclick=()=>openZoom();$('#cCard').onkeydown=e=>{if(e.key==='Enter'|
 $('#zoom').onclick=()=>{if(Date.now()-zoomOpened>150)closeZoom()};
 $('#anchor .card').onclick=()=>{if(!anchor)return;setCardImg($('#zoomImg'),anchor.front);$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
 
-function updateModeUI(){diffLockUI();$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
-function openChooser(initial){if(!initial&&hasPickedMode&&phase!=='over')return;chooserOpen=true;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
+const CLOCK_HELP={free:'No clock and 3 lives: call Before or After for as long as you like.',timed:'Beat the clock on every pair: 8 seconds on Easy, 6 on Hard. If time runs out you lose a heart, and the clock starts again on the next pair.'};
+function chooserText(){const t=pickClock==='timed';$('#togTimed').setAttribute('aria-pressed',t?'true':'false');$('#togFree').setAttribute('aria-pressed',t?'false':'true');$('#clockHelp').textContent=CLOCK_HELP[t?'timed':'free']}
+function setPickClock(c){if(hasPickedMode&&phase!=='over')return;pickClock=c;chooserText()}
+$('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
+function updateModeUI(){diffLockUI();$('#modeBadge').textContent=(cardMode==='easy'?'Easy':'Hard')+(hasPickedMode?' · '+(isTimed()?'Timed':'Free'):'');$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
+function openChooser(initial){if(!initial&&hasPickedMode&&phase!=='over')return;chooserOpen=true;pickClock=clockMode;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;$('#modeOv').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
-function chooseMode(m){if(hasPickedMode&&phase!=='over')return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame()}else if(changed){const c0=chall,a0=anchor;Promise.all([cardImagesReady(c0),cardImagesReady(a0)]).then(()=>{if(chall&&chall===c0)setImg('#challenger',chall);if(anchor&&anchor===a0)setImg('#anchor',anchor)})}}
+function chooseMode(m){if(hasPickedMode&&phase!=='over')return;unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'||clockChanged){newGame()}else if(changed){const c0=chall,a0=anchor;Promise.all([cardImagesReady(c0),cardImagesReady(a0)]).then(()=>{if(chall&&chall===c0)setImg('#challenger',chall);if(anchor&&anchor===a0)setImg('#anchor',anchor)})}}
 
 function diffLockUI(){const lock=hasPickedMode&&phase!=='over';const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode'}
 $('#modeBadge').onclick=()=>openChooser(false);
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');
 $('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)closeChooser()});
-if(TEST)window.__boa={state:()=>({phase,cardMode,chooserOpen,score,streak,runBest,lives,correct,missed,anchor:anchor&&anchor.n,chall:chall&&chall.n,pool:pool.map(c=>c.n),draws:st.draws.slice(),order:st.order.slice(),highScore,bestStreak,landedAt}),
+if(TEST)window.__boa={state:()=>({phase,cardMode,clockMode,pickClock,timeLeft:+timeLeft.toFixed(2),clockOn,timedOut,bucket:bsBucket(),chooserOpen,score,streak,runBest,lives,correct,missed,anchor:anchor&&anchor.n,chall:chall&&chall.n,pool:pool.map(c=>c.n),draws:st.draws.slice(),order:st.order.slice(),highScore,bestStreak,landedAt}),
  answerRight:()=>{if(!chall)return;answer(chall.n<anchor.n?'before':'after')},answerWrong:()=>{if(!chall)return;answer(chall.n<anchor.n?'after':'before')},newGame,audioState:()=>actx?actx.state:null};
 
 layout();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser(true)}
