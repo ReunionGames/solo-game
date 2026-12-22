@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Before or After</title>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
 :root{--lea1:#260D0C;--lea2:#3E1514;--gold:#EDB344;--gold2:#F6D58A;--ivory:#F7EEDC;--rx:4.7619047619%;--ry:3.4090909091%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -15,15 +15,19 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 /* invisible full-height strip: an IntersectionObserver on it reports which slice of a tall Wix iframe is actually on screen (same trick as Falling Cards / Discovery) */
 #vs{position:absolute;left:0;top:0;width:1px;height:100%;visibility:hidden;pointer-events:none}
 /* HUD */
-#hud{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;min-height:46px;border-bottom:1px solid rgba(237,179,68,.28)}
-.hs{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:0}
-.hs .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d9bf8a;white-space:nowrap}
-.hs .v{font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;color:var(--ivory);white-space:nowrap}
-.hs .v small{font-size:13px;color:#d9bf8a;font-weight:600}
-#stk{padding:2px 9px;border-radius:999px;border:1.5px solid rgba(237,179,68,.35);transition:box-shadow .3s,border-color .3s}
-#stk.hot1{border-color:var(--gold);box-shadow:0 0 8px rgba(237,179,68,.45)}
-#stk.hot2{border-color:var(--gold2);box-shadow:0 0 14px rgba(237,179,68,.75)}
-#stk.hot3{border-color:#fff0c2;box-shadow:0 0 22px rgba(246,213,138,.95)}
+/* 22 Dec 2026 (Oholiab + Lydia overhaul): dark top scrim, inline ledger stats divided by gold hairlines, no pill boxes */
+#hud{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:0;padding:6px 10px;min-height:46px;background:linear-gradient(180deg,rgba(24,8,7,.84) 0%,rgba(24,8,7,.32) 100%);border-bottom:1px solid rgba(237,179,68,.24)}
+.hud-l{display:flex;align-items:center;gap:0;min-width:0}
+.hud-r{margin-left:auto}
+.hs{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:0;padding:0 12px}
+.hs+.hs{border-left:1px solid rgba(237,179,68,.2)}
+.hud-l>.hs:first-child{padding-left:2px}
+.hs .k{font-family:'Cinzel',serif;font-weight:600;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#C9A463;white-space:nowrap}
+.hs .v{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:22px;color:#F6EFE2;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+#stk{transition:text-shadow .3s}
+#stk.hot1 .v{text-shadow:0 0 8px rgba(237,179,68,.55)}
+#stk.hot2 .v{color:var(--gold2);text-shadow:0 0 12px rgba(237,179,68,.7)}
+#stk.hot3 .v{color:#fff0c2;text-shadow:0 0 16px rgba(246,213,138,.85)}
 #stk .v.bump{animation:bump .35s ease}
 @keyframes bump{40%{transform:scale(1.3)}}
 #lives{display:flex;gap:3px;font-size:19px;line-height:1}
@@ -35,9 +39,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 body.timedmode #tbar{display:block}
 #tfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#b8862e,var(--gold));transition:width .1s linear}
 #tfill.low{background:linear-gradient(90deg,#a8322a,#e0564a)}
-#tsecs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;color:var(--ivory);text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+#tsecs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:13px;color:var(--ivory);text-shadow:0 1px 2px #000;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
 @keyframes shake{25%{transform:translateX(-3px) scale(1.2)}75%{transform:translateX(3px)}}
-#gear{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(237,179,68,.55);background:none;color:var(--gold);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#gear{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(201,144,43,.5);background:none;color:var(--gold);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 /* table */
 /* 21 Dec 2026 (Luke t1031u): pack the HUD, cards and BEFORE/AFTER buttons tightly together so the whole game fits on one phone screen, even inside a tall Wix iframe */
 #table{flex:0 0 auto;position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:2px 8px 2px}
@@ -65,27 +69,22 @@ body.timedmode #tbar{display:block}
 #flash{position:absolute;inset:-6px;border-radius:14px;pointer-events:none;opacity:0;background:radial-gradient(ellipse,rgba(246,213,138,.55),rgba(237,179,68,0) 70%)}
 #flash.on{animation:flash .6s ease-out}
 @keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
-#pops{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;overflow:visible}
-.pop{position:absolute;font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:var(--gold2);text-shadow:0 2px 6px rgba(0,0,0,.7);white-space:nowrap;animation:rise 1.1s ease-out forwards}
-.pop.bonus{font-size:15px;color:#ffe9b0}
-.pop.best{color:#fff3cf;font-size:18px}
-@keyframes rise{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-54px) scale(1)}}
-#verdict{position:relative;max-width:calc(100% - 16px);text-align:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;line-height:1.2;padding:4px 14px;border-radius:16px;opacity:0;pointer-events:none;z-index:5}
+#verdict{position:relative;max-width:calc(100% - 16px);text-align:center;font-family:'Cinzel',serif;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;line-height:1.25;padding:5px 16px;border-radius:4px;opacity:0;pointer-events:none;z-index:5}
 #verdict.show{opacity:1}
-#verdict.ok{background:var(--gold);color:#3a1208}
-#verdict.no{background:#7a1f18;color:#ffe1dc;border:1.5px solid #e0564a}
+#verdict.ok{background:linear-gradient(180deg,#EFC262,#C9902B);color:#260D0C;border:1px solid #F3D388;box-shadow:inset 0 0 0 1px rgba(255,240,200,.35),0 3px 10px rgba(10,3,2,.5)}
+#verdict.no{background:linear-gradient(180deg,#4E1614,#310D0C);color:#F6EFE2;border:1px solid #C9902B;box-shadow:inset 0 0 0 1px rgba(224,86,74,.45),0 3px 10px rgba(10,3,2,.5)}
 /* bottom */
-#bottom{flex:none;margin-top:6px;padding:2px 10px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:6px}
+#bottom{flex:none;margin-top:auto;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:6px}
 #btns{display:flex;gap:12px;width:100%;max-width:560px}
-.gb{flex:1;min-height:54px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(#5a221c,#3d1410);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 0 #1c0706,0 6px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;gap:8px}
-.gb:active{transform:translateY(2px);box-shadow:0 2px 0 #1c0706}
+.gb{flex:1;min-height:50px;padding:12px 16px;border-radius:4px;border:1.5px solid #C9902B;background:linear-gradient(180deg,#4E1614 0%,#310D0C 100%);color:#F6EFE2;font-family:'Cinzel',serif;font-weight:700;font-size:16px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(237,179,68,.28),inset 0 1px 0 rgba(255,240,200,.22),0 4px 12px rgba(10,3,2,.55);display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,filter .08s}
+.gb:active:not(:disabled),.pbtn:active{transform:translateY(1px);filter:brightness(.95);box-shadow:inset 0 2px 5px rgba(12,3,2,.45)}
 .gb:disabled{opacity:.45;cursor:default}
-.gb .ar{font-size:24px}
+.gb .ar{font-size:18px;letter-spacing:0}
 /* overlays */
 .ov{position:fixed;left:0;right:0;bottom:auto;top:var(--vt,0px);height:var(--vh,100%);z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
 .ov[hidden]{display:none}
-.panel{width:min(100%,380px);max-height:100%;overflow:auto;background:#3a1613;border:2px solid var(--gold);border-radius:16px;padding:14px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-.panel h2{margin:0 0 10px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--gold2);font-size:24px}
+.panel{width:min(100%,380px);max-height:100%;overflow:auto;background:linear-gradient(180deg,#2D100F 0%,#1E0A09 100%);border:1.5px solid #C9902B;border-radius:6px;padding:18px 18px 16px;box-shadow:inset 0 0 0 4px #1E0A09,inset 0 0 0 5px rgba(201,144,43,.32),0 18px 42px rgba(0,0,0,.7)}
+.panel h2{margin:0 0 12px;padding-bottom:8px;text-align:center;font-family:'Cinzel',serif;font-weight:700;color:#F3D388;font-size:21px;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,transparent,#C9902B,transparent) bottom/100% 1px no-repeat}
 .srow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(237,179,68,.18)}
 .srow .sl{flex:0 0 118px;font-size:17px;color:var(--ivory)}
 .tog{flex:none;width:46px;height:26px;border-radius:999px;border:1.5px solid #a98a4e;background:#2a0e0c;position:relative;cursor:pointer;padding:0}
@@ -93,52 +92,55 @@ body.timedmode #tbar{display:block}
 .tog[aria-checked="true"]{background:#6b4a14;border-color:var(--gold)}
 .tog[aria-checked="true"]:after{left:22px;background:var(--gold2)}
 .srow input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
-.pbtn{display:block;width:100%;min-height:46px;margin-top:12px;border-radius:10px;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
-.pbtn.pri{background:var(--gold);color:#3a1208;border:2px solid var(--gold2)}
-.pbtn.sec{background:none;color:var(--ivory);border:1.5px solid #a98a4e}
+.pbtn{display:block;width:100%;min-height:46px;margin-top:12px;padding:10px 14px;border-radius:4px;font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;cursor:pointer}
+.pbtn.pri{background:linear-gradient(180deg,#EFC262 0%,#C9902B 100%);color:#260D0C;border:1.5px solid #C9902B;box-shadow:inset 0 0 0 1px rgba(255,240,200,.4),inset 0 1px 0 rgba(255,250,230,.5),0 4px 12px rgba(10,3,2,.5)}
+.pbtn.sec{background:linear-gradient(180deg,#3a1210,#240b0a);color:#EED49B;border:1px solid rgba(201,144,43,.6);box-shadow:inset 0 0 0 1px rgba(237,179,68,.16)}
 .quit-row{margin-top:12px;padding-top:12px;border-top:1.5px solid rgba(237,179,68,.35)}
 .quit-row .pbtn{margin-top:0}
 /* end */
 #end .panel{text-align:center}
-.badge{display:inline-block;margin:0 0 8px;padding:3px 14px;border-radius:999px;background:var(--gold);color:#3a1208;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;animation:bump .6s ease}
-.erow{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid rgba(237,179,68,.18);font-size:18px}
-.erow b{font-family:'Fredoka',sans-serif;color:var(--gold2)}
-/* Inline NEW BEST row badges on the end screen (Luke t1068u-t1071u, 21 Dec 2026) */
-.erow{align-items:center;gap:8px;white-space:nowrap}
-.erow>span:first-child{min-width:0;text-align:left}
-.erow .ev{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
-.nbadge{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--gold);color:#3a1208;font-family:'Fredoka',sans-serif;font-weight:700;font-size:11px;line-height:1.45;letter-spacing:.05em;white-space:nowrap;animation:bump .6s ease}
-.nbadge[hidden]{display:none}
-.erow.newbest{background:linear-gradient(90deg,rgba(237,179,68,.26),rgba(237,179,68,.08));border-radius:8px;box-shadow:inset 3px 0 0 var(--gold)}
-@media (max-width:359px){.erow{font-size:15px;gap:5px}.erow .ev{gap:4px}.nbadge{font-size:10px;padding:1px 5px}}
-#endMsg{margin:4px 0 8px;font-style:italic;color:#e6d6b8}
+/* 22 Dec 2026 (Lydia + Oholiab): illuminated-manuscript ledger. 1 hero Score (+ Best / New Best!), 2 quiet secondary stats, Next Milestone, Play Again, quiet Back to Dashboard link. */
+#endMsg{margin:0 0 6px;font-style:italic;color:#e6d6b8;font-size:16px}
+.ehero{display:flex;flex-direction:column;align-items:center;padding:4px 0 10px;border-bottom:1px solid rgba(237,179,68,.16)}
+.ek{font-family:'Cinzel',serif;font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#C9A463}
+#eScore{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:48px;line-height:1.05;color:#F6EFE2;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+.ebest{margin-top:2px;font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:16px;color:#E5D6BC;font-variant-numeric:lining-nums tabular-nums}
+.nbadge{display:inline-block;padding:1px 10px;border-radius:3px;border:1px solid #F3D388;background:linear-gradient(180deg,#EFC262,#C9902B);color:#260D0C;font-family:'Cinzel',serif;font-weight:700;font-size:11px;line-height:1.5;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.esec{display:grid;grid-template-columns:1fr 1fr;padding:10px 0 8px;border-bottom:1px solid rgba(237,179,68,.16)}
+.escol{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:0 6px}
+.escol+.escol{border-left:1px solid rgba(237,179,68,.2)}
+.escol b{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:24px;line-height:1.1;color:#F6EFE2;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+.enote{font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:14px;color:#C9B48F;font-variant-numeric:lining-nums tabular-nums}
+.enote.gold{color:#EDB344;font-style:italic}
+#end .pbtn.pri{margin-top:14px}
+.elink{display:inline-block;margin-top:12px;padding:6px 10px;background:none;border:0;font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:16px;color:#E5D6BC;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(201,144,43,.7);cursor:pointer}
 /* zoom */
 #zoom{background:rgba(15,4,3,.92);flex-direction:column;gap:8px;z-index:60}
 #zoom img{max-height:78%;max-width:92%;border-radius:10px;box-shadow:0 10px 40px #000}
 #zoom p{margin:0;color:#e6d6b8;font-size:15px}
 @media (min-width:700px){
- .hs .v{font-size:24px}.gb{min-height:64px;font-size:26px}
+ .hs .v{font-size:26px}.gb{min-height:60px;font-size:18px}
 }
 
 /* Easy / Hard mode badge & visual entry chooser */
 .hud-r{display:flex;align-items:center;gap:6px;flex:none}
-#modeBadge{height:30px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(237,179,68,.55);background:rgba(46,16,14,.85);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;letter-spacing:.02em;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#modeBadge{height:30px;padding:0 10px;border-radius:3px;border:1px solid rgba(201,144,43,.55);background:rgba(34,11,10,.78);color:#EED49B;font-family:'Cinzel',serif;font-weight:600;font-size:11px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 #modeBadge:hover,#modeBadge:focus-visible{border-color:var(--gold2);box-shadow:0 0 8px rgba(237,179,68,.4);outline:none}
 #modeOv{z-index:55;padding:10px}
 /* Scribal Chamber shows softly around the start chooser (the panel itself stays solid) */
 #modeOv{background:rgba(20,6,5,.5)}
-.mpanel{width:min(96%,600px);max-height:96%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 12px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;gap:6px;overflow:hidden}
-#modeTitle{margin:0;font-family:'Fredoka',sans-serif;font-size:clamp(20px,5vw,28px);color:var(--gold);line-height:1.1}
+.mpanel{width:min(96%,600px);max-height:96%;background:linear-gradient(180deg,#2D100F 0%,#1E0A09 100%);border:1.5px solid #C9902B;border-radius:6px;padding:16px 12px 14px;box-shadow:inset 0 0 0 4px #1E0A09,inset 0 0 0 5px rgba(201,144,43,.32),0 18px 42px rgba(0,0,0,.7);text-align:center;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+#modeTitle{margin:0;font-family:'Cinzel',serif;font-weight:700;font-size:clamp(20px,5vw,28px);letter-spacing:.08em;text-transform:uppercase;color:#F3D388;line-height:1.15}
 .mhow{margin:0;font-size:clamp(14px,3.8vw,18px);line-height:1.25;color:var(--ivory);font-weight:600}
 .msub{margin:0 0 4px;font-size:clamp(14px,3.6vw,17px);color:#e6d6b8}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
-.mbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border-radius:12px;border:2px solid rgba(237,179,68,.55);background:linear-gradient(180deg,rgba(62,21,20,.94),rgba(28,9,8,.98));color:var(--ivory);cursor:pointer;font:inherit;transition:transform .14s,border-color .14s,box-shadow .14s;min-width:0}
+.mbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border-radius:4px;border:2px solid rgba(237,179,68,.55);background:linear-gradient(180deg,rgba(62,21,20,.94),rgba(28,9,8,.98));color:var(--ivory);cursor:pointer;font:inherit;transition:transform .14s,border-color .14s,box-shadow .14s;min-width:0}
 .mbtn:hover,.mbtn:focus-visible{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(237,179,68,.38),0 8px 22px rgba(0,0,0,.55);transform:translateY(-2px);outline:none}
 .mbtn:active{transform:scale(.98)}
 .mbtn.cur{border-color:var(--gold);box-shadow:0 0 12px rgba(237,179,68,.42)}
 .mshot{display:block;width:100%;aspect-ratio:3/4;max-height:min(46vh,calc(var(--vh,100vh) * 0.46),360px);border-radius:8px;overflow:hidden;border:1px solid rgba(237,179,68,.35);background:#1a0807}
 .mshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.mlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(17px,4.4vw,22px);color:var(--gold2);line-height:1.1;margin-top:2px}
+.mlab{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:clamp(17px,4.4vw,22px);color:var(--gold2);line-height:1.1;margin-top:2px}
 .mcap{font-size:clamp(13px,3.2vw,15px);color:#e6d6b8;line-height:1.15}
 @media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s}}
 /* 21 Dec 2026 (Luke t1053u, t1057u): points pop-ups in Conquest's style and score colours, centred over the revealed card. Page colours are Before or After's original ones (Luke t1057u rolled the Conquest page colours back). */
@@ -148,7 +150,7 @@ body.timedmode #tbar{display:block}
 @keyframes ptstack{0%{opacity:1;transform:translate(-50%,-50%) translateY(0)}70%{opacity:1;transform:translate(-50%,-50%) translateY(-24px)}100%{opacity:0;transform:translate(-50%,-50%) translateY(-36px)}}
 .ptstack.rm{animation:ptstackFade 1.5s ease-out both}
 @keyframes ptstackFade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
-.ptpop{position:relative;font-family:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;font-weight:700;font-size:31px;line-height:1.05;letter-spacing:.3px;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:max(3px,.11em) #28140E;text-shadow:0 .06em .06em rgba(40,20,14,.5);pointer-events:none;opacity:1;animation:ptline .28s ease-out var(--dl,0s) both}
+.ptpop{position:relative;font-family:'EB Garamond',Georgia,serif;font-weight:700;font-variant-numeric:lining-nums tabular-nums;font-size:31px;line-height:1.05;letter-spacing:.3px;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:max(3px,.11em) #28140E;text-shadow:0 .06em .06em rgba(40,20,14,.5);pointer-events:none;opacity:1;animation:ptline .28s ease-out var(--dl,0s) both}
 .ptpop.base{color:#FFFDF8;-webkit-text-stroke:max(3px,.12em) #28140E;text-shadow:0 1px 0 #28140E,0 .06em .08em rgba(40,20,14,.55)}
 .ptpop.streak{color:#C084FC;-webkit-text-stroke-color:#3B1D63}
 .ptpop.quick{color:#2EE0E6;-webkit-text-stroke-color:#0F4A4E}
@@ -161,19 +163,19 @@ body.timedmode #tbar{display:block}
 
 /* 22 Dec 2026 (Luke t1107u): Free Play / Timed (60s) toggle on the chooser, same style as Tap-in-Order */
 .ctog{display:inline-flex;align-self:center;gap:3px;padding:3px;border-radius:999px;border:1.5px solid rgba(237,179,68,.5);background:rgba(0,0,0,.28)}
-.ctb{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:4px 16px;border-radius:999px;border:0;background:none;color:#e6d6b8;cursor:pointer;min-height:30px}
+.ctb{font-family:'Cinzel',serif;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 16px;border-radius:999px;border:0;background:none;color:#e6d6b8;cursor:pointer;min-height:30px}
 .ctb[aria-pressed="true"]{background:var(--gold);color:#3a1208}
 .chelp{margin:0;font-size:clamp(12.5px,3.3vw,15px);line-height:1.25;color:#e6d6b8;max-width:520px;align-self:center}
 .mpanel .mshot{max-height:min(40vh,calc(var(--vh,100vh) * 0.36),330px)}
-#tsecs{font-family:'Fredoka',sans-serif;font-weight:700;font-size:21px;color:var(--gold2);font-variant-numeric:tabular-nums}
+#tsecs{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:21px;color:var(--gold2);font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
 #livesBox.urgent #tsecs{color:#ff6b5a;animation:turg .8s ease-in-out infinite alternate}
 @keyframes turg{from{transform:scale(1)}to{transform:scale(1.14)}}
 /* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
 #modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
 
 /* Before or After Theme Pilot: strictly Chronicles burgundy, antique gold & parchment (Luke t1137u-t1138u, 22 Dec 2026) */
-#btnBefore{background:linear-gradient(180deg,#641f1a,#3a100d);color:#f7e4b4;border:2px solid var(--gold);box-shadow:0 4px 0 #1c0706,0 6px 14px rgba(0,0,0,.4)}
-#btnAfter{background:linear-gradient(180deg,#f3e0b2,#d3a756);color:#2d0e0c;border:2px solid #fff0c4;box-shadow:0 4px 0 #5c3a0f,0 6px 14px rgba(0,0,0,.35)}
+#btnBefore{background:linear-gradient(180deg,#4E1614 0%,#310D0C 100%);color:#F6EFE2;border:1.5px solid #C9902B;box-shadow:inset 0 0 0 1px rgba(237,179,68,.28),inset 0 1px 0 rgba(255,240,200,.22),0 4px 12px rgba(10,3,2,.55)}
+#btnAfter{background:linear-gradient(180deg,#F3E4C2 0%,#DFC389 100%);color:#2E0F0D;border:1.5px solid #B57F22;box-shadow:inset 0 0 0 1px rgba(255,250,236,.55),0 4px 12px rgba(10,3,2,.5)}
 #btnBefore:hover:not(:disabled){filter:brightness(1.08)}
 #btnAfter:hover:not(:disabled){filter:brightness(1.04)}
 .boa-emblem{width:clamp(60px,16vw,84px);height:clamp(60px,16vw,84px);margin:0 auto 2px;display:block;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
@@ -186,7 +188,7 @@ body.timedmode #tbar{display:block}
 #row{flex-direction:column;align-items:center;gap:var(--rgap,6px)}
 #lane{position:relative;display:flex;gap:var(--gap,8px);align-items:flex-start;justify-content:center}
 .lslot{position:relative;width:var(--cw,110px);height:calc(var(--cw,110px) * 838 / 600);border-radius:var(--rx) / var(--ry);border:1.5px dashed rgba(237,179,68,.38);display:flex;align-items:center;justify-content:center;transition:border-color .3s,background .3s}
-.lslot span{font-family:'Fredoka',sans-serif;font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(237,179,68,.55)}
+.lslot span{font-family:'Cinzel',serif;font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(237,179,68,.55)}
 .lslot.ok{border-color:rgba(246,213,138,.95);background:rgba(237,179,68,.12)}
 .lslot.bad{border-color:rgba(224,86,74,.8)}
 #cMov{z-index:3}
@@ -233,23 +235,23 @@ body.timedmode #tbar{display:block}
 #howtoBtn{margin-top:12px}
 /* one-time animated mini-tutorial overlay */
 #tutOv{z-index:58;padding:10px;background:rgba(14,4,3,.8)}
-.tutpanel{width:min(100%,720px);max-height:100%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 14px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
-#tutHead{margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(17px,4.8vw,24px);line-height:1.2;color:var(--ivory);max-width:620px}
+.tutpanel{width:min(100%,720px);max-height:100%;background:linear-gradient(180deg,#2D100F 0%,#1E0A09 100%);border:1.5px solid #C9902B;border-radius:6px;padding:16px 14px 14px;box-shadow:inset 0 0 0 4px #1E0A09,inset 0 0 0 5px rgba(201,144,43,.32),0 18px 42px rgba(0,0,0,.7);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+#tutHead{margin:0;padding-bottom:8px;font-family:'Cinzel',serif;font-weight:700;font-size:clamp(15px,4.2vw,21px);letter-spacing:.06em;line-height:1.3;color:#F3D388;max-width:620px;background:linear-gradient(90deg,transparent,#C9902B,transparent) bottom/min(80%,420px) 1px no-repeat}
 .tutwins{display:flex;flex-direction:row;align-items:stretch;justify-content:center;gap:10px;width:100%}
 .tutwin{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
-.tutlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(14px,3.8vw,18px);color:var(--gold2);letter-spacing:.03em}
-.tutor{flex:none;align-self:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(15px,4vw,22px);letter-spacing:.12em;color:var(--gold);text-shadow:0 0 10px rgba(237,179,68,.45);padding:0 2px}
+.tutlab{font-family:'Cinzel',serif;font-weight:600;font-size:clamp(12px,3.3vw,15px);color:#F3D388;letter-spacing:.1em;text-transform:uppercase}
+.tutor{flex:none;align-self:center;font-family:'Cinzel',serif;font-weight:700;font-size:clamp(15px,4vw,22px);letter-spacing:.12em;color:var(--gold);text-shadow:0 0 10px rgba(237,179,68,.45);padding:0 2px}
 .tboard{position:relative;width:100%;max-width:300px;aspect-ratio:300/236;border-radius:12px;border:1.5px solid rgba(237,179,68,.4);background:radial-gradient(ellipse at 50% 60%,rgba(90,34,28,.9),rgba(26,8,7,.95) 75%);overflow:hidden}
 .tb{position:absolute;border-radius:6%/4.5%}
-.tm{left:40%;top:4%;width:20%;height:38%;background:linear-gradient(160deg,#7a221c,#4a120f);border:1.5px solid rgba(237,179,68,.75);display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:var(--gold2);font-size:clamp(16px,5vw,26px);box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:3}
+.tm{left:40%;top:4%;width:20%;height:38%;background:linear-gradient(160deg,#7a221c,#4a120f);border:1.5px solid rgba(237,179,68,.75);display:flex;align-items:center;justify-content:center;font-family:'EB Garamond',Georgia,serif;font-weight:700;color:var(--gold2);font-size:clamp(16px,5vw,26px);box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:3}
 .ta{left:40%;top:50%;width:20%;height:38%;background:linear-gradient(160deg,#f3e6c6,#dcc79a);border:1.5px solid #b8904a;box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:1}
 .ta:after{content:"";position:absolute;left:18%;right:18%;top:22%;height:34%;border-radius:3px;background:rgba(122,34,28,.55)}
 .ts{top:50%;width:20%;height:38%;border:1.5px dashed rgba(237,179,68,.6);background:rgba(20,6,5,.3);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4%;z-index:1;transition:none}
-.ts span{font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(7px,2.2vw,10px);letter-spacing:.08em;text-transform:uppercase;color:rgba(246,213,138,.85)}
+.ts span{font-family:'Cinzel',serif;font-weight:600;font-size:clamp(7px,2.2vw,10px);letter-spacing:.08em;text-transform:uppercase;color:rgba(246,213,138,.85)}
 .tsl{left:14%}.tsr{left:66%}
-.tbtn{position:absolute;top:90.5%;height:8%;width:26%;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(7px,2.2vw,11px);letter-spacing:.05em;z-index:2}
-.tbl{left:20%;background:linear-gradient(180deg,#641f1a,#3a100d);color:#f7e4b4;border:1.5px solid var(--gold)}
-.tbr{left:54%;background:linear-gradient(180deg,#f3e0b2,#d3a756);color:#2d0e0c;border:1.5px solid #fff0c4}
+.tbtn{position:absolute;top:90.5%;height:8%;width:26%;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;font-size:clamp(6px,1.9vw,10px);letter-spacing:.08em;z-index:2}
+.tbl{left:20%;background:linear-gradient(180deg,#4E1614,#310D0C);color:#F6EFE2;border:1px solid #C9902B;border-radius:3px}
+.tbr{left:54%;background:linear-gradient(180deg,#F3E4C2,#DFC389);color:#2E0F0D;border:1px solid #B57F22;border-radius:3px}
 .tboard.btns{aspect-ratio:300/262}
 .tboard.btns .tm{top:3.5%;height:34%}
 .tboard.btns .ta,.tboard.btns .ts{top:44%;height:34%}
@@ -290,13 +292,18 @@ body.timedmode #tbar{display:block}
 }
 /* 22 Dec 2026 (Luke t1202u): Endless Calm Free Play. No score, no lives, no Game Over in Free Play; one quiet stat (Streak) + mode pill + settings. */
 body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
-#calmToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(94vw,460px);padding:9px 10px 9px 14px;border-radius:14px;background:linear-gradient(180deg,#4a1614,#33100e);border:1.5px solid #e0b86b;box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px rgba(237,179,68,.28);color:#f6e7c4;font-size:13.5px;line-height:1.3;animation:calmIn .45s ease-out}
+#calmToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(94vw,460px);padding:9px 10px 9px 14px;border-radius:4px;background:linear-gradient(180deg,#2D100F,#1E0A09);border:1px solid #C9902B;box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px rgba(237,179,68,.28);color:#f6e7c4;font-size:13.5px;line-height:1.3;animation:calmIn .45s ease-out}
 #calmToast[hidden]{display:none}
 #calmToastMsg{flex:1 1 auto}
-#calmToast .ct-go{flex:none;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid #f1cf86;background:linear-gradient(180deg,#f0cf86,#c9973f);color:#3a1208;cursor:pointer}
+#calmToast .ct-go{flex:none;font-family:'Cinzel',serif;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;border-radius:4px;border:1px solid #C9902B;background:linear-gradient(180deg,#EFC262,#C9902B);color:#260D0C;cursor:pointer}
 #calmToast .ct-x{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:#d9bf8a;font-size:14px;cursor:pointer}
 @keyframes calmIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#calmToast{animation:none}}
+/* 22 Dec 2026 (Oholiab + Lydia): the shared Next Milestone bar (collection.js) still uses the rounded display font and rounded pills; restyle it for this page only so the scoreboard is fully scribal. */
+#end .ck-msbar{border-radius:4px;border:1px solid rgba(201,144,43,.5);background:rgba(20,7,6,.6);font-family:'EB Garamond',Georgia,serif;margin:10px 0 0}
+#end .ck-msbar .ms-top{font-weight:600;font-size:15px}
+#end .ck-msbar .ms-frac{font-variant-numeric:lining-nums tabular-nums}
+#end .ck-msbar .ms-cta{border-radius:4px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -304,9 +311,11 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
 <div id="vs"></div>
 <div id="app">
  <header id="hud">
+  <div class="hud-l">
   <div class="hs" id="scoreBox"><span class="k">Score</span><span class="v" id="score">0</span></div>
-  <div class="hs" id="stk"><span class="k">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small>&middot; <span id="best">0</span></small></span></div>
+  <div class="hs" id="stk"><span class="k">Streak</span><span class="v" id="streak">0</span></div>
   <div class="hs" id="livesBox"><span class="k" id="livesLab">Lives</span><span class="v" id="lives"><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span></span></div>
+  </div>
   <div class="hud-r"><button type="button" id="modeBadge" aria-label="Change mode" title="Switch Easy or Hard mode">Hard</button><button type="button" id="gear" aria-label="Settings" title="Settings">&#9881;</button></div>
  </header>
  <div id="tbar" role="progressbar" aria-label="Time left for this pair"><div id="tfill"></div><span id="tsecs"></span></div>
@@ -325,7 +334,6 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
      <div class="lslot" id="slotR" aria-hidden="true"><span>After</span></div>
     </div>
    </div></div>
-  <div id="pops"></div>
  </main>
  <footer id="bottom">
   <div id="btns">
@@ -348,16 +356,15 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
 
 <div class="ov" id="end" hidden role="dialog" aria-modal="true" aria-label="Game over"><div class="panel">
  <h2 id="endTitle">Game over</h2>
- <div id="badgeWrap"></div>
  <p id="endMsg"></p>
- <div class="erow"><span>Score</span><b id="eScore">0</b></div>
- <div class="erow"><span>High score</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eHigh">0</b></span></div>
- <div class="erow"><span>Best streak this game</span><b id="eRun">0</b></div>
- <div class="erow"><span>Best streak</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eBest">0</b></span></div>
- <div class="erow"><span>Cards right</span><b id="eCards">0</b></div>
+ <div class="ehero"><span class="ek">Score</span><b id="eScore">0</b><div class="ebest"><span id="eHighTxt">Best: <span id="eHigh">0</span></span><span class="nbadge" id="eHighNew" hidden>New Best!</span></div></div>
+ <div class="esec">
+  <div class="escol"><span class="ek">Best Streak</span><b id="eRun">0</b><span class="enote" id="eStreakNote"></span></div>
+  <div class="escol"><span class="ek">Events Placed</span><b id="eCards">0</b></div>
+ </div>
  <div id="endNudge" hidden></div>
  <button type="button" class="pbtn pri" id="again">Play Again</button>
- <button type="button" class="pbtn sec" id="portal">Back to dashboard</button>
+ <button type="button" class="elink" id="portal">Back to Dashboard</button>
 </div></div>
 
 <div id="calmToast" hidden role="status" aria-live="polite"><span id="calmToastMsg">Timed mode unlocked! Try Timed anytime, or keep playing peacefully.</span><button type="button" class="ct-go" id="calmToastGo">Try Timed</button><button type="button" class="ct-x" id="calmToastX" aria-label="Close">&#10005;</button></div>
@@ -368,7 +375,7 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
  <img class="boa-emblem" src="../assets/emblems/before-or-after.png" width="256" height="256" alt="Before or After hourglass medallion">
  <h2 id="modeTitle">Before or After</h2>
  <p class="ck-deck-note" id="deckNote"></p>
- <p class="mhow" id="modeHow">Decide whether the top event happened before or after the event below.</p>
+ <p class="mhow" id="modeHow">Decide whether each event happened before or after the event on the timeline.</p>
  <p class="msub">Choose your mode</p>
  <div class="ctog" id="clockTog" role="group" aria-label="Free Play or Timed">
   <button type="button" class="ctb" id="togFree" data-clock="free" aria-pressed="true">Free Play</button>
@@ -563,15 +570,13 @@ let highScore=num(K.hs),bestStreak=num(K.bs);
 const BSMK='ckBeforeAfterBestStreakByMode'+(TEST?'Test':'');
 const bsBucket=()=>isTimed()?cardMode+'_timed':cardMode;   /* Free Play keeps the original easy / hard buckets; Timed gets easy_timed / hard_timed */
 const hsKey=()=>'hs:'+cardMode+(isTimed()?'_timed':'_free');
-const bsLabel=()=>(cardMode==='easy'?'Easy':'Hard')+' · '+(isTimed()?'Timed':'Free');
 function hsRead(){const m=bsMap();if(hsKey() in m)return Math.max(0,Math.floor(+m[hsKey()]||0));return isTimed()?0:num(K.hs)}   /* older Free Play high score carries over */
 function hsWrite(v){const m=bsMap();m[hsKey()]=v;lsSet(BSMK,JSON.stringify(m))}
 function bsMap(){try{const o=JSON.parse(lsGet(BSMK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
 function bsRead(){return Math.max(0,Math.floor(+bsMap()[bsBucket()]||0))}
 function bsSave(down){const m=bsMap(),k=bsBucket();if(down||bestStreak>(+m[k]||0)){m[k]=bestStreak;lsSet(BSMK,JSON.stringify(m))}}
 function bsOverall(){if(bestStreak>num(K.bs))lsSet(K.bs,bestStreak)}
-function bsLabelUI(){const l=$('#eBest')&&$('#eBest').closest('.erow').querySelector('span');if(l)l.textContent='Best streak ('+bsLabel()+')'}
-function bsSync(){bestStreak=bsRead();const l=$('#eBest')&&$('#eBest').closest('.erow').querySelector('span');if(l)l.textContent='Best streak ('+bsLabel()+')'}
+function bsSync(){bestStreak=bsRead()}
 bestStreak=bsRead();
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
 const st={draws:[],order:[]};
@@ -658,7 +663,7 @@ if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{a
 applyViewport();
 window.addEventListener('resize',()=>{applyViewport();layout()});
 
-function hud(){document.body.classList.toggle('calmfree',!isTimed());bsLabelUI();$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;
+function hud(){document.body.classList.toggle('calmfree',!isTimed());$('#score').textContent=score;$('#streak').textContent=streak;
  const lb=$('#livesBox');lb.classList.toggle('timed',isTimed());
  document.body.classList.toggle('timedmode',isTimed());
  if(isTimed()){const cap=pairSecs();$('#tfill').style.width=(Math.max(0,timeLeft)/cap*100)+'%';$('#tfill').classList.toggle('low',timeLeft<=2);$('#tsecs').textContent=Math.max(0,timeLeft).toFixed(1)+'s'}
@@ -802,9 +807,6 @@ function wrong(isBefore){missed++;if(isTimed())lives--;streak=0;hud();   /* Free
      if(isTimed()&&lives<=0){finish(false);return}
      swapped=false;dealChallenger(true)},410)},420)},680)}
 
-/* Inline NEW BEST badges: mark the end-screen row whose record was just beaten (Luke t1068u-t1071u, 21 Dec 2026) */
-function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
-function nbClear(){nbRow('eHigh',false);nbRow('eBest',false)}
 function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dealSeq++;buttons(false);chall=null;
  if(cleared&&missed===0){score+=50}
  highScore=hsRead();const prevHigh=highScore,prevBest=bestStreak;
@@ -813,10 +815,10 @@ function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dea
  hud();
  $('#endTitle').textContent=cleared?'Deck cleared!':(timedOut?"Time's up!":'Game over');
  $('#endMsg').textContent=cleared?(missed===0?'Perfect deck! +50 bonus.':'You made it through all '+activeDeck.length+' cards.'):(timedOut?'Time ran out on your last heart.':'You ran out of lives.');
- const newBestAny=(newHigh&&score>0)||(newBestStreakThisRun&&runBest>0);
- nbRow('eHigh',newHigh&&score>0&&prevHigh>0);nbRow('eBest',newBestStreakThisRun&&runBest>0);$('#badgeWrap').innerHTML='';
-
- $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;$('#eCards').textContent=correct+' of 51';
+ /* 22 Dec 2026 ledger: hero Score with Best / New Best! beneath; Best Streak with Record / New record! note */
+ const nbScore=newHigh&&score>0;$('#eHighNew').hidden=!nbScore;$('#eHighTxt').hidden=nbScore;$('#eHigh').textContent=highScore;
+ const nbStreak=newBestStreakThisRun&&runBest>0,sn=$('#eStreakNote');sn.textContent=nbStreak?'New record!':'Record: '+bestStreak;sn.classList.toggle('gold',nbStreak);
+ $('#eScore').textContent=score;$('#eRun').textContent=runBest;$('#eCards').textContent=correct;
  if(window.ckCollection){
   if(!isTimed()){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked)window.__boaUnlockedTimed=true;}
   const uId=window.__boaUnlockedTimed?'beforeAfterTimed':null;
