@@ -8,6 +8,57 @@
 (function () {
   'use strict';
   if (window.ckStore) return;
+  /* 22 Dec 2026 (Luke t1065u / t1174u, login lost after closing Chrome on iPhone): iOS WebKit can drop the cross-origin iframe's
+     localStorage (reuniongames.github.io inside www.chroniclesofthekingdom.co.uk) when the browser is closed. The Wix Custom Code
+     "COTK game login keep" on the Wix page keeps a copy of ckAcctV1 in the Wix site's own first-party storage. This bridge:
+     - mirrors every save of ckAcctV1 to the parent (ck-auth-set) and every removal (ck-auth-del), only to the Wix site's origins;
+     - on startup, when this frame has no ckAcctV1 and is inside a frame, asks the parent (ck-auth-get) and restores the reply
+       (ck-auth-val) before the login gate / login page decides whether the player is logged in (window.__ckAuthBridge.ready). */
+  (function authBridge() {
+    if (window.__ckAuthBridge) return;
+    var B = window.__ckAuthBridge = { pending: false, ready: Promise.resolve(false), restored: false };
+    var framed = false; try { framed = !!(window.parent && window.parent !== window); } catch (e) { framed = true; }
+    if (!framed) return;
+    var L = null; try { L = window.localStorage; void L.length; } catch (e) { return; }
+    var KEY = 'ckAcctV1', WIXW = 'https://www.chroniclesofthekingdom.co.uk', WIXA = 'https://chroniclesofthekingdom.co.uk';
+    var local = /^(localhost|127.0.0.1)$/.test(location.hostname);   /* local test pages only: the mock parent is same-origin */
+    function refOrigin() { try { var r = document.referrer || ''; if (r.indexOf('https://') !== 0) return ''; var s = r.indexOf('/', 8); return s < 0 ? r : r.slice(0, s); } catch (e) { return ''; } }
+    function targets(isGet) {
+      if (local) return [location.origin];
+      var ro = refOrigin();
+      if (ro === WIXA) return [WIXA, WIXW];
+      if (ro === WIXW) return [WIXW, WIXA];
+      return isGet ? [WIXW, WIXA] : [WIXW, WIXA];   /* referrer empty or hidden: both are the Wix site itself, never '*' for the token */
+    }
+    function trusted(o) { return o === WIXW || o === WIXA || (local && o === location.origin); }
+    function send(msg, isGet) { targets(isGet).forEach(function (t) { try { window.parent.postMessage(msg, t); } catch (e) {} }); }
+    function raw() { try { return L.getItem(KEY); } catch (e) { return null; } }
+    function valid(v) { if (typeof v !== 'string' || !v) return false; try { var t = JSON.parse(v); return !!(t && typeof t === 'object' && (t.access || t.device)); } catch (e) { return false; } }
+    var applying = false, lastSent = null;
+    function mirror(v) { if (applying || v === lastSent) return; lastSent = v; send({ type: 'ck-auth-set', value: v }); }
+    function mirrorDel() { lastSent = null; send({ type: 'ck-auth-del' }); }
+    try {
+      var P = Storage.prototype, ps = P.setItem, pr = P.removeItem, pc = P.clear;
+      P.setItem = function (k, v) { var r = ps.apply(this, arguments); try { if (this === L && String(k) === KEY) mirror(String(v)); } catch (e) {} return r; };
+      P.removeItem = function (k) { var had = false; try { had = this === L && String(k) === KEY && raw() != null; } catch (e) {} var r = pr.apply(this, arguments); try { if (had) mirrorDel(); } catch (e) {} return r; };
+      P.clear = function () { var had = false; try { had = this === L && raw() != null; } catch (e) {} var r = pc.apply(this, arguments); try { if (had) mirrorDel(); } catch (e) {} return r; };
+    } catch (e) {}
+    var cur = raw();
+    if (valid(cur)) { mirror(cur); return; }   /* already logged in here: make sure the Wix copy is up to date */
+    B.pending = true;
+    var reqId = 'b' + Math.random().toString(36).slice(2) + Date.now().toString(36), done = false, res;
+    B.ready = new Promise(function (r) { res = r; });
+    function finish() { if (done) return; done = true; B.pending = false; window.removeEventListener('message', onMsg); res(B.restored); }
+    function onMsg(e) {
+      if (!trusted(e.origin) || e.source !== window.parent) return;
+      var d = e.data; if (!d || typeof d !== 'object' || d.type !== 'ck-auth-val' || d.reqId !== reqId) return;
+      if (valid(d.value) && !valid(raw())) { applying = true; try { L.setItem(KEY, d.value); B.restored = true; lastSent = d.value; } catch (x) {} applying = false; }
+      finish();
+    }
+    window.addEventListener('message', onMsg);
+    send({ type: 'ck-auth-get', reqId: reqId }, true);
+    setTimeout(finish, 420);
+  })();
   if (/\/conquest\/?$/.test(location.pathname) && /[?&]demo=1\b/.test(location.search)) window.ckConquestDemo = 1;   /* 19 Dec 2026 (Luke t869u/t870u): 13-card Conquest demo, never writes progress to the account */
   var API = 'https://cotk-game-api.chronicles-kingdom.workers.dev', TOKKEY = 'ckAcctV1';
   var RX = /^ck(Discovery|Conquest)(Unlocked|HighScore|BestSkill|BestSkillTime|BestPoints|Games|RowBests|Struggle|TimingLog|Seen|EnduranceUnlocked)$/;

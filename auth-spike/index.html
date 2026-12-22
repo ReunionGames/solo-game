@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/solo-game/progress-store.js?v=6"></script><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script src="/solo-game/progress-store.js?v=7"></script><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Log in to play | Chronicles of the Kingdom</title>
 <style>
 html,body{margin:0}*{box-sizing:border-box}body{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;background:#F4E8CB;color:#551309;font:19px/1.4 "EB Garamond",Georgia,serif;text-align:center;padding:clamp(24px,6vh,48px) 16px 16px}
@@ -50,7 +50,7 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
       var a = p.access || {}; lsSet(ACCESS, JSON.stringify({ conquest: !!a.conquest, free_web_game: !!a.free_web_game, invite: !!a.invite, t: Date.now() }));
     });
   }
-  function saveTok(t, old) { var v = { access: t.access_token, refresh: t.refresh_token || (old && old.refresh), exp: Date.now() + (t.expires_in || 14400) * 1000 - 60000 }; lsSet(KEY, JSON.stringify(v)); return v; }
+  function saveTok(t, old) { var v = { access: t.access_token, refresh: t.refresh_token || (old && old.refresh), exp: Date.now() + (t.expires_in || 14400) * 1000 - 60000 }; if (old && old.device) v.device = old.device;   /* 22 Dec 2026: a renewal keeps the permanent device login */ lsSet(KEY, JSON.stringify(v)); return v; }
   function startLogin() {
     btn.disabled = true; setMsg('Opening the login page...');
     var verifier = rand(48), state = rand(24);
@@ -155,7 +155,7 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
   }
   btn.onclick = inFrame ? popupLogin : startLogin;
   if (inFrame) { ownPage.setAttribute('target', '_blank'); }
-  if (!callback()) resume();
+  if (!callback()) { var brg = window.__ckAuthBridge; if (brg && brg.pending) brg.ready.then(resume, resume); else resume(); }   /* 22 Dec 2026: wait for a login restored from the Wix page's copy before showing the login wall */
 })();
 </script>
 </body></html>

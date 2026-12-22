@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=6"></script><script src="../collection.js?v=1"></script><script src="/solo-game/gate.js?v=6"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=7"></script><script src="../collection.js?v=1"></script><script src="/solo-game/gate.js?v=7"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Game Mode: Conquest</title>
@@ -790,7 +790,7 @@ function refresh() {   /* Luke t618u: stay logged in. Rotating refresh token: on
     var st = jget(KEY, null);
     if (st && st.access && st.refresh && st.refresh !== old) { S.tok = st; return Promise.resolve(); }
     return post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'refresh_token', refreshToken: old }).then(function (t) {
-      S.tok = { access: t.access_token, refresh: t.refresh_token || old, exp: Date.now() + (t.expires_in || 14400) * 1000 - 60000 }; saveTok();
+      var dev = (S.tok && S.tok.device) || (st && st.device); S.tok = { access: t.access_token, refresh: t.refresh_token || old, exp: Date.now() + (t.expires_in || 14400) * 1000 - 60000 }; if (dev) S.tok.device = dev; saveTok();   /* 22 Dec 2026: a renewal keeps the permanent device login */
     }).catch(function (e) {
       var st2 = jget(KEY, null); if (st2 && st2.access && st2.refresh && st2.refresh !== old) { S.tok = st2; return; }
       if (e && /HTTP (400|401|403)$/.test(e.message || '')) e.dead = true; throw e;
