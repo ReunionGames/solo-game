@@ -63,10 +63,6 @@ body.timedmode #tbar{display:block}
 #anchor .card.glow3 .face{box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 3px #F6D58A,0 0 40px rgba(246,213,138,.9)}
 #challenger .card{cursor:zoom-in}
 .meta{margin-top:4px;min-height:40px;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-.pill{display:inline-block;min-width:38px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--gold);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;line-height:1.35;background:rgba(0,0,0,.25)}
-.pill.good{background:var(--gold);color:#3a1208;border-color:var(--gold2)}
-.pill.bad{border-color:#e0564a;color:#ffb3aa}
-.pill.bump{animation:bump .35s ease}
 .ctitle{font-size:16px;line-height:1.12;color:var(--ivory);font-weight:600;max-width:100%;overflow-wrap:anywhere}
 .ctitle.small{font-size:13px;color:#e6d6b8;font-weight:400;font-style:italic}
 .lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#c9a96a}
@@ -208,11 +204,6 @@ body.timedmode #tbar{display:block}
 .mshot.cardprev img{width:auto;height:auto;max-width:100%;max-height:min(30vh,calc(var(--vh,100vh) * 0.28),230px);object-fit:contain;border-radius:6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
 .ctog{white-space:nowrap;flex-wrap:nowrap}
 .ctb{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
-.pill.oncard{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);z-index:4;font-size:13px;padding:0 8px;background:#2a0e0c;box-shadow:0 2px 6px rgba(0,0,0,.5);white-space:nowrap}
-.pill.oncard.bump{animation:bumpc .35s ease}
-.pill.oncard.good{background:var(--gold);color:#3a1208;border-color:var(--gold2)}
-.pill.oncard.bad{background:#3a0f0c;border-color:#e0564a;color:#ffb3aa}
-@keyframes bumpc{40%{transform:translateX(-50%) scale(1.3)}}
 /* 22 Dec 2026 (Luke t1165u-t1172u): Before or After "The Royal Chronicler's Sundial Chamber" (Oholiab art). One fixed, non-interactive layer; media queries are exclusive so phones fetch only bg-mobile.webp and landscape desktop/tablet only bg-desktop.webp. */
 #sundial{position:fixed;inset:0;z-index:0;pointer-events:none;background-color:var(--lea1);background-repeat:no-repeat;background-position:center center;background-size:cover}
 @media (max-width:899px),(orientation:portrait){#sundial{background-image:url("assets/bg-mobile.webp")}}
@@ -256,14 +247,14 @@ body.timedmode #tbar{display:block}
   <div id="banner"><div id="verdict" aria-live="polite"></div></div>
   <div id="stage"><div id="row">
     <div class="slot" id="challenger">
-     <div class="card" id="cCard" role="button" tabindex="0" aria-label="Next event card. Tap to see it larger."><div class="mover" id="cMov"><div class="flip" id="cFlip"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div><span class="pill oncard" id="cNum" hidden></span></div><div id="flash"></div></div>
+     <div class="card" id="cCard" role="button" tabindex="0" aria-label="Next event card. Tap to see it larger."><div class="mover" id="cMov"><div class="flip" id="cFlip"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div></div><div id="flash"></div></div>
      <div class="meta"><span class="lab">Next event</span><span class="ctitle" id="cTitle"></span></div>
     </div>
     <div id="lane">
      <div id="lantern" aria-hidden="true"></div>
      <div class="lslot" id="slotL" aria-hidden="true"><span>Before</span></div>
      <div class="slot" id="anchor">
-      <div class="card"><div class="mover"><div class="flip flipped"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div><span class="pill oncard" id="aNum"></span></div></div>
+      <div class="card"><div class="mover"><div class="flip flipped"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div></div></div>
       <div class="meta"><span class="lab">On the timeline</span></div>
      </div>
      <div class="lslot" id="slotR" aria-hidden="true"><span>After</span></div>
@@ -591,7 +582,7 @@ function prompt(){$('#prompt').innerHTML='';if(chall){$('#prompt').append('Befor
 function restoreMeta(){$('#challenger .meta .lab').textContent='Next event';$('#cTitle').hidden=false}
 function showChallenger(animate){restoreMeta();$('#challenger .meta').style.visibility='';$('#slotL').classList.remove('ok','bad');$('#slotR').classList.remove('ok','bad');placedSide=null;const f=$('#cFlip'),m=$('#cMov');f.style.transition='none';f.classList.remove('flipped');m.style.transition='none';m.style.transform='';m.style.opacity='0';
  setImg('#challenger',chall);   /* images were decoded before this call, so they are painted straight away */
- if(!animate)m.style.opacity='1';$('#cTitle').textContent=chall.title;$('#cTitle').className='ctitle';const p=$('#cNum');p.hidden=true;p.className='pill oncard';
+ if(!animate)m.style.opacity='1';$('#cTitle').textContent=chall.title;$('#cTitle').className='ctitle';
  $('#anchor .meta .lab').textContent='On the timeline';
  if(animate){m.style.transform='translateY(-18%) scale(.92)';m.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.transition='';m.style.transform='';m.style.opacity='1'}))}
  setTimeout(()=>{f.style.transition=''},40)}
@@ -611,7 +602,7 @@ function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#s
  pool=activeDeck.slice();anchor=(rest[0]||pool[0]);pool.splice(pool.indexOf(anchor),1);
  score=0;streak=0;runBest=0;lives=3;window.__boaUnlockedTimed=false;timeLeft=TIMED_S;clockOn=false;timedOut=false;lastTickSec=null;highScore=hsRead();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
  {const am0=$('#anchor .mover');am0.style.opacity='0';const a0=anchor;cardImagesReady(a0).then(()=>{if(anchor===a0){setImg('#anchor',a0);am0.style.opacity='1'}})}
- $('#aNum').textContent=anchor.n+' / 52';clearSwap(false);$('#cMov').style.transform='';
+ clearSwap(false);$('#cMov').style.transform='';
  $('#verdict').className='';layout();hud();dealChallenger(false);
  if(!TEST)lsSet(K.g,num(K.g)+1)}
 
@@ -663,8 +654,7 @@ function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom')
  glideWhoosh();setTimeout(settleTap,420);
  const flipAt=440;
  setTimeout(()=>{f.classList.add('flipped')},flipAt);                        /* the move first, then the flip */
- setTimeout(()=>{ const p=$('#cNum');p.textContent=chall.n+' / 52';p.hidden=false;p.classList.add('bump');
-   $('#challenger .meta').style.visibility='hidden';
+ setTimeout(()=>{   $('#challenger .meta').style.visibility='hidden';
    if(ok)right(think);else wrong(isBefore)},flipAt+380)}
 
 function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
@@ -673,7 +663,7 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  let newBest=false;if(streak>bestStreak){bestStreak=streak;bsSave(false);bsOverall()}
  if(streak>bestAtStart&&!bestCelebrated&&bestAtStart>0){bestCelebrated=true;newBest=true}   /* celebrate once per run, the first time the previous record is beaten */
  if(streak>bestAtStart)newBestStreakThisRun=true;
- $('#cNum').classList.add('good');/* Solomon: Close call! when the event sits within 1-2 chronological positions of the anchor */
+/* Solomon: Close call! when the event sits within 1-2 chronological positions of the anchor */
  const closeCall=Math.abs(chall.n-anchor.n)<=2;
  verdict(closeCall?'Correct \u00b7 Close call!':'Correct!','ok');
  if(closeCall)$('#verdict').classList.add('close');
@@ -696,7 +686,7 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
    const am=$('#anchor .mover'),m=$('#cMov');
    const becomeAnchor=async()=>{const old=anchor;anchor=chall;st.order.push(anchor.n);
      await cardImagesReady(anchor); if(seq!==dealSeq)return;
-     setImg('#anchor',anchor);$('#aNum').textContent=anchor.n+' / 52';
+     setImg('#anchor',anchor);
      am.style.transition='none';am.style.transform='';am.style.opacity='1';
      m.style.transition='none';m.style.opacity='0';m.style.transform='';swapped=false;placedSide=null;$('#slotL').classList.remove('ok','bad');$('#slotR').classList.remove('ok','bad');
      dealChallenger(true)};
@@ -710,7 +700,7 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
 
 function wrong(isBefore){missed++;lives--;streak=0;hud();
  const L=$('#lives').children;if(lives>=0&&L[lives]){L[lives].classList.add('hit');setTimeout(()=>L[lives].classList.remove('hit'),450)}
- $('#cNum').classList.add('bad');clearMotes();$('#aNum').classList.add('bump');
+ clearMotes();
  verdict(chall.title+' happened '+(isBefore?'BEFORE':'AFTER')+' '+anchor.title,'no');
  chokeChimes();lowThud();parchmentOut();const cc=$('#cCard');if(cc){cc.classList.remove('wobble');void cc.offsetWidth;cc.classList.add('wobble');setTimeout(()=>cc.classList.remove('wobble'),420)}
  const seq=dealSeq;
@@ -723,7 +713,7 @@ function wrong(isBefore){missed++;lives--;streak=0;hud();
    setTimeout(()=>{ if(seq!==dealSeq)return;
    const left=placedSide==='before';
    m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translate('+(placeOff.dx+(left?-1:1)*m.offsetWidth*1.6).toFixed(1)+'px,'+placeOff.dy.toFixed(1)+'px) rotate('+(left?-8:8)+'deg)';m.style.opacity='0';
-   setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';$('#aNum').classList.remove('bump');
+   setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';
      if(lives<=0){finish(false);return}
      swapped=false;dealChallenger(true)},410)},420)},680)}
 

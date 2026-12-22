@@ -75,8 +75,6 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 #fcard.shake .mover{animation:hshake .24s ease-in-out}
 @keyframes hshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 #fcard.flyaway .mover{transform:translate3d(0,-145%,0) scale(.76) rotate(-6deg);opacity:0;transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .24s ease-in}
-#cardPill{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);opacity:0;transition:opacity .15s;pointer-events:none;z-index:5}
-#cardPill.on{opacity:1}
 #startCue{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;padding:3px 12px;border-radius:999px;background:rgba(26,8,7,.9);border:1.5px solid rgba(237,179,68,.75);color:var(--gold2);box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none;animation:cuepulse 1.6s ease-in-out infinite}
 @keyframes cuepulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
 /* Docked bottom 7-period colour bar (z:10 — cards slide cleanly BEHIND this on miss!) */
@@ -194,7 +192,6 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
       <div class="face pic"><img id="imgFront" alt=""></div>
      </div>
     </div>
-    <span class="pill" id="cardPill"></span>
     <span id="startCue">Tap colour or card to start</span>
    </div>
   </div>
@@ -610,8 +607,6 @@ function spawnCard(isFirst){
  const fc=$('#fcard');
  fc.className='';
  $('#cflip').classList.remove('flipped');
- $('#cardPill').className='pill';
- $('#cardPill').textContent=card.n+' / '+runTotal();
  fc.classList.toggle('easy',cardMode==='easy');
  setCardImg('imgBack',cardBackSrc(card),card.title);
  const _pre=new Image();_pre.src=card.front;
@@ -748,7 +743,6 @@ async function resolveAtCatch(){
   drawCardPos();
   fc.classList.add('match');
   $('#cflip').classList.add('flipped');
-  $('#cardPill').classList.add('on');
   await sleep(380);if(myGen!==gen)return;
   fc.classList.add('flyaway');
   await sleep(270);if(myGen!==gen)return;

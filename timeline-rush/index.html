@@ -541,7 +541,7 @@ function setFaces(s){if(!s.card)return;setCardImg(s.cardEl.querySelector('.face.
  s.cardEl.querySelector('.face.red img').alt=s.card.title;s.cardEl.querySelector('.face.pic img').alt=s.card.title}
 function clearBadge(s){s.cardEl.querySelectorAll('.med').forEach(m=>m.remove());s.num=0}
 function badge(s,txt,cls){clearBadge(s);const m=document.createElement('div');m.className='med'+(cls?' '+cls:'');m.textContent=txt;s.cardEl.appendChild(m);return m}
-function showPill(s){const p=s.el.querySelector('.pill');p.textContent=s.card.n+' / 52';p.className='pill on bump'}
+function showPill(s){/* 22 Dec 2026 (Luke t1179u-t1181u): no chronological X / 52 position pill on cards during play; the hidden .meta slot stays so card alignment is unchanged */}
 function hidePill(s){const p=s.el.querySelector('.pill');p.className='pill'}
 function resetSlotVisual(s){const m=s.cardEl.querySelector('.mover'),f=s.cardEl.querySelector('.flip');
  m.style.transition='none';m.style.transform='';m.style.opacity='1';f.style.transition='none';f.classList.remove('flipped');s.cardEl.classList.remove('wrong','shake','empty');
