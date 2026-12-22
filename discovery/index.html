@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Game Mode: Discovery</title>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
 <style>
 /* v5.10.0 (13 Dec 2026) Luke 13 Dec (via GB): Discovery has no scoreboard any more. The missed-round end panel is now a have-another-go panel (what was wrong, what to do next, Have another go); the header High score, the count-up scoreboard, the New high score pop-up, View scoreboard and the portal's Discovery score boxes are gone. The Not quite explanation keeps 'comes after X and before Y' and adds the period: 'This event happens during the period of [Period]. This period happens after [earlier period on your timeline] and before [later period on your timeline].' Conquest and its scoreboard are untouched. */
 /* v5.9.10 (6 Dec 2026) Luke t726u: the green buy button on the free sign-up gate now reads 'Buy the boxed card game' (same shop link and green style). BUILD bumped. */
@@ -701,6 +701,28 @@ html.short #ckMsOv .ms-btn{min-height:42px;font-size:16px;margin-top:6px}
 @keyframes ckPadRattle{0%,100%{transform:rotate(0) scale(1)}18%{transform:rotate(-11deg) scale(1.04)}36%{transform:rotate(11deg) scale(1.06)}54%{transform:rotate(-9deg) scale(1.05)}74%{transform:rotate(8deg) scale(1.04)}}
 @keyframes ckPadSnap{0%{transform:scale(1.06) translateY(0);opacity:1}35%{transform:scale(1.22) translateY(-10px) rotate(-14deg);opacity:1}100%{transform:scale(.6) translateY(42px) rotate(24deg);opacity:0}}
 @keyframes ckMsSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(110deg)}}
+/* Before or After unlock celebration only: Scribal Chamber style (Oholiab spec, Luke t1305u-t1308u, 22 Dec 2026). Other unlocks keep the default style above. */
+#ckMsOv.ms-boa .ms-card,#ckMsOv.ms-boa.ms-boa .ms-card{width:min(372px,92vw);max-height:min(92dvh,100%);container-type:inline-size;background:url('../before-or-after/ui/panel-frame.webp') center / 100% 100% no-repeat;border:0;border-radius:0;box-shadow:0 20px 54px rgba(0,0,0,.75);padding:clamp(32px,12.5cqw,52px) clamp(28px,11.5cqw,48px);font-family:'Cinzel',Georgia,serif;overflow:visible}
+#ckMsOv.ms-boa .ms-kicker{font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:clamp(10px,2.9cqw,12px);letter-spacing:.16em;text-transform:uppercase;color:#d4af5a;margin:0 0 6px}
+#ckMsOv.ms-boa .ms-stage,#ckMsOv.ms-boa.ms-boa .ms-stage{width:clamp(84px,29cqw,112px);height:clamp(84px,29cqw,112px);margin:2px auto 8px;background:radial-gradient(circle, rgba(212,175,90,.28) 0%, transparent 68%)}
+#ckMsOv.ms-boa .ms-emblem,#ckMsOv.ms-boa.ms-boa .ms-emblem{width:clamp(70px,24cqw,92px);height:clamp(70px,24cqw,92px)}
+#ckMsOv.ms-boa.open .ms-emblem{filter:grayscale(0) brightness(1);transform:scale(1)}
+#ckMsOv.ms-boa .ms-lock svg,#ckMsOv.ms-boa.ms-boa .ms-lock svg{width:clamp(40px,14cqw,54px);height:auto}
+#ckMsOv.ms-boa.open .ms-lock svg{animation:ckPadSnap .45s cubic-bezier(.2,.9,.3,1) forwards}
+#ckMsOv.ms-boa h2,html.short #ckMsOv.ms-boa h2{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(17px,5.8cqw,23px);text-transform:uppercase;color:#f2d68b;text-shadow:0 1px 6px rgba(0,0,0,.65);line-height:1.2;margin:0 0 6px}
+#ckMsOv.ms-boa p:not(.ms-kicker){font-family:'EB Garamond',Georgia,serif;font-weight:400;font-size:clamp(14px,4.1cqw,16.5px);color:#efe3cc;line-height:1.35;max-width:26ch;margin:0 auto 12px}
+#ckMsOv.ms-boa .ms-rule{height:1px;margin:0 0 clamp(10px,3cqw,14px);background:linear-gradient(90deg, transparent, rgba(212,175,90,.42), transparent)}
+#ckMsOv.ms-boa .ms-btn,#ckMsOv.ms-boa.ms-boa .ms-btn{font-family:'Cinzel',Georgia,serif;text-transform:uppercase;margin-top:0;min-height:0}
+#ckMsOv.ms-boa .ms-btn.pri{width:100%;height:clamp(42px,13cqw,52px);background:url('../before-or-after/ui/btn-gold.webp') center / 100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;font-weight:700;font-size:clamp(13px,4cqw,16px);letter-spacing:.12em;color:#fff8e8;text-shadow:0 0 10px rgba(245,205,115,.55), 0 1px 2px rgba(20,10,5,.85);transition:transform .08s ease,filter .08s ease}
+#ckMsOv.ms-boa .ms-btn.pri:active{transform:translateY(1px) scale(.99);filter:brightness(.93)}
+#ckMsOv.ms-boa .ms-btn.sec{width:100%;height:clamp(38px,11.5cqw,46px);margin-top:clamp(8px,2.5cqw,12px);border-radius:6px;background:linear-gradient(180deg, rgba(44,16,18,.92), rgba(26,9,11,.96));border:1.5px solid rgba(196,156,82,.55);box-shadow:inset 0 1px 0 rgba(255,228,165,.14), 0 2px 8px rgba(0,0,0,.35);font-weight:600;font-size:clamp(12px,3.6cqw,14px);letter-spacing:.1em;color:#ead8b9}
+#ckMsOv.ms-boa .ms-btn:focus:not(:focus-visible){outline:none} /* no browser focus ring over the painted plaque (Play again is focused programmatically) */
+#ckMsOv.ms-boa .ms-btn:focus-visible{outline:2px solid rgba(212,175,55,.75);outline-offset:2px} /* keyboard focus stays visible (Oholiab) */
+html.short #ckMsOv.ms-boa .ms-card{padding:clamp(26px,11cqw,40px) clamp(26px,11cqw,44px)}
+html.short #ckMsOv.ms-boa .ms-stage{margin:0 auto 4px}
+html.short #ckMsOv.ms-boa p:not(.ms-kicker){margin-bottom:8px}
+html.short #ckMsOv.ms-boa .ms-rule{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){#ckMsOv.ms-boa.open .ms-lock{display:none}}
 @media (prefers-reduced-motion:reduce){#ckMsOv.rattle .ms-lock svg,#ckMsOv.open .ms-lock svg,#ckMsOv.open .ms-sparks i{animation:none}#ckMsOv.open .ms-lock{display:none}#ckMsOv .ms-emblem{transition:none}}
 </style></head><body>
 <div id="vs"></div>
@@ -1870,10 +1892,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   var play=window.ckCollection.linkAttrs(m.slug||'portal');
     var ov=document.createElement('div');
-  ov.id='ckMsOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ckMsTitle');
+  ov.id='ckMsOv';
+  var boa=!!(m&&m.id==='beforeAfter');
+  if(boa)ov.classList.add('ms-boa');else ov.classList.remove('ms-boa');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ckMsTitle');
   ov.innerHTML=
    '<div class="ms-card">'+
-    '<p class="ms-kicker">'+(isGame?'New game unlocked':'New unlock')+'</p>'+
+    '<p class="ms-kicker">'+(boa?'✦ New game unlocked ✦':isGame?'New game unlocked':'New unlock')+'</p>'+
     '<div class="ms-stage">'+
      '<div class="ms-sparks" aria-hidden="true">'+sparks+'</div>'+
      '<div class="ms-emblem">'+embHtml+'</div>'+
@@ -1881,6 +1905,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     '</div>'+
     '<h2 id="ckMsTitle">'+esc(m.title)+' Unlocked!</h2>'+
     '<p>'+esc(m.desc||'')+'</p>'+
+    (boa?'<div class="ms-rule" aria-hidden="true"></div>':'')+
     '<a class="ms-btn pri" id="ckMsPlay" href="'+play.href+'" target="'+play.target+'">Try it now</a>'+
     '<button type="button" class="ms-btn sec" id="ckMsCont">Play again</button>'+
    '</div>';
