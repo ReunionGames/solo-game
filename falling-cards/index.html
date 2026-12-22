@@ -373,6 +373,8 @@ if(maxLevel>1)saveLevels();
 let diffId=1;
 let selectedPeriod=1;
 let deck=[],card=null,cardIdx=0;
+let deckTotal=0;   /* 22 Dec 2026: size of the run's deck (unlocked cards in the collection) when dealt; deck itself shrinks as cards fall, so never use deck.length as a denominator */
+const runTotal=()=>deckTotal||deck.length||52;
 let score=0,streak=0,runBest=0,matched=0,missed=0,resolved=0;
 let lives=DIFFS[1].lives,maxLives=DIFFS[1].lives;
 let highScore=num(K.hs),bestStreak=num(K.bs),games=num(K.g);
@@ -522,7 +524,7 @@ function hud(){bsLabelUI();
  $('#score').textContent=score;
  $('#streak').textContent=streak;
  $('#best').textContent=bestStreak;
- $('#prog').textContent=resolved+' / '+(deck.length||52);
+ $('#prog').textContent=resolved+' / '+runTotal();
  drawLives();
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');
  if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1');
@@ -609,7 +611,7 @@ function spawnCard(isFirst){
  fc.className='';
  $('#cflip').classList.remove('flipped');
  $('#cardPill').className='pill';
- $('#cardPill').textContent=card.n+' / '+(deck.length||52);
+ $('#cardPill').textContent=card.n+' / '+runTotal();
  fc.classList.toggle('easy',cardMode==='easy');
  setCardImg('imgBack',cardBackSrc(card),card.title);
  const _pre=new Image();_pre.src=card.front;
@@ -818,6 +820,7 @@ function newGame(requestedDiff){setTimeout(diffLockUI,0);
  const d=DIFFS[diffId];
  const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,15):{deck:DECK.slice(),ownedCount:DECK.length};
  deck=shuffle(_res.deck.slice());
+ deckTotal=deck.length;
  card=null;cardIdx=0;
  score=0;streak=0;runBest=0;matched=0;missed=0;resolved=0;
  lives=d.lives;maxLives=d.lives;
@@ -887,7 +890,7 @@ function finish(){setTimeout(diffLockUI,0);
  $('#eHigh').textContent=highScore;
  $('#eRun').textContent=runBest;
  $('#eBest').textContent=bestStreak;
- $('#eCards').textContent=matched+' of '+(deck.length||52);
+ $('#eCards').textContent=matched+' of '+runTotal();
  $('#eLivesRow').hidden=!(livesBonus>0);$('#eLivesBonus').textContent='+'+livesBonus;
  $('#eFlawRow').hidden=!(flawlessBonus>0);$('#eFlawBonus').textContent='+'+flawlessBonus;
  const pn=$('#playNext');
@@ -971,7 +974,7 @@ $('#pickHard').onclick=()=>chooseMode('hard');
 $('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)closeChooser()});
 if(TEST)window.__fc={
  state:()=>({phase,cardMode,chooserOpen,started,diffId,unlockedDiff,selectedPeriod,score,highScore,streak,runBest,bestStreak,games,lives,maxLives,matched,missed,resolved,deckLeft:deck.length,card:card?{id:card.id,n:card.n,period:card.period,title:card.title}:null,cardY:+cardY.toFixed(1),cardW,cardH,catchY,stageH,settingsOpen,bestCelebrated,pageHidden,fastDropping,holdDrop,holdBlocked}),
- setDeck:nums=>{const by=n=>DECK.find(c=>c.n===n);deck=nums.map(by).filter(Boolean);spawnCard(!started)},
+ setDeck:nums=>{const by=n=>DECK.find(c=>c.n===n);deck=nums.map(by).filter(Boolean);deckTotal=deck.length;spawnCard(!started)},
  selectPeriod:p=>selectPeriod(p,true),
  fastDrop:triggerFastDrop,
  landNow:()=>{if(phase==='ready')beginFall();if(phase==='fall'){cardY=catchY-cardH;drawCardPos();resolveAtCatch()}},

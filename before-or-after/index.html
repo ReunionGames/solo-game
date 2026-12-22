@@ -135,6 +135,8 @@ body.timedmode #tbar{display:block}
 #modeBadge{height:30px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(237,179,68,.55);background:rgba(46,16,14,.85);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;letter-spacing:.02em;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 #modeBadge:hover,#modeBadge:focus-visible{border-color:var(--gold2);box-shadow:0 0 8px rgba(237,179,68,.4);outline:none}
 #modeOv{z-index:55;padding:10px}
+/* Sundial Chamber shows softly around the start chooser (the panel itself stays solid) */
+#modeOv{background:rgba(20,6,5,.5)}
 .mpanel{width:min(96%,600px);max-height:96%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 12px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 #modeTitle{margin:0;font-family:'Fredoka',sans-serif;font-size:clamp(20px,5vw,28px);color:var(--gold);line-height:1.1}
 .mhow{margin:0;font-size:clamp(14px,3.8vw,18px);line-height:1.25;color:var(--ivory);font-weight:600}
@@ -211,9 +213,36 @@ body.timedmode #tbar{display:block}
 .pill.oncard.good{background:var(--gold);color:#3a1208;border-color:var(--gold2)}
 .pill.oncard.bad{background:#3a0f0c;border-color:#e0564a;color:#ffb3aa}
 @keyframes bumpc{40%{transform:translateX(-50%) scale(1.3)}}
+/* 22 Dec 2026 (Luke t1165u-t1172u): Before or After "The Royal Chronicler's Sundial Chamber" (Oholiab art). One fixed, non-interactive layer; media queries are exclusive so phones fetch only bg-mobile.webp and landscape desktop/tablet only bg-desktop.webp. */
+#sundial{position:fixed;inset:0;z-index:0;pointer-events:none;background-color:var(--lea1);background-repeat:no-repeat;background-position:center center;background-size:cover}
+@media (max-width:899px),(orientation:portrait){#sundial{background-image:url("assets/bg-mobile.webp")}}
+@media (min-width:900px) and (orientation:landscape){#sundial{background-image:url("assets/bg-desktop.webp")}}
+/* soft scrim only at the very top (HUD) and bottom (prompt + buttons) for crisp contrast */
+#sundial:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,6,5,.42) 0,rgba(20,6,5,0) 11%,rgba(20,6,5,0) 80%,rgba(20,6,5,.5) 100%)}
+#app{z-index:1}
+#hud,#bottom{text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.lab,#prompt{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(20,6,5,.7)}
+.lslot{background:rgba(20,6,5,.28)}
+.lslot span{color:rgba(246,213,138,.8);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+/* lantern breathing glow behind the anchor row: opacity-only, GPU friendly */
+#lane{position:relative}
+#lantern{position:absolute;left:50%;top:50%;width:150%;height:170%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.55;transition:opacity 1.2s ease}
+#lantern:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(246,190,96,.34) 0,rgba(237,179,68,.14) 38%,rgba(237,179,68,0) 70%);opacity:.5;animation:lanternBreathe 7s ease-in-out infinite}
+@keyframes lanternBreathe{0%,100%{opacity:.42}50%{opacity:.78}}
+#stage[data-warmth="1"] #lantern{opacity:.8}
+#stage[data-warmth="2"] #lantern{opacity:1}
+#lane>.lslot,#lane>.slot{z-index:1}
+/* gold dust motes on a match */
+.mote{position:absolute;width:4px;height:4px;border-radius:50%;background:#EDB344;box-shadow:0 0 4px rgba(246,213,138,.8);pointer-events:none;z-index:6;opacity:0;animation:moteRise .55s ease-out forwards}
+@keyframes moteRise{0%{opacity:0;transform:translate3d(0,0,0) scale(.6)}18%{opacity:1}100%{opacity:0;transform:translate3d(var(--mx,0px),var(--my,-46px),0) scale(1)}}
+/* Close call! shimmer */
+#verdict.close{background:linear-gradient(100deg,var(--gold) 0%,#fff1c4 45%,var(--gold) 60%,var(--gold2) 100%);background-size:220% 100%;box-shadow:0 0 14px rgba(246,213,138,.75);animation:closeShimmer 1s ease-out both}
+@keyframes closeShimmer{0%{background-position:120% 0;transform:scale(.92)}35%{transform:scale(1.06)}100%{background-position:-60% 0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#lantern:before{animation:none}.mote{display:none}#verdict.close{animation:none}}
 </style>
 </head>
 <body>
+<div id="sundial" aria-hidden="true"></div>
 <div id="vs"></div>
 <div id="app">
  <header id="hud">
@@ -231,6 +260,7 @@ body.timedmode #tbar{display:block}
      <div class="meta"><span class="lab">Next event</span><span class="ctitle" id="cTitle"></span></div>
     </div>
     <div id="lane">
+     <div id="lantern" aria-hidden="true"></div>
      <div class="lslot" id="slotL" aria-hidden="true"><span>Before</span></div>
      <div class="slot" id="anchor">
       <div class="card"><div class="mover"><div class="flip flipped"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div><span class="pill oncard" id="aNum"></span></div></div>
@@ -352,12 +382,48 @@ function flipClick(){const c=ac();if(!c||sfxQuiet())return;if(!flipBuf){loadFlip
  const s=c.createBufferSource();s.buffer=flipBuf;const g=c.createGain();g.gain.value=.7*sfxVol/100;s.connect(g);g.connect(master);s.start();
  const v={s,g:'flip'};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
 /* synthesised soft muted low thud */
+/* 22 Dec 2026 Spielberg "Sundial Chamber" soundscape: pure Web Audio synth + existing ../discovery/audio/ files, zero extra downloads, playbackRate always 1.0 */
+let noiseBuf=null;
+function noise(c){if(!noiseBuf||noiseBuf.sampleRate!==c.sampleRate){const len=Math.floor(c.sampleRate*1.0);noiseBuf=c.createBuffer(1,len,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}return noiseBuf}
+function track(node,group){if(!group)return;const v={s:node,g:group};voices.push(v);node.onended=()=>{voices=voices.filter(x=>x!==v)}}
+/* plucked oud / lyre string: triangle + 2nd/3rd harmonics through a decaying low-pass */
+function pluck(freq,when,dur,gain,group){const c=ac();if(!c)return;const t=c.currentTime+(when||0);
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(600,t+dur);f.Q.value=.8;
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(gain*sfxVol/100,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ f.connect(g);g.connect(master);
+ [['triangle',1,.7],['sine',2,.22],['sine',3,.08]].forEach(([ty,h,a])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=freq*h;const og=c.createGain();og.gain.value=a;o.connect(og);og.connect(f);o.start(t);o.stop(t+dur+.02);if(h===1)track(o,group)})}
+/* soft low brass / open-fifth swell */
+function brassSwell(freqs,dur,gain){const c=ac();if(!c)return;const t=c.currentTime;
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700;
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(gain*sfxVol/100,t+dur*.45);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ f.connect(g);g.connect(master);
+ freqs.forEach(fr=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=fr;const og=c.createGain();og.gain.value=.35;o.connect(og);og.connect(f);o.start(t);o.stop(t+dur+.02)})}
+/* filtered-noise parchment sweep */
+function parchSweep(f0,f1,dur,gain,q,group){const c=ac();if(!c)return;if(group)choke(group);const t=c.currentTime;
+ const s=c.createBufferSource();s.buffer=noise(c);
+ const f=c.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q;
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(gain*sfxVol/100,t+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02);track(s,group)}
+/* soft low cushion tap */
+function cushionTap(f0,f1,dur,gain){const c=ac();if(!c)return;const t=c.currentTime;
+ const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(gain*sfxVol/100,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
+function glideWhoosh(){if(sfxQuiet())return;parchSweep(1400,650,.22,.16,1.2,'glide')}
+function settleTap(){if(sfxQuiet())return;cushionTap(140,85,.05,.18)}
+function oudReveal(strk){if(sfxQuiet())return;choke('oud');
+ pluck(246.94,0,.42,.30,'oud');pluck(369.99,0,.42,.20);            /* fixed B3 + F#4 */
+ if(strk>=3){[246.94,311.13,369.99].forEach((fr,i)=>pluck(fr,.06+i*.035,.34,.13))}   /* B3 -> D#4 -> F#4 grace arpeggio */
+ if(strk>=6)brassSwell([123.47,185.00],.6,.12)}                  /* B2 + F#3 */
+function parchmentOut(){if(sfxQuiet())return;parchSweep(900,450,.14,.10,1.0,'pout')}
 /* Directional soft wood/cardboard tap (warmer for Before, brighter for After) + soft paper glide + final-3s gentle wooden tick */
-function dirClick(dir){const c=ac();if(!c||sfxQuiet())return;const t=c.currentTime;const o=c.createOscillator();const g=c.createGain();
- o.type='triangle';const f0=dir==='before'?240:350,f1=dir==='before'?125:210;
- o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.055);
- g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22*sfxVol/100,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
- o.connect(g);g.connect(master);o.start(t);o.stop(t+.08)}
+function dirClick(dir){const c=ac();if(!c||sfxQuiet())return;choke('btn');const t=c.currentTime;
+ const o=c.createOscillator();o.type='sine';
+ const f0=dir==='before'?175:215,f1=dir==='before'?100:125;   /* BEFORE warmer, AFTER airier */
+ o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.045);
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.28*sfxVol/100,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+ o.connect(lp);lp.connect(g);g.connect(master);o.start(t);o.stop(t+.06);track(o,'btn')}
 function paperGlide(){const c=ac();if(!c||sfxQuiet())return;const t=c.currentTime;
  const len=Math.floor(c.sampleRate*0.14);const buf=c.createBuffer(1,len,c.sampleRate);const d=buf.getChannelData(0);
  for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len)*.25}
@@ -369,10 +435,10 @@ function woodTick(){const c=ac();if(!c||sfxQuiet())return;const t=c.currentTime;
  const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.14*sfxVol/100,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
  o.connect(g);g.connect(master);o.start(t);o.stop(t+.06)}
 function lowThud(){const c=ac();if(!c||sfxQuiet())return;choke('thud');const t=c.currentTime;
- const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(55,t+.22);
- const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6*sfxVol/100,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
- const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=300;o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.32);
- const v={s:o,g:'thud'};voices.push(v);o.onended=()=>{voices=voices.filter(x=>x!==v)}}
+ const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(58,t+.22);
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.55*sfxVol/100,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.26);
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=260;
+ o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.28);track(o,'thud')}
 let musicSrc=null;
 function musicLevel(){return musicOn&&musicVol>0?MUSIC_BASE*musicVol/100:0}
 function startMusic(){const c=ac();if(!c||musicSrc||!bufs.music){if(c&&!bufs.music&&unlocked)loadBuf('music',['background-loop.mp3','background-loop.ogg']).then(()=>{if(bufs.music)startMusic()});return}
@@ -519,7 +585,8 @@ function hud(){bsLabelUI();$('#score').textContent=score;$('#streak').textConten
  if(isTimed()){const cap=pairSecs();$('#tfill').style.width=(Math.max(0,timeLeft)/cap*100)+'%';$('#tfill').classList.toggle('low',timeLeft<=2);$('#tsecs').textContent=Math.max(0,timeLeft).toFixed(1)+'s'}
 {$('#livesLab').textContent='Lives';if($('#tsecs').parentElement===$('#lives'))$('#lives').innerHTML='<span>&#9829;</span><span>&#9829;</span><span>&#9829;</span>';const L=$('#lives').children;for(let k=0;k<3;k++)L[k].classList.toggle('lost',k>=lives)}
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1');
- const a=$('#anchor .card');a.classList.remove('glow1','glow2','glow3');if(streak>=9)a.classList.add('glow3');else if(streak>=6)a.classList.add('glow2');else if(streak>=3)a.classList.add('glow1')}
+ const a=$('#anchor .card');a.classList.remove('glow1','glow2','glow3');if(streak>=9)a.classList.add('glow3');else if(streak>=6)a.classList.add('glow2');else if(streak>=3)a.classList.add('glow1');
+ const stg=$('#stage');if(stg)stg.dataset.warmth=streak>=6?'2':streak>=3?'1':'0'}
 function prompt(){$('#prompt').innerHTML='';if(chall){$('#prompt').append('Before or after ');const b=document.createElement('b');b.textContent=anchor.title;$('#prompt').append(b,'?')}}
 function restoreMeta(){$('#challenger .meta .lab').textContent='Next event';$('#cTitle').hidden=false}
 function showChallenger(animate){restoreMeta();$('#challenger .meta').style.visibility='';$('#slotL').classList.remove('ok','bad');$('#slotR').classList.remove('ok','bad');placedSide=null;const f=$('#cFlip'),m=$('#cMov');f.style.transition='none';f.classList.remove('flipped');m.style.transition='none';m.style.transform='';m.style.opacity='0';
@@ -561,6 +628,27 @@ function pointsPop(el,items){if(!items||!items.length)return;let host=$('#ptsfx'
  const minY=top+pad+sh/2,maxY=innerHeight-pad-sh/2,y=(minY<=maxY)?Math.max(minY,Math.min(maxY,cy)):innerHeight/2;
  stack.style.left=x+'px';stack.style.top=y+'px';stack.style.visibility='';
  setTimeout(()=>{if(stack.parentNode)stack.remove()},1550)}
+
+/* gold dust motes: 6 tiny CSS flecks from the placed card, every node removed after 650 ms */
+let moteTimers=[];
+function clearMotes(){moteTimers.forEach(clearTimeout);moteTimers=[];document.querySelectorAll('.mote').forEach(m=>m.remove())}
+function spawnMotes(){
+ if(RM&&RM.matches)return;
+ clearMotes();
+ const host=$('#cMov');if(!host)return;
+ const W=host.offsetWidth||100;
+ for(let i=0;i<6;i++){
+  const m=document.createElement('i');m.className='mote';m.setAttribute('aria-hidden','true');
+  m.style.left=(8+Math.random()*(W-20)).toFixed(0)+'px';
+  m.style.top=(Math.random()*10-4).toFixed(0)+'px';
+  if(i%2){m.style.width=m.style.height='3px'}
+  m.style.setProperty('--mx',((Math.random()-.5)*26).toFixed(0)+'px');
+  m.style.setProperty('--my',(-(30+Math.random()*26)).toFixed(0)+'px');
+  m.style.animationDelay=(i*25)+'ms';
+  host.appendChild(m);
+  moteTimers.push(setTimeout(()=>m.remove(),650));
+ }
+}
 function revealedCardEl(){return swapped?$('#cMov'):$('#cMov')}
 function verdict(txt,cls){const v=$('#verdict');v.textContent=txt;v.className='show '+cls}
 
@@ -572,6 +660,7 @@ function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom')
  dirClick(dir);flipClick();
  /* Luke t1160u: the top card moves down into the slot on the side the player chose, then flips to reveal its place */
  placeIn(dir,.42);
+ glideWhoosh();setTimeout(settleTap,420);
  const flipAt=440;
  setTimeout(()=>{f.classList.add('flipped')},flipAt);                        /* the move first, then the flip */
  setTimeout(()=>{ const p=$('#cNum');p.textContent=chall.n+' / 52';p.hidden=false;p.classList.add('bump');
@@ -584,7 +673,11 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  let newBest=false;if(streak>bestStreak){bestStreak=streak;bsSave(false);bsOverall()}
  if(streak>bestAtStart&&!bestCelebrated&&bestAtStart>0){bestCelebrated=true;newBest=true}   /* celebrate once per run, the first time the previous record is beaten */
  if(streak>bestAtStart)newBestStreakThisRun=true;
- $('#cNum').classList.add('good');verdict('Correct!','ok');
+ $('#cNum').classList.add('good');/* Solomon: Close call! when the event sits within 1-2 chronological positions of the anchor */
+ const closeCall=Math.abs(chall.n-anchor.n)<=2;
+ verdict(closeCall?'Correct \u00b7 Close call!':'Correct!','ok');
+ if(closeCall)$('#verdict').classList.add('close');
+ spawnMotes();
  const fl=$('#flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
  const cardEl=$('#cMov');
  if(pointPops||!streakPops){const items=[{text:'+10',cls:'base'}];if(spd===3)items.push({text:'Speed +3',cls:'quick'});else if(spd)items.push({text:'Speed +'+spd,cls:'steady'});if(sb&&pointPops)items.push({text:'Streak +'+sb,cls:'streak'});if(newBest)items.push({text:'New best streak!',cls:'gold'});pointsPop(cardEl,items)}
@@ -593,8 +686,10 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  hud();
  const rate=1;   /* 22 Dec 2026 (Luke t1109u): keep the streak / correct sounds at one steady normal pitch */
  chokeChimes();
- playBuf('chimeB',{rate:1,gain:.75,group:'chime'});paperGlide();
- if(streak>=3)playBuf('chimeFs',{rate:1,gain:.55,delay:.11,group:'chimeB'});
+ /* Sundial Chamber: oud/lyre pluck + chime, harp arpeggio from streak 3, brass swell from streak 6; never a higher pitch */
+ oudReveal(streak);
+ playBuf('chimeDs',{rate:1,gain:.6,group:'chime'});
+ if(streak>=3)playBuf('chimeB',{rate:1,gain:.55,delay:.11,group:'chimeB'});
  if(newBest)playBuf('best',{delay:.25,gain:.8,group:'best'});
  const seq=dealSeq;
  setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';
@@ -615,9 +710,9 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
 
 function wrong(isBefore){missed++;lives--;streak=0;hud();
  const L=$('#lives').children;if(lives>=0&&L[lives]){L[lives].classList.add('hit');setTimeout(()=>L[lives].classList.remove('hit'),450)}
- $('#cNum').classList.add('bad');$('#aNum').classList.add('bump');
+ $('#cNum').classList.add('bad');clearMotes();$('#aNum').classList.add('bump');
  verdict(chall.title+' happened '+(isBefore?'BEFORE':'AFTER')+' '+anchor.title,'no');
- chokeChimes();lowThud();const cc=$('#cCard');if(cc){cc.classList.remove('wobble');void cc.offsetWidth;cc.classList.add('wobble');setTimeout(()=>cc.classList.remove('wobble'),420)}
+ chokeChimes();lowThud();parchmentOut();const cc=$('#cCard');if(cc){cc.classList.remove('wobble');void cc.offsetWidth;cc.classList.add('wobble');setTimeout(()=>cc.classList.remove('wobble'),420)}
  const seq=dealSeq;
  /* ~900 ms readable hold with both event numbers, then the wrong challenger slides off; the anchor stays */
  setTimeout(()=>{ if(seq!==dealSeq)return; const m=$('#cMov'),am=$('#anchor .mover');
