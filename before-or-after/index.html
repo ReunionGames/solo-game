@@ -73,6 +73,16 @@ body.timedmode #tbar{display:block}
 #verdict.show{opacity:1}
 #verdict.ok{background:linear-gradient(180deg,#EFC262,#C9902B);color:#260D0C;border:1px solid #F3D388;box-shadow:inset 0 0 0 1px rgba(255,240,200,.35),0 3px 10px rgba(10,3,2,.5)}
 #verdict.no{background:linear-gradient(180deg,#4E1614,#310D0C);color:#F6EFE2;border:1px solid #C9902B;box-shadow:inset 0 0 0 1px rgba(224,86,74,.45),0 3px 10px rgba(10,3,2,.5)}
+/* 22 Dec 2026 (Lydia + Qohelet + Oholiab; Luke t1242u-t1245u): Free Play miss = learning plaque in the open velvet between the two hanging braziers (where the mystery card sat), recessed dark-burgundy plaque with a 2px bevelled antique-brass border, sentence case, waits for a tap */
+#learn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(204px,calc(100vw - 164px));box-sizing:border-box;padding:9px 11px 7px;text-align:center;border-radius:6px;border:2px solid #9c6f2a;background:radial-gradient(ellipse at 50% 0%,rgba(78,30,24,.55),rgba(0,0,0,0) 70%),linear-gradient(180deg,#2c0e0d 0%,#1c0706 100%);box-shadow:inset 0 1px 0 rgba(244,214,140,.5),inset 0 -2px 0 rgba(52,28,6,.8),inset 2px 0 0 rgba(160,110,40,.2),inset -2px 0 0 rgba(52,28,6,.35),inset 0 3px 9px rgba(0,0,0,.55),0 1px 0 rgba(214,164,80,.35),0 8px 20px rgba(0,0,0,.6);opacity:0;visibility:hidden;pointer-events:none;z-index:7;transition:opacity .2s ease,visibility 0s linear .2s}
+#learn.show{opacity:1;visibility:visible;transition:opacity .2s ease,visibility 0s}
+#learn p{margin:0}
+#learn .l1{font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:16px;line-height:1.22;color:#F7EEDC;text-wrap:balance}
+#learn .l1 b{font-weight:700;color:#EDB344}
+#learn .l2{margin-top:5px;font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:13.5px;line-height:1.22;color:#D9BE8C;text-wrap:balance}
+#learn .l3{margin-top:6px;font-family:'EB Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:12.5px;line-height:1.2;color:rgba(238,222,190,.72)}
+@media (min-width:700px){#learn{width:min(300px,calc(100vw - 200px));padding:12px 16px 10px}#learn .l1{font-size:20px}#learn .l2{font-size:16px}#learn .l3{font-size:14px}}
+@media (prefers-reduced-motion:reduce){#learn,#learn.show{transition:none}}
 /* bottom */
 #bottom{flex:none;margin-top:auto;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:6px}
 #btns{display:flex;gap:12px;width:100%;max-width:560px}
@@ -377,7 +387,7 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
   <div id="banner"><div id="verdict" aria-live="polite"></div></div>
   <div id="stage"><div id="row">
     <div class="slot" id="challenger">
-     <div class="card" id="cCard" role="button" tabindex="0" aria-label="Next event card. Tap to see it larger."><div class="mover" id="cMov"><div class="flip" id="cFlip"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div></div><div id="flash"></div></div>
+     <div class="card" id="cCard" role="button" tabindex="0" aria-label="Next event card. Tap to see it larger."><div id="learn" aria-live="polite"></div><div class="mover" id="cMov"><div class="flip" id="cFlip"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div></div><div id="flash"></div></div>
     </div>
     <div id="lane">
      <div id="lantern" aria-hidden="true"></div>
@@ -773,7 +783,7 @@ function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#s
  pool=activeDeck.slice();anchor=(rest[0]||pool[0]);pool.splice(pool.indexOf(anchor),1);
  score=0;streak=0;runBest=0;lives=3;window.__boaUnlockedTimed=false;timeLeft=TIMED_S;clockOn=false;timedOut=false;lastTickSec=null;highScore=hsRead();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
  {const am0=$('#anchor .mover');am0.style.opacity='0';const a0=anchor;cardImagesReady(a0).then(()=>{if(anchor===a0){setImg('#anchor',a0);am0.style.opacity='1'}})}
- clearSwap(false);$('#cMov').style.transform='';
+ clearSwap(false);$('#cMov').style.transform='';hideLearn();
  $('#verdict').className='';layout();hud();dealChallenger(false);
  if(!TEST)lsSet(K.g,num(K.g)+1);musicGameStart()}
 
@@ -873,9 +883,10 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
 function wrong(isBefore){missed++;if(isTimed())lives--;streak=0;hud();   /* Free Play: no lives lost, never Game Over */
  const L=$('#lives').children;if(isTimed()&&lives>=0&&L[lives]){L[lives].classList.add('hit');setTimeout(()=>L[lives].classList.remove('hit'),450)}
  clearMotes();
- verdict(chall.title+' happened '+(isBefore?'BEFORE':'AFTER')+' '+anchor.title,'no');
+ if(isTimed())verdict(chall.title+' happened '+(isBefore?'BEFORE':'AFTER')+' '+anchor.title,'no');   /* Free Play shows the learning plaque instead */
  chokeChimes();lowThud();if(isTimed())parchmentOut();const cc=$('#cCard');if(cc){cc.classList.remove('wobble');void cc.offsetWidth;cc.classList.add('wobble');setTimeout(()=>cc.classList.remove('wobble'),420)}
  const seq=dealSeq;
+ if(!isTimed()){freeMiss(isBefore,seq);return}   /* 22 Dec 2026 (Luke t1242u): Free Play miss = learning plaque, waits for a tap */
  /* ~900 ms readable hold with both event numbers, then the wrong challenger slides off; the anchor stays */
  setTimeout(()=>{ if(seq!==dealSeq)return; const m=$('#cMov'),am=$('#anchor .mover');
    slotEl(placedSide).classList.add('bad');
@@ -888,6 +899,37 @@ function wrong(isBefore){missed++;if(isTimed())lives--;streak=0;hud();   /* Free
    setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';
      if(isTimed()&&lives<=0){finish(false);return}
      swapped=false;dealChallenger(true)},410)},420)},680)}
+
+/* ===== Free Play learning plaque (22 Dec 2026; Lydia + Qohelet + Oholiab, Luke t1242u-t1245u) ===== */
+const PERIOD_NAMES={1:'The Beginning',2:'The Exodus',3:'The Judges',4:'The Kings',5:'The Exile',6:'The Messiah',7:'The Church'};
+const evInPeriod=c=>+String(c.id).split('-')[1]||c.n;
+let learnHold=false,learnReadyAt=0,learnGo=null;
+function escT(t){return String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
+function learnCopy(ch,an,isBefore){const rel=isBefore?'before':'after';
+ const l1=escT(ch.title)+' came <b>'+rel+'</b> '+escT(an.title);
+ const l2=ch.period!==an.period
+  ? escT(PERIOD_NAMES[ch.period])+' (Period '+ch.period+') comes '+rel+' '+escT(PERIOD_NAMES[an.period])+' (Period '+an.period+')'
+  : 'Both in '+escT(PERIOD_NAMES[ch.period])+' \u2014 Event '+evInPeriod(ch)+' comes '+rel+' Event '+evInPeriod(an);
+ return '<p class="l1">'+l1+'</p><p class="l2">'+l2+'</p><p class="l3">Tap anywhere to continue</p>'}
+function hideLearn(){const L=$('#learn');if(L)L.classList.remove('show');learnHold=false;learnGo=null}
+function freeMiss(isBefore,seq){
+ const go0=()=>{ if(seq!==dealSeq)return;
+   /* settle the missed card onto its TRUE side so the two cards read left-to-right in the real timeline order, and hold it there */
+   const correctSide=isBefore?'before':'after';
+   slotEl(placedSide).classList.remove('bad');slotEl(correctSide).classList.add('ok');
+   if(placedSide!==correctSide)placeIn(correctSide,.42);
+   setTimeout(()=>{ if(seq!==dealSeq)return;
+     const L=$('#learn');L.innerHTML=learnCopy(chall,anchor,isBefore);L.classList.add('show');
+     learnHold=true;learnReadyAt=performance.now()+280;
+     learnGo=()=>{ if(seq!==dealSeq){hideLearn();return} hideLearn();
+       const m=$('#cMov'),left=placedSide==='before';
+       m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translate('+(placeOff.dx+(left?-1:1)*m.offsetWidth*1.6).toFixed(1)+'px,'+placeOff.dy.toFixed(1)+'px) rotate('+(left?-8:8)+'deg)';m.style.opacity='0';
+       setTimeout(()=>{ if(seq!==dealSeq)return; swapped=false;dealChallenger(true)},410)};
+   },640)};
+ setTimeout(go0,520)}
+function learnTap(){if(!learnHold||!learnGo||performance.now()<learnReadyAt)return false;const g=learnGo;learnGo=null;g();return true}
+document.addEventListener('click',e=>{if(learnHold){e.preventDefault();e.stopPropagation();learnTap()}},true);
+document.addEventListener('keydown',e=>{if(learnHold&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();learnTap()}},true);
 
 function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dealSeq++;buttons(false);chall=null;
  if(cleared&&missed===0&&isTimed()){score+=50}
@@ -1036,7 +1078,10 @@ function setPickClock(c){
  if(c==='timed'&&!boaTimedOpen()){setClockHelp('lockedHint');return}
  pickClock=c;chooserText();
 }
-$('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
+/* 22 Dec 2026 (Luke t1258u): a click anywhere on the Free Play / Timed toggle (either side or the track) flips it */
+$('#clockTog').addEventListener('click',()=>{
+ if(!boaTimedOpen()){setPickClock('timed');return}   /* locked: stays on Free Play and shows the lock hint */
+ setPickClock(pickClock==='timed'?'free':'timed')});
 function updateModeUI(){diffLockUI();$('#modeBadge').textContent=(cardMode==='easy'?'Easy':'Hard')+(hasPickedMode?' · '+(isTimed()?'Timed':'Free'):'');$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
 function openChooser(initial){if(!initial&&hasPickedMode&&phase!=='over'&&isTimed())return;chooserOpen=true;pickClock=clockMode;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;$('#modeOv').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
