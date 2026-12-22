@@ -217,6 +217,8 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .lock-prog .lp-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;font-weight:700;color:var(--burg);margin-bottom:5px}
 .lock-prog .lp-bar{height:10px;border-radius:999px;background:rgba(85,19,9,.16);overflow:hidden}
 .lock-prog .lp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--burg));border-radius:999px;transition:width .25s ease}
+.lock-prog .lp-cnt{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lock-prog + .lock-prog{margin-top:-4px}
 .panel.ultimate{border-color:var(--gold);box-shadow:0 6px 20px rgba(85,19,9,.22)}
 .ultimate-sub{margin:-2px 0 8px;font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--lab)}
 </style></head><body>
@@ -352,6 +354,8 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
     <p class="desc" id="pbDesc">Cards keep falling in three columns &mdash; tap the period colour of the lowest glowing card before it reaches the bottom.</p>
    </div>
   </div>
+  <div class="lock-prog" id="pbCardProg" hidden><div class="lp-row"><span class="lp-msg"></span><span class="lp-cnt"></span></div><div class="lp-bar"><i></i></div></div>
+  <div class="lock-prog" id="pbProg" hidden><div class="lp-row"><span class="lp-msg"></span><span class="lp-cnt"></span></div><div class="lp-bar"><i></i></div></div>
   <div class="stats" style="margin-top:10px">
    <div class="st"><b id="pbHigh">0</b><span>High score</span></div>
    <div class="st"><b id="pbBest">0</b><span>Best streak</span></div>
@@ -863,13 +867,29 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
   if(Math.floor(+rd('ckFallingCardsUnlocked')||0)>=4)return true;
   try{var p=JSON.parse(rd('ckFallingCardsProgress')||'null');if(p&&typeof p==='object'&&(Math.floor(+p.maxLevel||0)>=4||p.perfectFast===true))return true}catch(e){}
   return false}
+ function paintPBReqs(open){
+  var C=window.ckCollection,cb=document.getElementById('pbCardProg'),sb=document.getElementById('pbProg');
+  if(!cb||!sb)return;
+  if(open||!C){cb.hidden=true;sb.hidden=true;return}
+  function fill(box,msg,cur,need){need=Math.max(1,need||1);cur=Math.max(0,Math.min(cur,need));box.hidden=false;box.querySelector('.lp-msg').textContent=msg;box.querySelector('.lp-cnt').textContent=cur+' / '+need;box.querySelector('.lp-bar i').style.width=Math.round(cur/need*100)+'%'}
+  var node=C.getNode('periodBlitz')||{},have=C.ownedCount(),need=node.cards||0;
+  var cardsUnmet=need>0&&have<need&&!C.isUnlocked('periodCatch');
+  if(cardsUnmet){var left=need-have;fill(cb,left+' more card'+(left===1?'':'s')+' in Discovery to unlock',have,need)}else cb.hidden=true;
+  var g=node.gate,sk=C.getSkillProgress('periodBlitz');
+  if(g&&(!sk.unlocked||!cardsUnmet)){
+   var label=String(g.label||C.gateHint('periodBlitz')).replace(/\s+to unlock Period Blitz\.?$/,'');
+   fill(sb,label,sk.unlocked?sk.target:sk.current,sk.target||g.target);
+  }else sb.hidden=true;
+ }
  function paint(){
   var open=unlocked(),panel=document.getElementById('panelPB');if(!panel)return;
   panel.classList.toggle('locked',!open);
   var tag=document.getElementById('pbTag');if(tag){tag.innerHTML=open?'New game':"<svg class=\"lock-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z\"/></svg>"+' Locked'}
   var lb=document.getElementById('playPBLocked');if(lb)lb.hidden=open;
   var a=document.getElementById('playPB');if(a)a.hidden=!open;
-  var d=document.getElementById('pbDesc');if(d){var lockTxt=' '+(window.ckCollection?window.ckCollection.gateHint('periodBlitz'):'Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz')+'.';/* keep the base description free of any unlock sentence so the requirement is stated exactly once */var base=(d.dataset.base||d.textContent);var cut=base.search(/\s*Hit a streak of 15 on Fast in Period Catch to unlock/);if(cut>=0)base=base.slice(0,cut);d.dataset.base=base.trim();d.textContent=d.dataset.base+(open?'':lockTxt)}
+  var d=document.getElementById('pbDesc');if(d){/* the unlock requirement now lives in the progress box below, stated exactly once */var base=(d.dataset.base||d.textContent);var cut=base.search(/\s*Hit a streak of 15 on Fast in Period Catch to unlock/);if(cut>=0)base=base.slice(0,cut);d.dataset.base=base.trim();d.textContent=d.dataset.base}
+  /* 22 Dec 2026 (Luke t1278u): locked Period Blitz shows every unmet unlock requirement with live progress, read from UNLOCK_TREE */
+  paintPBReqs(open);
  }
  paint();window.addEventListener('pageshow',paint);document.addEventListener('visibilitychange',function(){if(!document.hidden)paint()});window.addEventListener('storage',paint);setTimeout(paint,1500);setTimeout(paint,4000);
 })();
