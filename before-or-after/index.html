@@ -62,10 +62,6 @@ body.timedmode #tbar{display:block}
 #anchor .card.glow2 .face{box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 3px rgba(237,179,68,.8),0 0 26px rgba(237,179,68,.7)}
 #anchor .card.glow3 .face{box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 3px #F6D58A,0 0 40px rgba(246,213,138,.9)}
 #challenger .card{cursor:zoom-in}
-.meta{margin-top:4px;min-height:40px;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-.ctitle{font-size:16px;line-height:1.12;color:var(--ivory);font-weight:600;max-width:100%;overflow-wrap:anywhere}
-.ctitle.small{font-size:13px;color:#e6d6b8;font-weight:400;font-style:italic}
-.lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#c9a96a}
 #flash{position:absolute;inset:-6px;border-radius:14px;pointer-events:none;opacity:0;background:radial-gradient(ellipse,rgba(246,213,138,.55),rgba(237,179,68,0) 70%)}
 #flash.on{animation:flash .6s ease-out}
 @keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
@@ -80,8 +76,6 @@ body.timedmode #tbar{display:block}
 #verdict.no{background:#7a1f18;color:#ffe1dc;border:1.5px solid #e0564a}
 /* bottom */
 #bottom{flex:none;margin-top:6px;padding:2px 10px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:6px}
-#prompt{font-size:17px;line-height:1.2;color:var(--ivory);text-align:center;min-height:22px;max-width:100%}
-#prompt b{color:var(--gold2);font-weight:700}
 #btns{display:flex;gap:12px;width:100%;max-width:560px}
 .gb{flex:1;min-height:54px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(#5a221c,#3d1410);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 0 #1c0706,0 6px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;gap:8px}
 .gb:active{transform:translateY(2px);box-shadow:0 2px 0 #1c0706}
@@ -123,7 +117,7 @@ body.timedmode #tbar{display:block}
 #zoom img{max-height:78%;max-width:92%;border-radius:10px;box-shadow:0 10px 40px #000}
 #zoom p{margin:0;color:#e6d6b8;font-size:15px}
 @media (min-width:700px){
- .hs .v{font-size:24px}.ctitle{font-size:19px}.gb{min-height:64px;font-size:26px}#prompt{font-size:20px}
+ .hs .v{font-size:24px}.gb{min-height:64px;font-size:26px}
 }
 
 /* Easy / Hard mode badge & visual entry chooser */
@@ -195,9 +189,6 @@ body.timedmode #tbar{display:block}
 .lslot span{font-family:'Fredoka',sans-serif;font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(237,179,68,.55)}
 .lslot.ok{border-color:rgba(246,213,138,.95);background:rgba(237,179,68,.12)}
 .lslot.bad{border-color:rgba(224,86,74,.8)}
-#challenger .meta{min-height:34px}
-#anchor .meta{min-height:24px;margin-top:14px}
-#challenger .meta{margin-top:8px}
 #cMov{z-index:3}
 /* card-only Easy / Hard previews (Luke t1163u-t1164u): only the card that differs between modes */
 .mshot.cardprev{aspect-ratio:auto;max-height:none;height:auto;border:0;background:none;overflow:visible;display:flex;justify-content:center;align-items:center;padding:2px 0}
@@ -211,8 +202,7 @@ body.timedmode #tbar{display:block}
 /* soft scrim only at the very top (HUD) and bottom (prompt + buttons) for crisp contrast */
 #sundial:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,6,5,.42) 0,rgba(20,6,5,0) 11%,rgba(20,6,5,0) 80%,rgba(20,6,5,.5) 100%)}
 #app{z-index:1}
-#hud,#bottom{text-shadow:0 1px 3px rgba(0,0,0,.75)}
-.lab,#prompt{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(20,6,5,.7)}
+#hud,#bottom{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(20,6,5,.7)}
 .lslot{background:rgba(20,6,5,.28)}
 .lslot span{color:rgba(246,213,138,.8);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 /* lantern breathing glow behind the anchor row: opacity-only, GPU friendly */
@@ -230,6 +220,74 @@ body.timedmode #tbar{display:block}
 #verdict.close{background:linear-gradient(100deg,var(--gold) 0%,#fff1c4 45%,var(--gold) 60%,var(--gold2) 100%);background-size:220% 100%;box-shadow:0 0 14px rgba(246,213,138,.75);animation:closeShimmer 1s ease-out both}
 @keyframes closeShimmer{0%{background-position:120% 0;transform:scale(.92)}35%{transform:scale(1.06)}100%{background-position:-60% 0;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#lantern:before{animation:none}.mote{display:none}#verdict.close{animation:none}}
+/* 22 Dec 2026 (Luke t1177u, t1182u): drag the mystery event into the Before / After slot, or tap a slot or a button. */
+#cCard{touch-action:none}
+#cCard.canDrag{cursor:grab}
+#cCard.dragging{cursor:grabbing}
+#cMov.dragLift{filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+#cMov.dragLift .face{box-shadow:0 12px 28px rgba(0,0,0,.65),0 0 0 2px rgba(246,213,138,.55)}
+.lslot{cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s,transform .18s}
+.lslot.hot{border-color:#F6D58A;border-style:solid;background:radial-gradient(ellipse at 50% 50%,rgba(246,213,138,.34),rgba(237,179,68,.16) 70%);box-shadow:0 0 0 3px rgba(237,179,68,.55),0 0 26px rgba(246,213,138,.85),inset 0 0 18px rgba(246,213,138,.28);transform:scale(1.05)}
+.lslot.hot span{color:#fff0c2}
+/* How to play (settings): the top bar has no spare room for a ? on a 375px phone (Luke t1186u) */
+#howtoBtn{margin-top:12px}
+/* one-time animated mini-tutorial overlay */
+#tutOv{z-index:58;padding:10px;background:rgba(14,4,3,.8)}
+.tutpanel{width:min(100%,720px);max-height:100%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 14px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+#tutHead{margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(17px,4.8vw,24px);line-height:1.2;color:var(--ivory);max-width:620px}
+.tutwins{display:flex;flex-direction:row;align-items:stretch;justify-content:center;gap:10px;width:100%}
+.tutwin{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tutlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(14px,3.8vw,18px);color:var(--gold2);letter-spacing:.03em}
+.tutor{flex:none;align-self:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(15px,4vw,22px);letter-spacing:.12em;color:var(--gold);text-shadow:0 0 10px rgba(237,179,68,.45);padding:0 2px}
+.tboard{position:relative;width:100%;max-width:300px;aspect-ratio:300/236;border-radius:12px;border:1.5px solid rgba(237,179,68,.4);background:radial-gradient(ellipse at 50% 60%,rgba(90,34,28,.9),rgba(26,8,7,.95) 75%);overflow:hidden}
+.tb{position:absolute;border-radius:6%/4.5%}
+.tm{left:40%;top:4%;width:20%;height:38%;background:linear-gradient(160deg,#7a221c,#4a120f);border:1.5px solid rgba(237,179,68,.75);display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:var(--gold2);font-size:clamp(16px,5vw,26px);box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:3}
+.ta{left:40%;top:50%;width:20%;height:38%;background:linear-gradient(160deg,#f3e6c6,#dcc79a);border:1.5px solid #b8904a;box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:1}
+.ta:after{content:"";position:absolute;left:18%;right:18%;top:22%;height:34%;border-radius:3px;background:rgba(122,34,28,.55)}
+.ts{top:50%;width:20%;height:38%;border:1.5px dashed rgba(237,179,68,.6);background:rgba(20,6,5,.3);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4%;z-index:1;transition:none}
+.ts span{font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(7px,2.2vw,10px);letter-spacing:.08em;text-transform:uppercase;color:rgba(246,213,138,.85)}
+.tsl{left:14%}.tsr{left:66%}
+.tbtn{position:absolute;top:90.5%;height:8%;width:26%;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(7px,2.2vw,11px);letter-spacing:.05em;z-index:2}
+.tbl{left:20%;background:linear-gradient(180deg,#641f1a,#3a100d);color:#f7e4b4;border:1.5px solid var(--gold)}
+.tbr{left:54%;background:linear-gradient(180deg,#f3e0b2,#d3a756);color:#2d0e0c;border:1.5px solid #fff0c4}
+.tboard.btns{aspect-ratio:300/262}
+.tboard.btns .tm{top:3.5%;height:34%}
+.tboard.btns .ta,.tboard.btns .ts{top:44%;height:34%}
+.thand{position:absolute;left:0;top:0;width:15%;height:auto;z-index:5;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));transform-origin:20% 8%}
+.tarrow{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}
+#tutGo{width:min(100%,320px);margin-top:2px;min-height:46px}
+/* shared 4s cycle: drag demo runs 0-45%, button demo runs 50-95% */
+.d-card{animation:dCard 4s ease-in-out infinite}
+.d-hand{animation:dHand 4s ease-in-out infinite}
+.d-slot{animation:dSlot 4s linear infinite}
+@keyframes dCard{0%,6%{transform:none;opacity:1}9%{transform:scale(.96);opacity:1}30%{transform:translate(-130%,121%) scale(.98);opacity:1}34%,40%{transform:translate(-130%,121%);opacity:1}43%{transform:translate(-130%,121%);opacity:0}44%{transform:none;opacity:0}48%,100%{transform:none;opacity:1}}
+@keyframes dHand{0%{transform:translate(330%,120%);opacity:0}5%{transform:translate(330%,22%);opacity:1}9%{transform:translate(330%,22%) scale(.86)}30%{transform:translate(200%,143%) scale(.86)}34%{transform:translate(200%,143%) scale(1)}40%{transform:translate(200%,143%);opacity:1}44%{transform:translate(240%,150%);opacity:0}100%{transform:translate(330%,120%);opacity:0}}
+@keyframes dSlot{0%,22%{border-color:rgba(237,179,68,.6);background:rgba(20,6,5,.3);box-shadow:none;transform:none}28%,40%{border-color:#F6D58A;border-style:solid;background:rgba(246,213,138,.3);box-shadow:0 0 0 2px rgba(237,179,68,.6),0 0 18px rgba(246,213,138,.9);transform:scale(1.05)}45%,100%{border-color:rgba(237,179,68,.6);background:rgba(20,6,5,.3);box-shadow:none;transform:none}}
+.b-card{animation:bCard 4s ease-in-out infinite}
+.b-hand{animation:bHand 4s ease-in-out infinite}
+.b-btn{animation:bBtn 4s linear infinite}
+.b-slot{animation:bSlot 4s linear infinite}
+@keyframes bHand{0%,46%{transform:translate(330%,140%);opacity:0}54%{transform:translate(420%,404%);opacity:1}60%,63%{transform:translate(420%,404%)}62%{transform:translate(420%,404%) scale(.84)}66%{transform:translate(420%,404%) scale(1)}84%{transform:translate(420%,404%);opacity:1}90%{transform:translate(440%,420%);opacity:0}100%{transform:translate(330%,140%);opacity:0}}
+@keyframes bBtn{0%,60%{filter:none;transform:none;box-shadow:none}62%,66%{filter:brightness(1.15);transform:translateY(2px) scale(.96);box-shadow:0 0 0 2px #fff0c4,0 0 14px rgba(246,213,138,.95)}70%,100%{filter:none;transform:none;box-shadow:none}}
+@keyframes bCard{0%,64%{transform:none;opacity:1}82%{transform:translate(130%,120%);opacity:1}86%,91%{transform:translate(130%,120%);opacity:1}94%{transform:translate(130%,120%);opacity:0}95%{transform:none;opacity:0}98%,100%{transform:none;opacity:1}}
+@keyframes bSlot{0%,76%{border-color:rgba(237,179,68,.6);background:rgba(20,6,5,.3);box-shadow:none}84%,92%{border-color:#F6D58A;border-style:solid;background:rgba(246,213,138,.3);box-shadow:0 0 0 2px rgba(237,179,68,.6),0 0 18px rgba(246,213,138,.9)}96%,100%{border-color:rgba(237,179,68,.6);background:rgba(20,6,5,.3);box-shadow:none}}
+/* phones: stack the two windows with OR between (Luke t1183u) so each demo is big and easy to read */
+@media (max-width:699px),(orientation:portrait){
+ .tutwins{flex-direction:column;align-items:center;gap:2px}
+ .tutwin{flex:none;width:100%;flex-direction:row;justify-content:center;gap:10px}
+ .tutlab{flex:0 0 84px;text-align:center}
+ .tboard{width:min(62vw,240px)}
+ .tutor{line-height:1;padding:1px 0}
+ .tutpanel{gap:8px;padding:12px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+ .d-card,.d-hand,.d-slot,.b-card,.b-hand,.b-btn,.b-slot{animation:none}
+ .tarrow{display:block}
+ .d-card{transform:translate(-78%,74%) scale(.98)}
+ .d-hand{transform:translate(252%,96%)}
+ .b-hand{transform:translate(420%,404%)}
+ .d-slot,.b-slot{border-color:#F6D58A;border-style:solid;background:rgba(246,213,138,.22)}
+}
 </style>
 </head>
 <body>
@@ -248,14 +306,12 @@ body.timedmode #tbar{display:block}
   <div id="stage"><div id="row">
     <div class="slot" id="challenger">
      <div class="card" id="cCard" role="button" tabindex="0" aria-label="Next event card. Tap to see it larger."><div class="mover" id="cMov"><div class="flip" id="cFlip"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div></div><div id="flash"></div></div>
-     <div class="meta"><span class="lab">Next event</span><span class="ctitle" id="cTitle"></span></div>
     </div>
     <div id="lane">
      <div id="lantern" aria-hidden="true"></div>
      <div class="lslot" id="slotL" aria-hidden="true"><span>Before</span></div>
      <div class="slot" id="anchor">
       <div class="card"><div class="mover"><div class="flip flipped"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div></div></div>
-      <div class="meta"><span class="lab">On the timeline</span></div>
      </div>
      <div class="lslot" id="slotR" aria-hidden="true"><span>After</span></div>
     </div>
@@ -263,7 +319,6 @@ body.timedmode #tbar{display:block}
   <div id="pops"></div>
  </main>
  <footer id="bottom">
-  <div id="prompt"></div>
   <div id="btns">
    <button type="button" class="gb" id="btnBefore"><span class="ar">&#8592;</span> BEFORE</button>
    <button type="button" class="gb" id="btnAfter">AFTER <span class="ar">&#8594;</span></button>
@@ -277,6 +332,7 @@ body.timedmode #tbar{display:block}
  <div class="srow"><span class="sl" id="mus-lab">Music</span><button type="button" class="tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div>
  <div class="srow"><span class="sl" id="pop-lab">Streak pop-ups</span><button type="button" class="tog" id="pop-tog" role="switch" aria-checked="true" aria-labelledby="pop-lab"></button></div>
  <div class="srow"><span class="sl" id="pts-lab">Points pop-ups</span><button type="button" class="tog" id="pts-tog" role="switch" aria-checked="false" aria-labelledby="pts-lab"></button></div>
+ <button type="button" class="pbtn sec" id="howtoBtn">How to play</button>
  <button type="button" class="pbtn pri" id="resume">Return to game</button>
  <div class="quit-row"><button type="button" class="pbtn sec" id="quitgame">Quit game</button></div>
 </div></div>
@@ -320,6 +376,27 @@ body.timedmode #tbar{display:block}
    <span class="mcap">Red backs</span>
   </button>
  </div>
+</div></div>
+
+<div class="ov" id="tutOv" hidden role="dialog" aria-modal="true" aria-labelledby="tutHead"><div class="tutpanel">
+ <h2 id="tutHead">Place the mystery event before or after the event on the timeline.</h2>
+ <div class="tutwins">
+  <div class="tutwin"><div class="tutlab">Drag &amp; drop</div><div class="tboard" aria-hidden="true">
+   <div class="tb ta"></div><div class="tb ts tsl d-slot"><span>Before</span></div><div class="tb ts tsr"><span>After</span></div>
+   <div class="tb tm d-card">?</div>
+   <svg class="tarrow" viewBox="0 0 300 236"><path d="M150 96 C150 130 104 128 86 160" fill="none" stroke="#F6D58A" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 6"/><path d="M78 150 l8 12 l10 -9" fill="none" stroke="#F6D58A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <svg class="thand d-hand" viewBox="0 0 48 60" aria-hidden="true"><path d="M17 4c0-2.5 4-2.5 4 0v20l3-3c2-2 5 0 4 2.5l1-.8c2-1.6 4.6.3 3.6 2.4l.8-.4c2-1 4.2 1 3.2 3l-2.4 9.4c-.8 3-3.4 5-6.6 5h-6c-2.6 0-4.6-1.2-6-3.4l-6.6-9.6c-1.4-2 .8-4.4 2.8-3l5.2 3.6z" fill="#F7EEDC" stroke="#3a1208" stroke-width="2" stroke-linejoin="round"/></svg>
+  </div></div>
+  <div class="tutor" aria-hidden="true">OR</div>
+  <div class="tutwin"><div class="tutlab">Tap a button</div><div class="tboard btns" aria-hidden="true">
+   <div class="tb ta"></div><div class="tb ts tsl"><span>Before</span></div><div class="tb ts tsr b-slot"><span>After</span></div>
+   <div class="tb tm b-card">?</div>
+   <div class="tbtn tbl">BEFORE</div><div class="tbtn tbr b-btn">AFTER</div>
+   <svg class="tarrow" viewBox="0 0 300 262"><path d="M150 92 C150 124 196 122 214 150" fill="none" stroke="#F6D58A" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 6"/><path d="M222 140 l-8 12 l-10 -9" fill="none" stroke="#F6D58A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="201" cy="248" r="12" fill="none" stroke="#F6D58A" stroke-width="3"/></svg>
+   <svg class="thand b-hand" viewBox="0 0 48 60" aria-hidden="true"><path d="M17 4c0-2.5 4-2.5 4 0v20l3-3c2-2 5 0 4 2.5l1-.8c2-1.6 4.6.3 3.6 2.4l.8-.4c2-1 4.2 1 3.2 3l-2.4 9.4c-.8 3-3.4 5-6.6 5h-6c-2.6 0-4.6-1.2-6-3.4l-6.6-9.6c-1.4-2 .8-4.4 2.8-3l5.2 3.6z" fill="#F7EEDC" stroke="#3a1208" stroke-width="2" stroke-linejoin="round"/></svg>
+  </div></div>
+ </div>
+ <button type="button" class="pbtn pri" id="tutGo">Got it &mdash; let's play!</button>
 </div></div>
 
 <script>
@@ -540,7 +617,7 @@ function layout(){const t=$('#table'),app=$('#app'),W=t.clientWidth-16;const mob
  const bh=mob?40:44;document.documentElement.style.setProperty('--bh',bh+'px');
  /* 22 Dec 2026 (Luke t1160u): two rows of cards (next event on top, anchor + Before/After slots below) must fit one screen */
  const tb=$('#tbar');const tbh=(tb&&getComputedStyle(tb).display!=='none')?tb.offsetHeight:0;
- const metaTop=mob?38:46,metaBot=mob?30:36,rgap=mob?4:10;
+ const metaTop=mob?10:14,metaBot=mob?8:12,rgap=mob?4:10;
  const avail=app.clientHeight-$('#hud').offsetHeight-tbh-$('#bottom').offsetHeight-bh-metaTop-metaBot-rgap-34;
  let cw=Math.floor((W-2*gap)/3);cw=Math.min(cw,Math.floor((avail/2)*600/838),mob?150:210);cw=Math.max(64,cw);
  document.documentElement.style.setProperty('--cw',cw+'px');document.documentElement.style.setProperty('--gap',gap+'px');document.documentElement.style.setProperty('--rgap',rgap+'px')}
@@ -578,17 +655,14 @@ function hud(){bsLabelUI();$('#score').textContent=score;$('#streak').textConten
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1');
  const a=$('#anchor .card');a.classList.remove('glow1','glow2','glow3');if(streak>=9)a.classList.add('glow3');else if(streak>=6)a.classList.add('glow2');else if(streak>=3)a.classList.add('glow1');
  const stg=$('#stage');if(stg)stg.dataset.warmth=streak>=6?'2':streak>=3?'1':'0'}
-function prompt(){$('#prompt').innerHTML='';if(chall){$('#prompt').append('Before or after ');const b=document.createElement('b');b.textContent=anchor.title;$('#prompt').append(b,'?')}}
-function restoreMeta(){$('#challenger .meta .lab').textContent='Next event';$('#cTitle').hidden=false}
-function showChallenger(animate){restoreMeta();$('#challenger .meta').style.visibility='';$('#slotL').classList.remove('ok','bad');$('#slotR').classList.remove('ok','bad');placedSide=null;const f=$('#cFlip'),m=$('#cMov');f.style.transition='none';f.classList.remove('flipped');m.style.transition='none';m.style.transform='';m.style.opacity='0';
+function showChallenger(animate){$('#slotL').classList.remove('ok','bad');$('#slotR').classList.remove('ok','bad');placedSide=null;const f=$('#cFlip'),m=$('#cMov');f.style.transition='none';f.classList.remove('flipped');m.style.transition='none';m.style.transform='';m.style.opacity='0';
  setImg('#challenger',chall);   /* images were decoded before this call, so they are painted straight away */
- if(!animate)m.style.opacity='1';$('#cTitle').textContent=chall.title;$('#cTitle').className='ctitle';
- $('#anchor .meta .lab').textContent='On the timeline';
+ if(!animate)m.style.opacity='1';
  if(animate){m.style.transform='translateY(-18%) scale(.92)';m.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.transition='';m.style.transform='';m.style.opacity='1'}))}
  setTimeout(()=>{f.style.transition=''},40)}
 function buttons(on){$('#btnBefore').disabled=!on;$('#btnAfter').disabled=!on}
 function land(){/* challenger has landed and is readable: speed clock starts now */
- phase='ready';landedAt=performance.now();pausedMs=0;buttons(true);prompt();if(isTimed()){timeLeft=pairSecs();clockOn=true;clockLast=performance.now();hud()}}
+ phase='ready';landedAt=performance.now();pausedMs=0;buttons(true);maybeAutoTut();dragCursor();if(isTimed()){timeLeft=pairSecs();clockOn=true;clockLast=performance.now();hud()}}
 let dealSeq=0;
 async function dealChallenger(animate){const seq=++dealSeq;const next=drawNext();if(!next){finish(true);return}
  phase='dealing';buttons(false);
@@ -644,7 +718,7 @@ function revealedCardEl(){return swapped?$('#cMov'):$('#cMov')}
 function verdict(txt,cls){const v=$('#verdict');v.textContent=txt;v.className='show '+cls}
 
 function nudgePx(saidBefore){const c=$('#challenger .card').getBoundingClientRect(),t=$('#table').getBoundingClientRect();const want=Math.max(6,Math.min(14,c.width*.06));if(saidBefore)return -want;const room=Math.max(0,t.right-6-c.right);return Math.min(want,room)}
-function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom').hidden)return;phase='judging';clockOn=false;buttons(false);unlockAudio();
+function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||tutOpen||!$('#zoom').hidden)return;phase='judging';clockOn=false;buttons(false);unlockAudio();
  const think=Math.max(0,performance.now()-landedAt-pausedMs);
  const saidBefore=dir==='before';const isBefore=chall.n<anchor.n;const ok=saidBefore===isBefore;
  const m=$('#cMov'),f=$('#cFlip');
@@ -654,7 +728,7 @@ function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom')
  glideWhoosh();setTimeout(settleTap,420);
  const flipAt=440;
  setTimeout(()=>{f.classList.add('flipped')},flipAt);                        /* the move first, then the flip */
- setTimeout(()=>{   $('#challenger .meta').style.visibility='hidden';
+ setTimeout(()=>{ 
    if(ok)right(think);else wrong(isBefore)},flipAt+380)}
 
 function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
@@ -747,13 +821,59 @@ function pairTimeout(){if(phase!=='ready'||!chall)return;phase='judging';buttons
  const seq=dealSeq,m=$('#cMov');
  setTimeout(()=>{if(seq!==dealSeq)return;m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translateX(160%) rotate(8deg)';m.style.opacity='0';
   setTimeout(()=>{if(seq!==dealSeq)return;$('#verdict').className='';if(lives<=0){finish(false);return}swapped=false;dealChallenger(true)},410)},1100)}
-function clockPaused(){return settingsOpen||!$('#zoom').hidden||document.hidden}
+function clockPaused(){return settingsOpen||tutOpen||!$('#zoom').hidden||document.hidden}
 function clockLoop(now){const dt=(now-clockLast)/1000;clockLast=now;
  if(isTimed()&&clockOn&&phase==='ready'&&!clockPaused()&&dt>0&&dt<1){timeLeft-=dt;const _s=Math.ceil(timeLeft);if(_s<=3&&_s>=1&&_s!==lastTickSec){lastTickSec=_s;woodTick()}
   if(timeLeft<=0){timeLeft=0;clockOn=false;hud();pairTimeout();requestAnimationFrame(clockLoop);return}
   const t=Math.ceil(timeLeft),e=$('#tsecs');if(e&&e.textContent!==t+'s')hud()}
  requestAnimationFrame(clockLoop)}
 requestAnimationFrame(t=>{clockLast=t;clockLoop(t)});
+
+/* ================= 22 Dec 2026 (Luke t1177u): drag the mystery event into a Before / After slot ================= */
+let drag=null,suppressZoomUntil=0;
+const canDrag=()=>phase==='ready'&&!settingsOpen&&!chooserOpen&&!tutOpen&&$('#zoom').hidden&&!!chall;
+function slotAt(x,y,card){ /* generous hit-zone: pointer inside the padded slot, or the dragged card clearly overlapping it */
+ let best=null,bestA=0;
+ for(const side of ['before','after']){const r=slotEl(side).getBoundingClientRect();const px=Math.max(14,r.width*.3),py=Math.max(14,r.height*.18);
+  const inPad=x>=r.left-px&&x<=r.right+px&&y>=r.top-py&&y<=r.bottom+py;
+  let area=0;if(card){const ox=Math.max(0,Math.min(card.right,r.right)-Math.max(card.left,r.left)),oy=Math.max(0,Math.min(card.bottom,r.bottom)-Math.max(card.top,r.top));area=ox*oy/(r.width*r.height)}
+  const score=(inPad?1:0)+area;if((inPad||area>=.3)&&score>bestA){best=side;bestA=score}}
+ return best}
+function hotSlot(side){$('#slotL').classList.toggle('hot',side==='before');$('#slotR').classList.toggle('hot',side==='after')}
+function dragCursor(){$('#cCard').classList.toggle('canDrag',canDrag())}
+(function(){const card=$('#cCard'),m=$('#cMov');
+ card.addEventListener('pointerdown',e=>{if(e.button!=null&&e.button!==0)return;if(!canDrag()||drag)return;
+  drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,moved:false,side:null};
+  try{card.setPointerCapture(e.pointerId)}catch(_){}});
+ card.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+  if(!drag.moved){if(Math.hypot(dx,dy)<7)return;if(!canDrag()){drag=null;return}drag.moved=true;card.classList.add('dragging');m.classList.add('dragLift');m.style.transition='none'}
+  e.preventDefault();
+  m.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) scale(1.04)';
+  drag.side=slotAt(e.clientX,e.clientY,m.getBoundingClientRect());hotSlot(drag.side)});
+ function endDrag(e,cancelled){if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=null;card.classList.remove('dragging');
+  if(!d.moved)return;suppressZoomUntil=Date.now()+400;hotSlot(null);m.classList.remove('dragLift');
+  if(!cancelled&&d.side&&canDrag()){ /* drop: same placement flow as the buttons, gliding on from the drop position */
+   m.style.transform=m.style.transform.replace(/ scale\([^)]*\)/,'');answer(d.side);dragCursor();return}
+  /* released outside both slots: spring back to the top, no penalty */
+  m.style.transition=RM.matches?'none':'transform .34s cubic-bezier(.2,.9,.3,1.25)';m.style.transform='';
+  setTimeout(()=>{if(!drag)m.style.transition=''},380);dragCursor()}
+ card.addEventListener('pointerup',e=>endDrag(e,false));
+ card.addEventListener('pointercancel',e=>endDrag(e,true));
+ card.addEventListener('lostpointercapture',e=>endDrag(e,false));
+ card.addEventListener('dragstart',e=>e.preventDefault());
+ /* tap a dotted slot to place the mystery event there */
+ $('#slotL').addEventListener('click',()=>answer('before'));$('#slotR').addEventListener('click',()=>answer('after'));
+})();
+
+/* ================= 22 Dec 2026 (Luke t1182u-t1186u): one-time animated mini-tutorial, reopened from Settings > How to play ================= */
+const TUTK='ck_boa_tut_seen_v1';
+let tutOpen=false,tutAuto=false;
+function openTut(auto){if(tutOpen)return;tutOpen=true;tutAuto=!!auto;if(phase==='ready')pauseStart=performance.now();$('#tutOv').hidden=false;try{$('#tutGo').focus({preventScroll:true})}catch(_){}dragCursor()}
+function closeTut(){if(!tutOpen)return;tutOpen=false;$('#tutOv').hidden=true;lsSet(TUTK,'1');if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0;tutAuto=false;dragCursor()}
+function maybeAutoTut(){if(lsGet(TUTK)==='1'||tutOpen)return;if(phase!=='ready'||settingsOpen||chooserOpen)return;openTut(true)}
+$('#tutGo').onclick=closeTut;
+$('#tutOv').addEventListener('click',e=>{if(e.target===$('#tutOv'))closeTut()});
+$('#howtoBtn').onclick=()=>{closeSettings();openTut(false)};
 
 /* ================= settings ================= */
 function tog(id,on){$(id).setAttribute('aria-checked',on?'true':'false')}
@@ -779,13 +899,13 @@ $('#again').onclick=()=>{unlockAudio();newGame()};
 
 /* ================= input ================= */
 $('#btnBefore').onclick=()=>answer('before');$('#btnAfter').onclick=()=>answer('after');
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();answer('before')}else if(e.key==='ArrowRight'){e.preventDefault();answer('after')}else if(e.key==='Escape'){if(!$('#zoom').hidden)closeZoom();else if(chooserOpen&&hasPickedMode)closeChooser();else if(settingsOpen)closeSettings()}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();answer('before')}else if(e.key==='ArrowRight'){e.preventDefault();answer('after')}else if(e.key==='Escape'){if(tutOpen)closeTut();else if(!$('#zoom').hidden)closeZoom();else if(chooserOpen&&hasPickedMode)closeChooser();else if(settingsOpen)closeSettings()}});
 document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
 /* tap the challenger to see it larger (read the red-side text), without getting in the way of play */
 let zoomOpened=0;
 function openZoom(){if(!chall||phase==='over')return;const pic=$('#cFlip').classList.contains('flipped');setCardImg($('#zoomImg'),pic?chall.front:cardBackSrc(chall));$('#zoomImg').alt=chall.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()}
 function closeZoom(){if($('#zoom').hidden)return;$('#zoom').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
-$('#cCard').onclick=()=>openZoom();$('#cCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom()}};
+$('#cCard').onclick=()=>{if(Date.now()<suppressZoomUntil)return;openZoom()};$('#cCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom()}};
 $('#zoom').onclick=()=>{if(Date.now()-zoomOpened>150)closeZoom()};
 $('#anchor .card').onclick=()=>{if(!anchor)return;setCardImg($('#zoomImg'),anchor.front);$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
 
@@ -822,7 +942,7 @@ $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');
 $('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)closeChooser()});
 if(TEST)window.__boa={state:()=>({phase,cardMode,clockMode,pickClock,timeLeft:+timeLeft.toFixed(2),clockOn,timedOut,bucket:bsBucket(),chooserOpen,score,streak,runBest,lives,correct,missed,anchor:anchor&&anchor.n,chall:chall&&chall.n,pool:pool.map(c=>c.n),draws:st.draws.slice(),order:st.order.slice(),highScore,bestStreak,landedAt}),
- answerRight:()=>{if(!chall)return;answer(chall.n<anchor.n?'before':'after')},answerWrong:()=>{if(!chall)return;answer(chall.n<anchor.n?'after':'before')},newGame,audioState:()=>actx?actx.state:null};
+ answerRight:()=>{if(!chall)return;answer(chall.n<anchor.n?'before':'after')},answerWrong:()=>{if(!chall)return;answer(chall.n<anchor.n?'after':'before')},newGame,openTut,closeTut,tutOpen:()=>tutOpen,audioState:()=>actx?actx.state:null};
 
 if(window.ckCollection&&!window.ckCollection.isUnlocked('beforeAfter')){
  window.ckCollection.showLockScreen({title:'Before or After',needed:6});
