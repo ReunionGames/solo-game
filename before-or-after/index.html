@@ -113,6 +113,13 @@ body.timedmode #tbar{display:block}
 .enote{font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:14px;color:#C9B48F;font-variant-numeric:lining-nums tabular-nums}
 .enote.gold{color:#EDB344;font-style:italic}
 #end .pbtn.pri{margin-top:14px}
+/* 22 Dec 2026 (Luke t1238u): calm Free Play completion. No score hero; Best Streak is the one hero stat, with Events Placed quietly beneath */
+#end.calmend .ehero{display:none}
+#end.calmend .esec{grid-template-columns:1fr;gap:8px;padding:8px 0 10px}
+#end.calmend .escol+.escol{border-left:0}
+#end.calmend .escol b{font-size:48px;line-height:1.05}
+#end.calmend .escol+.escol{flex-direction:row;justify-content:center;align-items:baseline;gap:8px}
+#end.calmend .escol+.escol b{font-size:18px;color:#E5D6BC}
 .elink{display:inline-block;margin-top:12px;padding:6px 10px;background:none;border:0;font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:16px;color:#E5D6BC;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(201,144,43,.7);cursor:pointer}
 /* zoom */
 #zoom{background:rgba(15,4,3,.92);flex-direction:column;gap:8px;z-index:60}
@@ -739,7 +746,7 @@ function buttons(on){$('#btnBefore').disabled=!on;$('#btnAfter').disabled=!on}
 function land(){/* challenger has landed and is readable: speed clock starts now */
  phase='ready';landedAt=performance.now();pausedMs=0;buttons(true);maybeAutoTut();dragCursor();if(isTimed()){timeLeft=pairSecs();clockOn=true;clockLast=performance.now();hud()}}
 let dealSeq=0;
-async function dealChallenger(animate){const seq=++dealSeq;let next=drawNext(); if(!next&&!isTimed()){pool=activeDeck.filter(c=>c!==anchor);next=drawNext()} if(!next){finish(true);return}   /* Endless Calm Free Play reshuffles and keeps going */
+async function dealChallenger(animate){const seq=++dealSeq;const next=drawNext();if(!next){finish(true);return}   /* 22 Dec 2026 (Luke t1238u): Free Play, like Timed, uses each unlocked card once and ends calmly when the collection is done (no reshuffle) */
  phase='dealing';buttons(false);
  const m=$('#cMov');if(animate){m.style.transition='none';m.style.opacity='0'}   /* hide the old card before its images change */
  await cardImagesReady(next);if(seq!==dealSeq||phase==='over')return;
@@ -868,13 +875,17 @@ function wrong(isBefore){missed++;if(isTimed())lives--;streak=0;hud();   /* Free
      swapped=false;dealChallenger(true)},410)},420)},680)}
 
 function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dealSeq++;buttons(false);chall=null;
- if(cleared&&missed===0){score+=50}
+ if(cleared&&missed===0&&isTimed()){score+=50}
  highScore=hsRead();const prevHigh=highScore,prevBest=bestStreak;
  const newHigh=isTimed()&&score>prevHigh;if(newHigh){highScore=score;hsWrite(highScore)}   /* Free Play never writes points to high scores */
  if(runBest>bestStreak){bestStreak=runBest;bsSave(false);bsOverall()}
  hud();
+ const calmEnd=!isTimed();$('#end').classList.toggle('calmend',calmEnd);hideCalmToast();   /* 22 Dec 2026 (Luke t1238u): calm Free Play completion, no score / points / Game Over */
+ if(calmEnd){$('#endTitle').textContent='Deck complete';$('#endMsg').textContent='You worked through all '+activeDeck.length+' unlocked cards.';}
+ else{
  $('#endTitle').textContent=cleared?'Deck cleared!':(timedOut?"Time's up!":'Game over');
  $('#endMsg').textContent=cleared?(missed===0?'Perfect deck! +50 bonus.':'You made it through all '+activeDeck.length+' cards.'):(timedOut?'Time ran out on your last heart.':'You ran out of lives.');
+ }
  /* 22 Dec 2026 ledger: hero Score with Best / New Best! beneath; Best Streak with Record / New record! note */
  const nbScore=newHigh&&score>0;$('#eHighNew').hidden=!nbScore;$('#eHighTxt').hidden=nbScore;$('#eHigh').textContent=highScore;
  const nbStreak=newBestStreakThisRun&&runBest>0,sn=$('#eStreakNote');sn.textContent=nbStreak?'New record!':'Record: '+bestStreak;sn.classList.toggle('gold',nbStreak);sn.hidden=!nbStreak&&!(bestStreak>runBest);   /* Lydia 22 Dec 2026: hide 'Record: X' when it only repeats this run's Best Streak (e.g. 0 / Record: 0, or a tied run) */
@@ -983,7 +994,7 @@ $('#cCard').onclick=()=>{if(Date.now()<suppressZoomUntil)return;openZoom()};$('#
 $('#zoom').onclick=()=>{if(Date.now()-zoomOpened>150)closeZoom()};
 $('#anchor .card').onclick=()=>{if(!anchor)return;setCardImg($('#zoomImg'),anchor.front);$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
 
-const CLOCK_HELP={free:'No clock, no lives, no rush: call Before or After for as long as you like.',timed:'Beat the clock on every pair: 8 seconds on Easy, 6 on Hard. If time runs out you lose a heart, and the clock starts again on the next pair.'};
+const CLOCK_HELP={free:'No clock, no lives, no rush: work through your unlocked cards at your own pace.',timed:'Beat the clock on every pair: 8 seconds on Easy, 6 on Hard. If time runs out you lose a heart, and the clock starts again on the next pair.'};
 function boaTimedOpen(){return !window.ckCollection||window.ckCollection.isUnlocked('beforeAfterTimed')}
 function chooserText(){
  const open=boaTimedOpen();
