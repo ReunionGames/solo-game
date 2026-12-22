@@ -23,7 +23,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--parch);color:var(--ink);font-family:'EB Garamond',Georgia,serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #app{position:absolute;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);width:min(100%,1400px);margin:0 auto;display:flex;flex-direction:column}
-#vs{position:absolute;left:0;top:0;width:1px;height:100%;visibility:hidden;pointer-events:none}
+#vs{position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none} /* 22 Dec 2026 (Luke t1276u/t1277u): was width:1px; on some phone widths (393, 414, 430) the 1px-wide strip's visible slice was rounded to 0, so the observer said not intersecting, --vh fell back to the full Wix iframe height, and the zoom button and bottom timeline row were cut off below the phone screen. A full-width strip reports the visible slice at every width. */
 header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 12px;min-height:52px;border-bottom:1px solid #d8c79c;background:var(--parch)}
 .brand{min-width:0;flex:1 1 auto}.brand b{font-size:17px;font-variant:small-caps;color:var(--burg);line-height:1.2;display:block;white-space:nowrap}
 #stats{white-space:nowrap}
