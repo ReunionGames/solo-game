@@ -13,7 +13,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--lea1);color:var(
 body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70%,#1a0807 100%)}
 #app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);display:flex;flex-direction:column;justify-content:flex-start;width:min(100%,1100px);margin:0 auto}
 /* invisible full-height strip: an IntersectionObserver on it reports which slice of a tall Wix iframe is actually on screen (same trick as Falling Cards / Discovery) */
-#vs{position:absolute;left:0;top:0;width:1px;height:100%;visibility:hidden;pointer-events:none}
+#vs{position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none} /* 22 Dec 2026 (Luke t1297u): was width:1px, same Wix-iframe visible-slice bug fixed in Discovery (54e7088) */
 /* HUD */
 /* 22 Dec 2026 (Oholiab + Lydia overhaul): dark top scrim, inline ledger stats divided by gold hairlines, no pill boxes */
 #hud{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:0;padding:6px 10px;min-height:46px;background:linear-gradient(180deg,rgba(24,8,7,.84) 0%,rgba(24,8,7,.32) 100%);border-bottom:1px solid rgba(237,179,68,.24)}
@@ -375,6 +375,33 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
 .tbtn{border:0;border-radius:0;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .tbl{background-color:#310D0C;background-image:url("ui/btn-before.webp");color:#F6EFE2;text-shadow:0 1px 1px rgba(12,3,2,.85)}
 .tbr{background-color:#DFC389;background-image:url("ui/btn-after.webp");color:#2A0D0C;text-shadow:0 1px 0 rgba(255,248,232,.55)}
+/* 22 Dec 2026 (Luke t1297u): Before or After start screen cut off through the Easy / Hard cards in the Wix iPhone frame. Luke's iPhone renders the page about 320 CSS px wide, so the intro text wraps onto extra lines, and the visible slice above the Wix "Stay in the story" footer is only about 470px tall: the intro tablet needed about 563px. On short visible slices (html.ck-short, set from --vh in applyViewport) the start, end and Settings tablets tighten their vertical spacing, emblem and Easy / Hard card previews so the whole tablet fits with no clipping and no scrolling. Desktop and taller phones are unchanged. */
+html.ck-short #modeOv .mpanel{gap:3px;padding-top:30px;padding-bottom:28px}
+html.ck-short #modeOv .boa-emblem{width:44px;height:44px;margin-bottom:0}
+html.ck-short #modeOv #modeTitle{font-size:19px}
+html.ck-short #modeOv .ck-deck-note{margin:0}
+html.ck-short #modeOv .mhow{font-size:14px;line-height:1.2}
+html.ck-short #modeOv .msub{margin:0}
+html.ck-short #modeOv .ctb{min-height:28px;padding:3px 14px}
+html.ck-short #modeOv .chelp{line-height:1.2}
+html.ck-short #modeOv .mbtn{padding:4px;gap:2px}
+html.ck-short #modeOv .mshot.cardprev img{max-height:clamp(56px,calc(var(--vh,100vh) - 380px),120px)} /* shrinks the card previews on the shortest slices so Easy / Hard labels stay inside the frame */
+html.ck-short #modeOv .mlab{font-size:15px;margin-top:0}
+html.ck-short #modeOv .mcap{font-size:12px}
+html.ck-short #end .panel h2{margin-bottom:6px;padding-bottom:5px}
+html.ck-short #end .panel h2{font-size:19px}
+html.ck-short #endMsg{margin-bottom:2px}
+html.ck-short #end .esec{padding-top:4px;padding-bottom:6px}
+html.ck-short #end .elink{margin-top:4px}
+html.ck-short #settings .pbtn{margin-top:8px;min-height:42px}
+html.ck-short #settings .quit-row{margin-top:8px;padding-top:8px}
+html.ck-short #end .ehero{padding:2px 0 5px}
+html.ck-short #end .ck-msbar{margin-top:6px}
+html.ck-short #end .panel,html.ck-short #settings .panel{padding-top:26px;padding-bottom:22px}
+html.ck-short #end #eScore{font-size:34px}
+html.ck-short #end.calmend .escol b{font-size:34px}
+html.ck-short #end .pbtn.pri{margin-top:6px}
+html.ck-short #settings .srow{padding:3px 0}
 </style>
 </head>
 <body>
@@ -742,6 +769,7 @@ function applyViewport(){
  if(vv&&!zoomed&&vv.height>0){const vt=Math.max(0,vv.offsetTop||0),vh=Math.min(full-vt,vv.height);if(vh>0&&vh<h){t=vt;h=vh}}
  if(vis&&!zoomed&&vis.h>0){const it=Math.max(0,Math.min(vis.top,full)),ib=Math.min(full,it+vis.h);const nt=Math.max(t,it),nb=Math.min(t+h,ib);if(nb>nt){t=nt;h=nb-nt}}
  const r=document.documentElement;r.style.setProperty('--vt',Math.round(t)+'px');r.style.setProperty('--vh',Math.round(h)+'px');
+ r.classList.toggle('ck-short',h<=590);   /* 22 Dec 2026 (Luke t1297u): compact start / end / Settings tablets on short visible slices */
 }
 try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersectionRect;vis=e.isIntersecting&&ir.height>0?{top:ir.top,h:ir.height}:null;applyViewport();layout()},{threshold:Array.from({length:101},(_,i)=>i/100)});io.observe(document.getElementById('vs'));
  /* the strip's visible ratio stays the same while a tall iframe slides past with a constant visible height, so also watch 1px markers down the strip and read the visible slice from which markers are on screen */
