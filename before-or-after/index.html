@@ -125,7 +125,7 @@ body.timedmode #tbar{display:block}
 #modeBadge{height:30px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(237,179,68,.55);background:rgba(46,16,14,.85);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;letter-spacing:.02em;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 #modeBadge:hover,#modeBadge:focus-visible{border-color:var(--gold2);box-shadow:0 0 8px rgba(237,179,68,.4);outline:none}
 #modeOv{z-index:55;padding:10px}
-/* Sundial Chamber shows softly around the start chooser (the panel itself stays solid) */
+/* Scribal Chamber shows softly around the start chooser (the panel itself stays solid) */
 #modeOv{background:rgba(20,6,5,.5)}
 .mpanel{width:min(96%,600px);max-height:96%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 12px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 #modeTitle{margin:0;font-family:'Fredoka',sans-serif;font-size:clamp(20px,5vw,28px);color:var(--gold);line-height:1.1}
@@ -195,7 +195,7 @@ body.timedmode #tbar{display:block}
 .mshot.cardprev img{width:auto;height:auto;max-width:100%;max-height:min(30vh,calc(var(--vh,100vh) * 0.28),230px);object-fit:contain;border-radius:6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
 .ctog{white-space:nowrap;flex-wrap:nowrap}
 .ctb{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
-/* 22 Dec 2026 (Luke t1165u-t1172u): Before or After "The Royal Chronicler's Sundial Chamber" (Oholiab art). One fixed, non-interactive layer; media queries are exclusive so phones fetch only bg-mobile.webp and landscape desktop/tablet only bg-desktop.webp. */
+/* 22 Dec 2026 (Luke t1165u-t1172u): Before or After "The Royal Chronicler's Scribal Chamber" (Oholiab art). One fixed, non-interactive layer; media queries are exclusive so phones fetch only bg-mobile.webp and landscape desktop/tablet only bg-desktop.webp. */
 #sundial{position:fixed;inset:0;z-index:0;pointer-events:none;background-color:var(--lea1);background-repeat:no-repeat;background-position:center center;background-size:cover}
 @media (max-width:899px),(orientation:portrait){#sundial{background-image:url("assets/bg-mobile.webp")}}
 @media (min-width:900px) and (orientation:landscape){#sundial{background-image:url("assets/bg-desktop.webp")}}
@@ -288,6 +288,15 @@ body.timedmode #tbar{display:block}
  .b-hand{transform:translate(420%,404%)}
  .d-slot,.b-slot{border-color:#F6D58A;border-style:solid;background:rgba(246,213,138,.22)}
 }
+/* 22 Dec 2026 (Luke t1202u): Endless Calm Free Play. No score, no lives, no Game Over in Free Play; one quiet stat (Streak) + mode pill + settings. */
+body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
+#calmToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(94vw,460px);padding:9px 10px 9px 14px;border-radius:14px;background:linear-gradient(180deg,#4a1614,#33100e);border:1.5px solid #e0b86b;box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px rgba(237,179,68,.28);color:#f6e7c4;font-size:13.5px;line-height:1.3;animation:calmIn .45s ease-out}
+#calmToast[hidden]{display:none}
+#calmToastMsg{flex:1 1 auto}
+#calmToast .ct-go{flex:none;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid #f1cf86;background:linear-gradient(180deg,#f0cf86,#c9973f);color:#3a1208;cursor:pointer}
+#calmToast .ct-x{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:#d9bf8a;font-size:14px;cursor:pointer}
+@keyframes calmIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#calmToast{animation:none}}
 </style>
 </head>
 <body>
@@ -295,7 +304,7 @@ body.timedmode #tbar{display:block}
 <div id="vs"></div>
 <div id="app">
  <header id="hud">
-  <div class="hs"><span class="k">Score</span><span class="v" id="score">0</span></div>
+  <div class="hs" id="scoreBox"><span class="k">Score</span><span class="v" id="score">0</span></div>
   <div class="hs" id="stk"><span class="k">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small>&middot; <span id="best">0</span></small></span></div>
   <div class="hs" id="livesBox"><span class="k" id="livesLab">Lives</span><span class="v" id="lives"><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span></span></div>
   <div class="hud-r"><button type="button" id="modeBadge" aria-label="Change mode" title="Switch Easy or Hard mode">Hard</button><button type="button" id="gear" aria-label="Settings" title="Settings">&#9881;</button></div>
@@ -350,6 +359,8 @@ body.timedmode #tbar{display:block}
  <button type="button" class="pbtn pri" id="again">Play Again</button>
  <button type="button" class="pbtn sec" id="portal">Back to dashboard</button>
 </div></div>
+
+<div id="calmToast" hidden role="status" aria-live="polite"><span id="calmToastMsg">Timed mode unlocked! Try Timed anytime, or keep playing peacefully.</span><button type="button" class="ct-go" id="calmToastGo">Try Timed</button><button type="button" class="ct-x" id="calmToastX" aria-label="Close">&#10005;</button></div>
 
 <div class="ov" id="zoom" hidden role="dialog" aria-label="Card, larger"><img alt="" id="zoomImg"><p>Tap anywhere to close</p></div>
 
@@ -450,7 +461,7 @@ function flipClick(){const c=ac();if(!c||sfxQuiet())return;if(!flipBuf){loadFlip
  const s=c.createBufferSource();s.buffer=flipBuf;const g=c.createGain();g.gain.value=.7*sfxVol/100;s.connect(g);g.connect(master);s.start();
  const v={s,g:'flip'};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
 /* synthesised soft muted low thud */
-/* 22 Dec 2026 Spielberg "Sundial Chamber" soundscape: pure Web Audio synth + existing ../discovery/audio/ files, zero extra downloads, playbackRate always 1.0 */
+/* 22 Dec 2026 Spielberg "Scribal Chamber" soundscape: pure Web Audio synth + existing ../discovery/audio/ files, zero extra downloads, playbackRate always 1.0 */
 let noiseBuf=null;
 function noise(c){if(!noiseBuf||noiseBuf.sampleRate!==c.sampleRate){const len=Math.floor(c.sampleRate*1.0);noiseBuf=c.createBuffer(1,len,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}return noiseBuf}
 function track(node,group){if(!group)return;const v={s:node,g:group};voices.push(v);node.onended=()=>{voices=voices.filter(x=>x!==v)}}
@@ -647,7 +658,7 @@ if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{a
 applyViewport();
 window.addEventListener('resize',()=>{applyViewport();layout()});
 
-function hud(){bsLabelUI();$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;
+function hud(){document.body.classList.toggle('calmfree',!isTimed());bsLabelUI();$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;
  const lb=$('#livesBox');lb.classList.toggle('timed',isTimed());
  document.body.classList.toggle('timedmode',isTimed());
  if(isTimed()){const cap=pairSecs();$('#tfill').style.width=(Math.max(0,timeLeft)/cap*100)+'%';$('#tfill').classList.toggle('low',timeLeft<=2);$('#tsecs').textContent=Math.max(0,timeLeft).toFixed(1)+'s'}
@@ -664,13 +675,13 @@ function buttons(on){$('#btnBefore').disabled=!on;$('#btnAfter').disabled=!on}
 function land(){/* challenger has landed and is readable: speed clock starts now */
  phase='ready';landedAt=performance.now();pausedMs=0;buttons(true);maybeAutoTut();dragCursor();if(isTimed()){timeLeft=pairSecs();clockOn=true;clockLast=performance.now();hud()}}
 let dealSeq=0;
-async function dealChallenger(animate){const seq=++dealSeq;const next=drawNext();if(!next){finish(true);return}
+async function dealChallenger(animate){const seq=++dealSeq;let next=drawNext(); if(!next&&!isTimed()){pool=activeDeck.filter(c=>c!==anchor);next=drawNext()} if(!next){finish(true);return}   /* Endless Calm Free Play reshuffles and keeps going */
  phase='dealing';buttons(false);
  const m=$('#cMov');if(animate){m.style.transition='none';m.style.opacity='0'}   /* hide the old card before its images change */
  await cardImagesReady(next);if(seq!==dealSeq||phase==='over')return;
  chall=next;showChallenger(animate);setTimeout(()=>land(),animate?300:60);preloadPool()}
 
-function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;
+function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;hideCalmToast();
  refreshActiveDeck();
  const rest=shuffle(activeDeck.filter(c=>!EDGE.includes(c.n)).slice());
  pool=activeDeck.slice();anchor=(rest[0]||pool[0]);pool.splice(pool.indexOf(anchor),1);
@@ -718,7 +729,7 @@ function revealedCardEl(){return swapped?$('#cMov'):$('#cMov')}
 function verdict(txt,cls){const v=$('#verdict');v.textContent=txt;v.className='show '+cls}
 
 function nudgePx(saidBefore){const c=$('#challenger .card').getBoundingClientRect(),t=$('#table').getBoundingClientRect();const want=Math.max(6,Math.min(14,c.width*.06));if(saidBefore)return -want;const room=Math.max(0,t.right-6-c.right);return Math.min(want,room)}
-function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||tutOpen||!$('#zoom').hidden)return;phase='judging';clockOn=false;buttons(false);unlockAudio();
+function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||tutOpen||!$('#zoom').hidden)return;phase='judging';buttons(false);unlockAudio();   /* 22 Dec 2026 (Luke t1210u): Timed clock keeps rolling while the answered card slides and reveals */
  const think=Math.max(0,performance.now()-landedAt-pausedMs);
  const saidBefore=dir==='before';const isBefore=chall.n<anchor.n;const ok=saidBefore===isBefore;
  const m=$('#cMov'),f=$('#cFlip');
@@ -732,7 +743,7 @@ function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||tutOpen||!$
    if(ok)right(think);else wrong(isBefore)},flipAt+380)}
 
 function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
- if(!isTimed()&&window.ckCollection){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked)window.__boaUnlockedTimed=true;}
+ if(!isTimed()&&window.ckCollection){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked){window.__boaUnlockedTimed=true;calmUnlockToast()}}
  const sb=Math.min(20,2*streak);const spd=think<2500?3:think<5000?1:0;const pts=10+sb+spd;score+=pts;
  let newBest=false;if(streak>bestStreak){bestStreak=streak;bsSave(false);bsOverall()}
  if(streak>bestAtStart&&!bestCelebrated&&bestAtStart>0){bestCelebrated=true;newBest=true}   /* celebrate once per run, the first time the previous record is beaten */
@@ -744,17 +755,17 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  spawnMotes();
  const fl=$('#flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
  const cardEl=$('#cMov');
- if(pointPops||!streakPops){const items=[{text:'+10',cls:'base'}];if(spd===3)items.push({text:'Speed +3',cls:'quick'});else if(spd)items.push({text:'Speed +'+spd,cls:'steady'});if(sb&&pointPops)items.push({text:'Streak +'+sb,cls:'streak'});if(newBest)items.push({text:'New best streak!',cls:'gold'});pointsPop(cardEl,items)}
- else{const items=[];if(streakPops&&streak>=2)items.push({text:'Streak '+streak,cls:'streak'});if(newBest)items.push({text:'New best streak!',cls:'gold'});pointsPop(cardEl,items)}
+ if(isTimed()&&(pointPops||!streakPops)){const items=[{text:'+10',cls:'base'}];if(spd===3)items.push({text:'Speed +3',cls:'quick'});else if(spd)items.push({text:'Speed +'+spd,cls:'steady'});if(sb&&pointPops)items.push({text:'Streak +'+sb,cls:'streak'});if(newBest)items.push({text:'New best streak!',cls:'gold'});pointsPop(cardEl,items)}
+ else if(isTimed()){const items=[];if(streakPops&&streak>=2)items.push({text:'Streak '+streak,cls:'streak'});if(newBest)items.push({text:'New best streak!',cls:'gold'});pointsPop(cardEl,items)}
  const sv=$('#streak');sv.parentElement.classList.remove('bump');void sv.offsetWidth;sv.parentElement.classList.add('bump');
  hud();
  const rate=1;   /* 22 Dec 2026 (Luke t1109u): keep the streak / correct sounds at one steady normal pitch */
  chokeChimes();
- /* Sundial Chamber: oud/lyre pluck + chime, harp arpeggio from streak 3, brass swell from streak 6; never a higher pitch */
- oudReveal(streak);
- playBuf('chimeDs',{rate:1,gain:.6,group:'chime'});
- if(streak>=3)playBuf('chimeB',{rate:1,gain:.55,delay:.11,group:'chimeB'});
- if(newBest)playBuf('best',{delay:.25,gain:.8,group:'best'});
+ /* Scribal Chamber: oud/lyre pluck + chime, harp arpeggio from streak 3, brass swell from streak 6; never a higher pitch */
+ if(isTimed())oudReveal(streak);   /* Free Play: one gentle chime only */
+ playBuf('chimeDs',{rate:1,gain:isTimed()?.6:.45,group:'chime'});
+ if(isTimed()&&streak>=3)playBuf('chimeB',{rate:1,gain:.55,delay:.11,group:'chimeB'});
+ if(newBest&&isTimed())playBuf('best',{delay:.25,gain:.8,group:'best'});
  const seq=dealSeq;
  setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';
    const am=$('#anchor .mover'),m=$('#cMov');
@@ -772,11 +783,11 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
     setTimeout(becomeAnchor,440)
    },480)}
 
-function wrong(isBefore){missed++;lives--;streak=0;hud();
- const L=$('#lives').children;if(lives>=0&&L[lives]){L[lives].classList.add('hit');setTimeout(()=>L[lives].classList.remove('hit'),450)}
+function wrong(isBefore){missed++;if(isTimed())lives--;streak=0;hud();   /* Free Play: no lives lost, never Game Over */
+ const L=$('#lives').children;if(isTimed()&&lives>=0&&L[lives]){L[lives].classList.add('hit');setTimeout(()=>L[lives].classList.remove('hit'),450)}
  clearMotes();
  verdict(chall.title+' happened '+(isBefore?'BEFORE':'AFTER')+' '+anchor.title,'no');
- chokeChimes();lowThud();parchmentOut();const cc=$('#cCard');if(cc){cc.classList.remove('wobble');void cc.offsetWidth;cc.classList.add('wobble');setTimeout(()=>cc.classList.remove('wobble'),420)}
+ chokeChimes();lowThud();if(isTimed())parchmentOut();const cc=$('#cCard');if(cc){cc.classList.remove('wobble');void cc.offsetWidth;cc.classList.add('wobble');setTimeout(()=>cc.classList.remove('wobble'),420)}
  const seq=dealSeq;
  /* ~900 ms readable hold with both event numbers, then the wrong challenger slides off; the anchor stays */
  setTimeout(()=>{ if(seq!==dealSeq)return; const m=$('#cMov'),am=$('#anchor .mover');
@@ -788,7 +799,7 @@ function wrong(isBefore){missed++;lives--;streak=0;hud();
    const left=placedSide==='before';
    m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translate('+(placeOff.dx+(left?-1:1)*m.offsetWidth*1.6).toFixed(1)+'px,'+placeOff.dy.toFixed(1)+'px) rotate('+(left?-8:8)+'deg)';m.style.opacity='0';
    setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';
-     if(lives<=0){finish(false);return}
+     if(isTimed()&&lives<=0){finish(false);return}
      swapped=false;dealChallenger(true)},410)},420)},680)}
 
 /* Inline NEW BEST badges: mark the end-screen row whose record was just beaten (Luke t1068u-t1071u, 21 Dec 2026) */
@@ -797,7 +808,7 @@ function nbClear(){nbRow('eHigh',false);nbRow('eBest',false)}
 function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dealSeq++;buttons(false);chall=null;
  if(cleared&&missed===0){score+=50}
  highScore=hsRead();const prevHigh=highScore,prevBest=bestStreak;
- const newHigh=score>prevHigh;if(newHigh){highScore=score;hsWrite(highScore);if(!isTimed())lsSet(K.hs,Math.max(num(K.hs),highScore))}
+ const newHigh=isTimed()&&score>prevHigh;if(newHigh){highScore=score;hsWrite(highScore)}   /* Free Play never writes points to high scores */
  if(runBest>bestStreak){bestStreak=runBest;bsSave(false);bsOverall()}
  hud();
  $('#endTitle').textContent=cleared?'Deck cleared!':(timedOut?"Time's up!":'Game over');
@@ -823,8 +834,9 @@ function pairTimeout(){if(phase!=='ready'||!chall)return;phase='judging';buttons
   setTimeout(()=>{if(seq!==dealSeq)return;$('#verdict').className='';if(lives<=0){finish(false);return}swapped=false;dealChallenger(true)},410)},1100)}
 function clockPaused(){return settingsOpen||tutOpen||!$('#zoom').hidden||document.hidden}
 function clockLoop(now){const dt=(now-clockLast)/1000;clockLast=now;
- if(isTimed()&&clockOn&&phase==='ready'&&!clockPaused()&&dt>0&&dt<1){timeLeft-=dt;const _s=Math.ceil(timeLeft);if(_s<=3&&_s>=1&&_s!==lastTickSec){lastTickSec=_s;woodTick()}
-  if(timeLeft<=0){timeLeft=0;clockOn=false;hud();pairTimeout();requestAnimationFrame(clockLoop);return}
+ if(isTimed()&&clockOn&&(phase==='ready'||phase==='judging'||phase==='dealing')&&!clockPaused()&&dt>0&&dt<1){timeLeft-=dt;const _s=Math.ceil(timeLeft);if(_s<=3&&_s>=1&&_s!==lastTickSec){lastTickSec=_s;woodTick()}
+  if(timeLeft<=0){timeLeft=0;hud();if(phase==='ready'){clockOn=false;pairTimeout()}   /* an already-answered card is never penalised; the bar rests at 0 until the next pair lands */
+   requestAnimationFrame(clockLoop);return}
   const t=Math.ceil(timeLeft),e=$('#tsecs');if(e&&e.textContent!==t+'s')hud()}
  requestAnimationFrame(clockLoop)}
 requestAnimationFrame(t=>{clockLast=t;clockLoop(t)});
@@ -909,7 +921,7 @@ $('#cCard').onclick=()=>{if(Date.now()<suppressZoomUntil)return;openZoom()};$('#
 $('#zoom').onclick=()=>{if(Date.now()-zoomOpened>150)closeZoom()};
 $('#anchor .card').onclick=()=>{if(!anchor)return;setCardImg($('#zoomImg'),anchor.front);$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
 
-const CLOCK_HELP={free:'No clock and 3 lives: call Before or After for as long as you like.',timed:'Beat the clock on every pair: 8 seconds on Easy, 6 on Hard. If time runs out you lose a heart, and the clock starts again on the next pair.'};
+const CLOCK_HELP={free:'No clock, no lives, no rush: call Before or After for as long as you like.',timed:'Beat the clock on every pair: 8 seconds on Easy, 6 on Hard. If time runs out you lose a heart, and the clock starts again on the next pair.'};
 function boaTimedOpen(){return !window.ckCollection||window.ckCollection.isUnlocked('beforeAfterTimed')}
 function chooserText(){
  const open=boaTimedOpen();
@@ -932,22 +944,29 @@ function setPickClock(c){
 }
 $('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
 function updateModeUI(){diffLockUI();$('#modeBadge').textContent=(cardMode==='easy'?'Easy':'Hard')+(hasPickedMode?' · '+(isTimed()?'Timed':'Free'):'');$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
-function openChooser(initial){if(!initial&&hasPickedMode&&phase!=='over')return;chooserOpen=true;pickClock=clockMode;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
+function openChooser(initial){if(!initial&&hasPickedMode&&phase!=='over'&&isTimed())return;chooserOpen=true;pickClock=clockMode;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;$('#modeOv').hidden=true;if(phase==='ready'&&pauseStart)pausedMs+=performance.now()-pauseStart;pauseStart=0}
-function chooseMode(m){if(hasPickedMode&&phase!=='over')return;unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'||clockChanged){newGame()}else if(changed){const c0=chall,a0=anchor;Promise.all([cardImagesReady(c0),cardImagesReady(a0)]).then(()=>{if(chall&&chall===c0)setImg('#challenger',chall);if(anchor&&anchor===a0)setImg('#anchor',anchor)})}}
+function chooseMode(m){if(hasPickedMode&&phase!=='over'&&isTimed())return;unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'||clockChanged){newGame()}else if(changed){const c0=chall,a0=anchor;Promise.all([cardImagesReady(c0),cardImagesReady(a0)]).then(()=>{if(chall&&chall===c0)setImg('#challenger',chall);if(anchor&&anchor===a0)setImg('#anchor',anchor)})}}
 
-function diffLockUI(){const lock=hasPickedMode&&phase!=='over';const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode'}
+function diffLockUI(){const lock=hasPickedMode&&phase!=='over'&&isTimed();const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode'}
 $('#modeBadge').onclick=()=>openChooser(false);
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');
 $('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)closeChooser()});
+/* 22 Dec 2026 (Luke t1202u): calm inline toast when Timed unlocks during endless Free Play */
+let calmToastT=0;
+function calmUnlockToast(){const t=$('#calmToast');if(!t)return;t.hidden=false;clearTimeout(calmToastT);calmToastT=setTimeout(hideCalmToast,9000)}
+function hideCalmToast(){const t=$('#calmToast');if(t)t.hidden=true;clearTimeout(calmToastT)}
+$('#calmToastX').onclick=hideCalmToast;
+$('#calmToastGo').onclick=()=>{hideCalmToast();clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');updateModeUI();newGame()};
+
 if(TEST)window.__boa={state:()=>({phase,cardMode,clockMode,pickClock,timeLeft:+timeLeft.toFixed(2),clockOn,timedOut,bucket:bsBucket(),chooserOpen,score,streak,runBest,lives,correct,missed,anchor:anchor&&anchor.n,chall:chall&&chall.n,pool:pool.map(c=>c.n),draws:st.draws.slice(),order:st.order.slice(),highScore,bestStreak,landedAt}),
  answerRight:()=>{if(!chall)return;answer(chall.n<anchor.n?'before':'after')},answerWrong:()=>{if(!chall)return;answer(chall.n<anchor.n?'after':'before')},newGame,openTut,closeTut,tutOpen:()=>tutOpen,audioState:()=>actx?actx.state:null};
 
 if(window.ckCollection&&!window.ckCollection.isUnlocked('beforeAfter')){
  window.ckCollection.showLockScreen({title:'Before or After',needed:6});
 }else{
- refreshActiveDeck();layout();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser(true)}
+ refreshActiveDeck();layout();updateModeUI();if(MODE_Q){hasPickedMode=true;updateModeUI();newGame()}else{openChooser(true)}
 }
 </script>
 </body></html>

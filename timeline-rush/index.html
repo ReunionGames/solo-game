@@ -223,14 +223,26 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .stb.locked{opacity:.58;cursor:not-allowed;background:rgba(0,0,0,.22);color:#cbb792;border-color:rgba(224,184,107,.3)}
 .card .flip:not(.flipped) .face.pic{visibility:hidden;opacity:0}
 .card .flip.flipped .face.pic{visibility:visible;opacity:1}
+/* 22 Dec 2026 (Luke t1202u): Endless Calm Free Play. No score, no points pop-ups in Free Play; one quiet stat (Placed X / N) + mode pill + settings. */
+body.calmfree #scoreBox{display:none}
+body.calmfree #tbar{display:none}
+body.calmfree #prog{visibility:hidden}
+#end.calmend .erow.scorerow{display:none}
+#calmToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(94vw,460px);padding:9px 10px 9px 14px;border-radius:14px;background:linear-gradient(180deg,#4a1614,#33100e);border:1.5px solid #e0b86b;box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px rgba(237,179,68,.28);color:#f6e7c4;font-size:13.5px;line-height:1.3;animation:calmIn .45s ease-out}
+#calmToast[hidden]{display:none}
+#calmToastMsg{flex:1 1 auto}
+#calmToast .ct-go{flex:none;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid #f1cf86;background:linear-gradient(180deg,#f0cf86,#c9973f);color:#3a1208;cursor:pointer}
+#calmToast .ct-x{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:#d9bf8a;font-size:14px;cursor:pointer}
+@keyframes calmIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#calmToast{animation:none}}
 </style>
 </head>
 <body>
 <div id="vs"></div>
 <div id="app">
  <header id="hud">
-  <div class="hs"><span class="k">Score</span><span class="v" id="score">0</span></div>
-  <div class="hs" id="stk"><span class="k">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small>&middot; <span id="best">0</span></small></span></div>
+  <div class="hs" id="scoreBox"><span class="k">Score</span><span class="v" id="score">0</span></div>
+  <div class="hs" id="stk"><span class="k" id="stkLab">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small id="bestWrap">&middot; <span id="best">0</span></small></span></div>
   <div class="hud-r"><button type="button" id="modeBadge" aria-label="Change mode" title="Switch Easy or Hard mode">Hard</button><button type="button" id="gear" aria-label="Settings" title="Settings">&#9881;</button></div>
  </header>
  <div id="tbar" role="progressbar" aria-label="Time left"><div id="tfill" class="idle"></div><span id="tsecs">25s</span><span id="tflash" hidden></span><span id="freeBadge" hidden>Free Play &middot; no timer</span></div>
@@ -252,12 +264,14 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
  <div class="quit-row"><button type="button" class="pbtn sec" id="quitgame">Quit game</button></div>
 </div></div>
 
+<div id="calmToast" hidden role="status" aria-live="polite"><span id="calmToastMsg">Timed mode unlocked! Try Timed anytime, or keep playing peacefully.</span><button type="button" class="ct-go" id="calmToastGo">Try Timed</button><button type="button" class="ct-x" id="calmToastX" aria-label="Close">&#10005;</button></div>
+
 <div class="ov" id="end" hidden role="dialog" aria-modal="true" aria-label="Game over"><div class="panel">
  <h2 id="endTitle">Time's up!</h2>
  <div id="badgeWrap"></div>
  <p id="endMsg"></p>
- <div class="erow"><span>Score</span><b id="eScore">0</b></div>
- <div class="erow"><span>High score</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eHigh">0</b></span></div>
+ <div class="erow scorerow"><span>Score</span><b id="eScore">0</b></div>
+ <div class="erow scorerow"><span>High score</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eHigh">0</b></span></div>
  <div class="erow"><span>Best streak this game</span><b id="eRun">0</b></div>
  <div class="erow"><span>Best streak</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eBest">0</b></span></div>
  <div class="erow"><span>Cards cleared</span><b id="eCards">0 of 52</b></div>
@@ -480,7 +494,7 @@ let w=fitW(W,H,cols,rows,gap,metaH);if(w<20)w=20;
 window.addEventListener('resize',relayout);
 
 /* ---------- HUD / timer ---------- */
-function hud(){bsLabelUI();$('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;$('#prog').textContent=cleared+' / '+N;
+function hud(){const calm=isFree();document.body.classList.toggle('calmfree',calm);bsLabelUI();$('#score').textContent=score;$('#stkLab').textContent=calm?'Placed':'Streak \u00b7 Best';$('#bestWrap').hidden=calm;$('#streak').textContent=calm?(cleared+' / '+N):streak;$('#best').textContent=bestStreak;$('#prog').textContent=cleared+' / '+N;
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1')}
 function drawTimer(){const f=$('#tfill'),p=clamp(timeLeft/tCap(),0,1);f.style.width=(p*100)+'%';
  f.classList.toggle('amber',timeLeft<tCap()*.3&&timeLeft>5);f.classList.toggle('low',timeLeft<=5&&timerStarted&&phase!=='over');f.classList.toggle('idle',!timerStarted);
@@ -567,7 +581,7 @@ let verdictT=0;
 function verdict(txt,cls,ms){const v=$('#verdict');v.textContent=txt;v.className='show '+cls;clearTimeout(verdictT);if(ms)verdictT=setTimeout(()=>v.className='',ms)}
 
 /* ---------- new game ---------- */
-function newGame(keepDiff){setTimeout(diffLockUI,0);bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
+function newGame(keepDiff){hideCalmToast();setTimeout(diffLockUI,0);bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
  const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,N):{deck:DECK.slice(),ownedCount:DECK.length};
  deck=shuffle(_res.deck.slice()).slice(0,N);score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
  timeLeft=tStart();timerStarted=false;started=false;ttRun=false;ttFinal=null;ttMs=0;ttTaps=[];$('#ttLb').hidden=true;$('#lbBtn').hidden=true;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
@@ -614,8 +628,8 @@ function ultTap(s){
   if(isTimed()){timeLeft=Math.min(tCap(),timeLeft+REFILL[52]);flashRefill();drawTimer();timeFlash('+'+REFILL[52]+'s','plus')}
   playBuf('chimeDs',{rate:semis(streak-1),group:'reveal'});
   badge(s,String(s.card.n),'tick');s.el.classList.add('solved');   /* flips and ticks straight away (Luke t1043u, 21 Dec 2026) */
-  if(pointPops||!streakPops)pop('+'+pts,'');else if(streakPops&&streak>=2)pop('Streak '+streak,'');
-  if(newBest){setTimeout(()=>pop('New best streak!','best'),260);playBuf('best',{delay:.25,gain:.8,group:'best'})}
+  if(!isFree()){if(pointPops||!streakPops)pop('+'+pts,'');else if(streakPops&&streak>=2)pop('Streak '+streak,'');}
+  if(newBest&&!isFree()){setTimeout(()=>pop('New best streak!','best'),260);playBuf('best',{delay:.25,gain:.8,group:'best'})}
   hud();
   if(cleared>=N){if(isTT()){ttStopClock();finish(true);return}const gg=gen;setTimeout(()=>{if(gg===gen)finish(true)},700)}   /* Time Trial stops the clock the moment the 52nd card is cleared */
  }else{
@@ -644,8 +658,8 @@ async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runB
    if(streak>bestAtStart)newBestStreakThisRun=true;
    if(!isFree()){const add=refillAmount();timeLeft=Math.min(tCap(),timeLeft+add);flashRefill();drawTimer();}
    playBuf('chimeDs',{rate:semis(streak-1),group:'reveal'});
-      if(pointPops||!streakPops){pop('+'+pts,'')}else if(streakPops&&streak>=2)pop('Streak '+streak,'');
-   if(newBest){setTimeout(()=>pop('New best streak!','best'),260);playBuf('best',{delay:.25,gain:.8,group:'best'})}
+      if(!isFree()){if(pointPops||!streakPops){pop('+'+pts,'')}else if(streakPops&&streak>=2)pop('Streak '+streak,'');}
+   if(newBest&&!isFree()){setTimeout(()=>pop('New best streak!','best'),260);playBuf('best',{delay:.25,gain:.8,group:'best'})}
    const sv=$('#streak');sv.parentElement.classList.remove('bump');void sv.offsetWidth;sv.parentElement.classList.add('bump');
    hud();await sleep(140);if(g!==gen)return;
   }else{
@@ -653,8 +667,8 @@ async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runB
    streak=0;hud();chokeReveal();lowThud();
    order.forEach(i=>{if(!checked.has(i)){const m=slots[i].cardEl.querySelector('.med');if(m)m.classList.add('fade')}});
    verdict('Out of order','no');break}}
- if(!broke&&rightCount===total){const bonus=SWEEP[N];score+=bonus;hud();playBuf('chimeB',{delay:.08,gain:.8,group:'sweep'});
-  verdict(total>1?'Clean sweep! +'+bonus:'Right! +'+bonus,'ok');}
+ if(!broke&&rightCount===total){const bonus=SWEEP[N];if(!isFree())score+=bonus;hud();if(!isFree())playBuf('chimeB',{delay:.08,gain:.8,group:'sweep'});
+  verdict(isFree()?(total>1?'Clean sweep!':'Right!'):(total>1?'Clean sweep! +'+bonus:'Right! +'+bonus),'ok');}
  hud();
  if(broke&&cardMode==='easy'){await teachOrder(g,snap);return}
  /* readable hold, then correct cards peel up and off-screen; wrong + unchecked stay, numbers cleared */
@@ -707,6 +721,13 @@ async function teachOrder(g,snap){
  phase='pick';clockLast=performance.now();
  loneCheck()}
 
+/* 22 Dec 2026 (Luke t1202u): calm inline toast when Timed unlocks on the Free Play completion screen */
+let calmToastT=0;
+function calmUnlockToast(){const t=$('#calmToast');if(!t)return;t.hidden=false;clearTimeout(calmToastT);calmToastT=setTimeout(hideCalmToast,9000)}
+function hideCalmToast(){const t=$('#calmToast');if(t)t.hidden=true;clearTimeout(calmToastT)}
+$('#calmToastX').onclick=hideCalmToast;
+$('#calmToastGo').onclick=()=>{hideCalmToast();clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');$('#end').hidden=true;updateModeUI();newGame();};
+
 /* ---------- end ---------- */
 /* Inline NEW BEST badges: mark the end-screen row whose record was just beaten (Luke t1068u-t1071u, 21 Dec 2026) */
 function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
@@ -734,6 +755,7 @@ function finish(deckCleared){setTimeout(diffLockUI,0);if(phase==='over')return;p
   const ctaFn=uId==='timelineRushTimed'?()=>{clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');$('#end').hidden=true;updateModeUI();newGame();}:(uId==='timelineRushTrial'?()=>{clockMode='trial';pickClock='trial';lsSet(CLOCKK,'trial');$('#end').hidden=true;updateModeUI();newGame();}:null);
   window.ckCollection.renderNextMilestone($('#endNudge'),{game:'timelineRush',unlockedId:uId,onCta:ctaFn,bestScore:highScore,score:score,isNewBest:isTimed()&&newHigh&&score>0});
  }
+ $('#end').classList.toggle('calmend',free);
  $('#end').hidden=false;
  lockDiffs();choke('tick');chokeReveal();
  if(deckCleared||(newHigh&&score>0))playBuf('choral',{gain:.9,group:'end'});else playBuf('end',{gain:.9,group:'end'});
@@ -806,7 +828,7 @@ document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:tr
 const CLOCK_HELP={
  timed:'Start with 60 seconds. Tap each card from earliest to latest: every right card flips straight away and adds +4s (up to 60s), and every wrong tap costs −5s.',
  get trial(){return 'Time Trial: a stopwatch starts as soon as the board appears. Clear all '+pickSize+' cards from earliest to latest as fast as you can. Right and wrong taps never change the clock. Your fastest time goes on the leaderboard.'},
- get free(){return 'No clock and no rush — tap all '+pickSize+' cards from earliest to latest at your own pace. Wrong taps shake and let you try again. Free Play scores aren’t added to your timed high score.'}}; 
+ get free(){return 'No clock and no rush — tap all '+pickSize+' cards from earliest to latest at your own pace. Wrong taps shake and let you try again. No points, just a calm run at your own pace.'}}; 
 const clockWord=c=>c==='free'?'Free':c==='trial'?'Time Trial':'Timed';
 function chooserText(){
  const openT=trTimedOpen(),openTT=trTrialOpen();
@@ -867,7 +889,7 @@ if(TEST)window.__tio={
 if(window.ckCollection&&!window.ckCollection.isUnlocked('timelineRush')){
  window.ckCollection.showLockScreen({title:'Timeline Rush',needed:13});
 }else{
- paintSizeTog();layout();drawTimer();updateModeUI();if(MODE_Q){hasPickedMode=true;newGame()}else{openChooser()}
+ paintSizeTog();layout();drawTimer();updateModeUI();if(MODE_Q){hasPickedMode=true;updateModeUI();newGame()}else{openChooser()}
 }
 </script>
 </body></html>
