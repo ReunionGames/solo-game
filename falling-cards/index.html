@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Chronicles of the Kingdom: Falling Cards</title>
+<title>Chronicles of the Kingdom: Period Catch</title>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--lea1:#260D0C;--lea2:#3E1514;--gold:#EDB344;--gold2:#F6D58A;--ivory:#F7EEDC;--rx:4.7619047619%;--ry:3.4090909091%;--cw:166px;--sel:#074298;--sel-glow:rgba(7,66,152,.72)}
@@ -231,16 +231,16 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 </div></div>
 
 <div class="ov" id="modeOv" hidden role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="mpanel">
- <h2 id="modeTitle">Falling Cards</h2>
+ <h2 id="modeTitle">Period Catch</h2>
  <p class="msub">Choose your mode</p>
  <div class="mgrid">
   <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
-   <span class="mshot"><img src="./preview-easy.webp" alt="Falling Cards in Easy mode with picture clues" draggable="false"></span>
+   <span class="mshot"><img src="./preview-easy.webp" alt="Period Catch in Easy mode with picture clues" draggable="false"></span>
    <span class="mlab">Easy</span>
    <span class="mcap">Picture clues</span>
   </button>
   <button type="button" class="mbtn" id="pickHard" data-mode="hard">
-   <span class="mshot"><img src="./preview-hard.webp" alt="Falling Cards in Hard mode with red card backs" draggable="false"></span>
+   <span class="mshot"><img src="./preview-hard.webp" alt="Period Catch in Hard mode with red card backs" draggable="false"></span>
    <span class="mlab">Hard</span>
    <span class="mcap">Red backs</span>
   </button>
@@ -259,15 +259,16 @@ const PERIODS=[
  {id:7,name:'The Church',hex:'#047D8C',glow:'rgba(4,125,140,.78)'}
 ];
 const DIFFS={
- 1:{id:1,name:'Slow',lives:5,startDur:7.5,endDur:4.5,mult:1.0,req:''},
- 2:{id:2,name:'Medium',lives:3,startDur:5.8,endDur:3.4,mult:1.5,req:'Finish Slow with all lives to unlock'},
- 3:{id:3,name:'Fast',lives:1,startDur:4.5,endDur:2.6,mult:2.0,req:'Finish Medium with all lives to unlock'}
+ /* 22 Dec 2026 (Luke t1100u): Slow, Medium and Fast now fall at clearly different speeds (about 1.5x apart), not just different lives */
+ 1:{id:1,name:'Slow',lives:5,startDur:9.0,endDur:5.6,mult:1.0,req:''},
+ 2:{id:2,name:'Medium',lives:3,startDur:6.0,endDur:3.6,mult:1.5,req:'Get all 52 cards right on Slow with all lives to unlock'},
+ 3:{id:3,name:'Fast',lives:1,startDur:3.8,endDur:2.2,mult:2.0,req:'Get all 52 cards right on Medium with all lives to unlock'}
 };
 
 const TEST=/[?&]test=1\b/.test(location.search);
 /* storage keys: synced to account via progress-store.js (?test=1 keeps separate keys) */
-const K={hs:'ckFallingCardsHighScore',bs:'ckFallingCardsBestStreak',g:'ckFallingCardsGames',un:'ckFallingCardsUnlocked'};
-if(TEST){K.hs+='Test';K.bs+='Test';K.g+='Test';K.un+='Test'}
+const K={hs:'ckFallingCardsHighScore',bs:'ckFallingCardsBestStreak',g:'ckFallingCardsGames',un:'ckFallingCardsUnlocked',fc:'ckFallingCardsProgress'};
+if(TEST){K.hs+='Test';K.bs+='Test';K.g+='Test';K.un+='Test';K.fc+='Test'}
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const num=k=>Math.max(0,Math.floor(+lsGet(k)||0));
@@ -340,7 +341,13 @@ function stopAudio(){try{if(musicSrc){musicSrc.stop();musicSrc=null}}catch(e){}t
 const semis=n=>Math.pow(2,Math.min(7,Math.max(0,n))/12);
 
 /* ================= GAME STATE ================= */
-let unlockedDiff=3; /* 21 Dec 2026 (Luke t1059u): Slow, Medium and Fast are all open from the start */
+/* 22 Dec 2026 (Luke t1102u): locks are back. maxLevel 1 = Slow only, 2 = Medium unlocked, 3 = Fast unlocked, 4 = Period Blitz unlocked.
+   Kept in ckFallingCardsUnlocked (saved to the account, higher wins) and mirrored with perfectFast into ckFallingCardsProgress {maxLevel,perfectFast}. */
+let maxLevel=clamp(num(K.un)||1,1,4);
+try{const pj=JSON.parse(lsGet(K.fc)||'null');if(pj&&typeof pj==='object'){maxLevel=Math.max(maxLevel,clamp(Math.floor(+pj.maxLevel||1),1,4));if(pj.perfectFast===true)maxLevel=4}}catch(e){}
+let unlockedDiff=Math.min(3,maxLevel);
+function saveLevels(){if(maxLevel>num(K.un))lsSet(K.un,maxLevel);lsSet(K.fc,JSON.stringify({maxLevel:maxLevel,perfectFast:maxLevel>=4}));unlockedDiff=Math.min(3,maxLevel)}
+if(maxLevel>1)saveLevels();
 let diffId=1;
 let selectedPeriod=1;
 let deck=[],card=null,cardIdx=0;
@@ -500,10 +507,11 @@ function hud(){bsLabelUI();
 }
 function renderDiffs(){
  document.querySelectorAll('.db').forEach(b=>{
-  const d=+b.dataset.d,locked=false;
-  b.dataset.locked='0';
-  b.innerHTML=DIFFS[d].name;
-  b.title='Play '+DIFFS[d].name;
+  const d=+b.dataset.d,locked=d>unlockedDiff;
+  b.dataset.locked=locked?'1':'0';
+  b.innerHTML=(locked?'&#128274; ':'')+DIFFS[d].name;
+  b.title=locked?DIFFS[d].req:'Play '+DIFFS[d].name;
+  b.setAttribute('aria-label',locked?DIFFS[d].name+' (locked: '+DIFFS[d].req+')':DIFFS[d].name);
   b.setAttribute('aria-pressed',d===diffId?'true':'false');
   b.disabled=hasPickedMode&&diffInPlay();
  });
@@ -808,12 +816,17 @@ function finish(){setTimeout(diffLockUI,0);
  const livesBonus=clearedAll?Math.round(25*lives*d.mult):0;
  const flawlessBonus=flawless?100:0;
  score+=livesBonus+flawlessBonus;
- let newlyUnlocked=0;
- if(flawless&&diffId<3&&unlockedDiff<diffId+1){
-  unlockedDiff=diffId+1;
-  lsSet(K.un,unlockedDiff);
-  newlyUnlocked=unlockedDiff;
+ let newlyUnlocked=0,blitzUnlocked=false;
+ if(flawless&&diffId<3&&maxLevel<diffId+1){
+  maxLevel=diffId+1;
+  saveLevels();
+  newlyUnlocked=maxLevel;
   renderDiffs();
+ }
+ if(flawless&&diffId===3){
+  blitzUnlocked=maxLevel<4;
+  maxLevel=4;
+  saveLevels();
  }
  const isNewBest=(score>highScore&&score>0);
  if(score>highScore){highScore=score;lsSet(K.hs,highScore)}
@@ -828,14 +841,17 @@ function finish(){setTimeout(diffLockUI,0);
   if(isNewBest)playBuf('best',{delay:.4,gain:.85,group:'best'});
  }
  /* end panel */
- $('#endTitle').textContent=newlyUnlocked?'Difficulty Unlocked!':(clearedAll?'Deck Cleared!':'Out of Lives!');
+ $('#endTitle').textContent=blitzUnlocked?'Period Blitz Unlocked!':(newlyUnlocked?'Difficulty Unlocked!':(clearedAll?'Deck Cleared!':'Out of Lives!'));
  const bw=$('#badgeWrap');bw.innerHTML='';
  if(newlyUnlocked){const b=document.createElement('span');b.className='badge unlock';b.textContent='Unlocked: '+DIFFS[newlyUnlocked].name+'!';bw.appendChild(b)}
- $('#endMsg').textContent=newlyUnlocked
+ if(diffId===3&&flawless){const b=document.createElement('span');b.className='badge unlock';b.textContent='Unlocked: Period Blitz!';bw.appendChild(b)}
+ $('#endMsg').textContent=blitzUnlocked?'Flawless Fast run! You have unlocked Period Blitz, the new three-column challenge.'
+  :(diffId===3&&flawless?'Flawless Fast run! Period Blitz is unlocked.'
+  :newlyUnlocked
   ?('Flawless '+d.name+' run! Ready for '+DIFFS[newlyUnlocked].name+'?')
   :(flawless?'Flawless 52-card mastery!'
    :(clearedAll?(diffId<3&&unlockedDiff<diffId+1?'All 52 cards complete! Clear with all lives to unlock the next tier.':'All 52 cards complete! Try for a flawless run next.')
-    :(matched>=25?'Great run — try again to beat your best!':'Tap or slide the 7 period colours as each card falls.')));
+    :(matched>=25?'Great run — try again to beat your best!':'Tap or slide the 7 period colours as each card falls.'))));
  nbRow('eHigh',isNewBest);nbRow('eBest',isNewBestStreak);
  $('#eScore').textContent=score;
  $('#eHigh').textContent=highScore;
@@ -862,6 +878,7 @@ document.querySelectorAll('.db').forEach(b=>b.addEventListener('click',()=>{
  if(phase!=='over'&&phase!=='ready')return;
  unlockAudio();
  const d=+b.dataset.d;
+ if(d>unlockedDiff){showVerdict(DIFFS[d].req,'hint',2200);return}
  if(d===diffId)return;
  newGame(d);
 }));
@@ -924,7 +941,8 @@ if(TEST)window.__fc={
  fastDrop:triggerFastDrop,
  landNow:()=>{if(phase==='ready')beginFall();if(phase==='fall'){cardY=catchY-cardH;drawCardPos();resolveAtCatch()}},
  setBestAtStart:b=>{bestAtStart=b},
- setUnlocked:u=>{unlockedDiff=clamp(u,1,3);lsSet(K.un,unlockedDiff);renderDiffs()},
+ setUnlocked:u=>{maxLevel=clamp(u,1,4);lsSet(K.un,maxLevel);saveLevels();renderDiffs()},
+ levels:()=>({maxLevel,unlockedDiff,perfectFast:maxLevel>=4,progress:lsGet(K.fc),unlocked:lsGet(K.un)}),
  setCardY:y=>{cardY=y;drawCardPos()},
  sounds:()=>sndLog.slice(),
  hard:()=>({list:hardList(),map:hardMap(),shown:hardShown.slice()}),

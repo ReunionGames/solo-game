@@ -207,7 +207,8 @@
     /* 20 Dec 2026: Tap in Order high score, best streak and games played, saved to the account (higher wins). */
     var TIOX = ['ckTapInOrderHighScore', 'ckTapInOrderBestStreak', 'ckTapInOrderGames'];
     /* 20 Dec 2026: Falling Cards high score, best streak, games played and unlocked difficulty (1..3), saved to the account (higher wins). */
-    var FCX = ['ckFallingCardsHighScore', 'ckFallingCardsBestStreak', 'ckFallingCardsGames', 'ckFallingCardsUnlocked'];
+    /* 22 Dec 2026 (Luke t1102u): Falling Cards levels {maxLevel 1..4, perfectFast}; merged so the higher maxLevel wins and perfectFast stays true once earned. ckFallingCardsUnlocked carries the same maxLevel (1..4). */
+    var FCX = ['ckFallingCardsHighScore', 'ckFallingCardsBestStreak', 'ckFallingCardsGames', 'ckFallingCardsUnlocked', 'ckFallingCardsProgress'];
     /* 21 Dec 2026 (Luke t1060u): Timeline Rush high score, best streak, games played (higher wins) and Time Trial best times for Easy and Hard in ms (lower wins), saved to the account. */
     var TRX = ['ckTimelineRushHighScore', 'ckTimelineRushBestStreak', 'ckTimelineRushGames', 'ckTimelineRushTTBestEasy', 'ckTimelineRushTTBestHard', 'ckBeforeAfterBestStreakByMode', 'ckTapInOrderBestStreakByMode', 'ckFallingCardsBestStreakByMode', 'ckTimelineRushBestStreakByMode', 'ckFallingCardsHard'];   /* 21 Dec 2026 (Luke t1063u): best streak per difficulty and mode, each entry higher wins */
     var ALLX = MEMX.concat(DEVX, BOAX, TIOX, FCX, TRX), isMem = {}; MEMX.forEach(function (k) { isMem[k] = 1; });
@@ -231,6 +232,7 @@
       if (SEEN[k]) { var sx = pj(lv) || {}, sy = pj(a.v) || {}, ids = []; (Array.isArray(sx.ids) ? sx.ids : []).concat(Array.isArray(sy.ids) ? sy.ids : []).forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); return JSON.stringify({ v: 1, ids: ids }); }
       if (STRUG[k]) { var gx = pj(lv) || {}, gy = pj(a.v) || {}, m = {}; Object.keys(gy).forEach(function (f) { m[f] = gy[f]; }); Object.keys(gx).forEach(function (f) { var p = gx[f] || {}, q = m[f] || {}; var e = {}; for (var z in q) e[z] = q[z]; for (var w in p) e[w] = p[w]; e.miss = Math.max(pn(p.miss), pn(q.miss)); if (p.flagged || q.flagged) e.flagged = true; m[f] = e; }); return JSON.stringify(m); }
       if (HARDK[k]) return JSON.stringify(mergeHard(pj(lv), pj(a.v)));   /* 21 Dec 2026 (Luke t1079u): Falling Cards hard cards, per card the newest change wins, so a cleared card stays cleared */
+      if (k === 'ckFallingCardsProgress') { var fx = pj(lv) || {}, fy = pj(a.v) || {}, ml = Math.max(1, pn(fx.maxLevel), pn(fy.maxLevel), (fx.perfectFast === true || fy.perfectFast === true) ? 4 : 1); return JSON.stringify({ maxLevel: Math.min(4, ml), perfectFast: ml >= 4 }); }
       return (a.t || 0) > (lt || 0) || !(lt > 0) ? a.v : null;   /* settings, mode times: newest change wins; a local value never changed on this device yields to the account */
     }
     var HARDK = { ckFallingCardsHard: 1 };
