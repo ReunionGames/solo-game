@@ -5,6 +5,7 @@
 <title>Chronicles of the Kingdom: Game Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
 /* Game dashboard v1 (28 Nov 2026, Luke t459u / t461s1963 / t496u). Hidden page: not linked from the games or the website. Reads the games' localStorage keys (read only, never writes them). Writes only ckPlayerName for the display name. Same palette and fonts as Discovery / Conquest. Conquest is greyed and locked until all 52 Discovery cards are owned. */
 :root{--parch:#F4E8CB;--burg:#551309;--gold:#E9D29E;--red:#9c1c14;--ink:#2b1a10;--lab:#40110C;--soft:#7F5C4F;--panel:#fbf3de}
 *{box-sizing:border-box}
@@ -277,7 +278,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
  </div>
 
  <section class="panel" style="margin-top:12px" aria-labelledby="hFC" id="panelFC">
-  <h2 id="hFC">Falling Cards</h2><div class="rule"></div>
+  <h2 id="hFC">Period Catch</h2><div class="rule"></div>
   <div class="game">
    <div class="art"><img src="../discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Daniel in the Lions&#x27; Den"></div>
    <div class="body">
@@ -290,7 +291,25 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
    <div class="st"><b id="fcBest">0</b><span>Best streak</span></div>
    <div class="st"><b id="fcGames">0</b><span>Games played</span></div>
   </div>
-  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/falling-cards" target="_top" id="playFC">Play Falling Cards</a>
+  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/falling-cards" target="_top" id="playFC">Play Period Catch</a>
+ </section>
+
+ <section class="panel locked" style="margin-top:12px" aria-labelledby="hPB" id="panelPB">
+  <h2 id="hPB">Period Blitz</h2><div class="rule"></div>
+  <div class="game">
+   <div class="art"><img src="../discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Daniel in the Lions&#x27; Den"></div>
+   <div class="body">
+    <span class="tag" id="pbTag"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg> Locked</span>
+    <p class="desc" id="pbDesc">Cards keep falling in three columns &mdash; tap the period colour of the lowest glowing card before it reaches the bottom. Finish a perfect run on Fast in Period Catch to unlock.</p>
+   </div>
+  </div>
+  <div class="stats" style="margin-top:10px">
+   <div class="st"><b id="pbHigh">0</b><span>High score</span></div>
+   <div class="st"><b id="pbBest">0</b><span>Best streak</span></div>
+   <div class="st"><b id="pbGames">0</b><span>Games played</span></div>
+  </div>
+  <button type="button" class="btn locked" id="playPBLocked" disabled aria-disabled="true"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg>Locked</button>
+  <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/period-blitz" target="_top" id="playPB" hidden>Play Period Blitz</a>
  </section>
 
  <section class="panel" style="margin-top:12px" aria-labelledby="hBA" id="panelBA">
@@ -764,7 +783,9 @@ try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'ck
 })();
 /* 20 Dec 2026: Before or After stats (read only; progress-store.js merges the account copy into localStorage for these keys). */
 (function(){function n(k){try{return Math.max(0,Math.floor(+localStorage.getItem(k)||0))}catch(e){return 0}}
-function show(){var m={baHigh:'ckBeforeAfterHighScore',baBest:'ckBeforeAfterBestStreak',baGames:'ckBeforeAfterGames',tioHigh:'ckTapInOrderHighScore',tioBest:'ckTapInOrderBestStreak',tioGames:'ckTapInOrderGames',fcHigh:'ckFallingCardsHighScore',fcBest:'ckFallingCardsBestStreak',fcGames:'ckFallingCardsGames',trHigh:'ckTimelineRushHighScore',trBest:'ckTimelineRushBestStreak',trGames:'ckTimelineRushGames'};for(var id in m){var el=document.getElementById(id);if(el)el.textContent=String(n(m[id]))}}
+function show(){var m={baHigh:'ckBeforeAfterHighScore',baBest:'ckBeforeAfterBestStreak',baGames:'ckBeforeAfterGames',tioHigh:'ckTapInOrderHighScore',tioBest:'ckTapInOrderBestStreak',tioGames:'ckTapInOrderGames',fcHigh:'ckFallingCardsHighScore',fcBest:'ckFallingCardsBestStreak',fcGames:'ckFallingCardsGames',pbHigh:'ckPeriodBlitzHighScore',pbBest:'ckPeriodBlitzBestStreak',pbGames:'ckPeriodBlitzGames',trHigh:'ckTimelineRushHighScore',trBest:'ckTimelineRushBestStreak',trGames:'ckTimelineRushGames'};for(var id in m){var el=document.getElementById(id);if(el)el.textContent=String(n(m[id]))}}
+/* 22 Dec 2026: opened on its own (not inside Wix), Play Period Blitz goes to the standalone game */
+try{if(window.top===window.self){var pb=document.getElementById('playPB');if(pb){pb.href='../period-blitz/';pb.removeAttribute('target')}}}catch(e){}
 show();window.addEventListener('pageshow',show);document.addEventListener('visibilitychange',function(){if(!document.hidden)show()});})();
 </script>
 <script>
@@ -804,6 +825,26 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
  if(document.fonts&&document.fonts.ready&&document.fonts.ready.then)document.fonts.ready.then(function(){send(true)});
  document.addEventListener('load',schedule,true);   /* lazy images (narrative strip) */
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<script>
+/* 22 Dec 2026 (Luke t1102u): Period Blitz is locked until a perfect run on Fast in Period Catch (Falling Cards).
+   Unlocked when the Period Catch level is 4 or more (ckFallingCardsUnlocked, saved to the account, higher wins) or ckFallingCardsProgress says maxLevel>=4 / perfectFast:true. */
+(function(){
+ function rd(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function unlocked(){
+  if(Math.floor(+rd('ckFallingCardsUnlocked')||0)>=4)return true;
+  try{var p=JSON.parse(rd('ckFallingCardsProgress')||'null');if(p&&typeof p==='object'&&(Math.floor(+p.maxLevel||0)>=4||p.perfectFast===true))return true}catch(e){}
+  return false}
+ function paint(){
+  var open=unlocked(),panel=document.getElementById('panelPB');if(!panel)return;
+  panel.classList.toggle('locked',!open);
+  var tag=document.getElementById('pbTag');if(tag){tag.innerHTML=open?'New game':"<svg class=\"lock-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z\"/></svg>"+' Locked'}
+  var lb=document.getElementById('playPBLocked');if(lb)lb.hidden=open;
+  var a=document.getElementById('playPB');if(a)a.hidden=!open;
+  var d=document.getElementById('pbDesc');if(d){var lockTxt=' Finish a perfect run on Fast in Period Catch to unlock.';if(!d.dataset.base)d.dataset.base=d.textContent.replace(lockTxt,'');d.textContent=d.dataset.base+(open?'':lockTxt)}
+ }
+ paint();window.addEventListener('pageshow',paint);document.addEventListener('visibilitychange',function(){if(!document.hidden)paint()});window.addEventListener('storage',paint);setTimeout(paint,1500);setTimeout(paint,4000);
 })();
 </script>
 </body></html>

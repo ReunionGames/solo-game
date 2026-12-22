@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<script src="../progress-store.js?v=6"></script><script src="../gate.js?v=6"></script><script src="../streak-popups.js?v=1"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Chronicles of the Kingdom: Period Blitz</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--lea1:#260D0C;--lea2:#3E1514;--gold:#EDB344;--gold2:#F6D58A;--ivory:#F7EEDC;--rx:4.7619047619%;--ry:3.4090909091%;--cw:166px;--sel:#074298;--sel-glow:rgba(7,66,152,.72)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;height:100dvh;max-height:100dvh;margin:0;overflow:hidden;background:var(--lea1);color:var(--ivory);font-family:'EB Garamond',Georgia,serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70%,#1a0807 100%)}
+#app{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);max-height:100dvh;display:flex;flex-direction:column;width:min(100%,1100px);margin:0 auto;overflow:hidden}
+/* invisible full-height strip: an IntersectionObserver on it reports which slice of a tall Wix iframe is actually on screen (same trick as Discovery) */
+#vs{position:absolute;left:0;top:0;width:1px;height:100%;visibility:hidden;pointer-events:none}
+/* HUD */
+#hud{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 12px 4px;min-height:46px;z-index:14}
+.hs{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:0}
+.hs .k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#d9bf8a;white-space:nowrap}
+.hs .v{font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;color:var(--ivory);white-space:nowrap}
+.hs .v small{font-size:13px;color:#d9bf8a;font-weight:600}
+#stk{padding:2px 9px;border-radius:999px;border:1.5px solid rgba(237,179,68,.35);transition:box-shadow .3s,border-color .3s}
+#stk.hot1{border-color:var(--gold);box-shadow:0 0 8px rgba(237,179,68,.45)}
+#stk.hot2{border-color:var(--gold2);box-shadow:0 0 14px rgba(237,179,68,.75)}
+#stk.hot3{border-color:#fff0c2;box-shadow:0 0 22px rgba(246,213,138,.95)}
+#stk .v.bump{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.28)}}
+#lives{display:flex;align-items:center;gap:2px;font-size:16px;line-height:1;letter-spacing:0}
+.hrt{color:#E04B4B;text-shadow:0 0 6px rgba(224,75,75,.55);transition:transform .25s,opacity .25s}
+.hrt.lost{color:#6d4a44;text-shadow:none;opacity:.45;transform:scale(.82)}
+#gear{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(237,179,68,.55);background:none;color:var(--gold);font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+/* Controls & status strip (always clear of descending card) */
+#ctrl{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 10px 4px;z-index:14}
+#diffs{display:flex;gap:6px;align-items:center;justify-content:center}
+.db{font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;padding:3px 11px;border-radius:999px;border:1.5px solid rgba(237,179,68,.45);background:rgba(0,0,0,.22);color:#e6d6b8;cursor:pointer;min-height:28px;display:inline-flex;align-items:center;gap:4px;transition:opacity .2s,background .15s}
+.db:disabled{opacity:.42;cursor:default}
+.db[data-locked="1"]{opacity:.58;border-style:dashed;color:#bfa984}
+.db[aria-pressed="true"]{background:var(--gold);color:#3a1208;border-color:var(--gold2);opacity:1}
+#sub{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;color:var(--ivory);min-height:26px}
+#prompt{font-style:italic;color:#e6d6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74%}
+.pill{display:inline-block;min-width:38px;padding:1px 9px;border-radius:999px;border:1.5px solid var(--gold);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;line-height:1.35;background:rgba(0,0,0,.28);white-space:nowrap}
+#pops{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:6}
+.pop{position:absolute;left:50%;top:50%;font-family:'Fredoka',sans-serif;font-weight:700;font-size:16px;color:var(--gold2);text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap;padding:1px 12px;border-radius:999px;background:rgba(26,8,7,.94);border:1.5px solid rgba(237,179,68,.78);animation:rise 1.05s ease-out forwards}
+.pop.pts{color:#ffe9b0}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+#verdict{display:none;max-width:calc(100% - 16px);text-align:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:14px;line-height:1.25;padding:3px 12px;border-radius:999px;white-space:nowrap}
+#verdict.show{display:inline-block}
+#verdict.no{background:#7a1f18;color:#ffe1dc;border:1.5px solid #e0564a}
+/* 21 Dec 2026 (Luke t1067u): the wrong-answer "It was ..." banner is much bigger and takes the colour of the correct period */
+#verdict.no.pc{font-size:clamp(22px,6.2vw,32px);line-height:1.2;padding:9px 24px;color:#fff;background:var(--vc,#7a1f18);border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 16px rgba(0,0,0,.6),0 0 0 3px var(--vc,#7a1f18),0 0 24px var(--vcg,rgba(224,86,74,.8));text-shadow:0 2px 4px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);max-width:calc(100% - 12px);white-space:normal}
+#sub:has(#verdict.no.pc){min-height:clamp(48px,12vw,60px)}
+#verdict.hint{background:rgba(26,8,7,.94);color:var(--gold2);border:1.5px solid rgba(237,179,68,.65)}
+#sub:has(.pop) #prompt,#sub:has(.pop) #prog,#sub:has(.pop) #verdict{visibility:hidden}
+#sub:has(#verdict.show) #prompt,#sub:has(#verdict.show) #prog{display:none}
+/* Stage: fall lane (z:2) sits behind docked bottom colour bar (z:10) so missed cards visibly pass BEHIND the bar */
+#stage{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}
+#arena{position:absolute;inset:0;z-index:2;pointer-events:auto}
+#laneGlow{position:absolute;left:50%;top:0;bottom:0;width:calc(var(--cw) + 28px);transform:translateX(-50%);background:radial-gradient(ellipse at 50% 80%,rgba(237,179,68,.06),transparent 72%);border-left:1px solid rgba(237,179,68,.08);border-right:1px solid rgba(237,179,68,.08);pointer-events:none}
+#fcard{position:absolute;left:50%;top:0;width:var(--cw);height:calc(var(--cw) * 838 / 600);margin-left:calc(var(--cw) / -2);perspective:1100px;cursor:pointer;will-change:transform;z-index:3;touch-action:manipulation}
+#fcard.empty{visibility:hidden;pointer-events:none}
+.mover{position:absolute;inset:0;transition:transform .26s cubic-bezier(.3,.85,.4,1),opacity .26s}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .24s cubic-bezier(.35,.08,.25,1)}
+.flip.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--rx) / var(--ry);overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.face img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+/* 21 Dec 2026 (Luke t1078u): while a card picture is still loading, hide it so the previous card's picture can never show; the plain card colour shows instead */
+.face img.imgwait{visibility:hidden}
+.face.red{background:#2e1110}
+.face.pic{background:#8a5a26}
+#fcard.easy .face.red{background:#8a5a26}
+.face.pic{transform:rotateY(180deg)}
+#fcard.wrong .face.red{box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 3px #D94343,0 0 20px rgba(217,67,67,.8)}
+#fcard.match .face.pic{box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 3px var(--gold),0 0 22px var(--sel-glow)}
+#fcard.shake .mover{animation:hshake .24s ease-in-out}
+@keyframes hshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#fcard.flyaway .mover{transform:translate3d(0,-145%,0) scale(.76) rotate(-6deg);opacity:0;transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .24s ease-in}
+#cardPill{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);opacity:0;transition:opacity .15s;pointer-events:none;z-index:5}
+#cardPill.on{opacity:1}
+#startCue{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;padding:3px 12px;border-radius:999px;background:rgba(26,8,7,.9);border:1.5px solid rgba(237,179,68,.75);color:var(--gold2);box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none;animation:cuepulse 1.6s ease-in-out infinite}
+@keyframes cuepulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
+/* Docked bottom 7-period colour bar (z:10 — cards slide cleanly BEHIND this on miss!) */
+#dock{position:absolute;left:0;right:0;bottom:0;z-index:10;background:linear-gradient(180deg,#2b0f0e 0%,#1a0807 100%);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.65)}
+#catchline{position:absolute;left:0;right:0;top:0;height:4px;background:var(--sel);box-shadow:0 -6px 18px var(--sel-glow),0 0 10px var(--sel-glow);transition:background .12s,box-shadow .12s}
+#catchline.flash-ok{height:6px;background:var(--sel);box-shadow:0 -12px 30px var(--sel),0 0 22px #fff,0 0 18px var(--gold)}
+#catchline.flash-no{height:6px;background:#D94343;box-shadow:0 -10px 26px rgba(217,67,67,.95),0 0 18px rgba(217,67,67,.9)}
+#periodBar{display:flex;justify-content:center;align-items:center;margin-bottom:7px}
+#periodPill{display:inline-flex;align-items:center;gap:6px;padding:3px 14px;border-radius:999px;background:var(--sel);color:#fff;font-family:'Fredoka',sans-serif;font-weight:700;font-size:14px;letter-spacing:.01em;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 12px var(--sel-glow);transition:background .12s,box-shadow .12s;white-space:nowrap}
+#pads{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:620px;margin:0 auto;touch-action:none}
+.pad{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;position:relative;height:48px;border-radius:10px;border:2px solid rgba(255,255,255,.22);color:#fff;font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 3px 8px rgba(0,0,0,.45);transition:transform .1s ease,box-shadow .12s ease,border-color .12s ease;padding:0;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.pad[aria-pressed="true"]{transform:translateY(-4px) scale(1.04);border-color:var(--gold2);box-shadow:0 0 0 2.5px var(--gold),0 0 14px rgba(237,179,68,.75),0 6px 12px rgba(0,0,0,.55);z-index:2}
+/* Overlays */
+.ov{position:fixed;left:0;right:0;top:var(--vt,0px);bottom:auto;height:var(--vh,100dvh);z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
+.ov[hidden]{display:none}
+.panel{width:min(100%,380px);max-height:100%;overflow:auto;background:#3a1613;border:2px solid var(--gold);border-radius:16px;padding:14px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.panel h2{margin:0 0 10px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--gold2);font-size:24px}
+.srow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(237,179,68,.18)}
+.srow .sl{flex:0 0 118px;font-size:17px;color:var(--ivory)}
+.tog{flex:none;width:46px;height:26px;border-radius:999px;border:1.5px solid #a98a4e;background:#2a0e0c;position:relative;cursor:pointer;padding:0}
+.tog:after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#9a8260;transition:left .15s,background .15s}
+.tog[aria-checked="true"]{background:#6b4a14;border-color:var(--gold)}
+.tog[aria-checked="true"]:after{left:22px;background:var(--gold2)}
+.srow input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
+.pbtn{display:block;width:100%;min-height:44px;margin-top:10px;border-radius:10px;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.pbtn.pri{background:var(--gold);color:#3a1208;border:2px solid var(--gold2)}
+.pbtn.sec{background:none;color:var(--ivory);border:1.5px solid #a98a4e}
+.quit-row{margin-top:12px;padding-top:12px;border-top:1.5px solid rgba(237,179,68,.35)}
+.quit-row .pbtn{margin-top:0}
+#end .panel{text-align:center}
+#badgeWrap{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:4px}
+.badge{display:inline-block;padding:3px 13px;border-radius:999px;background:var(--gold);color:#3a1208;font-family:'Fredoka',sans-serif;font-weight:700;font-size:16px;animation:bump .6s ease}
+.badge.unlock{background:linear-gradient(135deg,#ffe59e,#EDB344);box-shadow:0 0 14px rgba(237,179,68,.7)}
+.erow{display:flex;justify-content:space-between;padding:5px 4px;border-bottom:1px solid rgba(237,179,68,.18);font-size:17px}
+.erow b{font-family:'Fredoka',sans-serif;color:var(--gold2)}
+/* Inline NEW BEST row badges on the end screen (Luke t1068u-t1071u, 21 Dec 2026) */
+.erow{align-items:center;gap:8px;white-space:nowrap}
+.erow>span:first-child{min-width:0;text-align:left}
+.erow .ev{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+.nbadge{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--gold);color:#3a1208;font-family:'Fredoka',sans-serif;font-weight:700;font-size:11px;line-height:1.45;letter-spacing:.05em;white-space:nowrap;animation:bump .6s ease}
+.nbadge[hidden]{display:none}
+.erow.newbest{background:linear-gradient(90deg,rgba(237,179,68,.26),rgba(237,179,68,.08));border-radius:8px;box-shadow:inset 3px 0 0 var(--gold)}
+@media (max-width:359px){.erow{font-size:15px;gap:5px}.erow .ev{gap:4px}.nbadge{font-size:10px;padding:1px 5px}}
+#endMsg{margin:4px 0 8px;font-style:italic;color:#e6d6b8}
+@media (min-width:700px){
+ .hs .k{font-size:11px}.hs .v{font-size:23px}#lives{font-size:20px;gap:3px}
+ .db{font-size:15px;padding:4px 15px;min-height:32px}#sub{font-size:17px}
+ .pad{height:56px;font-size:24px;border-radius:12px}#pads{gap:10px}
+ #periodPill{font-size:16px;padding:4px 18px}#dock{padding:10px 18px 14px}
+}
+
+/* Easy / Hard mode badge & visual entry chooser */
+.hud-r{display:flex;align-items:center;gap:6px;flex:none}
+#modeBadge{height:30px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(237,179,68,.55);background:rgba(46,16,14,.85);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;letter-spacing:.02em;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#modeBadge:hover,#modeBadge:focus-visible{border-color:var(--gold2);box-shadow:0 0 8px rgba(237,179,68,.4);outline:none}
+#modeOv{z-index:55;padding:10px}
+.mpanel{width:min(96%,600px);max-height:96%;background:linear-gradient(180deg,#3a1512,#220a09);border:2px solid var(--gold);border-radius:16px;padding:14px 12px 14px;box-shadow:0 16px 48px rgba(0,0,0,.8);text-align:center;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+#modeTitle{margin:0;font-family:'Fredoka',sans-serif;font-size:clamp(20px,5vw,28px);color:var(--gold);line-height:1.1}
+.msub{margin:0 0 4px;font-size:clamp(14px,3.6vw,17px);color:#e6d6b8}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+.mbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border-radius:12px;border:2px solid rgba(237,179,68,.55);background:linear-gradient(180deg,rgba(62,21,20,.94),rgba(28,9,8,.98));color:var(--ivory);cursor:pointer;font:inherit;transition:transform .14s,border-color .14s,box-shadow .14s;min-width:0}
+.mbtn:hover,.mbtn:focus-visible{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(237,179,68,.38),0 8px 22px rgba(0,0,0,.55);transform:translateY(-2px);outline:none}
+.mbtn:active{transform:scale(.98)}
+.mbtn.cur{border-color:var(--gold);box-shadow:0 0 12px rgba(237,179,68,.42)}
+.mshot{display:block;width:100%;aspect-ratio:3/4;max-height:min(44vh,calc(var(--vh,100dvh) * 0.44),360px);border-radius:8px;overflow:hidden;border:1px solid rgba(237,179,68,.35);background:#1a0807}
+.mshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.mlab{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(17px,4.4vw,22px);color:var(--gold2);line-height:1.1;margin-top:2px}
+.mcap{font-size:clamp(13px,3.2vw,15px);color:#e6d6b8;line-height:1.15}
+@media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s}}
+
+/* 21 Dec 2026 (Luke t1064u): no way to change difficulty once a game has started. The mode pill is a plain read-only label while a dealt game is running; it unlocks on the end screen. */
+#modeBadge.diffLocked,#modeBadge.diffLocked:hover,#modeBadge.diffLocked:focus-visible{cursor:default;pointer-events:none;border-color:rgba(237,179,68,.35);box-shadow:none}
+/* 21 Dec 2026 (Luke t1079u): gold hard-card congratulations pop-up */
+#hardPop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:2147483001;pointer-events:none;white-space:nowrap;font-family:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;font-weight:700;font-size:clamp(34px,10vw,60px);line-height:1.02;letter-spacing:.5px;text-align:center;color:#F2B81C;-webkit-text-stroke:max(5px,.09em) #551309;paint-order:stroke fill;text-shadow:0 .06em .06em rgba(40,20,14,.55);filter:drop-shadow(0 0 8px rgba(242,184,28,.55));opacity:0}   /* Conquest gold pop-up lettering (Luke t1083u) */
+#hardPop.show{animation:hardPopIn 1.5s cubic-bezier(.2,1.4,.4,1) both}
+#hardPop i{position:absolute;width:9px;height:9px;left:50%;top:50%;background:#FFE89A;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);pointer-events:none;animation:hardSpark .9s ease-out var(--dl,0s) both}
+@keyframes hardPopIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}24%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+@keyframes hardSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(90deg)}}
+
+/* ===== Period Blitz (22 Dec 2026, Luke pt1101u) ===== */
+#ctrl{padding:1px 10px 2px}
+#sub{min-height:24px}
+#sub:has(#verdict.no.pc){min-height:clamp(36px,9vw,52px)}
+#verdict.no.pc{font-size:clamp(18px,5vw,28px);padding:5px 16px}
+#arena{pointer-events:none}
+.colguide{position:absolute;top:0;bottom:0;width:calc(var(--cw) + 12px);transform:translateX(-50%);background:linear-gradient(180deg,rgba(237,179,68,.05),rgba(237,179,68,.02));border-left:1px dashed rgba(237,179,68,.12);border-right:1px dashed rgba(237,179,68,.12)}
+.pbcard{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw) * 838 / 600);perspective:1100px;will-change:transform;z-index:3;pointer-events:none}
+.pbcard .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .2s cubic-bezier(.35,.08,.25,1)}
+.pbcard .flip.flipped{transform:rotateY(180deg)}
+.pbcard .face{border-radius:var(--rx) / var(--ry)}
+.pbcard.low{z-index:5}
+.pbcard.low .face.red{box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 3px var(--gold2),0 0 18px 4px rgba(246,213,138,.85)}
+.pbcard.match .face.pic{box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 3px var(--gold),0 0 22px var(--sel-glow)}
+.pbcard.wrong .face.red,.pbcard.wrong .face.pic{box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 3px #D94343,0 0 20px rgba(217,67,67,.8)}
+.pbcard.gone .mover{opacity:0;transform:scale(.8);transition:opacity .22s ease-in,transform .22s ease-in}
+.pbcard.shake .mover{animation:hshake .24s ease-in-out}
+#startOv{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;background:rgba(26,8,7,.55)}
+#startOv[hidden]{display:none}
+#startOv h1{margin:0;font-family:'Fredoka',sans-serif;font-size:clamp(28px,8vw,44px);color:var(--gold2);text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#startOv p{margin:0;max-width:420px;font-size:clamp(15px,4.2vw,19px);color:var(--ivory);line-height:1.25}
+#startOv .cue{font-family:'Fredoka',sans-serif;font-weight:600;color:var(--gold);animation:cuepulse2 1.4s ease-in-out infinite}
+@keyframes cuepulse2{0%,100%{opacity:.75}50%{opacity:1}}
+#dock{padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+#periodBar{margin-bottom:5px}
+#pbLock{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70%,#1a0807 100%)}
+#pbLock[hidden]{display:none}
+#pbLock .panel{text-align:center}
+#pbLock .lock{width:54px;height:54px;margin:2px auto 6px;color:var(--gold)}
+#pbLock .lock svg{width:100%;height:100%}
+#pbLock p{margin:6px 0 12px;font-size:18px;color:var(--ivory);line-height:1.3}
+#pbLock a.pbtn{text-decoration:none;display:flex;align-items:center;justify-content:center}
+html.pb-locked #app{visibility:hidden}
+</style>
+<body>
+<div id="pbLock" hidden role="dialog" aria-modal="true" aria-labelledby="pbLockTitle"><div class="panel">
+ <div class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg></div>
+ <h2 id="pbLockTitle">Period Blitz is locked</h2>
+ <p>Finish a perfect run on Fast in Period Catch to unlock Period Blitz.</p>
+ <a class="pbtn pri" id="pbLockFC" href="../falling-cards/">Play Period Catch</a>
+ <a class="pbtn sec" id="pbLockBack" href="../portal/">Back to dashboard</a>
+</div></div>
+<div id="vs"></div>
+<div id="app">
+ <header id="hud">
+  <div class="hs"><span class="k">Score</span><span class="v" id="score">0</span></div>
+  <div class="hs" id="stk"><span class="k">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small>&middot; <span id="best">0</span></small></span></div>
+  <div class="hs"><span class="k">Lives</span><span class="v" id="lives" aria-label="Lives remaining"></span></div>
+  <div class="hud-r"><button type="button" id="gear" aria-label="Settings">&#9881;</button></div>
+ </header>
+ <div id="ctrl">
+  <div id="sub">
+   <span id="prompt">Tap any colour to start</span>
+   <span class="pill" id="prog">0 / 52</span>
+   <div id="verdict" role="status" aria-live="polite"></div>
+   <div id="pops" aria-hidden="true"></div>
+  </div>
+ </div>
+ <main id="stage">
+  <div id="arena">
+   <div class="colguide"></div><div class="colguide"></div><div class="colguide"></div>
+  </div>
+  <div id="startOv">
+   <h1>Period Blitz</h1>
+   <p>Cards keep falling in three columns. Tap the period colour of the glowing card &mdash; always the lowest one on the board.</p>
+   <span class="cue">Tap any colour to start</span>
+  </div>
+  <div id="dock">
+   <div id="catchline"></div>
+   <div id="periodBar"><span id="periodPill">1 &middot; The Beginning</span></div>
+   <div id="pads" role="group" aria-label="Bible period colours"></div>
+  </div>
+ </main>
+</div>
+
+<div class="ov" id="settings" hidden role="dialog" aria-modal="true" aria-label="Settings"><div class="panel">
+ <h2>Settings</h2>
+ <div class="srow"><span class="sl" id="sfx-lab">Sounds</span><button type="button" class="tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sounds volume"></div>
+ <div class="srow"><span class="sl" id="mus-lab">Music</span><button type="button" class="tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div>
+ <div class="srow"><span class="sl" id="pop-lab">Streak pop-ups</span><button type="button" class="tog" id="pop-tog" role="switch" aria-checked="true" aria-labelledby="pop-lab"></button></div>
+ <div class="srow"><span class="sl" id="pts-lab">Points pop-ups</span><button type="button" class="tog" id="pts-tog" role="switch" aria-checked="false" aria-labelledby="pts-lab"></button></div>
+ <button type="button" class="pbtn pri" id="resume">Return to game</button>
+ <div class="quit-row"><button type="button" class="pbtn sec" id="quitgame">Quit game</button></div>
+</div></div>
+
+<div class="ov" id="end" hidden role="dialog" aria-modal="true" aria-label="Game over"><div class="panel">
+ <h2 id="endTitle">Out of Lives!</h2>
+ <div id="badgeWrap"></div>
+ <p id="endMsg"></p>
+ <div class="erow"><span>Score</span><b id="eScore">0</b></div>
+ <div class="erow"><span>High score</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eHigh">0</b></span></div>
+ <div class="erow"><span>Best streak this game</span><b id="eRun">0</b></div>
+ <div class="erow"><span>Best streak</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eBest">0</b></span></div>
+ <div class="erow"><span>Cards matched</span><b id="eCards">0 of 52</b></div>
+ <div class="erow" id="eLivesRow" hidden><span>Lives bonus</span><b id="eLivesBonus">+0</b></div>
+ <div class="erow" id="eFlawRow" hidden><span>Flawless bonus</span><b id="eFlawBonus">+100</b></div>
+ <button type="button" class="pbtn pri" id="playNext" hidden>Play Medium &rarr;</button>
+ <button type="button" class="pbtn pri" id="again">Play Again</button>
+ <button type="button" class="pbtn sec" id="portal">Back to dashboard</button>
+</div></div>
+
+<script>
+const DECK=[{"id":"1-1","n":1,"period":1,"title":"God's Plan to Create a Holy Family","verse":"Ephesians 1:4-5","front":"../discovery/cards/front/1-1-gods-plan-to-create-a-holy-family.webp","back":"../falling-cards/cards-title/1-1-gods-plan-to-create-a-holy-family.webp"},{"id":"1-2","n":2,"period":1,"title":"Creation of Heavens and Earth","verse":"Genesis 1","front":"../discovery/cards/front/1-2-creation-of-heavens-and-earth.webp","back":"../falling-cards/cards-title/1-2-creation-of-heavens-and-earth.webp"},{"id":"1-3","n":3,"period":1,"title":"The Fall and the Promise","verse":"Genesis 3","front":"../discovery/cards/front/1-3-the-fall-and-the-promise.webp","back":"../falling-cards/cards-title/1-3-the-fall-and-the-promise.webp"},{"id":"1-4","n":4,"period":1,"title":"The Sons of God Rebel","verse":"Genesis 6:1-7","front":"../discovery/cards/front/1-4-the-sons-of-god-rebel.webp","back":"../falling-cards/cards-title/1-4-the-sons-of-god-rebel.webp"},{"id":"1-5","n":5,"period":1,"title":"The Flood and Noah's Ark","verse":"Genesis 6-8","front":"../discovery/cards/front/1-5-the-flood-and-noahs-ark.webp","back":"../falling-cards/cards-title/1-5-the-flood-and-noahs-ark.webp"},{"id":"1-6","n":6,"period":1,"title":"The Tower of Babel","verse":"Genesis 11, Deut 32:7-8","front":"../discovery/cards/front/1-6-the-tower-of-babel.webp","back":"../falling-cards/cards-title/1-6-the-tower-of-babel.webp"},{"id":"1-7","n":7,"period":1,"title":"The Call of Abram","verse":"Genesis 12,15,17","front":"../discovery/cards/front/1-7-the-call-of-abram.webp","back":"../falling-cards/cards-title/1-7-the-call-of-abram.webp"},{"id":"1-8","n":8,"period":1,"title":"The Sacrifice of Isaac","verse":"Genesis 22","front":"../discovery/cards/front/1-8-the-sacrifice-of-isaac.webp","back":"../falling-cards/cards-title/1-8-the-sacrifice-of-isaac.webp"},{"id":"1-9","n":9,"period":1,"title":"Jacob Steals the Blessing","verse":"Genesis 27","front":"../discovery/cards/front/1-9-jacob-steals-the-blessing.webp","back":"../falling-cards/cards-title/1-9-jacob-steals-the-blessing.webp"},{"id":"1-10","n":10,"period":1,"title":"Joseph Rules Egypt","verse":"Genesis 37, 39-41","front":"../discovery/cards/front/1-10-joseph-rules-egypt.webp","back":"../falling-cards/cards-title/1-10-joseph-rules-egypt.webp"},{"id":"2-1","n":11,"period":2,"title":"The Plagues and Passover","verse":"Exodus 7-12","front":"../discovery/cards/front/2-1-the-plagues-and-passover.webp","back":"../falling-cards/cards-title/2-1-the-plagues-and-passover.webp"},{"id":"2-2","n":12,"period":2,"title":"Moses Parts the Sea","verse":"Exodus 13-14","front":"../discovery/cards/front/2-2-moses-parts-the-sea.webp","back":"../falling-cards/cards-title/2-2-moses-parts-the-sea.webp"},{"id":"2-3","n":13,"period":2,"title":"Ten Commandments and Golden Calf","verse":"Exodus 19-20, 32","front":"../discovery/cards/front/2-3-ten-commandments-and-golden-calf.webp","back":"../falling-cards/cards-title/2-3-ten-commandments-and-golden-calf.webp"},{"id":"2-4","n":14,"period":2,"title":"The Tabernacle and the Ark","verse":"Exodus 35-40","front":"../discovery/cards/front/2-4-the-tabernacle-and-the-ark.webp","back":"../falling-cards/cards-title/2-4-the-tabernacle-and-the-ark.webp"},{"id":"2-5","n":15,"period":2,"title":"12 Spies and Israel's Rebellion","verse":"Numbers 13-14","front":"../discovery/cards/front/2-5-12-spies-and-israels-rebellion.webp","back":"../falling-cards/cards-title/2-5-12-spies-and-israels-rebellion.webp"},{"id":"2-6","n":16,"period":2,"title":"Entering the Promised Land","verse":"Joshua 1-4","front":"../discovery/cards/front/2-6-entering-the-promised-land.webp","back":"../falling-cards/cards-title/2-6-entering-the-promised-land.webp"},{"id":"3-1","n":17,"period":3,"title":"The Fall of Jericho","verse":"Joshua 5-6","front":"../discovery/cards/front/3-1-the-fall-of-jericho.webp","back":"../falling-cards/cards-title/3-1-the-fall-of-jericho.webp"},{"id":"3-2","n":18,"period":3,"title":"Gideon and the 300 Defeat Midian","verse":"Judges 6-7","front":"../discovery/cards/front/3-2-gideon-and-the-300-defeat-midian.webp","back":"../falling-cards/cards-title/3-2-gideon-and-the-300-defeat-midian.webp"},{"id":"3-3","n":19,"period":3,"title":"Samson Destroys Dagon's Temple","verse":"Judges 13-16","front":"../discovery/cards/front/3-3-samson-destroys-dagons-temple.webp","back":"../falling-cards/cards-title/3-3-samson-destroys-dagons-temple.webp"},{"id":"3-4","n":20,"period":3,"title":"Boaz Redeems Ruth","verse":"Ruth 1-4","front":"../discovery/cards/front/3-4-boaz-redeems-ruth.webp","back":"../falling-cards/cards-title/3-4-boaz-redeems-ruth.webp"},{"id":"3-5","n":21,"period":3,"title":"God Calls Samuel in the Tabernacle","verse":"1 Samuel 1-3","front":"../discovery/cards/front/3-5-god-calls-samuel-in-the-tabernacle.webp","back":"../falling-cards/cards-title/3-5-god-calls-samuel-in-the-tabernacle.webp"},{"id":"4-1","n":22,"period":4,"title":"Saul Becomes King","verse":"1 Samuel 8-11","front":"../discovery/cards/front/4-1-saul-becomes-king.webp","back":"../falling-cards/cards-title/4-1-saul-becomes-king.webp"},{"id":"4-2","n":23,"period":4,"title":"David Defeats Goliath","verse":"1 Samuel 17","front":"../discovery/cards/front/4-2-david-defeats-goliath.webp","back":"../falling-cards/cards-title/4-2-david-defeats-goliath.webp"},{"id":"4-3","n":24,"period":4,"title":"God's Promise to King David","verse":"2 Samuel 7","front":"../discovery/cards/front/4-3-gods-promise-to-king-david.webp","back":"../falling-cards/cards-title/4-3-gods-promise-to-king-david.webp"},{"id":"4-4","n":25,"period":4,"title":"King Solomon Builds the Temple","verse":"1 Kings 5-8","front":"../discovery/cards/front/4-4-king-solomon-builds-the-temple.webp","back":"../falling-cards/cards-title/4-4-king-solomon-builds-the-temple.webp"},{"id":"4-5","n":26,"period":4,"title":"The Kingdom Splits in Two","verse":"1 Kings 11-12","front":"../discovery/cards/front/4-5-the-kingdom-splits-in-two.webp","back":"../falling-cards/cards-title/4-5-the-kingdom-splits-in-two.webp"},{"id":"4-6","n":27,"period":4,"title":"Jonah Sent to Nineveh","verse":"Jonah 1-4","front":"../discovery/cards/front/4-6-jonah-sent-to-nineveh.webp","back":"../falling-cards/cards-title/4-6-jonah-sent-to-nineveh.webp"},{"id":"4-7","n":28,"period":4,"title":"Israel Exiled by Assyria","verse":"2 Kings 17","front":"../discovery/cards/front/4-7-israel-exiled-by-assyria.webp","back":"../falling-cards/cards-title/4-7-israel-exiled-by-assyria.webp"},{"id":"5-1","n":29,"period":5,"title":"Babylon Exiles Judah's Elites","verse":"2 Kings 24","front":"../discovery/cards/front/5-1-babylon-exiles-judahs-elites.webp","back":"../falling-cards/cards-title/5-1-babylon-exiles-judahs-elites.webp"},{"id":"5-2","n":30,"period":5,"title":"The Walls and Temple Destroyed","verse":"2 Kings 25","front":"../discovery/cards/front/5-2-the-walls-and-temple-destroyed.webp","back":"../falling-cards/cards-title/5-2-the-walls-and-temple-destroyed.webp"},{"id":"5-3","n":31,"period":5,"title":"The Golden Statue and Fiery Furnace","verse":"Daniel 3","front":"../discovery/cards/front/5-3-the-golden-statue-and-fiery-furnace.webp","back":"../falling-cards/cards-title/5-3-the-golden-statue-and-fiery-furnace.webp"},{"id":"5-4","n":32,"period":5,"title":"Daniel in the Lions' Den","verse":"Daniel 6","front":"../discovery/cards/front/5-4-daniel-in-the-lions-den.webp","back":"../falling-cards/cards-title/5-4-daniel-in-the-lions-den.webp"},{"id":"5-5","n":33,"period":5,"title":"Cyrus Decrees the Jews Can Return","verse":"Ezra 1-4","front":"../discovery/cards/front/5-5-cyrus-decrees-the-jews-can-return.webp","back":"../falling-cards/cards-title/5-5-cyrus-decrees-the-jews-can-return.webp"},{"id":"5-6","n":34,"period":5,"title":"Zerubbabel Rebuilds the Temple","verse":"Ezra 5-6","front":"../discovery/cards/front/5-6-zerubbabel-rebuilds-the-temple.webp","back":"../falling-cards/cards-title/5-6-zerubbabel-rebuilds-the-temple.webp"},{"id":"5-7","n":35,"period":5,"title":"Esther Becomes Queen","verse":"Esther 1-8","front":"../discovery/cards/front/5-7-esther-becomes-queen.webp","back":"../falling-cards/cards-title/5-7-esther-becomes-queen.webp"},{"id":"5-8","n":36,"period":5,"title":"Nehemiah Rebuilds the Walls","verse":"Nehemiah 1-6","front":"../discovery/cards/front/5-8-nehemiah-rebuilds-the-walls.webp","back":"../falling-cards/cards-title/5-8-nehemiah-rebuilds-the-walls.webp"},{"id":"6-1","n":37,"period":6,"title":"Jesus Born in Bethlehem","verse":"Mt 1-2, Lk 1-2","front":"../discovery/cards/front/6-1-jesus-born-in-bethlehem.webp","back":"../falling-cards/cards-title/6-1-jesus-born-in-bethlehem.webp"},{"id":"6-2","n":38,"period":6,"title":"Jesus Baptised by John","verse":"Mt 3, Mk 1, Lk 3, Jn 1","front":"../discovery/cards/front/6-2-jesus-baptised-by-john.webp","back":"../falling-cards/cards-title/6-2-jesus-baptised-by-john.webp"},{"id":"6-3","n":39,"period":6,"title":"Jesus Tempted in the Wilderness","verse":"Mt 4, Mk 1, Lk 4","front":"../discovery/cards/front/6-3-jesus-tempted-in-the-wilderness.webp","back":"../falling-cards/cards-title/6-3-jesus-tempted-in-the-wilderness.webp"},{"id":"6-4","n":40,"period":6,"title":"Jesus Chooses 12 Disciples","verse":"Mt 10, Mk 3, Lk 6","front":"../discovery/cards/front/6-4-jesus-chooses-12-disciples.webp","back":"../falling-cards/cards-title/6-4-jesus-chooses-12-disciples.webp"},{"id":"6-5","n":41,"period":6,"title":"Jesus Enters Jerusalem (Palm Sunday)","verse":"Mt 21, Mk 11, Lk 19, Jn 12","front":"../discovery/cards/front/6-5-jesus-enters-jerusalem-palm-sunday.webp","back":"../falling-cards/cards-title/6-5-jesus-enters-jerusalem-palm-sunday.webp"},{"id":"6-6","n":42,"period":6,"title":"Jesus and Disciples' Last Supper","verse":"Mt 26, Mk 14, Lk 22","front":"../discovery/cards/front/6-6-jesus-and-disciples-last-supper.webp","back":"../falling-cards/cards-title/6-6-jesus-and-disciples-last-supper.webp"},{"id":"6-7","n":43,"period":6,"title":"Jesus Crucifixion and Resurrection","verse":"Mt 27+, Mk 15+, Lk 23+, Jn 19+","front":"../discovery/cards/front/6-7-jesus-crucifixion-and-resurrection.webp","back":"../falling-cards/cards-title/6-7-jesus-crucifixion-and-resurrection.webp"},{"id":"6-8","n":44,"period":6,"title":"Jesus Great Commission and Ascension","verse":"Matthew 28, Acts 1","front":"../discovery/cards/front/6-8-jesus-great-commission-and-ascension.webp","back":"../falling-cards/cards-title/6-8-jesus-great-commission-and-ascension.webp"},{"id":"7-1","n":45,"period":7,"title":"Holy Spirit Given at Pentecost","verse":"Acts 2","front":"../discovery/cards/front/7-1-holy-spirit-given-at-pentecost.webp","back":"../falling-cards/cards-title/7-1-holy-spirit-given-at-pentecost.webp"},{"id":"7-2","n":46,"period":7,"title":"Stephen Stoned and Church Scattered","verse":"Acts 6-8","front":"../discovery/cards/front/7-2-stephen-stoned-and-church-scattered.webp","back":"../falling-cards/cards-title/7-2-stephen-stoned-and-church-scattered.webp"},{"id":"7-3","n":47,"period":7,"title":"Jesus Converts Paul","verse":"Acts 9","front":"../discovery/cards/front/7-3-jesus-converts-paul.webp","back":"../falling-cards/cards-title/7-3-jesus-converts-paul.webp"},{"id":"7-4","n":48,"period":7,"title":"Cornelius the First Gentile Convert","verse":"Acts 10-11","front":"../discovery/cards/front/7-4-cornelius-the-first-gentile-convert.webp","back":"../falling-cards/cards-title/7-4-cornelius-the-first-gentile-convert.webp"},{"id":"7-5","n":49,"period":7,"title":"The Council of Jerusalem","verse":"Acts 15","front":"../discovery/cards/front/7-5-the-council-of-jerusalem.webp","back":"../falling-cards/cards-title/7-5-the-council-of-jerusalem.webp"},{"id":"7-6","n":50,"period":7,"title":"Jesus Visits John on Patmos","verse":"Revelation 1, 22","front":"../discovery/cards/front/7-6-jesus-visits-john-on-patmos.webp","back":"../falling-cards/cards-title/7-6-jesus-visits-john-on-patmos.webp"},{"id":"7-7","n":51,"period":7,"title":"Jesus' Return and the Resurrection","verse":"Matt 24, Dan 12, Rev 21","front":"../discovery/cards/front/7-7-jesus-return-and-the-resurrection.webp","back":"../falling-cards/cards-title/7-7-jesus-return-and-the-resurrection.webp"},{"id":"7-8","n":52,"period":7,"title":"The New Jerusalem","verse":"Revelation 21-22","front":"../discovery/cards/front/7-8-the-new-jerusalem.webp","back":"../falling-cards/cards-title/7-8-the-new-jerusalem.webp"}];
+const PERIODS=[
+ {id:1,name:'The Beginning',hex:'#074298',glow:'rgba(7,66,152,.78)'},
+ {id:2,name:'The Exodus',hex:'#522974',glow:'rgba(82,41,116,.78)'},
+ {id:3,name:'The Judges',hex:'#87231E',glow:'rgba(135,35,30,.82)'},
+ {id:4,name:'The Kings',hex:'#D15D0A',glow:'rgba(209,93,10,.78)'},
+ {id:5,name:'The Exile',hex:'#7E5204',glow:'rgba(126,82,4,.82)'},
+ {id:6,name:'The Messiah',hex:'#1D5916',glow:'rgba(29,89,22,.8)'},
+ {id:7,name:'The Church',hex:'#047D8C',glow:'rgba(4,125,140,.78)'}
+];
+const TEST=/[?&]test=1\b/.test(location.search);
+/* storage keys: synced to account via progress-store.js (?test=1 keeps separate keys) */
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+const num=k=>Math.max(0,Math.floor(+lsGet(k)||0));
+const SK={mute:'ckEnduranceMute',vol:'ckConquestVolume',mus:'ckConquestMusic',musVol:'ckConquestMusicVol',streakPops:'ckConquestStreakPops',pointPops:'ckConquestPointPops'};
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ================= AUDIO (Spielberg) ================= */
+const AUD='../discovery/audio/';
+let actx=null,master=null,musicGain=null,bufs={},voices=[],unlocked=false;
+let sfxMuted=lsGet(SK.mute)==='1';
+let sfxVol=(()=>{const r=lsGet(SK.vol);if(r==null||r==='')return 100;const n=+r;return isFinite(n)?clamp(Math.round(n),0,100):100})();
+let musicOn=lsGet(SK.mus)!=='0';
+let musicVol=(()=>{const r=lsGet(SK.musVol);if(r==null||r==='')return 100;const n=+r;return isFinite(n)?clamp(Math.round(n),0,100):100})();
+let streakPops=lsGet(SK.streakPops)!=='0', pointPops=lsGet(SK.pointPops)==='1';
+const MUSIC_BASE=.22;
+function sfxQuiet(){return sfxMuted||sfxVol<=0}
+function ac(){if(!actx){try{const C=window.AudioContext||window.webkitAudioContext;actx=new C();master=actx.createGain();master.connect(actx.destination);musicGain=actx.createGain();musicGain.gain.value=0;musicGain.connect(master)}catch(e){actx=null}}return actx}
+async function loadBuf(name,files){if(bufs[name])return bufs[name];for(const f of files){try{const r=await fetch(AUD+f);if(!r.ok)continue;const ab=await r.arrayBuffer();const b=await new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej));bufs[name]=b;return b}catch(e){}}return null}
+function preload(){if(!ac())return;loadBuf('chimeDs',['chime-card-Ds.mp3']);loadBuf('chimeB',['chime-streak-B.mp3','streakpop-B.mp3']);loadBuf('best',['new-best-ding.mp3','new-best-ding.ogg']);loadBuf('end',['end-note.mp3','end-note.ogg']);loadBuf('choral',['unlock-choral.mp3','unlock-choral.ogg']);loadBuf('music',['background-loop.mp3','background-loop.ogg']).then(()=>{if(musicOn&&!musicSrc&&!pageHidden)startMusic()})}
+function unlockAudio(){const c=ac();if(!c)return;if(c.state!=='running'&&!document.hidden){try{c.resume()}catch(e){}}
+ if(!unlocked){unlocked=true;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  preload()}
+ startMusic()}
+function choke(group){voices=voices.filter(v=>{if(v.g===group){try{v.s.stop()}catch(e){}return false}return true})}
+function chokeCatch(){choke('catch');choke('streak')}
+const sndLog=[];
+function playBuf(name,o){o=o||{};const c=ac();if(!c||!bufs[name]){sndLog.push({name,t:Math.round(performance.now()),group:o.group||null,rate:o.rate||1,queued:true});return}
+ if(o.sfx!==false&&sfxQuiet())return;
+ if(o.group)choke(o.group);
+ const s=c.createBufferSource();s.buffer=bufs[name];s.playbackRate.value=o.rate||1;
+ const g=c.createGain();g.gain.value=(o.gain==null?1:o.gain)*(o.sfx===false?1:sfxVol/100);
+ s.connect(g);g.connect(master);
+ const when=c.currentTime+(o.delay||0);s.start(when);
+ const v={s,g:o.group||null};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)};
+ sndLog.push({name,t:Math.round(performance.now()),group:o.group||null,rate:o.rate||1})}
+function noiseBurst(freq,dur,gain,group){const c=ac();if(!c||sfxQuiet())return;if(group)choke(group);
+ const n=Math.max(1,Math.floor(c.sampleRate*dur)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);
+ const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.8;
+ const g=c.createGain();g.gain.value=gain*sfxVol/100;s.connect(f);f.connect(g);g.connect(master);s.start();
+ const v={s,g:group};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
+function flipClick(){noiseBurst(2600,.07,.55,'flip');sndLog.push({name:'flip',t:Math.round(performance.now()),group:'flip'})}
+let lastDialAt=0;
+function dialClick(periodIdx){const now=performance.now();if(now-lastDialAt<40)return;lastDialAt=now;
+ noiseBurst(1800+periodIdx*240,.03,.25,'dial');
+ sndLog.push({name:'dial',t:Math.round(now),group:'dial',freq:1800+periodIdx*240})}
+function lowThud(){const c=ac();if(!c||sfxQuiet()){sndLog.push({name:'thud',t:Math.round(performance.now()),group:'thud',quiet:true});return}
+ choke('thud');const t=c.currentTime;
+ const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(55,t+.22);
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6*sfxVol/100,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=300;o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.32);
+ sndLog.push({name:'thud',t:Math.round(performance.now()),group:'thud'});
+ const v={s:o,g:'thud'};voices.push(v);o.onended=()=>{voices=voices.filter(x=>x!==v)}}
+let musicSrc=null;
+function musicLevel(){return musicOn&&musicVol>0?MUSIC_BASE*musicVol/100:0}
+function startMusic(){const c=ac();if(!c||musicSrc||!bufs.music||pageHidden){if(c&&!bufs.music&&unlocked&&!pageHidden)loadBuf('music',['background-loop.mp3','background-loop.ogg']).then(()=>{if(bufs.music&&!pageHidden)startMusic()});return}
+ musicSrc=c.createBufferSource();musicSrc.buffer=bufs.music;musicSrc.loop=true;musicSrc.connect(musicGain);musicSrc.start();musicGain.gain.setTargetAtTime(musicLevel(),c.currentTime,.8)}
+function updateMusic(){if(actx&&musicGain)musicGain.gain.setTargetAtTime(musicLevel(),actx.currentTime,.2)}
+let hiddenByUs=false,pageHidden=false;
+function suspendForBackground(){pageHidden=true;lastFrame=performance.now();if(!actx)return;try{if(musicGain)musicGain.gain.setValueAtTime(0,actx.currentTime)}catch(e){}
+ if(actx.state==='running'){hiddenByUs=true;try{actx.suspend()}catch(e){}}}
+function resumeFromBackground(){pageHidden=false;lastFrame=performance.now();if(!actx||!unlocked||!hiddenByUs)return;hiddenByUs=false;try{actx.resume()}catch(e){}updateMusic()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendForBackground();else resumeFromBackground()});
+window.addEventListener('pagehide',suspendForBackground);
+window.addEventListener('pageshow',resumeFromBackground);
+function stopAudio(){try{if(musicSrc){musicSrc.stop();musicSrc=null}}catch(e){}try{if(actx&&actx.state==='running')actx.suspend()}catch(e){}}
+const semis=n=>Math.pow(2,Math.min(7,Math.max(0,n))/12);
+
+
+/* ================= PERIOD BLITZ GAME (22 Dec 2026, Luke pt1101u) =================
+   Three columns of Bible Event cards fall continuously. A tap on a period colour instantly flips the LOWEST
+   active card on the board (gold ring). Right colour: point + streak. Wrong colour or reaching the bottom: lose a life.
+   Cards in the same column never touch; cards in different columns may overlap in height. */
+const LIVES=5;
+const K={hs:'ckPeriodBlitzHighScore',bs:'ckPeriodBlitzBestStreak',g:'ckPeriodBlitzGames'};
+if(TEST){K.hs+='Test';K.bs+='Test';K.g+='Test'}
+
+
+
+
+
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let phase='ready'; /* ready | play | over */
+let settingsOpen=false,gen=0,selectedPeriod=1,verdictTimer=0,lastFrame=0;
+let deck=[],active=[],spawned=0,lastCol=-1,spawnTimer=0,uid=0;
+let score=0,streak=0,runBest=0,matched=0,missed=0,resolved=0;
+let lives=LIVES,maxLives=LIVES;
+let highScore=num(K.hs),bestStreak=num(K.bs),games=num(K.g);
+let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
+let cardW=100,cardH=140,bottomY=420,stageH=500,colX=[0,0,0],fallSpeed=60,gap=10;
+
+/* ---------- 7 colour pads: every tap is an instant answer on the lowest card ---------- */
+const padsEl=$('#pads');
+PERIODS.forEach(p=>{
+ const b=document.createElement('button');
+ b.type='button';b.className='pad';b.dataset.p=String(p.id);
+ b.style.background=p.hex;b.textContent=String(p.id);
+ b.setAttribute('aria-label',p.id+' '+p.name);
+ padsEl.appendChild(b);
+});
+function paintPeriod(p){
+ selectedPeriod=p;const info=PERIODS[p-1],root=document.documentElement.style;
+ root.setProperty('--sel',info.hex);root.setProperty('--sel-glow',info.glow);
+ $('#periodPill').textContent=info.id+' · '+info.name;
+}
+paintPeriod(1);
+function tapPeriod(p){
+ if(settingsOpen||phase==='over')return;
+ unlockAudio();
+ paintPeriod(p);dialClick(p-1);
+ if(phase==='ready'){startPlay();return}
+ if(phase!=='play')return;
+ const t=lowest();
+ if(!t)return;
+ resolveCard(t,p===t.card.period,p);
+}
+padsEl.addEventListener('pointerdown',e=>{e.preventDefault();const b=e.target.closest('.pad');if(b)tapPeriod(+b.dataset.p)});
+$('#startOv').addEventListener('pointerdown',()=>{if(phase==='ready'){unlockAudio();startPlay()}});
+
+/* ---------- image preloading: a card is only put on screen once its pictures are loaded ---------- */
+const warmed=new Map();
+function warm(src){
+ if(!src)return Promise.resolve();
+ let p=warmed.get(src);if(p)return p;
+ const im=new Image();im.decoding='async';im.src=src;
+ p=(im.decode?im.decode():new Promise(r=>{im.onload=r;im.onerror=r})).catch(()=>{});
+ warmed.set(src,p);return p;
+}
+function preloadAhead(){for(let i=0;i<8&&i<deck.length;i++){warm(deck[i].front);warm(deck[i].back)}}
+function freshImg(src,alt){const im=document.createElement('img');im.alt=alt||'';im.decoding='async';im.draggable=false;im.src=src;return im}
+
+/* ---------- layout ---------- */
+function layout(){
+ const st=$('#stage'),dk=$('#dock');
+ stageH=st.clientHeight||500;
+ const dockH=dk.offsetHeight||90;
+ bottomY=Math.max(140,stageH-dockH);
+ const W=st.clientWidth||360,mob=window.innerWidth<700;
+ const colW=W/3;
+ const cwFromW=Math.floor(colW-(mob?10:26));
+ const cwFromH=Math.floor(bottomY*(mob?.30:.34)*600/838);
+ cardW=clamp(Math.min(cwFromW,cwFromH,mob?112:150),60,mob?112:150);
+ cardH=Math.round(cardW*838/600);
+ gap=Math.max(6,Math.round(cardH*.07));
+ document.documentElement.style.setProperty('--cw',cardW+'px');
+ colX=[0,1,2].map(i=>Math.round(colW*(i+.5)));
+ document.querySelectorAll('.colguide').forEach((g,i)=>{g.style.left=colX[i]+'px'});
+ /* fall speed: a card crosses the play area in ~7.5 s at the start, gently down to ~6 s by the end */
+ fallSpeed=(bottomY+cardH)/7.5;
+ active.forEach(a=>{a.el.style.marginLeft=Math.round(colX[a.col]-cardW/2)+'px';drawPos(a)});
+}
+let vis=null,rootH=0;
+const EMBEDDED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function layoutH(){return document.documentElement.clientHeight||innerHeight}
+function applyViewport(){
+ const full=layoutH();let h=full;
+ const vv=window.visualViewport;
+ const zoomed=(()=>{try{return !!vv&&Math.abs((vv.scale||1)-1)>0.02}catch(e){return false}})();
+ if(!EMBEDDED){
+  if(vv&&!zoomed&&vv.height>0){const vt=Math.max(0,vv.offsetTop||0),vh=Math.min(full-vt,vv.height);if(vh>0&&vh<h)h=vh}
+ }else if(full>0){
+  let scr=rootH;
+  if(!(scr>=300)){const mob=innerWidth<700;scr=mob?Math.min(760,Math.round((screen.height||800)*0.86)):(screen.availHeight||screen.height||820)}
+  h=Math.min(full,scr);
+  if(vis&&vis.top<=1&&vis.h>0&&vis.h<h)h=vis.h;
+  if(h<Math.min(full,320))h=Math.min(full,320);
+ }
+ const r=document.documentElement;r.style.setProperty('--vt','0px');r.style.setProperty('--vh',Math.round(h)+'px');
+}
+try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersectionRect;if(e.rootBounds&&e.rootBounds.height>0)rootH=Math.round(e.rootBounds.height);vis=e.isIntersecting&&ir.height>0?{top:ir.top,h:ir.height}:null;applyViewport();layout()});io.observe($('#vs'))}catch(e){}
+window.addEventListener('resize',()=>{applyViewport();layout()});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{applyViewport();layout()});window.visualViewport.addEventListener('scroll',()=>{applyViewport();layout()})}
+applyViewport();
+
+function drawPos(a){a.el.style.transform='translate3d(0,'+a.y.toFixed(1)+'px,0)'}
+
+/* ---------- HUD ---------- */
+function drawLives(){
+ let h='';for(let i=0;i<maxLives;i++)h+='<span class="hrt'+(i>=lives?' lost':'')+'">&#9829;</span>';
+ $('#lives').innerHTML=h;$('#lives').setAttribute('aria-label',lives+' of '+maxLives+' lives remaining');
+}
+function hud(){
+ $('#score').textContent=score;$('#streak').textContent=streak;$('#best').textContent=bestStreak;
+ $('#prog').textContent=resolved+' / 52';drawLives();
+ const s=$('#stk');s.classList.remove('hot1','hot2','hot3');
+ if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1');
+}
+function showPop(txt,cls){
+ $('#pops').innerHTML='';const el=document.createElement('div');el.className='pop'+(cls?' '+cls:'');el.textContent=txt;
+ $('#pops').appendChild(el);setTimeout(()=>el.remove(),1080);
+}
+function showVerdict(txt,cls,ms){
+ clearTimeout(verdictTimer);const v=$('#verdict');v.textContent=txt;v.className='show '+(cls||'no');
+ verdictTimer=setTimeout(()=>{v.className='';v.textContent=''},ms||1450);
+}
+function clearVerdict(){clearTimeout(verdictTimer);const v=$('#verdict');v.className='';v.textContent=''}
+function flashCatch(cls){const c=$('#catchline');c.classList.remove('flash-ok','flash-no');void c.offsetWidth;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),320)}
+
+/* ---------- hard cards (same log as Falling Cards) ---------- */
+const HARDK=TEST?'ckFallingCardsHardTest':'ckFallingCardsHard';
+function hardMap(){try{const o=JSON.parse(lsGet(HARDK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function hardIs(id){const e=hardMap()[id];return !!(Array.isArray(e)?e[0]:e)}
+function hardSet(id,on){const m=hardMap();m[id]=[on?1:0,Date.now()];lsSet(HARDK,JSON.stringify(m))}
+function hardList(){const m=hardMap();return Object.keys(m).filter(k=>Array.isArray(m[k])?m[k][0]:m[k])}
+const HARD_PHRASES=['You got it!','Nailed it!','Cracked it!','Got it now!','Redemption!','Well remembered!','Spot on!','Mastered it!','That\u2019s the one!','Knew you had it!'];
+let hardBag=[],hardLast=null;const hardShown=[];
+function hardPhrase(){
+ if(!hardBag.length){hardBag=HARD_PHRASES.slice();for(let i=hardBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[hardBag[i],hardBag[j]]=[hardBag[j],hardBag[i]]}
+  if(hardBag.length>1&&hardBag[hardBag.length-1]===hardLast){[hardBag[0],hardBag[hardBag.length-1]]=[hardBag[hardBag.length-1],hardBag[0]]}}
+ hardLast=hardBag.pop();return hardLast}
+let hardPopT=0;
+function showHardPop(txt){
+ const el=$('#hardPop');el.innerHTML='';const sp=document.createElement('span');sp.textContent=txt;el.appendChild(sp);
+ for(let i=0;i<10;i++){const d=document.createElement('i'),a=(i/10)*Math.PI*2+Math.random()*.4,r=70+Math.random()*50;d.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');d.style.setProperty('--dy',Math.round(Math.sin(a)*r)+'px');d.style.setProperty('--dl',(Math.random()*.12).toFixed(2)+'s');el.appendChild(d)}
+ el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ clearTimeout(hardPopT);hardPopT=setTimeout(()=>el.classList.remove('show'),1600);
+}
+function hardChime(){
+ const c=ac();if(!c||sfxQuiet()){sndLog.push({name:'hardChime',t:Math.round(performance.now()),group:'hard',quiet:true});return}
+ try{if(c.state==='suspended')c.resume();const t0=c.currentTime+.02;
+  [[1046.5,0],[1568,0.09],[2093,0.18]].forEach(([f,dt],i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i===2?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+dt);g.gain.exponentialRampToValueAtTime(i===2?.18:.3,t0+dt+.012);g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+.32);o.connect(g);g.connect(master);o.start(t0+dt);o.stop(t0+dt+.36)});
+  sndLog.push({name:'hardChime',t:Math.round(performance.now()),group:'hard'});}catch(e){}
+}
+let hardSuppressStreak=false;
+function guardStreakPopup(){
+ const f=window.cotkStreakPopup;if(typeof f!=='function'||f.__hardGuard)return;
+ const g=function(n){if(hardSuppressStreak){hardSuppressStreak=false;return false}return f.apply(this,arguments)};
+ g.__hardGuard=true;window.cotkStreakPopup=g;
+}
+guardStreakPopup();
+
+/* ---------- spawning ---------- */
+/* spawn interval: starts slow (~2.6 s) and gets shorter toward the last card (~0.85 s) */
+function spawnInterval(){const p=clamp(spawned/51,0,1);return 2.6+(0.85-2.6)*p}
+function speedNow(){const p=clamp(spawned/51,0,1);return fallSpeed*(1+0.25*p)}
+/* a column is clear when its newest (highest) card has fallen far enough that a new card entering from the top cannot touch it */
+function colClear(c){
+ let top=Infinity;
+ active.forEach(a=>{if(a.col===c&&!a.done)top=Math.min(top,a.y)});
+ return top>=gap;
+}
+function pickColumn(){
+ const order=[0,1,2].filter(c=>c!==lastCol).concat(lastCol>=0?[lastCol]:[]);
+ shuffle(order.slice(0,2)).forEach((c,i)=>order[i]=c);
+ for(const c of order)if(colClear(c))return c;
+ return -1;
+}
+async function spawnIn(col){
+ const myGen=gen;
+ if(!deck.length)return;
+ const card=deck.shift();spawned++;lastCol=col;
+ const a={uid:++uid,card,col,y:-cardH,done:false,el:null};
+ /* reserve the slot straight away so nothing else spawns into this column meanwhile */
+ active.push(a);
+ await Promise.all([warm(card.back),warm(card.front)]);
+ if(myGen!==gen){return}
+ const el=document.createElement('div');el.className='pbcard';el.dataset.uid=String(a.uid);el.dataset.col=String(col);
+ el.style.marginLeft=Math.round(colX[col]-cardW/2)+'px';
+ el.innerHTML='<div class="mover"><div class="flip"><div class="face red"></div><div class="face pic"></div></div></div>';
+ el.querySelector('.face.red').appendChild(freshImg(card.back,card.title));
+ el.querySelector('.face.pic').appendChild(freshImg(card.front,card.title+' ('+card.verse+')'));
+ a.el=el;$('#arena').appendChild(el);drawPos(a);
+ if(phase==='over'){removeCard(a)}
+}
+function removeCard(a){a.done=true;if(a.el)a.el.remove();active=active.filter(x=>x!==a)}
+function lowest(){
+ let best=null;
+ for(const a of active){if(a.done||!a.el)continue;if(!best||a.y>best.y)best=a}
+ return best;
+}
+function markLowest(){
+ const l=phase==='play'?lowest():null;
+ active.forEach(a=>{if(a.el)a.el.classList.toggle('low',a===l)});
+}
+
+/* ---------- resolving ---------- */
+function loseLife(c,txt){
+ missed++;hardSet(c.id,true);streak=0;lives=Math.max(0,lives-1);
+ hud();chokeCatch();lowThud();flashCatch('flash-no');
+ const pInfo=PERIODS[c.period-1];
+ showVerdict(txt+' '+pInfo.id+' · '+pInfo.name,'no',1500);const v=$('#verdict');v.classList.add('pc');v.style.setProperty('--vc',pInfo.hex);v.dataset.period=pInfo.id;
+}
+function resolveCard(a,ok,picked){
+ if(a.done)return;
+ a.done=true;resolved++;
+ const myGen=gen,c=a.card,el=a.el;
+ el.classList.remove('low');
+ if(ok){
+  matched++;
+  const wasHard=hardIs(c.id);
+  if(wasHard){hardSet(c.id,false);hardSuppressStreak=true;const hp=hardPhrase();hardShown.push({id:c.id,txt:hp});showHardPop(hp);hardChime();$('#pops').innerHTML=''}
+  guardStreakPopup();
+  streak++;if(!hardSuppressStreak)window.cotkStreakPopup&&window.cotkStreakPopup(streak);
+  setTimeout(()=>{hardSuppressStreak=false},0);
+  if(streak>runBest)runBest=streak;
+  if(streak>bestStreak){bestStreak=streak;lsSet(K.bs,bestStreak)}
+  if(streak>bestAtStart){newBestStreakThisRun=true;if(bestAtStart>0&&!bestCelebrated){bestCelebrated=true;playBuf('best',{delay:.22,gain:.8,group:'best'})}}
+  const pts=10+Math.min(20,2*streak);score+=pts;hud();
+  const sv=$('#streak');sv.classList.remove('bump');void sv.offsetWidth;sv.classList.add('bump');
+  flashCatch('flash-ok');
+  const rate=semis(streak-1);flipClick();
+  playBuf('chimeDs',{rate,gain:.9,group:'catch'});
+  if(streak>=3)playBuf('chimeB',{delay:.08,rate,gain:.82,group:'streak'});
+  if(wasHard){}else if(streakPops&&streak>=2)showPop('Streak '+streak);else if(pointPops)showPop('+'+pts,'pts');
+  el.classList.add('match');el.querySelector('.flip').classList.add('flipped');
+  setTimeout(()=>{if(myGen!==gen)return;el.classList.add('gone');setTimeout(()=>{if(myGen!==gen)return;el.remove();active=active.filter(x=>x!==a);checkEnd()},230)},300);
+ }else{
+  loseLife(c,picked==null?'Missed! It was':'It was');
+  el.classList.add('wrong','shake');el.querySelector('.flip').classList.add('flipped');
+  setTimeout(()=>{if(myGen!==gen)return;el.classList.remove('shake');el.classList.add('gone');
+   setTimeout(()=>{if(myGen!==gen)return;el.remove();active=active.filter(x=>x!==a);checkEnd()},230)},420);
+ }
+ markLowest();
+ if(lives<=0){finish();return}
+}
+function checkEnd(){
+ if(phase!=='play')return;
+ if(lives<=0){finish();return}
+ if(!deck.length&&!active.some(a=>!a.done)&&!active.length)finish();
+}
+
+/* ---------- loop ---------- */
+function tick(now){
+ requestAnimationFrame(tick);
+ if(!lastFrame)lastFrame=now;
+ const dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;
+ if(phase!=='play'||settingsOpen||pageHidden)return;
+ const sp=speedNow();
+ for(const a of active.slice()){
+  if(a.done)continue;
+  a.y+=sp*dt;
+  if(a.y+cardH>=bottomY){a.y=bottomY-cardH;if(a.el)drawPos(a);resolveCard(a,false,null);continue}
+  if(a.el)drawPos(a);
+ }
+ if(phase!=='play')return;
+ if(deck.length){
+  spawnTimer-=dt;
+  if(spawnTimer<=0){
+   const col=pickColumn();
+   if(col>=0){spawnIn(col);spawnTimer=spawnInterval()}
+   else spawnTimer=0.05; /* no column clear yet: wait a moment */
+  }
+ }
+ markLowest();
+ checkEnd();
+}
+requestAnimationFrame(tick);
+
+/* ---------- run lifecycle ---------- */
+function clearBoard(){active.forEach(a=>{if(a.el)a.el.remove()});active=[]}
+function newGame(){
+ gen++;clearBoard();
+ deck=shuffle(DECK.slice());spawned=0;lastCol=-1;spawnTimer=0;
+ score=0;streak=0;runBest=0;matched=0;missed=0;resolved=0;lives=LIVES;maxLives=LIVES;
+ bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
+ phase='ready';
+ $('#end').hidden=true;$('#startOv').hidden=false;
+ $('#prompt').textContent='Tap any colour to start';
+ clearVerdict();$('#pops').innerHTML='';
+ hud();layout();preloadAhead();
+}
+function startPlay(){
+ if(phase!=='ready')return;
+ phase='play';$('#startOv').hidden=true;
+ $('#prompt').textContent='Tap the colour of the glowing card';
+ lastFrame=performance.now();spawnTimer=0;
+}
+function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
+function finish(){
+ if(phase==='over')return;
+ phase='over';
+ chokeCatch();choke('dial');
+ games++;lsSet(K.g,games);
+ const clearedAll=(lives>0&&!deck.length&&!active.some(a=>!a.done));
+ const flawless=(clearedAll&&missed===0);
+ const livesBonus=clearedAll?25*lives:0;
+ const flawlessBonus=flawless?100:0;
+ score+=livesBonus+flawlessBonus;
+ const isNewBest=(score>highScore&&score>0);
+ if(score>highScore){highScore=score;lsSet(K.hs,highScore)}
+ if(runBest>bestStreak){bestStreak=runBest;lsSet(K.bs,bestStreak)}
+ const isNewBestStreak=(newBestStreakThisRun&&runBest>0);
+ hud();markLowest();
+ if(clearedAll)playBuf('choral',{gain:.9,group:'end'});
+ else{playBuf('end',{gain:.9,group:'end'});if(isNewBest)playBuf('best',{delay:.4,gain:.85,group:'best'})}
+ $('#endTitle').textContent=clearedAll?'Deck Cleared!':'Out of Lives!';
+ $('#badgeWrap').innerHTML='';
+ $('#endMsg').textContent=flawless?'Flawless 52-card mastery!':(clearedAll?'All 52 cards complete! Try for a flawless run next.':(matched>=25?'Great run — try again to beat your best!':'Tap the period colour of the glowing card before it reaches the bottom.'));
+ nbRow('eHigh',isNewBest);nbRow('eBest',isNewBestStreak);
+ $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;
+ $('#eCards').textContent=matched+' of 52';
+ $('#eLivesRow').hidden=!(livesBonus>0);$('#eLivesBonus').textContent='+'+livesBonus;
+ $('#eFlawRow').hidden=!(flawlessBonus>0);$('#eFlawBonus').textContent='+'+flawlessBonus;
+ setTimeout(()=>{$('#end').hidden=false},lives<=0?500:250);
+}
+
+/* ---------- settings & portal ---------- */
+function settingsUI(){
+ const sOn=!sfxMuted&&sfxVol>0,mOn=musicOn&&musicVol>0;
+ $('#sfx-tog').setAttribute('aria-checked',sOn?'true':'false');$('#volr').value=sOn?sfxVol:0;
+ $('#mus-tog').setAttribute('aria-checked',mOn?'true':'false');$('#musr').value=mOn?musicVol:0;
+ $('#pop-tog').setAttribute('aria-checked',streakPops?'true':'false');
+ $('#pts-tog').setAttribute('aria-checked',pointPops?'true':'false');
+}
+function openSettings(){settingsOpen=true;settingsUI();$('#settings').hidden=false}
+function closeSettings(){settingsOpen=false;lastFrame=performance.now();$('#settings').hidden=true}
+$('#gear').onclick=openSettings;$('#resume').onclick=closeSettings;
+$('#settings').addEventListener('click',e=>{if(e.target===$('#settings'))closeSettings()});
+$('#sfx-tog').onclick=()=>{sfxMuted=!(sfxMuted||sfxVol<=0);if(!sfxMuted&&sfxVol<=0)sfxVol=100;lsSet(SK.mute,sfxMuted?'1':'0');lsSet(SK.vol,sfxVol);settingsUI();if(!sfxMuted)flipClick()};
+$('#volr').oninput=e=>{sfxVol=+e.target.value;if(sfxVol>0)sfxMuted=false;lsSet(SK.vol,sfxVol);lsSet(SK.mute,sfxMuted?'1':'0');settingsUI()};
+$('#mus-tog').onclick=()=>{musicOn=!(musicOn&&musicVol>0);if(musicOn&&musicVol<=0)musicVol=100;lsSet(SK.mus,musicOn?'1':'0');lsSet(SK.musVol,musicVol);settingsUI();startMusic();updateMusic()};
+$('#musr').oninput=e=>{musicVol=+e.target.value;if(musicVol>0)musicOn=true;lsSet(SK.musVol,musicVol);lsSet(SK.mus,musicOn?'1':'0');settingsUI();startMusic();updateMusic()};
+$('#pop-tog').onclick=()=>{streakPops=!streakPops;if(streakPops)pointPops=false;lsSet(SK.streakPops,streakPops?'1':'0');lsSet(SK.pointPops,pointPops?'1':'0');settingsUI()};
+$('#pts-tog').onclick=()=>{pointPops=!pointPops;if(pointPops)streakPops=false;lsSet(SK.streakPops,streakPops?'1':'0');lsSet(SK.pointPops,pointPops?'1':'0');settingsUI()};
+function goPortal(){stopAudio();
+ const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+ const member=(()=>{try{const t=JSON.parse(localStorage.getItem('ckAcctV1'));return !!(t&&t.access)}catch(e){return false}})();
+ const url=member?(framed?'https://www.chroniclesofthekingdom.co.uk/game-portal':'../portal/'):'https://www.chroniclesofthekingdom.co.uk/ways-to-play';
+ if(framed){let ok=true;try{window.top.location.href=url}catch(e){ok=false}if(!ok){try{if(!window.open(url,'_blank','noopener'))throw 0}catch(e){location.href=member?'../portal/':url}}}
+ else location.href=url}
+$('#quitgame').onclick=e=>{e.preventDefault();goPortal()};
+$('#portal').onclick=goPortal;
+$('#again').onclick=()=>{unlockAudio();newGame()};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(settingsOpen)closeSettings();return}
+ if(settingsOpen||phase==='over')return;
+ if(e.key>='1'&&e.key<='7'){e.preventDefault();tapPeriod(+e.key)}
+});
+document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
+
+if(TEST)window.__pb={
+ state:()=>({phase,score,highScore,streak,runBest,bestStreak,games,lives,matched,missed,resolved,spawned,deckLeft:deck.length,cardW,cardH,bottomY,gap,selectedPeriod,
+  cards:active.map(a=>({uid:a.uid,id:a.card.id,period:a.card.period,col:a.col,y:+a.y.toFixed(1),done:a.done,shown:!!a.el,low:!!(a.el&&a.el.classList.contains('low'))}))}),
+ setDeck:nums=>{const by=n=>DECK.find(c=>c.n===n);deck=nums.map(by).filter(Boolean)},
+ tap:p=>tapPeriod(p),
+ dropAll:()=>{active.forEach(a=>{if(!a.done){a.y=bottomY-cardH}})},
+ newGame,finish
+};
+newGame();
+
+</script>
+<div id="hardPop" aria-hidden="true"></div>
+<script>
+/* 22 Dec 2026 (Luke t1102u): lock check. ?test=1 skips it for automated testing. */
+(function(){
+ if(/[?&]test=1\b/.test(location.search))return;
+ function rd(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function unlocked(){
+  if(Math.floor(+rd('ckFallingCardsUnlocked')||0)>=4)return true;
+  try{var p=JSON.parse(rd('ckFallingCardsProgress')||'null');if(p&&typeof p==='object'&&(Math.floor(+p.maxLevel||0)>=4||p.perfectFast===true))return true}catch(e){}
+  return false}
+ var framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
+ var member=false;try{var t=JSON.parse(localStorage.getItem('ckAcctV1'));member=!!(t&&t.access)}catch(e){}
+ var L=document.getElementById('pbLock');
+ if(framed){document.getElementById('pbLockFC').href='https://www.chroniclesofthekingdom.co.uk/falling-cards';document.getElementById('pbLockFC').target='_top';
+  var b=document.getElementById('pbLockBack');b.href=member?'https://www.chroniclesofthekingdom.co.uk/game-portal':'https://www.chroniclesofthekingdom.co.uk/ways-to-play';b.target='_top'}
+ function paint(){var open=unlocked();L.hidden=open;document.documentElement.classList.toggle('pb-locked',!open)}
+ paint();window.addEventListener('pageshow',paint);window.addEventListener('storage',paint);setTimeout(paint,2000);setTimeout(paint,5000);
+})();
+</script>
+</body></html>
