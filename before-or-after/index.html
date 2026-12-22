@@ -333,6 +333,17 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
 #end .panel{width:min(100%,420px)}
 .tutpanel{padding:clamp(40px,13cqw,76px) clamp(36px,13cqw,90px) clamp(42px,14cqw,80px)}
 .mpanel{padding:clamp(36px,11cqw,64px) clamp(32px,10cqw,60px) clamp(34px,10cqw,60px)}
+/* 22 Dec 2026 (Luke t1239u; Oholiab + Lydia): intro-modal brass polish, pure metallic CSS (no new images). Free Play / Timed = recessed dark-burgundy trough with a thin antique-bronze lip; active tab = bevelled antique-brass thumb; inactive = muted warm cream. Sizes unchanged, so the 0px toggle stability from 75ac640 holds. */
+.mpanel .ctog{gap:3px;padding:3px;border:1px solid #8a6126;background:linear-gradient(180deg,#120504 0%,#220a09 55%,#2c0f0d 100%);box-shadow:inset 0 2px 5px rgba(0,0,0,.78),inset 0 -1px 0 rgba(214,164,80,.22),0 1px 0 rgba(232,188,104,.42),0 0 0 1px rgba(20,6,4,.6)}
+.mpanel .ctb{border:1px solid transparent;color:#d9c49f;text-shadow:0 1px 1px rgba(0,0,0,.7);transition:color .14s,background .14s,box-shadow .14s}
+.mpanel .ctb[aria-pressed="false"]:hover,.mpanel .ctb[aria-pressed="false"]:focus-visible{color:#f0dfbe}
+.mpanel .ctb[aria-pressed="true"]{color:#2c1006;text-shadow:0 1px 0 rgba(255,240,200,.55);border-color:#7a5218;background:linear-gradient(180deg,#f4dc9a 0%,#dcaf55 34%,#c08f36 66%,#9a6b22 100%);box-shadow:inset 0 1px 0 rgba(255,246,214,.9),inset 0 -2px 0 rgba(84,48,10,.6),inset 1px 0 0 rgba(255,232,170,.35),inset -1px 0 0 rgba(84,48,10,.3),0 1px 3px rgba(0,0,0,.6)}
+.mpanel .ctb.ck-lock-pill{opacity:.6;cursor:default;color:#c9b48e}
+.mpanel .ctb.ck-lock-pill .ck-lock-ico{opacity:.95}
+/* Easy / Hard: quiet recessed bronze plaques with a slim 2px bevelled antique-bronze border (no heavy carved frame); warm brass lift on hover/tap. */
+.mpanel .mbtn{position:relative;border:2px solid #9c6f2a;border-radius:5px;background:linear-gradient(180deg,rgba(18,5,4,.5),rgba(10,3,2,.25)),linear-gradient(180deg,#2a0d0c 0%,#1b0706 100%);box-shadow:inset 0 1px 0 rgba(240,206,130,.42),inset 0 -2px 0 rgba(52,28,6,.75),inset 2px 0 0 rgba(160,110,40,.18),inset -2px 0 0 rgba(52,28,6,.3),inset 0 4px 10px rgba(0,0,0,.55),0 1px 0 rgba(214,164,80,.3),0 4px 10px rgba(0,0,0,.45)}
+.mpanel .mbtn:hover,.mpanel .mbtn:focus-visible,.mpanel .mbtn:active{border-color:#d2a14a;box-shadow:inset 0 1px 0 rgba(255,232,170,.6),inset 0 -2px 0 rgba(60,32,8,.7),inset 0 4px 10px rgba(0,0,0,.45),0 1px 0 rgba(230,180,96,.4),0 0 0 1px rgba(222,170,80,.35),0 6px 16px rgba(0,0,0,.5),0 0 16px rgba(214,160,70,.32)}
+.mpanel .mbtn.cur{border-color:#d2a14a;box-shadow:inset 0 1px 0 rgba(255,232,170,.55),inset 0 -2px 0 rgba(60,32,8,.7),0 0 12px rgba(214,160,70,.38)}
 #tutGo{min-height:48px;width:min(100%,270px);white-space:nowrap;margin-bottom:16px}
 .tb.tm,.tb.ta,.ts{width:24%}
 .tsl{left:11%}.tsr{left:65%}
