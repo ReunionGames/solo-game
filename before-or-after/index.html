@@ -186,10 +186,31 @@ body.timedmode #tbar{display:block}
 #btnAfter:hover:not(:disabled){filter:brightness(1.04)}
 .boa-emblem{width:clamp(60px,16vw,84px);height:clamp(60px,16vw,84px);margin:0 auto 2px;display:block;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 @keyframes boaWobble{0%,100%{transform:rotate(0deg)}22%{transform:rotate(-5deg)}48%{transform:rotate(4.5deg)}72%{transform:rotate(-2.5deg)}}
-.card.wobble .mover{animation:boaWobble .38s ease-in-out}
-@media (prefers-reduced-motion:reduce){.card.wobble .mover{animation:none}}
+.card.wobble .flip{animation:boaWobble .38s ease-in-out}
+@media (prefers-reduced-motion:reduce){.card.wobble .flip{animation:none}}
 .card .flip:not(.flipped) .face.pic{visibility:hidden;opacity:0}
 .card .flip.flipped .face.pic{visibility:visible;opacity:1}
+/* 22 Dec 2026 (Luke t1160u): new vertical layout. The mystery (next event) card sits centred at the top; the anchor event sits centred below it with a Before slot on its left and an After slot on its right. */
+#row{flex-direction:column;align-items:center;gap:var(--rgap,6px)}
+#lane{position:relative;display:flex;gap:var(--gap,8px);align-items:flex-start;justify-content:center}
+.lslot{position:relative;width:var(--cw,110px);height:calc(var(--cw,110px) * 838 / 600);border-radius:var(--rx) / var(--ry);border:1.5px dashed rgba(237,179,68,.38);display:flex;align-items:center;justify-content:center;transition:border-color .3s,background .3s}
+.lslot span{font-family:'Fredoka',sans-serif;font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(237,179,68,.55)}
+.lslot.ok{border-color:rgba(246,213,138,.95);background:rgba(237,179,68,.12)}
+.lslot.bad{border-color:rgba(224,86,74,.8)}
+#challenger .meta{min-height:34px}
+#anchor .meta{min-height:24px;margin-top:14px}
+#challenger .meta{margin-top:8px}
+#cMov{z-index:3}
+/* card-only Easy / Hard previews (Luke t1163u-t1164u): only the card that differs between modes */
+.mshot.cardprev{aspect-ratio:auto;max-height:none;height:auto;border:0;background:none;overflow:visible;display:flex;justify-content:center;align-items:center;padding:2px 0}
+.mshot.cardprev img{width:auto;height:auto;max-width:100%;max-height:min(30vh,calc(var(--vh,100vh) * 0.28),230px);object-fit:contain;border-radius:6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.ctog{white-space:nowrap;flex-wrap:nowrap}
+.ctb{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.pill.oncard{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);z-index:4;font-size:13px;padding:0 8px;background:#2a0e0c;box-shadow:0 2px 6px rgba(0,0,0,.5);white-space:nowrap}
+.pill.oncard.bump{animation:bumpc .35s ease}
+.pill.oncard.good{background:var(--gold);color:#3a1208;border-color:var(--gold2)}
+.pill.oncard.bad{background:#3a0f0c;border-color:#e0564a;color:#ffb3aa}
+@keyframes bumpc{40%{transform:translateX(-50%) scale(1.3)}}
 </style>
 </head>
 <body>
@@ -205,15 +226,19 @@ body.timedmode #tbar{display:block}
  <main id="table">
   <div id="banner"><div id="verdict" aria-live="polite"></div></div>
   <div id="stage"><div id="row">
-   <div class="slot" id="anchor">
-    <div class="card"><div class="mover"><div class="flip flipped"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div></div></div>
-    <div class="meta"><span class="lab">On the timeline</span><span class="pill" id="aNum"></span></div>
-   </div>
-   <div class="slot" id="challenger">
-    <div class="card" id="cCard" role="button" tabindex="0" aria-label="Next event card. Tap to see it larger."><div class="mover" id="cMov"><div class="flip" id="cFlip"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div></div><div id="flash"></div></div>
-    <div class="meta"><span class="lab">Next card</span><span class="ctitle" id="cTitle"></span><span class="pill" id="cNum" hidden></span></div>
-   </div>
-  </div></div>
+    <div class="slot" id="challenger">
+     <div class="card" id="cCard" role="button" tabindex="0" aria-label="Next event card. Tap to see it larger."><div class="mover" id="cMov"><div class="flip" id="cFlip"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div><span class="pill oncard" id="cNum" hidden></span></div><div id="flash"></div></div>
+     <div class="meta"><span class="lab">Next event</span><span class="ctitle" id="cTitle"></span></div>
+    </div>
+    <div id="lane">
+     <div class="lslot" id="slotL" aria-hidden="true"><span>Before</span></div>
+     <div class="slot" id="anchor">
+      <div class="card"><div class="mover"><div class="flip flipped"><div class="face red"><img alt="" draggable="false"></div><div class="face pic"><img alt="" draggable="false"></div></div><span class="pill oncard" id="aNum"></span></div></div>
+      <div class="meta"><span class="lab">On the timeline</span></div>
+     </div>
+     <div class="lslot" id="slotR" aria-hidden="true"><span>After</span></div>
+    </div>
+   </div></div>
   <div id="pops"></div>
  </main>
  <footer id="bottom">
@@ -255,7 +280,7 @@ body.timedmode #tbar{display:block}
  <img class="boa-emblem" src="../assets/emblems/before-or-after.png" width="256" height="256" alt="Before or After hourglass medallion">
  <h2 id="modeTitle">Before or After</h2>
  <p class="ck-deck-note" id="deckNote"></p>
- <p class="mhow" id="modeHow">Decide whether the new event happened before or after the event on the timeline.</p>
+ <p class="mhow" id="modeHow">Decide whether the top event happened before or after the event below.</p>
  <p class="msub">Choose your mode</p>
  <div class="ctog" id="clockTog" role="group" aria-label="Free Play or Timed">
   <button type="button" class="ctb" id="togFree" data-clock="free" aria-pressed="true">Free Play</button>
@@ -264,12 +289,12 @@ body.timedmode #tbar{display:block}
  <p class="chelp" id="clockHelp" aria-live="polite"></p>
  <div class="mgrid">
   <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
-   <span class="mshot"><img src="./preview-easy.webp" alt="Before or After in Easy mode with picture clues" draggable="false"></span>
+   <span class="mshot cardprev"><img src="../discovery/cards/mystery/1-5-the-flood-and-noahs-ark.webp" alt="Before or After in Easy mode with picture clues" draggable="false"></span>
    <span class="mlab">Easy</span>
    <span class="mcap">Picture clues</span>
   </button>
   <button type="button" class="mbtn" id="pickHard" data-mode="hard">
-   <span class="mshot"><img src="./preview-hard.webp" alt="Before or After in Hard mode with red card backs" draggable="false"></span>
+   <span class="mshot cardprev"><img src="../discovery/cards/back/1-5-the-flood-and-noahs-ark.webp" alt="Before or After in Hard mode with red card backs" draggable="false"></span>
    <span class="mlab">Hard</span>
    <span class="mcap">Red backs</span>
   </button>
@@ -443,20 +468,25 @@ function imgReady(src){if(!src)return Promise.resolve();if(imgCache.has(src))ret
  imgCache.set(src,p);return p}
 function cardImagesReady(card){return card?Promise.all([imgReady(cardBackSrc(card)),imgReady(card.front)]):Promise.resolve()}
 function preloadPool(){pool.forEach(c=>{imgReady(c.front);imgReady(cardBackSrc(c))})}
-function slotShift(){const a=$('#anchor .card').getBoundingClientRect(),b=$('#challenger .card').getBoundingClientRect();return b.left-a.left}
-let swapped=false,pendingAnchor=null;
-function doSwap(){const d=slotShift(),m=$('#cMov'),am=$('#anchor .mover');swapped=true;
- m.style.transition='transform .3s cubic-bezier(.3,.8,.4,1)';m.style.transform='translateX('+(-d)+'px)';
- am.style.transition='transform .3s cubic-bezier(.3,.8,.4,1)';am.style.transform='translateX('+d+'px)'}
+/* 22 Dec 2026 (Luke t1160u): the next-event card starts centred at the top and moves DOWN into the Before slot (left of the anchor) or the After slot (right of the anchor). */
+let swapped=false,pendingAnchor=null,placedSide=null,placeOff={dx:0,dy:0};
+const slotEl=side=>side==='before'?$('#slotL'):$('#slotR');
+function offsetTo(el){const c=$('#challenger .card').getBoundingClientRect(),t=el.getBoundingClientRect();return {dx:t.left-c.left,dy:t.top-c.top}}
+function moveChall(off,dur){const m=$('#cMov');placeOff=off;m.style.transition=dur?'transform '+dur+'s cubic-bezier(.3,.8,.4,1)':'none';m.style.transform='translate('+off.dx.toFixed(1)+'px,'+off.dy.toFixed(1)+'px)'}
+function placeIn(side,dur){placedSide=side;swapped=side==='before';moveChall(offsetTo(slotEl(side)),dur==null?.42:dur)}
 function clearSwap(hideChall){const m=$('#cMov'),am=$('#anchor .mover');
  if(hideChall){m.style.transition='none';m.style.opacity='0'}
- am.style.transition='none';am.style.transform='';am.style.opacity='1';swapped=false}
-function layout(){const t=$('#table'),app=$('#app'),W=t.clientWidth-16;const mob=window.innerWidth<700;const gap=mob?14:40;
- const bh=76;document.documentElement.style.setProperty('--bh',bh+'px');
- /* size the cards from the visible height of #app and the real HUD / bottom heights, so HUD + cards + buttons always fit */
- const metaH=mob?50:66;const avail=app.clientHeight-$('#hud').offsetHeight-$('#bottom').offsetHeight-bh-metaH-14;
- let cw=Math.floor((W-gap)/2);cw=Math.min(cw,Math.floor(avail*600/838),mob?190:300);cw=Math.max(80,cw);
- document.documentElement.style.setProperty('--cw',cw+'px');document.documentElement.style.setProperty('--gap',gap+'px')}
+ m.style.transform='';placeOff={dx:0,dy:0};placedSide=null;
+ am.style.transition='none';am.style.transform='';am.style.opacity='1';swapped=false;
+ $('#slotL').classList.remove('ok','bad');$('#slotR').classList.remove('ok','bad')}
+function layout(){const t=$('#table'),app=$('#app'),W=t.clientWidth-16;const mob=window.innerWidth<700;const gap=mob?8:22;
+ const bh=mob?40:44;document.documentElement.style.setProperty('--bh',bh+'px');
+ /* 22 Dec 2026 (Luke t1160u): two rows of cards (next event on top, anchor + Before/After slots below) must fit one screen */
+ const tb=$('#tbar');const tbh=(tb&&getComputedStyle(tb).display!=='none')?tb.offsetHeight:0;
+ const metaTop=mob?38:46,metaBot=mob?30:36,rgap=mob?4:10;
+ const avail=app.clientHeight-$('#hud').offsetHeight-tbh-$('#bottom').offsetHeight-bh-metaTop-metaBot-rgap-34;
+ let cw=Math.floor((W-2*gap)/3);cw=Math.min(cw,Math.floor((avail/2)*600/838),mob?150:210);cw=Math.max(64,cw);
+ document.documentElement.style.setProperty('--cw',cw+'px');document.documentElement.style.setProperty('--gap',gap+'px');document.documentElement.style.setProperty('--rgap',rgap+'px')}
 /* ---- keep the game inside the part of the screen the player can see (Luke t1031u, 21 Dec 2026) ---- */
 let vis=null;
 function layoutH(){return document.documentElement.clientHeight||innerHeight}
@@ -491,12 +521,12 @@ function hud(){bsLabelUI();$('#score').textContent=score;$('#streak').textConten
  const s=$('#stk');s.classList.remove('hot1','hot2','hot3');if(streak>=9)s.classList.add('hot3');else if(streak>=6)s.classList.add('hot2');else if(streak>=3)s.classList.add('hot1');
  const a=$('#anchor .card');a.classList.remove('glow1','glow2','glow3');if(streak>=9)a.classList.add('glow3');else if(streak>=6)a.classList.add('glow2');else if(streak>=3)a.classList.add('glow1')}
 function prompt(){$('#prompt').innerHTML='';if(chall){$('#prompt').append('Before or after ');const b=document.createElement('b');b.textContent=anchor.title;$('#prompt').append(b,'?')}}
-function restoreMeta(){const am=$('#anchor .meta'),cm=$('#challenger .meta');if($('#aNum').parentElement!==am)am.appendChild($('#aNum'));if($('#cNum').parentElement!==cm)cm.appendChild($('#cNum'));if($('#cTitle').parentElement!==cm)cm.insertBefore($('#cTitle'),$('#cNum'));$('#challenger .meta .lab').textContent='Next card';$('#cTitle').hidden=false}
-function showChallenger(animate){restoreMeta();const f=$('#cFlip'),m=$('#cMov');f.style.transition='none';f.classList.remove('flipped');m.style.transition='none';m.style.transform='';m.style.opacity='0';
+function restoreMeta(){$('#challenger .meta .lab').textContent='Next event';$('#cTitle').hidden=false}
+function showChallenger(animate){restoreMeta();$('#challenger .meta').style.visibility='';$('#slotL').classList.remove('ok','bad');$('#slotR').classList.remove('ok','bad');placedSide=null;const f=$('#cFlip'),m=$('#cMov');f.style.transition='none';f.classList.remove('flipped');m.style.transition='none';m.style.transform='';m.style.opacity='0';
  setImg('#challenger',chall);   /* images were decoded before this call, so they are painted straight away */
- if(!animate)m.style.opacity='1';$('#cTitle').textContent=chall.title;$('#cTitle').className='ctitle';const p=$('#cNum');p.hidden=true;p.className='pill';
+ if(!animate)m.style.opacity='1';$('#cTitle').textContent=chall.title;$('#cTitle').className='ctitle';const p=$('#cNum');p.hidden=true;p.className='pill oncard';
  $('#anchor .meta .lab').textContent='On the timeline';
- if(animate){m.style.transform='translateX(60%) scale(.92)';m.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.transition='';m.style.transform='';m.style.opacity='1'}))}
+ if(animate){m.style.transform='translateY(-18%) scale(.92)';m.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.transition='';m.style.transform='';m.style.opacity='1'}))}
  setTimeout(()=>{f.style.transition=''},40)}
 function buttons(on){$('#btnBefore').disabled=!on;$('#btnAfter').disabled=!on}
 function land(){/* challenger has landed and is readable: speed clock starts now */
@@ -540,13 +570,12 @@ function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom')
  const saidBefore=dir==='before';const isBefore=chall.n<anchor.n;const ok=saidBefore===isBefore;
  const m=$('#cMov'),f=$('#cFlip');
  dirClick(dir);flipClick();
- /* Luke t1052u: when the card really comes BEFORE the anchor, move it to the left place first, and only then flip */
- let flipAt=120;
- if(isBefore){doSwap();flipAt=340}
- else{m.style.transform='translateX('+nudgePx(saidBefore)+'px)'}           /* nudge in the chosen direction */
- setTimeout(()=>{f.classList.add('flipped')},flipAt);                        /* suspense beat (or the move), then the flip */
+ /* Luke t1160u: the top card moves down into the slot on the side the player chose, then flips to reveal its place */
+ placeIn(dir,.42);
+ const flipAt=440;
+ setTimeout(()=>{f.classList.add('flipped')},flipAt);                        /* the move first, then the flip */
  setTimeout(()=>{ const p=$('#cNum');p.textContent=chall.n+' / 52';p.hidden=false;p.classList.add('bump');
-   if(isBefore){const cm=$('#challenger .meta'),am2=$('#anchor .meta');am2.appendChild($('#cTitle'));am2.appendChild(p);cm.appendChild($('#aNum'));$('#challenger .meta .lab').textContent='On the timeline'}   /* numbers follow the cards to their new places */
+   $('#challenger .meta').style.visibility='hidden';
    if(ok)right(think);else wrong(isBefore)},flipAt+380)}
 
 function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
@@ -574,18 +603,14 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
      await cardImagesReady(anchor); if(seq!==dealSeq)return;
      setImg('#anchor',anchor);$('#aNum').textContent=anchor.n+' / 52';
      am.style.transition='none';am.style.transform='';am.style.opacity='1';
-     m.style.transition='none';m.style.opacity='0';m.style.transform='';swapped=false;
+     m.style.transition='none';m.style.opacity='0';m.style.transform='';swapped=false;placedSide=null;$('#slotL').classList.remove('ok','bad');$('#slotR').classList.remove('ok','bad');
      dealChallenger(true)};
-   if(swapped){
-     /* the revealed card already sits in the left (anchor) place: fade the old anchor out on the right, then hand the left place over without moving anything */
-     am.style.transition='opacity .32s';am.style.opacity='0';
-     setTimeout(becomeAnchor,340);
-   }else{
-     /* glide: challenger moves to the anchor slot, old anchor fades */
-     const a=$('#anchor .card').getBoundingClientRect(),b=$('#challenger .card').getBoundingClientRect(),dx=a.left-b.left;
-     m.style.transition='transform .42s cubic-bezier(.3,.7,.3,1)';m.style.transform='translateX('+dx+'px)';
-     am.style.transition='opacity .35s';am.style.opacity='0';
-     setTimeout(becomeAnchor,440)}
+   slotEl(placedSide).classList.add('ok');
+    /* glide: the placed card slides from its side slot into the centre anchor place while the old anchor fades */
+    const off=offsetTo($('#anchor .card'));
+    m.style.transition='transform .42s cubic-bezier(.3,.7,.3,1)';m.style.transform='translate('+off.dx.toFixed(1)+'px,'+off.dy.toFixed(1)+'px)';
+    am.style.transition='opacity .35s';am.style.opacity='0';
+    setTimeout(becomeAnchor,440)
    },480)}
 
 function wrong(isBefore){missed++;lives--;streak=0;hud();
@@ -596,14 +621,16 @@ function wrong(isBefore){missed++;lives--;streak=0;hud();
  const seq=dealSeq;
  /* ~900 ms readable hold with both event numbers, then the wrong challenger slides off; the anchor stays */
  setTimeout(()=>{ if(seq!==dealSeq)return; const m=$('#cMov'),am=$('#anchor .mover');
-   if(swapped){ /* wrong card sits on the left: slide it off to the left, and the anchor slides back to its left place */
-     const d=slotShift();m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translateX('+(-d-m.offsetWidth*1.3)+'px) rotate(-8deg)';m.style.opacity='0';
-     am.style.transition='transform .4s cubic-bezier(.3,.7,.3,1)';am.style.transform='';
-   }else{
-     m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translateX(160%) rotate(8deg)';   /* always dismissed off to the right, never across the Anchor */m.style.opacity='0';}
+   slotEl(placedSide).classList.add('bad');
+   /* reveal of the correct side: if the card was placed on the wrong side, slide it across to the side where it belongs */
+   const correctSide=isBefore?'before':'after';
+   if(placedSide!==correctSide){slotEl(correctSide).classList.add('ok');placeIn(correctSide,.38)}
+   setTimeout(()=>{ if(seq!==dealSeq)return;
+   const left=placedSide==='before';
+   m.style.transition='transform .4s ease-in,opacity .4s';m.style.transform='translate('+(placeOff.dx+(left?-1:1)*m.offsetWidth*1.6).toFixed(1)+'px,'+placeOff.dy.toFixed(1)+'px) rotate('+(left?-8:8)+'deg)';m.style.opacity='0';
    setTimeout(()=>{ if(seq!==dealSeq)return; $('#verdict').className='';$('#aNum').classList.remove('bump');
      if(lives<=0){finish(false);return}
-     swapped=false;dealChallenger(true)},410)},680)}
+     swapped=false;dealChallenger(true)},410)},420)},680)}
 
 /* Inline NEW BEST badges: mark the end-screen row whose record was just beaten (Luke t1068u-t1071u, 21 Dec 2026) */
 function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
@@ -686,7 +713,7 @@ function chooserText(){
  const bt=$('#togTimed');
  if(bt){
   bt.classList.toggle('ck-lock-pill',!open);
-  bt.innerHTML=(open?'':'<span class="ck-lock-ico" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="cBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#cBr)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#cBr)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span>')+'Timed';
+  bt.innerHTML=(open?'':'<span class="ck-lock-ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 64 76"><defs><linearGradient id="cBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#cBr)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#cBr)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span>')+'Timed';
   bt.title=open?'Timed mode':(window.ckCollection?window.ckCollection.gateHint('beforeAfterTimed'):'Hit a streak of 8 in Free Play to unlock Timed');
  }
  $('#togTimed').setAttribute('aria-pressed',t?'true':'false');

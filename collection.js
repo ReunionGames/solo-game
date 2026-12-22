@@ -306,7 +306,9 @@
       '.ck-msbar.light .ms-track i{background:linear-gradient(90deg,#b8832c,#7a1c14)}' +
       '.ck-msbar .ms-cta{display:inline-flex;align-items:center;justify-content:center;padding:4px 11px;border-radius:999px;background:linear-gradient(180deg,#f5d78c,#d8a84e);color:#2a0f0e;border:1.5px solid #fff0c4;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap;flex:none}' +
       '.ck-lock-pill{opacity:.68;position:relative}' +
-      '.ck-lock-ico{display:inline-block;width:13px;height:15px;vertical-align:-2px;margin-right:4px}';
+      '.ck-lock-ico{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;flex:none;flex-shrink:0;vertical-align:-1px;margin-right:4px;line-height:1}' +
+      '.ck-lock-ico svg{display:inline-block;width:12px!important;height:12px!important;max-width:12px;max-height:12px;flex-shrink:0;vertical-align:-1px}' +
+      '.ck-lock-pill{white-space:nowrap}';
     document.head.appendChild(st);
   }
 
@@ -477,4 +479,7 @@
     renderNudge: renderNudge,
     injectSharedCss: injectSharedCss
   };
+  /* 22 Dec 2026: the shared CSS (incl. the compact 12px padlock in locked mode pills) must be present from page load,
+     not only once a lock screen / milestone bar has been drawn, otherwise pill padlock SVGs render at full size. */
+  if (document.head) injectSharedCss(); else document.addEventListener('DOMContentLoaded', injectSharedCss);
 })();

@@ -869,7 +869,7 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
   var tag=document.getElementById('pbTag');if(tag){tag.innerHTML=open?'New game':"<svg class=\"lock-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z\"/></svg>"+' Locked'}
   var lb=document.getElementById('playPBLocked');if(lb)lb.hidden=open;
   var a=document.getElementById('playPB');if(a)a.hidden=!open;
-  var d=document.getElementById('pbDesc');if(d){var lockTxt=' '+(window.ckCollection?window.ckCollection.gateHint('periodBlitz'):'Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz')+'.';if(!d.dataset.base)d.dataset.base=d.textContent.replace(lockTxt,'');d.textContent=d.dataset.base+(open?'':lockTxt)}
+  var d=document.getElementById('pbDesc');if(d){var lockTxt=' '+(window.ckCollection?window.ckCollection.gateHint('periodBlitz'):'Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz')+'.';/* keep the base description free of any unlock sentence so the requirement is stated exactly once */var base=(d.dataset.base||d.textContent);var cut=base.search(/\s*Hit a streak of 15 on Fast in Period Catch to unlock/);if(cut>=0)base=base.slice(0,cut);d.dataset.base=base.trim();d.textContent=d.dataset.base+(open?'':lockTxt)}
  }
  paint();window.addEventListener('pageshow',paint);document.addEventListener('visibilitychange',function(){if(!document.hidden)paint()});window.addEventListener('storage',paint);setTimeout(paint,1500);setTimeout(paint,4000);
 })();

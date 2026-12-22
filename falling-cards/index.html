@@ -903,7 +903,7 @@ function finish(){setTimeout(diffLockUI,0);
  if(window.ckCollection){
   const uId=newlyUnlocked===2?'periodCatchMedium':(newlyUnlocked===3?'periodCatchFast':(blitzUnlocked?'periodBlitz':(window.__fcUnlockedMid||null)));
   const ctaFn=uId==='periodCatchMedium'?()=>{$('#end').hidden=true;newGame(2);}:(uId==='periodCatchFast'?()=>{$('#end').hidden=true;newGame(3);}:null);
-  window.ckCollection.renderNextMilestone($('#endNudge'),{game:'periodCatch',unlockedId:uId,onCta:ctaFn,runValue:runBest,bestScore:highScore,score:score,isNewBest:newHigh&&score>0});
+  window.ckCollection.renderNextMilestone($('#endNudge'),{game:'periodCatch',unlockedId:uId,onCta:ctaFn,runValue:runBest,bestScore:highScore,score:score,isNewBest:isNewBest&&score>0});
  }
  $('#end').hidden=false;
 }
