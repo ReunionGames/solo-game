@@ -164,6 +164,10 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .ctb{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:4px 16px;border-radius:999px;border:0;background:none;color:#e6d6b8;cursor:pointer;min-height:30px}
 .ctb[aria-pressed="true"]{background:var(--gold);color:#3a1208}
 .chelp{margin:0;font-size:clamp(12.5px,3.3vw,15px);line-height:1.25;color:#e6d6b8;max-width:520px;align-self:center}
+/* 22 Dec 2026 (Luke t1259u): stacked description variants so the locked hint never resizes the chooser (same as Before or After, 75ac640). Texts unchanged. */
+.chelp{display:grid;align-items:center;justify-items:center;width:100%}
+.chelp .chv{grid-area:1/1;text-align:center}
+.chelp .chv:not(.on){visibility:hidden;opacity:0;pointer-events:none}
 .mshot{max-height:min(40vh,calc(var(--vh,100vh) * 0.36),330px)}
 @media (max-height:700px){.mpanel{padding:9px 10px 10px;gap:5px}.mbtn{padding:5px;gap:2px}}
 .med.ord{background:radial-gradient(circle at 38% 32%,#F8DE9A 0%,#EDB344 55%,#c4902c 100%);color:#260D0C}
@@ -270,7 +274,7 @@ body.calmfree #prog{visibility:hidden}   /* the deck counter is not needed in en
   <button type="button" class="ctb" id="togTimed" data-clock="timed" aria-pressed="true">Timed</button>
   <button type="button" class="ctb" id="togFree" data-clock="free" aria-pressed="false">Free Play</button>
  </div>
- <p class="chelp" id="clockHelp" aria-live="polite"></p>
+ <p class="chelp" id="clockHelp" aria-live="polite"><span class="chv" data-ch="free"></span><span class="chv" data-ch="timed"></span><span class="chv" data-ch="freeLocked" aria-hidden="true"></span><span class="chv" data-ch="lockedHint" aria-hidden="true"></span></p>
  <div class="mgrid">
   <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
    <span class="mshot"><img src="./preview-easy.webp" alt="Timeline Sort in Easy mode with picture clues" draggable="false"></span>
@@ -742,7 +746,12 @@ function chooserText(){
  $('#togTimed').setAttribute('aria-pressed',free?'false':'true');$('#togFree').setAttribute('aria-pressed',free?'true':'false');
  $('#capEasy').textContent=free?'Picture clues · No timer, wrong batches show the right order':'Picture clues · Beat the clock, wrong batches show the right order';
  $('#capHard').textContent=free?'Red backs · No timer, test your memory':'Red backs · Beat the clock';
- $('#clockHelp').textContent=free?(!open?(CLOCK_HELP.free+' '+(window.ckCollection?window.ckCollection.gateHint('timelineSortTimed'):'')+'.'):CLOCK_HELP.free):CLOCK_HELP.timed;
+ setClockHelp(free?(!open?'freeLocked':'free'):'timed');
+}
+function setClockHelp(which){
+ const hint=window.ckCollection?window.ckCollection.gateHint('timelineSortTimed'):'Clear 3 clean hands in Free Play to unlock Timed';
+ const texts={free:CLOCK_HELP.free,timed:CLOCK_HELP.timed,freeLocked:CLOCK_HELP.free+' '+hint+'.',lockedHint:hint+'.'};
+ $('#clockHelp').querySelectorAll('.chv').forEach(el=>{const k=el.dataset.ch;if(el.textContent!==texts[k])el.textContent=texts[k];const on=k===which;el.classList.toggle('on',on);if(on)el.removeAttribute('aria-hidden');else el.setAttribute('aria-hidden','true')});
 }
 function updateModeUI(){diffLockUI();const mn=cardMode==='easy'?'Easy':'Hard';$('#modeBadge').textContent=hasPickedMode?mn+' · '+(isFree()?'Free':'Timed'):mn;$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
 
@@ -766,8 +775,11 @@ function paintTioLocks(){
  });
 }
 function openChooser(){paintTioLocks();if(hasPickedMode&&phase!=='over'&&!isFree())return;chooserOpen=true;pickClock=clockMode;updateModeUI();$('#modeOv').hidden=false}
-function setPickClock(c){if(c==='timed'&&!tioTimedOpen()){$('#clockHelp').textContent=(window.ckCollection?window.ckCollection.gateHint('timelineSortTimed'):'Clear 3 clean hands in Free Play to unlock Timed')+'.';return}pickClock=c;chooserText()}
-$('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
+function setPickClock(c){if(c==='timed'&&!tioTimedOpen()){setClockHelp('lockedHint');return}pickClock=c;chooserText()}
+/* 22 Dec 2026 (Luke t1258u-t1259u, standing rule 19): a click anywhere on the Timed / Free Play toggle (either side or the track) flips it */
+$('#clockTog').addEventListener('click',()=>{
+ if(!tioTimedOpen()){setPickClock('timed');return}   /* locked: stays on Free Play and shows the lock hint */
+ setPickClock(pickClock==='timed'?'free':'timed')});
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;clockLast=performance.now();$('#modeOv').hidden=true}
 function chooseMode(m){if(hasPickedMode&&phase!=='over'&&!isFree())return;unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);const first=!hasPickedMode;hasPickedMode=true;closeChooser();bsSync();hud();
  if(first||clockChanged||phase==='over'){newGame()}else if(changed){slots.forEach(s=>{if(s.card)setFaces(s)})}
