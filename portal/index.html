@@ -247,7 +247,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
    <div class="art"><img src="../discovery/cards/front/1-2-creation-of-heavens-and-earth.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Creation of Heavens and Earth"></div>
    <div class="body">
     <span class="tag" id="dDiff">Start Discovery</span>
-    <p class="desc">Place every card where you think it belongs. Every new card you discover joins your deck across all games and unlocks new challenges.</p>
+    <p class="desc">Place every card where you think it belongs. Every new card you unlock joins your collection across all games and unlocks new challenges.</p>
    </div>
   </div>
   <div class="dmid" style="margin-top:10px">
@@ -273,7 +273,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
    <div class="art emblem-art"><img src="../assets/emblems/before-or-after.png" width="256" height="256" loading="lazy" alt="Before or After hourglass medallion"><span class="art-lock" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="pBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#pBrass)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#pBrass)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span></div>
    <div class="body">
     <span class="tag" id="baTag">6+ cards</span>
-    <p class="desc">Before or after? Quick-fire showdown calling the order of your discovered cards. 3 lives, Free Play or Timed, streak and speed bonuses.</p>
+    <p class="desc">Before or after? Quick-fire showdown calling the order of the events in your collection. 3 lives, Free Play or Timed, streak and speed bonuses.</p>
    </div>
   </div>
   <div class="lock-prog" id="baProg" hidden><div class="lp-row"><span class="lp-msg"></span><span class="lp-cnt"></span></div><div class="lp-bar"><i></i></div></div>
@@ -349,7 +349,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
    <div class="art"><img src="../discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Daniel in the Lions&#x27; Den"><span class="art-lock" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="pBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#pBrass)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#pBrass)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span></div>
    <div class="body">
     <span class="tag" id="pbTag"><svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg> Locked</span>
-    <p class="desc" id="pbDesc">Cards keep falling in three columns &mdash; tap the period colour of the lowest glowing card before it reaches the bottom. Finish a perfect run on Fast in Period Catch to unlock.</p>
+    <p class="desc" id="pbDesc">Cards keep falling in three columns &mdash; tap the period colour of the lowest glowing card before it reaches the bottom.</p>
    </div>
   </div>
   <div class="stats" style="margin-top:10px">
@@ -869,7 +869,7 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
   var tag=document.getElementById('pbTag');if(tag){tag.innerHTML=open?'New game':"<svg class=\"lock-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z\"/></svg>"+' Locked'}
   var lb=document.getElementById('playPBLocked');if(lb)lb.hidden=open;
   var a=document.getElementById('playPB');if(a)a.hidden=!open;
-  var d=document.getElementById('pbDesc');if(d){var lockTxt=' Finish a perfect run on Fast in Period Catch to unlock.';if(!d.dataset.base)d.dataset.base=d.textContent.replace(lockTxt,'');d.textContent=d.dataset.base+(open?'':lockTxt)}
+  var d=document.getElementById('pbDesc');if(d){var lockTxt=' '+(window.ckCollection?window.ckCollection.gateHint('periodBlitz'):'Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz')+'.';if(!d.dataset.base)d.dataset.base=d.textContent.replace(lockTxt,'');d.textContent=d.dataset.base+(open?'':lockTxt)}
  }
  paint();window.addEventListener('pageshow',paint);document.addEventListener('visibilitychange',function(){if(!document.hidden)paint()});window.addEventListener('storage',paint);setTimeout(paint,1500);setTimeout(paint,4000);
 })();
@@ -882,11 +882,11 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
  var C=window.ckCollection;
  var LOCK_ICO='<svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg>';
  var ITEMS=[
-  {panel:'panelBA', gate:'beforeAfter',  need:6,  tag:'baTag',  openTag:'Unlocked', prog:'baProg',  play:'playBA',  disc:'discBA',  slug:'before-or-after'},
-  {panel:'panelTIO',gate:'timelineSort', need:9,  tag:'tioTag', openTag:'Unlocked', prog:'tioProg', play:'playTIO', disc:'discTIO', slug:'tap-in-order'},
-  {panel:'panelTR', gate:'timelineRush', need:13, tag:'trTag',  openTag:'13 / 26 / 52 cards', prog:'trProg', play:'playTR', disc:'discTR', slug:'timeline-rush'},
-  {panel:'panelFC', gate:'periodCatch',  need:15, tag:'fcTag',  openTag:'Unlocked', prog:'fcProg',  play:'playFC',  disc:'discFC',  slug:'falling-cards'}
- ];
+  {panel:'panelBA', gate:'beforeAfter',  tag:'baTag',  openTag:'Unlocked', prog:'baProg',  play:'playBA',  disc:'discBA'},
+  {panel:'panelTIO',gate:'timelineSort', tag:'tioTag', openTag:'Unlocked', prog:'tioProg', play:'playTIO', disc:'discTIO'},
+  {panel:'panelTR', gate:'timelineRush', tag:'trTag',  openTag:'13 / 26 / 52 cards', prog:'trProg', play:'playTR', disc:'discTR'},
+  {panel:'panelFC', gate:'periodCatch',  tag:'fcTag',  openTag:'Unlocked', prog:'fcProg',  play:'playFC',  disc:'discFC'}
+ ].map(function(it){var nd=C.getNode(it.gate)||{};it.need=nd.cards||0;it.slug=nd.slug||'';return it;});
  function setProg(elId, have, need){
   var box=document.getElementById(elId);if(!box)return;
   var left=Math.max(0,need-have),pct=Math.max(0,Math.min(100,Math.round((have/need)*100)));
@@ -923,7 +923,7 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
   /* Conquest bottom panel progress bar + Play Discovery CTA when locked */
   var cOpen=C.isUnlocked('conquest');
   var cProg=document.getElementById('cProg'),playC=document.getElementById('playC'),discC=document.getElementById('discC');
-  if(cProg){if(cOpen)cProg.hidden=true;else setProg('cProg',have,52);}
+  if(cProg){if(cOpen)cProg.hidden=true;else setProg('cProg',have,(C.getNode('conquest')||{cards:52}).cards);}
   if(playC&&discC){
    if(cOpen){playC.hidden=false;discC.hidden=true;}
    else{playC.hidden=true;discC.hidden=false;discC.href=discLink.href;if(discLink.target==='_top')discC.target='_top';else discC.removeAttribute('target');}

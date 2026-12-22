@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=6"></script><script src="/solo-game/gate.js?v=6"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=6"></script><script src="../collection.js?v=1"></script><script src="/solo-game/gate.js?v=6"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Game Mode: Conquest</title>
@@ -2242,6 +2242,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+</script>
+
+<script>
+/* Compact Next Milestone bar on conquest end screen (Luke t1155u, t1158u, 22 Dec 2026) */
+(function(){
+ function paintEndMs(){
+  if(!window.ckCollection)return;
+  var end=document.getElementById('end');if(!end||end.style.display==='none'||!end.children.length)return;
+  var btn=end.querySelector('.playagain, #again');if(!btn)return;
+  var box=end.querySelector('#ckEndMs');
+  if(!box){box=document.createElement('div');box.id='ckEndMs';btn.parentNode.insertBefore(box,btn);}
+  window.ckCollection.renderNextMilestone(box,{game:'conquest',theme:'light'});
+ }
+ var end=document.getElementById('end');
+ if(end&&window.MutationObserver){
+  new MutationObserver(function(){paintEndMs()}).observe(end,{childList:true,subtree:false,attributes:true,attributeFilter:['style']});
+ }
 })();
 </script>
 </body></html>

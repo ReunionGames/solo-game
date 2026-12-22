@@ -2171,4 +2171,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
 })();
 </script>
+
+<script>
+/* Compact Next Milestone bar on discovery end screen (Luke t1155u, t1158u, 22 Dec 2026) */
+(function(){
+ function paintEndMs(){
+  if(!window.ckCollection)return;
+  var end=document.getElementById('end');if(!end||end.style.display==='none'||!end.children.length)return;
+  var btn=end.querySelector('.playagain, #again');if(!btn)return;
+  var box=end.querySelector('#ckEndMs');
+  if(!box){box=document.createElement('div');box.id='ckEndMs';btn.parentNode.insertBefore(box,btn);}
+  window.ckCollection.renderNextMilestone(box,{game:'discovery',theme:'light'});
+ }
+ var end=document.getElementById('end');
+ if(end&&window.MutationObserver){
+  new MutationObserver(function(){paintEndMs()}).observe(end,{childList:true,subtree:false,attributes:true,attributeFilter:['style']});
+ }
+})();
+</script>
 </body></html>

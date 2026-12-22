@@ -267,8 +267,8 @@ const PERIODS=[
 const DIFFS={
  /* 22 Dec 2026 (Luke t1100u): Slow, Medium and Fast now fall at clearly different speeds (about 1.5x apart), not just different lives */
  1:{id:1,name:'Slow',lives:5,startDur:9.0,endDur:5.6,mult:1.0,req:''},
- 2:{id:2,name:'Medium',lives:3,startDur:4.0,endDur:2.5,mult:1.5,req:'Finish Slow with all lives to unlock'},
- 3:{id:3,name:'Fast',lives:1,startDur:2.0,endDur:1.2,mult:2.0,req:'Finish Medium with all lives to unlock'}
+ 2:{id:2,name:'Medium',lives:3,startDur:4.0,endDur:2.5,mult:1.5,req:(window.ckCollection?window.ckCollection.gateHint('periodCatchMedium'):'Hit a streak of 15 on Slow to unlock')},
+ 3:{id:3,name:'Fast',lives:1,startDur:2.0,endDur:1.2,mult:2.0,req:(window.ckCollection?window.ckCollection.gateHint('periodCatchFast'):'Hit a streak of 20 on Medium to unlock')}
 };
 
 const TEST=/[?&]test=1\b/.test(location.search);
@@ -712,6 +712,12 @@ async function resolveAtCatch(){
   streak++;if(!hardSuppressStreak)window.cotkStreakPopup&&window.cotkStreakPopup(streak);
   setTimeout(()=>{hardSuppressStreak=false},0);
   if(streak>runBest)runBest=streak;
+  {const _tM=(window.ckCollection&&window.ckCollection.getNode('periodCatchMedium')?.gate?.target)||15;
+   const _tF=(window.ckCollection&&window.ckCollection.getNode('periodCatchFast')?.gate?.target)||20;
+   const _tB=(window.ckCollection&&window.ckCollection.getNode('periodBlitz')?.gate?.target)||15;
+   if(diffId===1&&runBest>=_tM&&maxLevel<2){maxLevel=2;saveLevels();renderDiffs();window.__fcUnlockedMid='periodCatchMedium';}
+   else if(diffId===2&&runBest>=_tF&&maxLevel<3){maxLevel=3;saveLevels();renderDiffs();window.__fcUnlockedMid='periodCatchFast';}
+   else if(diffId===3&&runBest>=_tB&&maxLevel<4){maxLevel=4;saveLevels();renderDiffs();window.__fcUnlockedMid='periodBlitz';}}
   if(streak>bestStreak){bestStreak=streak;bsSave(false);bsOverall()}
   if(streak>bestAtStart){
    newBestStreakThisRun=true;
@@ -894,7 +900,11 @@ function finish(){setTimeout(diffLockUI,0);
   pn.hidden=true;
   $('#again').className='pbtn pri';
  }
- if(window.ckCollection)window.ckCollection.renderNudge($('#endNudge'));
+ if(window.ckCollection){
+  const uId=newlyUnlocked===2?'periodCatchMedium':(newlyUnlocked===3?'periodCatchFast':(blitzUnlocked?'periodBlitz':(window.__fcUnlockedMid||null)));
+  const ctaFn=uId==='periodCatchMedium'?()=>{$('#end').hidden=true;newGame(2);}:(uId==='periodCatchFast'?()=>{$('#end').hidden=true;newGame(3);}:null);
+  window.ckCollection.renderNextMilestone($('#endNudge'),{game:'periodCatch',unlockedId:uId,onCta:ctaFn,runValue:runBest,bestScore:highScore,score:score,isNewBest:newHigh&&score>0});
+ }
  $('#end').hidden=false;
 }
 
@@ -903,8 +913,7 @@ document.querySelectorAll('.db').forEach(b=>b.addEventListener('click',()=>{
  if(phase!=='over'&&phase!=='ready')return;
  unlockAudio();
  const d=+b.dataset.d;
- const _need=d===2?24:(d===3?36:15),_have=window.ckCollection?window.ckCollection.ownedCount():52,_leg=window.ckCollection?window.ckCollection.hasLegacyAccess('periodCatch'):false;
- if(d>unlockedDiff||(!_leg&&_have<_need)){showVerdict(!_leg&&_have<_need?('Discover '+_need+' cards in Discovery to unlock'):DIFFS[d].req,'hint',2200);return}
+ if(d>unlockedDiff){showVerdict(DIFFS[d].req,'hint',2200);return}
  if(d===diffId)return;
  newGame(d);
 }));
@@ -950,7 +959,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
 
 function updateModeUI(){diffLockUI();$('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard')}
-function openChooser(){const dn=$('#deckNote');if(dn&&window.ckCollection)dn.textContent='Playing with your '+window.ckCollection.ownedCount()+' discovered cards';if(hasPickedMode&&diffInPlay())return;chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
+function openChooser(){const dn=$('#deckNote');if(dn&&window.ckCollection)dn.textContent='Playing with the '+window.ckCollection.ownedCount()+' unlocked cards in your collection';if(hasPickedMode&&diffInPlay())return;chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;lastFrame=performance.now();$('#modeOv').hidden=true}
 function chooseMode(m){if(hasPickedMode&&diffInPlay())return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame(diffId)}else if(changed&&card){$('#fcard').classList.toggle('easy',cardMode==='easy');setCardImg('imgBack',cardBackSrc(card),card.title);cardImgTok++}}
 

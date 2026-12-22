@@ -362,7 +362,8 @@ let cardMode=MODE_Q||'hard',chooserOpen=false,hasPickedMode=false;
 /* Timed (default) vs Free Play, no timer (Luke t1034u, 21 Dec 2026) */
 const CLOCK_Q=(()=>{const c=new URLSearchParams(location.search).get('clock');return (c==='timed'||c==='free')?c:null})();
 const CLOCKK=TEST?'ckTapInOrderClockTest':'ckTapInOrderClock';
-let clockMode=CLOCK_Q||(lsGet(CLOCKK)==='free'?'free':'timed'),pickClock=clockMode;
+function tioTimedOpen(){return !window.ckCollection||window.ckCollection.isUnlocked('timelineSortTimed')}
+let clockMode=CLOCK_Q||(tioTimedOpen()?(lsGet(CLOCKK)==='free'?'free':'timed'):'free'),pickClock=clockMode;
 const isFree=()=>clockMode==='free';
 let started=false;   /* first tap of this game (locks the hand size in both clock modes) */
 const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back.replace('../discovery/cards/back/','../falling-cards/cards-title/');   /* Hard: title-only backs, same as Falling Cards (Luke t1049u, 21 Dec 2026) */
@@ -539,7 +540,7 @@ function verdict(txt,cls,ms){const v=$('#verdict');v.textContent=txt;v.className
 /* ---------- new game ---------- */
 function newGame(keepDiff){setTimeout(diffLockUI,0);bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
  const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,Math.max(N,9)):{deck:DECK.slice(),ownedCount:DECK.length};
- deck=shuffle(_res.deck.slice());score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
+ deck=shuffle(_res.deck.slice());score=0;streak=0;runBest=0;cleared=0;window.__tioUnlockedTimed=false;taps=[];phase='pick';
  timeLeft=tStart();timerStarted=false;started=false;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
  tlReset();buildBoard();dealAll();layout();hud();drawTimer();
  $('#prompt').innerHTML='Tap earliest &rarr; latest';
@@ -594,6 +595,7 @@ async function reveal(){const g=gen;phase='reveal';const snap={score,streak,runB
    order.forEach(i=>{if(!checked.has(i)){const m=slots[i].cardEl.querySelector('.med');if(m)m.classList.add('fade')}});
    verdict('Out of order','no');break}}
  if(!broke&&rightCount===total){const bonus=SWEEP[N];score+=bonus;hud();playBuf('chimeB',{delay:.08,gain:.8,group:'sweep'});
+ if(isFree()&&window.ckCollection){const _r=window.ckCollection.recordSkillProgress('timelineSortTimed',1,true);if(_r&&_r.newlyUnlocked)window.__tioUnlockedTimed=true;}
   verdict(total>1?'Clean sweep! +'+bonus:'Right! +'+bonus,'ok');}
  hud();
  if(broke&&cardMode==='easy'){await teachOrder(g,snap);return}
@@ -663,7 +665,11 @@ function finish(deckCleared){setTimeout(diffLockUI,0);if(phase==='over')return;p
  nbRow('eHigh',!isFree()&&newHigh&&score>0);nbRow('eBest',!isFree()&&newBestStreakThisRun&&runBest>0);$('#badgeWrap').innerHTML='';
 
  $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;$('#eCards').textContent=cleared+' of 52';
- if(window.ckCollection)window.ckCollection.renderNudge($('#endNudge'));
+ if(window.ckCollection){
+  const uId=window.__tioUnlockedTimed?'timelineSortTimed':null;
+  const ctaFn=uId?()=>{clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');$('#end').hidden=true;updateModeUI();newGame();}:null;
+  window.ckCollection.renderNextMilestone($('#endNudge'),{game:'timelineSort',unlockedId:uId,onCta:ctaFn,bestScore:highScore,score:score,isNewBest:!isFree()&&newHigh&&score>0});
+ }
  $('#end').hidden=false;
  lockDiffs();choke('tick');chokeReveal();
  if(deckCleared||(newHigh&&score>0))playBuf('choral',{gain:.9,group:'end'});else playBuf('end',{gain:.9,group:'end'});
@@ -696,11 +702,21 @@ document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:tr
 const CLOCK_HELP={
  timed:'Start with 25 seconds. Every right card refills your clock (+3s to +9s by hand size, up to 30s). Clear as many of the 52 cards as you can before time runs out.',
  free:'No clock and no rush — work through all 52 cards at your own pace. Wrong taps shake and let you try again. Free Play scores aren’t added to your timed high score.'};
-function chooserText(){const free=pickClock==='free';
+function chooserText(){
+ const open=tioTimedOpen();
+ if(!open&&pickClock==='timed')pickClock='free';
+ const free=pickClock==='free';
+ const bt=$('#togTimed');
+ if(bt){
+  bt.classList.toggle('ck-lock-pill',!open);
+  bt.innerHTML=(open?'':'<span class="ck-lock-ico" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="cBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#cBr)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#cBr)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span>')+'Timed';
+  bt.title=open?'Timed mode':(window.ckCollection?window.ckCollection.gateHint('timelineSortTimed'):'Clear 3 clean hands in Free Play to unlock Timed');
+ }
  $('#togTimed').setAttribute('aria-pressed',free?'false':'true');$('#togFree').setAttribute('aria-pressed',free?'true':'false');
  $('#capEasy').textContent=free?'Picture clues · No timer, wrong batches show the right order':'Picture clues · Beat the clock, wrong batches show the right order';
  $('#capHard').textContent=free?'Red backs · No timer, test your memory':'Red backs · Beat the clock';
- $('#clockHelp').textContent=CLOCK_HELP[free?'free':'timed']}
+ $('#clockHelp').textContent=free?(!open?(CLOCK_HELP.free+' '+(window.ckCollection?window.ckCollection.gateHint('timelineSortTimed'):'')+'.'):CLOCK_HELP.free):CLOCK_HELP.timed;
+}
 function updateModeUI(){diffLockUI();const mn=cardMode==='easy'?'Easy':'Hard';$('#modeBadge').textContent=hasPickedMode?mn+' · '+(isFree()?'Free':'Timed'):mn;$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
 
 function tioHandUnlocked(sz){
@@ -712,18 +728,18 @@ function tioHandUnlocked(sz){
 }
 function tioNeedCards(sz){return sz<=3?9:(sz<=4?12:(sz<=6?18:32))}
 function paintTioLocks(){
- const dn=$('#deckNote');if(dn&&window.ckCollection)dn.textContent='Playing with your '+window.ckCollection.ownedCount()+' discovered cards';
+ const dn=$('#deckNote');if(dn&&window.ckCollection)dn.textContent='Playing with the '+window.ckCollection.ownedCount()+' unlocked cards in your collection';
  if(!tioHandUnlocked(N))N=tioHandUnlocked(8)?8:(tioHandUnlocked(6)?6:(tioHandUnlocked(4)?4:3));
  document.querySelectorAll('#diffs .db').forEach(b=>{
   const sz=+b.dataset.n,open=tioHandUnlocked(sz);
   b.classList.toggle('locked',!open);
   b.disabled=!open;
   b.innerHTML=(open?'':'&#128274; ')+sz+' cards';
-  b.title=open?('Play '+sz+' cards'):('Discover '+tioNeedCards(sz)+' cards in Discovery to unlock');
+  b.title=open?('Play '+sz+' cards'):('Unlock '+tioNeedCards(sz)+' cards in Discovery to unlock');
  });
 }
 function openChooser(){paintTioLocks();if(hasPickedMode&&phase!=='over')return;chooserOpen=true;pickClock=clockMode;updateModeUI();$('#modeOv').hidden=false}
-function setPickClock(c){pickClock=c;chooserText()}
+function setPickClock(c){if(c==='timed'&&!tioTimedOpen()){$('#clockHelp').textContent=(window.ckCollection?window.ckCollection.gateHint('timelineSortTimed'):'Clear 3 clean hands in Free Play to unlock Timed')+'.';return}pickClock=c;chooserText()}
 $('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;clockLast=performance.now();$('#modeOv').hidden=true}
 function chooseMode(m){if(hasPickedMode&&phase!=='over')return;unlockAudio();const changed=m!==cardMode;const clockChanged=pickClock!==clockMode;cardMode=m;clockMode=pickClock;lsSet(CLOCKK,clockMode);const first=!hasPickedMode;hasPickedMode=true;closeChooser();bsSync();hud();

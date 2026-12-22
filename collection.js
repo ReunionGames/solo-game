@@ -1,61 +1,93 @@
-/* Chronicles of the Kingdom: Unified Discovery Card Collection & Staged Unlock Ladder (Luke t1119u-t1120u, 22 Dec 2026).
-   Loaded right after progress-store.js on every game page and the Game Portal.
-   Single source of truth: ckDiscoveryUnlocked ({v:1, ids:[...]}) + Discovery starter cards. */
+/* ==========================================================================
+   Chronicles of the Kingdom — Single-Source-of-Truth UNLOCK TREE (collection.js)
+   Luke Tubbs (t1119u, t1155u-t1159u, 22 Dec 2026)
+
+   HOW TO UPDATE UNLOCKS / ADD GAMES OR EXPANSIONS:
+   Edit ONLY the UNLOCK_TREE array below. Every game page, lock screen, mode
+   pill, Discovery padlock celebration, Game Portal tile, and end-of-game
+   Next Milestone bar reads directly from UNLOCK_TREE automatically.
+   ========================================================================== */
 (function () {
   'use strict';
   if (window.ckCollection) return;
+
+  var UNLOCK_TREE = [
+    /* --- Core Collection Game --- */
+    { id: 'discovery',         game: 'discovery',    expansion: 'base', kind: 'game', cards: 0,  slug: 'discovery',       title: 'Discovery',       desc: 'Unlock Bible Event Cards into your collection to grow your deck across every game.', gate: null },
+
+    /* --- Before or After --- */
+    { id: 'beforeAfter',       game: 'beforeAfter',  expansion: 'base', kind: 'game', cards: 6,  slug: 'before-or-after', title: 'Before or After', desc: 'Quick-fire timeline showdown is now open!', emblem: '../assets/emblems/before-or-after.png', icon: 'boa', gate: null },
+    { id: 'beforeAfterTimed',  game: 'beforeAfter',  expansion: 'base', kind: 'mode', cards: 6,  slug: 'before-or-after', title: 'Timed mode', shortLabel: 'Timed',
+      gate: { type: 'streak', target: 8, key: 'ckBoaTimedUnlocked', mapKey: 'ckBeforeAfterBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_freeBestStreak',
+              label: 'Hit a streak of 8 in Free Play to unlock Timed', gapWord: 'more in a row', cta: 'Try Timed' } },
+
+    /* --- Timeline Sort (Tap-in-Order) --- */
+    { id: 'timelineSort',      game: 'timelineSort', expansion: 'base', kind: 'game', cards: 9,  slug: 'tap-in-order',    title: 'Timeline Sort',   desc: '3-card hand is now open!', icon: 'sort', gate: null },
+    { id: 'timelineSort4',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 12, slug: 'tap-in-order',    title: '4-card hands', shortLabel: '4 cards', desc: '4-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
+    { id: 'timelineSort6',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 18, slug: 'tap-in-order',    title: '6-card hands', shortLabel: '6 cards', desc: '6-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
+    { id: 'timelineSort8',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 32, slug: 'tap-in-order',    title: '8-card hands', shortLabel: '8 cards', desc: '8-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
+    { id: 'timelineSortTimed', game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 9,  slug: 'tap-in-order',    title: 'Timed mode', shortLabel: 'Timed',
+      gate: { type: 'count', target: 3, key: 'ckTioTimedUnlocked', countKey: 'ckTioCleanFreeHands', mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_cleanFreeHands',
+              label: 'Clear 3 clean hands in Free Play to unlock Timed', gapWord: 'more clean hand', pluralWord: 'more clean hands', cta: 'Try Timed' } },
+
+    /* --- Timeline Rush --- */
+    { id: 'timelineRush',      game: 'timelineRush', expansion: 'base', kind: 'game', cards: 13, slug: 'timeline-rush',   title: 'Timeline Rush',   desc: '13-card Timeline Rush is now open!', icon: 'rush', gate: null },
+    { id: 'timelineRush26',    game: 'timelineRush', expansion: 'base', kind: 'tier', cards: 26, slug: 'timeline-rush',   title: '26-card Rush', shortLabel: '26 cards', desc: '26-card Timeline Rush is now open!', icon: 'rush', gate: null },
+    { id: 'timelineRush52',    game: 'timelineRush', expansion: 'base', kind: 'tier', cards: 52, slug: 'timeline-rush',   title: '52-card Rush', shortLabel: '52 cards', desc: '52-card Timeline Rush is now open!', icon: 'rush', gate: null },
+    { id: 'timelineRushTimed', game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 13, slug: 'timeline-rush',   title: 'Timed mode', shortLabel: 'Timed',
+      gate: { type: 'count', target: 1, key: 'ckTrTimedUnlocked', countKey: 'ckTrFreeClears', mapKey: 'ckTimelineRushBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_freeClears',
+              label: 'Finish 1 Free Play run to unlock Timed', gapWord: 'Free Play run', pluralWord: 'Free Play runs', cta: 'Try Timed' } },
+    { id: 'timelineRushTrial', game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 13, slug: 'timeline-rush',   title: 'Time Trial', shortLabel: 'Time Trial',
+      gate: { type: 'count', target: 1, key: 'ckTrTimeTrialUnlocked', countKey: 'ckTrTimedClears', mapKey: 'ckTimelineRushBestStreakByMode', mapFlag: '_trialUnlocked', mapProgress: '_timedClears',
+              requires: 'timelineRushTimed', label: 'Finish 1 Timed run to unlock Time Trial', gapWord: 'Timed run', pluralWord: 'Timed runs', cta: 'Try Time Trial' } },
+
+    /* --- Period Catch -> Period Blitz (fixed, deck-size-independent streaks!) --- */
+    { id: 'periodCatch',       game: 'periodCatch',  expansion: 'base', kind: 'game', cards: 15, slug: 'falling-cards',   title: 'Period Catch',    desc: 'Slow speed is now open!', icon: 'catch', gate: null },
+    { id: 'periodCatchMedium', game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 15, slug: 'falling-cards',   title: 'Medium', shortLabel: 'Medium',
+      gate: { type: 'fcLevel', diff: 1, target: 15, level: 2, label: 'Hit a streak of 15 on Slow to unlock', gapWord: 'more in a row', cta: 'Play Medium' } },
+    { id: 'periodCatchFast',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 15, slug: 'falling-cards',   title: 'Fast', shortLabel: 'Fast',
+      gate: { type: 'fcLevel', diff: 2, target: 20, level: 3, requires: 'periodCatchMedium', label: 'Hit a streak of 20 on Medium to unlock', gapWord: 'more in a row', cta: 'Play Fast' } },
+    { id: 'periodBlitz',       game: 'periodBlitz',  expansion: 'base', kind: 'game', cards: 15, slug: 'period-blitz',    title: 'Period Blitz',    desc: 'Three-column falling card blitz!', icon: 'catch',
+      gate: { type: 'fcLevel', diff: 3, target: 15, level: 4, requires: 'periodCatchFast', label: 'Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz', gapWord: 'more in a row', cta: 'Play Period Blitz' } },
+
+    /* --- Ultimate Endgame --- */
+    { id: 'conquest',          game: 'conquest',     expansion: 'base', kind: 'game', cards: 52, slug: 'conquest',        title: 'Conquest',        desc: 'All 52 cards collected — The Ultimate 52-Card Challenge is open!', icon: 'conquest', gate: null }
+  ];
 
   var ALL_IDS = ["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10","2-1","2-2","2-3","2-4","2-5","2-6","3-1","3-2","3-3","3-4","3-5","4-1","4-2","4-3","4-4","4-5","4-6","4-7","5-1","5-2","5-3","5-4","5-5","5-6","5-7","5-8","6-1","6-2","6-3","6-4","6-5","6-6","6-7","6-8","7-1","7-2","7-3","7-4","7-5","7-6","7-7","7-8"];
   var STARTER_ALL = ['1-2','1-7','2-2','2-5','3-2','3-5','4-6','5-3','5-7','6-3','6-7','7-3','7-6'];
   var EASY_STARTERS = ['1-2','4-1'];
 
-  var THRESHOLDS = {
-    discovery: 0,
-    beforeAfter: 6,
-    timelineSort: 9,
-    timelineSort3: 9,
-    timelineSort4: 12,
-    timelineRush: 13,
-    timelineRush13: 13,
-    periodCatchSlow: 15,
-    timelineSort6: 18,
-    periodCatchMedium: 24,
-    timelineRush26: 26,
-    timelineSort8: 32,
-    periodCatchFast: 36,
-    periodBlitz: 36,
-    timelineRush52: 52,
-    conquest: 52
-  };
+  var NODE_MAP = {};
+  var THRESHOLDS = {};
+  UNLOCK_TREE.forEach(function (n) { NODE_MAP[n.id] = n; THRESHOLDS[n.id] = n.cards || 0; });
+  /* Aliases for backward compatibility */
+  THRESHOLDS.timelineSort3 = THRESHOLDS.timelineSort;
+  THRESHOLDS.timelineRush13 = THRESHOLDS.timelineRush;
+  THRESHOLDS.periodCatchSlow = THRESHOLDS.periodCatch;
 
-  var MILESTONES = [
-    { cards: 6,  id: 'before-or-after',     title: 'Before or After',          desc: 'Quick-fire timeline showdown is now open!',        emblem: '../assets/emblems/before-or-after.png', icon: 'boa',      slug: 'before-or-after' },
-    { cards: 9,  id: 'timeline-sort-3',     title: 'Timeline Sort',            desc: '3-card hand is now open!',                         icon: 'sort',     slug: 'tap-in-order' },
-    { cards: 12, id: 'timeline-sort-4',     title: 'Timeline Sort (4 Cards)',  desc: '4-card hand unlocked in Timeline Sort!',           icon: 'sort',     slug: 'tap-in-order' },
-    { cards: 13, id: 'timeline-rush-13',    title: 'Timeline Rush',            desc: '13-card Timeline Rush is now open!',               icon: 'rush',     slug: 'timeline-rush' },
-    { cards: 15, id: 'period-catch-slow',   title: 'Period Catch',             desc: 'Slow speed is now open!',                          icon: 'catch',    slug: 'falling-cards' },
-    { cards: 18, id: 'timeline-sort-6',     title: 'Timeline Sort (6 Cards)',  desc: '6-card hand unlocked in Timeline Sort!',           icon: 'sort',     slug: 'tap-in-order' },
-    { cards: 24, id: 'period-catch-medium', title: 'Period Catch (Medium)',    desc: '24 cards reached — finish a flawless Slow run to play Medium!', icon: 'catch', slug: 'falling-cards' },
-    { cards: 26, id: 'timeline-rush-26',    title: 'Timeline Rush (26 Cards)', desc: '26-card Timeline Rush is now open!',               icon: 'rush',     slug: 'timeline-rush' },
-    { cards: 32, id: 'timeline-sort-8',     title: 'Timeline Sort (8 Cards)',  desc: '8-card hand unlocked in Timeline Sort!',           icon: 'sort',     slug: 'tap-in-order' },
-    { cards: 36, id: 'period-catch-fast',   title: 'Period Catch (Fast)',      desc: '36 cards reached — finish a flawless Medium run to play Fast!', icon: 'catch', slug: 'falling-cards' },
-    { cards: 52, id: 'conquest-52',         title: 'Conquest & 52-Card Rush',  desc: 'All 52 cards collected — The Ultimate 52-Card Challenge is open!', icon: 'conquest', slug: 'conquest' }
-  ];
+  /* Discovery card milestones derived automatically from UNLOCK_TREE (no duplicate list!) */
+  var MILESTONES = UNLOCK_TREE.filter(function (n) { return n.cards > 0 && !n.gate; })
+    .slice().sort(function (a, b) { return a.cards - b.cards; });
 
   var WIX_BASE = 'https://www.chroniclesofthekingdom.co.uk/';
   var WIX_SLUGS = {
-    'discovery': 'discovery',
-    'portal': 'game-portal',
-    'before-or-after': 'before-or-after',
-    'tap-in-order': 'tap-in-order',
-    'timeline-rush': 'timeline-rush',
-    'falling-cards': 'falling-cards',
-    'period-blitz': 'period-blitz',
-    'conquest': 'conquest'
+    'discovery': 'discovery', 'portal': 'game-portal', 'before-or-after': 'before-or-after',
+    'tap-in-order': 'tap-in-order', 'timeline-rush': 'timeline-rush',
+    'falling-cards': 'falling-cards', 'period-blitz': 'period-blitz', 'conquest': 'conquest'
   };
 
   function rd(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
-  function num(k) { var n = +(rd(k) || 0); return Number.isFinite(n) && n > 0 ? n : 0; }
+  function wr(k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) {} }
+  function num(k) { var n = +(rd(k) || 0); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; }
+  function rdMap(k) { try { var o = JSON.parse(rd(k) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; } }
+  function wrMapMax(k, field, val) {
+    if (!k || !field) return;
+    var m = rdMap(k);
+    var cur = Math.max(0, Math.floor(+m[field] || 0));
+    if (val > cur) { m[field] = val; wr(k, JSON.stringify(m)); }
+  }
+
   function isTest() { return /[?&]test=1\b/.test(location.search); }
   function testCardsOverride() {
     if (!isTest()) return null;
@@ -64,20 +96,9 @@
     var n = parseInt(m[1], 10);
     return Number.isFinite(n) ? Math.max(0, Math.min(52, n)) : null;
   }
-
-  function isEmbedded() {
-    try { return window.parent !== window; } catch (e) { return true; }
-  }
-
-  function gameHref(slug) {
-    if (isEmbedded()) return WIX_BASE + (WIX_SLUGS[slug] || slug);
-    return '../' + slug + '/';
-  }
-
-  function linkAttrs(slug) {
-    var href = gameHref(slug);
-    return { href: href, target: isEmbedded() ? '_top' : '_self' };
-  }
+  function isEmbedded() { try { return window.parent !== window; } catch (e) { return true; } }
+  function gameHref(slug) { return isEmbedded() ? (WIX_BASE + (WIX_SLUGS[slug] || slug)) : ('../' + slug + '/'); }
+  function linkAttrs(slug) { return { href: gameHref(slug), target: isEmbedded() ? '_top' : '_self' }; }
 
   function ownedSet() {
     var ov = testCardsOverride();
@@ -91,22 +112,13 @@
     try {
       var raw = JSON.parse(rd('ckDiscoveryUnlocked') || 'null');
       if (raw && raw.v === 1 && Array.isArray(raw.ids)) {
-        for (var j = 0; j < raw.ids.length; j++) {
-          if (typeof raw.ids[j] === 'string' && raw.ids[j]) set[raw.ids[j]] = 1;
-        }
+        for (var j = 0; j < raw.ids.length; j++) if (typeof raw.ids[j] === 'string' && raw.ids[j]) set[raw.ids[j]] = 1;
       }
     } catch (e) {}
     return set;
   }
-
-  function ownedIds() {
-    var set = ownedSet();
-    return ALL_IDS.filter(function (id) { return !!set[id]; });
-  }
-
-  function ownedCount() {
-    return ownedIds().length;
-  }
+  function ownedIds() { var set = ownedSet(); return ALL_IDS.filter(function (id) { return !!set[id]; }); }
+  function ownedCount() { return ownedIds().length; }
 
   function fallingProgress() {
     var maxLevel = Math.max(1, Math.min(4, num('ckFallingCardsUnlocked') || 1));
@@ -121,12 +133,18 @@
     return { maxLevel: maxLevel, perfectFast: perfectFast };
   }
 
-  /* Backward compatibility for existing testers who already played/unlocked a mode before collection gating */
   function hasLegacyAccess(game) {
     if (testCardsOverride() !== null) return false;
     if (game === 'beforeAfter') return num('ckBeforeAfterGames') > 0 || num('ckBeforeAfterHighScore') > 0 || num('ckBeforeAfterBestStreak') > 0;
+    if (game === 'beforeAfterTimed') {
+      var m = rdMap('ckBeforeAfterBestStreakByMode');
+      return (+m.easy_timed > 0 || +m.hard_timed > 0 || +m.hs_easy_timed > 0 || +m.hs_hard_timed > 0);
+    }
     if (game === 'timelineSort') return num('ckTapInOrderGames') > 0 || num('ckTapInOrderHighScore') > 0 || num('ckTapInOrderBestStreak') > 0;
+    if (game === 'timelineSortTimed') return num('ckTapInOrderGames') > 0 || num('ckTapInOrderHighScore') > 0;
     if (game === 'timelineRush') return num('ckTimelineRushGames') > 0 || num('ckTimelineRushHighScore') > 0 || num('ckTimelineRushBestStreak') > 0;
+    if (game === 'timelineRushTimed') return num('ckTimelineRushGames') > 0 || num('ckTimelineRushHighScore') > 0;
+    if (game === 'timelineRushTrial') return num('ckTimelineRushTTBestEasy') > 0 || num('ckTimelineRushTTBestHard') > 0;
     if (game === 'periodCatch') return num('ckFallingCardsGames') > 0 || num('ckFallingCardsHighScore') > 0 || num('ckFallingCardsUnlocked') > 1;
     if (game === 'periodBlitz') {
       var fp = fallingProgress();
@@ -135,29 +153,87 @@
     return false;
   }
 
-  function isUnlocked(key) {
-    var n = ownedCount();
-    var fp = fallingProgress();
-    switch (key) {
-      case 'discovery': return true;
-      case 'beforeAfter': return n >= THRESHOLDS.beforeAfter || hasLegacyAccess('beforeAfter');
-      case 'timelineSort':
-      case 'timelineSort3': return n >= THRESHOLDS.timelineSort3 || hasLegacyAccess('timelineSort');
-      case 'timelineSort4': return n >= THRESHOLDS.timelineSort4 || hasLegacyAccess('timelineSort');
-      case 'timelineSort6': return n >= THRESHOLDS.timelineSort6 || hasLegacyAccess('timelineSort');
-      case 'timelineSort8': return n >= THRESHOLDS.timelineSort8 || hasLegacyAccess('timelineSort');
-      case 'timelineRush':
-      case 'timelineRush13': return n >= THRESHOLDS.timelineRush13 || hasLegacyAccess('timelineRush');
-      case 'timelineRush26': return n >= THRESHOLDS.timelineRush26 || hasLegacyAccess('timelineRush');
-      case 'timelineRush52': return n >= THRESHOLDS.timelineRush52 || hasLegacyAccess('timelineRush');
-      case 'periodCatch':
-      case 'periodCatchSlow': return n >= THRESHOLDS.periodCatchSlow || hasLegacyAccess('periodCatch');
-      case 'periodCatchMedium': return (n >= THRESHOLDS.periodCatchMedium && fp.maxLevel >= 2) || (hasLegacyAccess('periodCatch') && fp.maxLevel >= 2);
-      case 'periodCatchFast': return (n >= THRESHOLDS.periodCatchFast && fp.maxLevel >= 3) || (hasLegacyAccess('periodCatch') && fp.maxLevel >= 3);
-      case 'periodBlitz': return fp.maxLevel >= 4 || fp.perfectFast || hasLegacyAccess('periodBlitz');
-      case 'conquest': return n >= THRESHOLDS.conquest;
-      default: return true;
+  function getNode(id) {
+    if (id === 'timelineSort3') return NODE_MAP.timelineSort;
+    if (id === 'timelineRush13') return NODE_MAP.timelineRush;
+    if (id === 'periodCatchSlow') return NODE_MAP.periodCatch;
+    return NODE_MAP[id] || null;
+  }
+
+  function getSkillProgress(id) {
+    var node = getNode(id);
+    if (!node || !node.gate) return { current: 0, target: 0, unlocked: true };
+    var g = node.gate;
+    if (g.type === 'fcLevel') {
+      var fp = fallingProgress();
+      var bsm = rdMap('ckFallingCardsBestStreakByMode');
+      var diffName = g.diff === 1 ? 'slow' : (g.diff === 2 ? 'medium' : 'fast');
+      var best = Math.max(0, Math.floor(+bsm['easy_' + diffName] || 0), Math.floor(+bsm['hard_' + diffName] || 0));
+      var unlocked = fp.maxLevel >= g.level || (g.level === 4 && (fp.perfectFast || hasLegacyAccess('periodBlitz')));
+      return { current: unlocked ? g.target : Math.min(g.target, best), target: g.target, unlocked: unlocked };
     }
+    var m = g.mapKey ? rdMap(g.mapKey) : {};
+    var flag = (g.key && num(g.key) >= 1) || (g.mapFlag && Math.floor(+m[g.mapFlag] || 0) >= 1) || hasLegacyAccess(id);
+    var cur = 0;
+    if (g.countKey) cur = Math.max(cur, num(g.countKey));
+    if (g.mapProgress) cur = Math.max(cur, Math.floor(+m[g.mapProgress] || 0));
+    if (id === 'beforeAfterTimed') {
+      cur = Math.max(cur, Math.floor(+m.easy_free || 0), Math.floor(+m.hard_free || 0), Math.floor(+m.easy || 0), Math.floor(+m.hard || 0));
+    }
+    if (cur >= g.target) flag = true;
+    return { current: flag ? g.target : Math.min(g.target, cur), target: g.target, unlocked: !!flag };
+  }
+
+  function recordSkillProgress(id, value, isIncrement) {
+    var node = getNode(id);
+    if (!node || !node.gate) return { newlyUnlocked: false, current: 0, target: 0 };
+    var g = node.gate;
+    var wasOpen = getSkillProgress(id).unlocked;
+    if (g.type === 'fcLevel') {
+      if (value >= g.target) {
+        var curLv = Math.max(1, num('ckFallingCardsUnlocked') || 1);
+        if (g.level > curLv) wr('ckFallingCardsUnlocked', g.level);
+        try {
+          var p = JSON.parse(rd('ckFallingCardsProgress') || '{}') || {};
+          p.maxLevel = Math.max(g.level, +p.maxLevel || 1);
+          if (g.level >= 4) p.perfectFast = true;
+          wr('ckFallingCardsProgress', JSON.stringify(p));
+        } catch (e) {}
+      }
+      var after = getSkillProgress(id);
+      return { newlyUnlocked: !wasOpen && after.unlocked, current: after.current, target: g.target };
+    }
+    var prev = getSkillProgress(id).current;
+    var nextVal = isIncrement ? (prev + (value || 1)) : Math.max(prev, value || 0);
+    if (g.countKey && nextVal > num(g.countKey)) wr(g.countKey, nextVal);
+    if (g.mapKey && g.mapProgress) wrMapMax(g.mapKey, g.mapProgress, nextVal);
+    if (nextVal >= g.target) {
+      if (g.key) wr(g.key, 1);
+      if (g.mapKey && g.mapFlag) wrMapMax(g.mapKey, g.mapFlag, 1);
+    }
+    var nowOpen = getSkillProgress(id).unlocked;
+    return { newlyUnlocked: !wasOpen && nowOpen, current: nextVal, target: g.target };
+  }
+
+  function isUnlocked(id) {
+    var node = getNode(id);
+    if (!node) return true;
+    if (node.id === 'discovery') return true;
+    if (node.id === 'conquest') return ownedCount() >= node.cards;
+    /* Check card collection requirement (honouring legacy access for returning testers) */
+    var cardsOk = ownedCount() >= (node.cards || 0) || hasLegacyAccess(node.game);
+    if (!cardsOk) return false;
+    if (!node.gate) return true;
+    if (node.gate.requires && !isUnlocked(node.gate.requires)) return false;
+    return getSkillProgress(node.id).unlocked;
+  }
+
+  function gateHint(id) {
+    var node = getNode(id);
+    if (!node) return '';
+    if (node.gate && node.gate.label) return node.gate.label;
+    if (node.cards > 0) return 'Unlock ' + node.cards + ' cards in Discovery to unlock';
+    return '';
   }
 
   function filterDeck(fullDeck, minCards) {
@@ -172,13 +248,7 @@
         if (!set[fullDeck[i].id]) deck.push(fullDeck[i]);
       }
     }
-    return {
-      deck: deck,
-      ownedCount: owned.length,
-      totalCount: fullDeck.length,
-      isFull: owned.length >= fullDeck.length,
-      usingFallback: usingFallback
-    };
+    return { deck: deck, ownedCount: owned.length, totalCount: fullDeck.length, isFull: owned.length >= fullDeck.length, usingFallback: usingFallback };
   }
 
   function milestonesCrossed(prevCount, nextCount) {
@@ -221,8 +291,22 @@
       '#ckLockOv .ck-btn.pri{background:linear-gradient(180deg,#f5d78c,#d8a84e);color:#2a0f0e;border:2px solid #fff0c4;box-shadow:0 4px 12px rgba(0,0,0,.35)}' +
       '#ckLockOv .ck-btn.sec{background:rgba(255,244,218,.1);color:#f5e6c8;border:1.5px solid rgba(224,184,107,.55)}' +
       '.ck-deck-note{margin:2px 0 4px;font-size:clamp(12px,3.1vw,14px);color:#e6cf9c;font-weight:600;line-height:1.2}' +
-      '.ck-nudge{margin:8px 0 4px;padding:8px 12px;border-radius:12px;background:rgba(224,184,107,.13);border:1px solid rgba(224,184,107,.45);font-size:14px;line-height:1.25;color:#f5e6c8;text-align:center}' +
-      '.ck-nudge a{color:#f7dfa0;font-weight:700;text-decoration:underline;text-underline-offset:2px}';
+      /* Compact End-of-Game Next Milestone Bar (Lydia + Solomon + Luke t1155u, 22 Dec 2026) */
+      '.ck-msbar{margin:8px 0 6px;padding:8px 11px 7px;border-radius:12px;background:rgba(42,14,12,.72);border:1.5px solid rgba(224,184,107,.5);color:#f6ebd2;text-align:left;font-family:"Fredoka","Patrick Hand",system-ui,sans-serif;box-sizing:border-box}' +
+      '.ck-msbar.light{background:rgba(85,19,9,.08);border-color:rgba(85,19,9,.28);color:#3b1410}' +
+      '.ck-msbar.hit{background:linear-gradient(180deg,rgba(245,215,140,.22),rgba(200,155,75,.14));border-color:#f5d78c}' +
+      '.ck-msbar .ms-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;line-height:1.25;font-weight:700}' +
+      '.ck-msbar .ms-txt{flex:1;min-width:0}' +
+      '.ck-msbar .ms-txt a{color:#f7dfa0;text-decoration:underline;text-underline-offset:2px}' +
+      '.ck-msbar.light .ms-txt a{color:#6a1810}' +
+      '.ck-msbar .ms-frac{flex:none;font-size:12px;opacity:.85;font-variant-numeric:tabular-nums}' +
+      '.ck-msbar .ms-track{height:6px;border-radius:999px;background:rgba(0,0,0,.32);margin-top:5px;overflow:hidden}' +
+      '.ck-msbar.light .ms-track{background:rgba(85,19,9,.16)}' +
+      '.ck-msbar .ms-track i{display:block;height:100%;background:linear-gradient(90deg,#c89b4b,#f7dfa0);border-radius:999px;transition:width .3s ease}' +
+      '.ck-msbar.light .ms-track i{background:linear-gradient(90deg,#b8832c,#7a1c14)}' +
+      '.ck-msbar .ms-cta{display:inline-flex;align-items:center;justify-content:center;padding:4px 11px;border-radius:999px;background:linear-gradient(180deg,#f5d78c,#d8a84e);color:#2a0f0e;border:1.5px solid #fff0c4;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap;flex:none}' +
+      '.ck-lock-pill{opacity:.68;position:relative}' +
+      '.ck-lock-ico{display:inline-block;width:13px;height:15px;vertical-align:-2px;margin-right:4px}';
     document.head.appendChild(st);
   }
 
@@ -230,15 +314,17 @@
     injectSharedCss();
     var existing = document.getElementById('ckLockOv');
     if (existing) existing.remove();
+    var node = opts.id ? getNode(opts.id) : null;
     var have = opts.ownedCount != null ? opts.ownedCount : ownedCount();
-    var need = Math.max(1, opts.needed || 6);
+    var need = Math.max(1, opts.needed || (node && node.cards) || 6);
+    var title = opts.title || (node && node.title) || 'This game';
     var left = Math.max(0, need - have);
     var pct = Math.max(0, Math.min(100, Math.round((have / need) * 100)));
     var disc = linkAttrs('discovery');
     var port = linkAttrs('portal');
     var msg = opts.message || (left > 0
-      ? (left + ' more card' + (left === 1 ? '' : 's') + ' in Discovery to unlock ' + opts.title + '.')
-      : ('Unlock ' + opts.title + ' in Discovery.'));
+      ? (left + ' more card' + (left === 1 ? '' : 's') + ' in Discovery to unlock ' + title + '.')
+      : ('Unlock ' + title + ' in Discovery.'));
     var ov = document.createElement('div');
     ov.id = 'ckLockOv';
     ov.setAttribute('role', 'dialog');
@@ -247,10 +333,10 @@
     ov.innerHTML =
       '<div class="ck-lp">' +
         '<div class="ck-li">' + brassPadlockSvg() + '</div>' +
-        '<h2 id="ckLockTitle">' + opts.title + ' is locked</h2>' +
+        '<h2 id="ckLockTitle">' + title + ' is locked</h2>' +
         '<p>' + msg + '</p>' +
         '<div class="ck-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="ck-cnt">' + Math.min(have, need) + ' / ' + need + ' cards discovered</div>' +
+        '<div class="ck-cnt">' + Math.min(have, need) + ' / ' + need + ' cards unlocked</div>' +
         '<a class="ck-btn pri" href="' + disc.href + '" target="' + disc.target + '">Play Discovery &rarr;</a>' +
         '<a class="ck-btn sec" href="' + port.href + '" target="' + port.target + '">Back to dashboard</a>' +
       '</div>';
@@ -260,26 +346,125 @@
     return ov;
   }
 
-  function renderNudge(container, count) {
+  /* Single compact Next Milestone bar for EVERY game end screen (reads dynamically from UNLOCK_TREE).
+     opts: { game, unlockedId, onCta, ctaHref, runValue, bestScore, score, isNewBest, theme: 'dark'|'light' } */
+  function renderNextMilestone(container, opts) {
     injectSharedCss();
     if (!container) return;
-    var n = count != null ? count : ownedCount();
-    if (n >= 52) { container.hidden = true; container.innerHTML = ''; return; }
+    opts = opts || {};
+    var themeCls = opts.theme === 'light' ? ' light' : '';
+    var have = ownedCount();
     var disc = linkAttrs('discovery');
-    container.className = 'ck-nudge';
-    container.hidden = false;
-    container.innerHTML = n + ' / 52 cards in your deck &mdash; <a href="' + disc.href + '" target="' + disc.target + '">discover more cards to chase bigger scores &rarr;</a>';
+
+    function paint(html, pct, frac, hit) {
+      container.className = 'ck-msbar' + themeCls + (hit ? ' hit' : '');
+      container.hidden = false;
+      var bar = pct != null ? ('<div class="ms-track" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, Math.round(pct))) + '%"></i></div>') : '';
+      container.innerHTML = '<div class="ms-top"><span class="ms-txt">' + html + '</span>' + (frac ? '<span class="ms-frac">' + frac + '</span>' : '') + '</div>' + bar;
+    }
+
+    /* Priority 1: Unlocked this run! */
+    if (opts.unlockedId) {
+      var uNode = getNode(opts.unlockedId);
+      if (uNode) {
+        var ctaTxt = (uNode.gate && uNode.gate.cta) ? (uNode.gate.cta + ' →') : ('Play ' + uNode.title + ' →');
+        var ctaEl = opts.onCta
+          ? '<button type="button" class="ms-cta" id="ckMsCta">' + ctaTxt + '</button>'
+          : (function () { var la = linkAttrs(uNode.slug); return '<a class="ms-cta" href="' + (opts.ctaHref || la.href) + '" target="' + la.target + '">' + ctaTxt + '</a>'; })();
+        container.className = 'ck-msbar' + themeCls + ' hit';
+        container.hidden = false;
+        container.innerHTML = '<div class="ms-top"><span class="ms-txt">&#127881; ' + uNode.title + ' unlocked!</span>' + ctaEl + '</div><div class="ms-track" aria-hidden="true"><i style="width:100%"></i></div>';
+        if (opts.onCta) {
+          var btn = container.querySelector('#ckMsCta');
+          if (btn) btn.onclick = opts.onCta;
+        }
+        return;
+      }
+    }
+
+    /* Priority 2: Next locked in-game skill unlock for this game (including Period Blitz from Period Catch) */
+    var skillNodes = UNLOCK_TREE.filter(function (n) {
+      if (!n.gate) return false;
+      if (opts.game === 'periodCatch') return n.game === 'periodCatch' || n.id === 'periodBlitz';
+      return n.game === opts.game;
+    });
+    for (var i = 0; i < skillNodes.length; i++) {
+      var sn = skillNodes[i];
+      if (sn.gate.requires && !isUnlocked(sn.gate.requires)) continue;
+      if (!isUnlocked(sn.id)) {
+        var prog = getSkillProgress(sn.id);
+        var bestSoFar = Math.max(prog.current, opts.runValue || 0);
+        var left = Math.max(1, prog.target - bestSoFar);
+        var pct = Math.round((bestSoFar / prog.target) * 100);
+        var word = left === 1 ? (sn.gate.gapWord || 'more') : (sn.gate.pluralWord || sn.gate.gapWord || 'more');
+        var msg = (sn.gate.type === 'count' && prog.target === 1)
+          ? (sn.gate.label)
+          : (left + ' ' + word + ' to unlock ' + sn.title);
+        paint(msg, pct, bestSoFar + ' / ' + prog.target, false);
+        return;
+      }
+    }
+
+    /* Priority 3: Next locked collection tier in this game */
+    var tierNodes = UNLOCK_TREE.filter(function (n) { return n.game === opts.game && n.kind === 'tier' && !n.gate && n.cards > have; })
+      .sort(function (a, b) { return a.cards - b.cards; });
+    if (tierNodes.length) {
+      var tn = tierNodes[0];
+      var tLeft = Math.max(1, tn.cards - have);
+      var tPct = Math.round((have / tn.cards) * 100);
+      paint('<a href="' + disc.href + '" target="' + disc.target + '">' + tLeft + ' more card' + (tLeft === 1 ? '' : 's') + ' in Discovery to unlock ' + tn.title + ' &rarr;</a>', tPct, have + ' / ' + tn.cards, false);
+      return;
+    }
+
+    /* Priority 4a: Next locked Portal game in UNLOCK_TREE */
+    var nextGames = UNLOCK_TREE.filter(function (n) { return n.kind === 'game' && !n.gate && n.cards > have; })
+      .sort(function (a, b) { return a.cards - b.cards; });
+    if (nextGames.length) {
+      var ng = nextGames[0];
+      var gLeft = Math.max(1, ng.cards - have);
+      var gPct = Math.round((have / ng.cards) * 100);
+      var linkHtml = (opts.game === 'discovery')
+        ? (gLeft + ' more card' + (gLeft === 1 ? '' : 's') + ' to unlock ' + ng.title)
+        : ('<a href="' + disc.href + '" target="' + disc.target + '">' + gLeft + ' more card' + (gLeft === 1 ? '' : 's') + ' in Discovery to unlock ' + ng.title + ' &rarr;</a>');
+      paint(linkHtml, gPct, have + ' / ' + ng.cards, false);
+      return;
+    }
+
+    /* Priority 4b: Everything unlocked -> Personal Best chase */
+    if (opts.isNewBest) {
+      paint('&#11088; New personal best!', 100, null, true);
+      return;
+    }
+    if (opts.bestScore > 0 && opts.score != null && opts.bestScore > opts.score) {
+      var gap = opts.bestScore - opts.score;
+      paint(gap + ' more to beat your best!', Math.round((opts.score / opts.bestScore) * 100), opts.score + ' / ' + opts.bestScore, false);
+      return;
+    }
+    if (have < 52) {
+      paint('<a href="' + disc.href + '" target="' + disc.target + '">' + have + ' / 52 unlocked cards &mdash; unlock more cards in Discovery to push your score higher &rarr;</a>', Math.round((have / 52) * 100), have + ' / 52', false);
+      return;
+    }
+    paint('All 52 cards unlocked &mdash; chase a new personal best!', 100, '52 / 52', false);
+  }
+
+  function renderNudge(container) {
+    renderNextMilestone(container, { game: '' });
   }
 
   window.ckCollection = {
+    UNLOCK_TREE: UNLOCK_TREE,
     ALL_IDS: ALL_IDS,
     THRESHOLDS: THRESHOLDS,
     MILESTONES: MILESTONES,
+    getNode: getNode,
+    gateHint: gateHint,
     ownedSet: ownedSet,
     ownedIds: ownedIds,
     ownedCount: ownedCount,
     fallingProgress: fallingProgress,
     hasLegacyAccess: hasLegacyAccess,
+    getSkillProgress: getSkillProgress,
+    recordSkillProgress: recordSkillProgress,
     isUnlocked: isUnlocked,
     filterDeck: filterDeck,
     milestonesCrossed: milestonesCrossed,
@@ -288,6 +473,7 @@
     gameHref: gameHref,
     linkAttrs: linkAttrs,
     showLockScreen: showLockScreen,
+    renderNextMilestone: renderNextMilestone,
     renderNudge: renderNudge,
     injectSharedCss: injectSharedCss
   };

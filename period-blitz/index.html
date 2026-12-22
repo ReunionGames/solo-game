@@ -194,7 +194,7 @@ html.pb-locked #app{visibility:hidden}
 <div id="pbLock" hidden role="dialog" aria-modal="true" aria-labelledby="pbLockTitle"><div class="panel">
  <div class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 8h-1V6a4 4 0 1 0-8 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm8 14H7V10h10v10z"/></svg></div>
  <h2 id="pbLockTitle">Period Blitz is locked</h2>
- <p>Finish a perfect run on Fast in Period Catch to unlock Period Blitz.</p>
+ <p id="pbLockMsg">Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz.</p>
  <a class="pbtn pri" id="pbLockFC" href="../falling-cards/">Play Period Catch</a>
  <a class="pbtn sec" id="pbLockBack" href="../portal/">Back to dashboard</a>
 </div></div>
@@ -638,7 +638,7 @@ function clearBoard(){active.forEach(a=>{if(a.el)a.el.remove()});active=[]}
 function newGame(){
  gen++;clearBoard();
  const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,15):{deck:DECK.slice(),ownedCount:DECK.length};
- const _dn=$('#deckNote');if(_dn&&window.ckCollection)_dn.textContent='Playing with your '+_res.ownedCount+' discovered cards';
+ const _dn=$('#deckNote');if(_dn&&window.ckCollection)_dn.textContent='Playing with the '+_res.ownedCount+' unlocked cards in your collection';
  deck=shuffle(_res.deck.slice());spawned=0;lastCol=-1;spawnTimer=0;
  score=0;streak=0;runBest=0;matched=0;missed=0;resolved=0;lives=LIVES;maxLives=LIVES;
  bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
@@ -740,7 +740,7 @@ newGame();
   return false}
  var framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
  var member=false;try{var t=JSON.parse(localStorage.getItem('ckAcctV1'));member=!!(t&&t.access)}catch(e){}
- var L=document.getElementById('pbLock');
+ var L=document.getElementById('pbLock');var lm=document.getElementById('pbLockMsg');if(lm&&window.ckCollection)lm.textContent=window.ckCollection.gateHint('periodBlitz')+'.';
  if(framed){document.getElementById('pbLockFC').href='https://www.chroniclesofthekingdom.co.uk/falling-cards';document.getElementById('pbLockFC').target='_top';
   var b=document.getElementById('pbLockBack');b.href=member?'https://www.chroniclesofthekingdom.co.uk/game-portal':'https://www.chroniclesofthekingdom.co.uk/ways-to-play';b.target='_top'}
  function paint(){var open=unlocked();L.hidden=open;document.documentElement.classList.toggle('pb-locked',!open)}

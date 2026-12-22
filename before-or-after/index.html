@@ -255,7 +255,7 @@ body.timedmode #tbar{display:block}
  <img class="boa-emblem" src="../assets/emblems/before-or-after.png" width="256" height="256" alt="Before or After hourglass medallion">
  <h2 id="modeTitle">Before or After</h2>
  <p class="ck-deck-note" id="deckNote"></p>
- <p class="mhow" id="modeHow">Decide whether each new card happened before or after the card on screen.</p>
+ <p class="mhow" id="modeHow">Decide whether the new event happened before or after the event on the timeline.</p>
  <p class="msub">Choose your mode</p>
  <div class="ctog" id="clockTog" role="group" aria-label="Free Play or Timed">
   <button type="button" class="ctb" id="togFree" data-clock="free" aria-pressed="true">Free Play</button>
@@ -371,7 +371,7 @@ function refreshActiveDeck(){
   const res=window.ckCollection.filterDeck(DECK,6);
   activeDeck=res.deck.slice();
   const dn=$('#deckNote');
-  if(dn)dn.textContent='Playing with your '+res.ownedCount+' discovered cards';
+  if(dn)dn.textContent='Playing with the '+res.ownedCount+' unlocked cards in your collection';
  }else{activeDeck=DECK.slice()}
  const ns=activeDeck.map(c=>c.n).sort((a,b)=>a-b);
  EDGE=ns.length>=2?[ns[0],ns[ns.length-1]]:[];
@@ -512,7 +512,7 @@ function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#s
  refreshActiveDeck();
  const rest=shuffle(activeDeck.filter(c=>!EDGE.includes(c.n)).slice());
  pool=activeDeck.slice();anchor=(rest[0]||pool[0]);pool.splice(pool.indexOf(anchor),1);
- score=0;streak=0;runBest=0;lives=3;timeLeft=TIMED_S;clockOn=false;timedOut=false;lastTickSec=null;highScore=hsRead();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
+ score=0;streak=0;runBest=0;lives=3;window.__boaUnlockedTimed=false;timeLeft=TIMED_S;clockOn=false;timedOut=false;lastTickSec=null;highScore=hsRead();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
  {const am0=$('#anchor .mover');am0.style.opacity='0';const a0=anchor;cardImagesReady(a0).then(()=>{if(anchor===a0){setImg('#anchor',a0);am0.style.opacity='1'}})}
  $('#aNum').textContent=anchor.n+' / 52';clearSwap(false);$('#cMov').style.transform='';
  $('#verdict').className='';layout();hud();dealChallenger(false);
@@ -550,6 +550,7 @@ function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||!$('#zoom')
    if(ok)right(think);else wrong(isBefore)},flipAt+380)}
 
 function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
+ if(!isTimed()&&window.ckCollection){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked)window.__boaUnlockedTimed=true;}
  const sb=Math.min(20,2*streak);const spd=think<2500?3:think<5000?1:0;const pts=10+sb+spd;score+=pts;
  let newBest=false;if(streak>bestStreak){bestStreak=streak;bsSave(false);bsOverall()}
  if(streak>bestAtStart&&!bestCelebrated&&bestAtStart>0){bestCelebrated=true;newBest=true}   /* celebrate once per run, the first time the previous record is beaten */
@@ -619,7 +620,12 @@ function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dea
  nbRow('eHigh',newHigh&&score>0&&prevHigh>0);nbRow('eBest',newBestStreakThisRun&&runBest>0);$('#badgeWrap').innerHTML='';
 
  $('#eScore').textContent=score;$('#eHigh').textContent=highScore;$('#eRun').textContent=runBest;$('#eBest').textContent=bestStreak;$('#eCards').textContent=correct+' of 51';
- if(window.ckCollection)window.ckCollection.renderNudge($('#endNudge'));
+ if(window.ckCollection){
+  if(!isTimed()){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked)window.__boaUnlockedTimed=true;}
+  const uId=window.__boaUnlockedTimed?'beforeAfterTimed':null;
+  const ctaFn=uId?()=>{clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');$('#end').hidden=true;updateModeUI();newGame();}:null;
+  window.ckCollection.renderNextMilestone($('#endNudge'),{game:'beforeAfter',unlockedId:uId,onCta:ctaFn,runValue:!isTimed()?runBest:0,bestScore:highScore,score:score,isNewBest:newHigh&&score>0});
+ }
  $('#end').hidden=false;playBuf('end',{gain:.9});if(newHigh&&score>0)playBuf('best',{delay:.4,gain:.8,group:'best'})}
 
 /* 22 Dec 2026 (Luke t1107u): Timed (60s) countdown. Runs while a Timed game is on, paused while Settings or the zoom view is open or the page is hidden. */
@@ -672,8 +678,26 @@ $('#zoom').onclick=()=>{if(Date.now()-zoomOpened>150)closeZoom()};
 $('#anchor .card').onclick=()=>{if(!anchor)return;setCardImg($('#zoomImg'),anchor.front);$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
 
 const CLOCK_HELP={free:'No clock and 3 lives: call Before or After for as long as you like.',timed:'Beat the clock on every pair: 8 seconds on Easy, 6 on Hard. If time runs out you lose a heart, and the clock starts again on the next pair.'};
-function chooserText(){const t=pickClock==='timed';$('#togTimed').setAttribute('aria-pressed',t?'true':'false');$('#togFree').setAttribute('aria-pressed',t?'false':'true');$('#clockHelp').textContent=CLOCK_HELP[t?'timed':'free']}
-function setPickClock(c){if(hasPickedMode&&phase!=='over')return;pickClock=c;chooserText()}
+function boaTimedOpen(){return !window.ckCollection||window.ckCollection.isUnlocked('beforeAfterTimed')}
+function chooserText(){
+ const open=boaTimedOpen();
+ if(!open&&pickClock==='timed')pickClock='free';
+ const t=pickClock==='timed';
+ const bt=$('#togTimed');
+ if(bt){
+  bt.classList.toggle('ck-lock-pill',!open);
+  bt.innerHTML=(open?'':'<span class="ck-lock-ico" aria-hidden="true"><svg viewBox="0 0 64 76"><defs><linearGradient id="cBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0bc"/><stop offset="48%" stop-color="#d8a84e"/><stop offset="100%" stop-color="#8b5d1e"/></linearGradient></defs><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="url(#cBr)" stroke-width="7" stroke-linecap="round"/><rect x="10" y="30" width="44" height="38" rx="8" fill="url(#cBr)" stroke="#4c2d08" stroke-width="2.5"/><circle cx="32" cy="46" r="5" fill="#2d130e"/><path d="M30 49h4l1.5 9h-7z" fill="#2d130e"/></svg></span>')+'Timed';
+  bt.title=open?'Timed mode':(window.ckCollection?window.ckCollection.gateHint('beforeAfterTimed'):'Hit a streak of 8 in Free Play to unlock Timed');
+ }
+ $('#togTimed').setAttribute('aria-pressed',t?'true':'false');
+ $('#togFree').setAttribute('aria-pressed',t?'false':'true');
+ $('#clockHelp').textContent=t?CLOCK_HELP.timed:(!open?(CLOCK_HELP.free+' '+(window.ckCollection?window.ckCollection.gateHint('beforeAfterTimed'):'')+'.'):CLOCK_HELP.free);
+}
+function setPickClock(c){
+ if(hasPickedMode&&phase!=='over')return;
+ if(c==='timed'&&!boaTimedOpen()){$('#clockHelp').textContent=(window.ckCollection?window.ckCollection.gateHint('beforeAfterTimed'):'Hit a streak of 8 in Free Play to unlock Timed')+'.';return}
+ pickClock=c;chooserText();
+}
 $('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
 function updateModeUI(){diffLockUI();$('#modeBadge').textContent=(cardMode==='easy'?'Easy':'Hard')+(hasPickedMode?' · '+(isTimed()?'Timed':'Free'):'');$('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');$('#pickHard').classList.toggle('cur',hasPickedMode&&cardMode==='hard');chooserText()}
 function openChooser(initial){if(!initial&&hasPickedMode&&phase!=='over')return;chooserOpen=true;pickClock=clockMode;if(!initial&&phase==='ready')pauseStart=performance.now();updateModeUI();$('#modeOv').hidden=false}
