@@ -345,7 +345,7 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
 
 <div class="ov" id="settings" hidden role="dialog" aria-modal="true" aria-label="Settings"><div class="panel" id="vol">
  <h2>Settings</h2>
- <div class="srow"><span class="sl" id="sfx-lab">Sounds</span><button type="button" class="tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sounds volume"></div>
+ <div class="srow"><span class="sl" id="sfx-lab">Sound effects</span><button type="button" class="tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sound effects volume"></div>
  <div class="srow"><span class="sl" id="mus-lab">Music</span><button type="button" class="tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div>
  <div class="srow"><span class="sl" id="pop-lab">Streak pop-ups</span><button type="button" class="tog" id="pop-tog" role="switch" aria-checked="true" aria-labelledby="pop-lab"></button></div>
  <div class="srow"><span class="sl" id="pts-lab">Points pop-ups</span><button type="button" class="tog" id="pts-tog" role="switch" aria-checked="false" aria-labelledby="pts-lab"></button></div>
@@ -440,15 +440,14 @@ let sfxVol=(()=>{const r=lsGet(SK.vol);if(r==null||r==='')return 100;const n=+r;
 let musicOn=lsGet(SK.mus)!=='0';
 let musicVol=(()=>{const r=lsGet(SK.musVol);if(r==null||r==='')return 100;const n=+r;return isFinite(n)?clamp(Math.round(n),0,100):100})();
 let streakPops=lsGet(SK.streakPops)!=='0', pointPops=lsGet(SK.pointPops)==='1';
-const MUSIC_BASE=.22;
 function sfxQuiet(){return sfxMuted||sfxVol<=0}
 function ac(){if(!actx){try{const C=window.AudioContext||window.webkitAudioContext;actx=new C();master=actx.createGain();master.connect(actx.destination);musicGain=actx.createGain();musicGain.gain.value=0;musicGain.connect(master)}catch(e){actx=null}}return actx}
 async function loadBuf(name,files){if(bufs[name])return bufs[name];for(const f of files){try{const r=await fetch(AUD+f);if(!r.ok)continue;const ab=await r.arrayBuffer();const b=await new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej));bufs[name]=b;return b}catch(e){}}return null}
-function preload(){if(!ac())return;loadBuf('chimeDs',['chime-card-Ds.mp3']);loadBuf('chimeFs',['chime-speed-Fs.mp3']);loadBuf('chimeB',['chime-streak-B.mp3','streakpop-B.mp3']);loadBuf('best',['new-best-ding.mp3','new-best-ding.ogg']);loadBuf('end',['end-note.mp3','end-note.ogg']);loadBuf('music',['background-loop.mp3','background-loop.ogg'])}
+function preload(){if(!ac())return;loadBuf('chimeDs',['chime-card-Ds.mp3']);loadBuf('chimeFs',['chime-speed-Fs.mp3']);loadBuf('chimeB',['chime-streak-B.mp3','streakpop-B.mp3']);loadBuf('best',['new-best-ding.mp3','new-best-ding.ogg']);loadBuf('end',['end-note.mp3','end-note.ogg'])}   /* Scribal Chamber themes load lazily per mode, see theme engine below */
 function unlockAudio(){const c=ac();if(!c)return;if(c.state!=='running'){try{c.resume()}catch(e){}}
  if(!unlocked){unlocked=true;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  preload();loadFlip()}
+  preload()}
  startMusic()}
 /* choke: stop voices of the same group so rapid taps stay clean */
 function chokeChimes(){choke('chime');choke('chimeB')}   /* also cancels a delayed streak chime that has not started yet */
@@ -459,14 +458,14 @@ function playBuf(name,o){o=o||{};const c=ac();if(!c||!bufs[name])return;if(o.sfx
  const g=c.createGain();g.gain.value=(o.gain==null?1:o.gain)*(o.sfx===false?1:sfxVol/100);
  s.connect(g);g.connect(o.dest||master);s.start(c.currentTime+(o.delay||0));
  const v={s,g:o.group};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
-/* synthesised paper card-flip click: short band-passed noise burst */
-/* 22 Dec 2026 (Luke t1108u): the normal card flip sound from Discovery / Conquest (Casino Audio card-slide-4), replacing the synthesised noise burst */
-const FLIP_B64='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';
-let flipBuf=null,flipLoading=false;
-function loadFlip(){const c=ac();if(!c||flipBuf||flipLoading)return;flipLoading=true;try{const bin=atob(FLIP_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);c.decodeAudioData(u.buffer,b=>{flipBuf=b;flipLoading=false},()=>{flipLoading=false})}catch(e){flipLoading=false}}
-function flipClick(){const c=ac();if(!c||sfxQuiet())return;if(!flipBuf){loadFlip();return}choke('flip');
- const s=c.createBufferSource();s.buffer=flipBuf;const g=c.createGain();g.gain.value=.7*sfxVol/100;s.connect(g);g.connect(master);s.start();
- const v={s,g:'flip'};voices.push(v);s.onended=()=>{voices=voices.filter(x=>x!==v)}}
+/* 22 Dec 2026 (Luke t1208u-t1209u): softer, gentler parchment / linen card-turn. Warm low-passed filtered noise, ~125 ms brush with a slow swell and no transient crack; replaces the Casino Audio card-slide-4 sample. */
+function flipClick(){const c=ac();if(!c||sfxQuiet())return;choke('flip');const t=c.currentTime,dur=.125;
+ const len=Math.floor(c.sampleRate*dur),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++){const x=i/len;d[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*x),1.6)}   /* smooth swell in and out, zero attack spike */
+ const s=c.createBufferSource();s.buffer=buf;
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(480,t+dur);f.Q.value=.5;
+ const g=c.createGain();g.gain.value=.34*sfxVol/100;
+ s.connect(f);f.connect(g);g.connect(master);s.start(t);track(s,'flip')}
 /* synthesised soft muted low thud */
 /* 22 Dec 2026 Spielberg "Scribal Chamber" soundscape: pure Web Audio synth + existing ../discovery/audio/ files, zero extra downloads, playbackRate always 1.0 */
 let noiseBuf=null;
@@ -495,6 +494,7 @@ function cushionTap(f0,f1,dur,gain){const c=ac();if(!c)return;const t=c.currentT
  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
  const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(gain*sfxVol/100,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
+function freeHarp(){if(sfxQuiet())return;choke('harp');pluck(493.88,0,.7,.22,'harp');pluck(739.99,.07,.8,.15)}   /* B4 then F#5, always the same pitch */
 function glideWhoosh(){if(sfxQuiet())return;parchSweep(1400,650,.22,.16,1.2,'glide')}
 function settleTap(){if(sfxQuiet())return;cushionTap(140,85,.05,.18)}
 function oudReveal(strk){if(sfxQuiet())return;choke('oud');
@@ -516,28 +516,52 @@ function paperGlide(){const c=ac();if(!c||sfxQuiet())return;const t=c.currentTim
  const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(750,t+.14);f.Q.value=1.2;
  const g=c.createGain();g.gain.setValueAtTime(.18*sfxVol/100,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);
  s.connect(f);f.connect(g);g.connect(master);s.start(t)}
-function woodTick(){const c=ac();if(!c||sfxQuiet())return;const t=c.currentTime;
- const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(340,t+.035);
- const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.14*sfxVol/100,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
- o.connect(g);g.connect(master);o.start(t);o.stop(t+.06)}
+function woodTick(){const c=ac();if(!c||sfxQuiet()||!isTimed())return;const t=c.currentTime;   /* quiet, warm, rounded wood tick at a fixed pitch */
+ const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(390,t);o.frequency.exponentialRampToValueAtTime(300,t+.04);
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.07*sfxVol/100,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.06);
+ o.connect(lp);lp.connect(g);g.connect(master);o.start(t);o.stop(t+.07)}
 function lowThud(){const c=ac();if(!c||sfxQuiet())return;choke('thud');const t=c.currentTime;
  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(58,t+.22);
  const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.55*sfxVol/100,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.26);
  const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=260;
  o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.28);track(o,'thud')}
-let musicSrc=null;
-function musicLevel(){return musicOn&&musicVol>0?MUSIC_BASE*musicVol/100:0}
-function startMusic(){const c=ac();if(!c||musicSrc||!bufs.music){if(c&&!bufs.music&&unlocked)loadBuf('music',['background-loop.mp3','background-loop.ogg']).then(()=>{if(bufs.music)startMusic()});return}
- musicSrc=c.createBufferSource();musicSrc.buffer=bufs.music;musicSrc.loop=true;musicSrc.connect(musicGain);musicSrc.start();musicGain.gain.setTargetAtTime(musicLevel(),c.currentTime,.8)}
-function updateMusic(){if(actx&&musicGain)musicGain.gain.setTargetAtTime(musicLevel(),actx.currentTime,.2)}
+/* 22 Dec 2026 Spielberg "Scribal Chamber" B-major theme loops (before-or-after/audio/): calm Free Play bed (~82 BPM, no percussion) and a fuller Timed loop (~100 BPM).
+   .ogg (gapless Vorbis seam) first where the browser can play it, .mp3 on Safari/iOS. Each mode's loop is fetched only once a game in that mode starts (after a user gesture), and the other mode's loop only if the player switches. */
+const THEME_DIR='audio/';
+const OGG_OK=(()=>{try{const v=new Audio().canPlayType('audio/ogg; codecs="vorbis"');return v==='probably'||v==='maybe'}catch(e){return false}})();
+const THEME_LEVEL={free:.28,timed:.36},DUCK_LEVEL=.12,XFADE=.6;
+const themes={free:{buf:null,p:null,src:null,gain:null},timed:{buf:null,p:null,src:null,gain:null}};
+let musicLive=false,musicDucked=false,themeWanted=0;
+function themeMode(){return isTimed()?'timed':'free'}
+function themeFiles(m){const b=m==='timed'?'theme-timed':'theme-freeplay';return OGG_OK?[b+'.ogg',b+'.mp3']:[b+'.mp3',b+'.ogg']}
+function loadTheme(m){const T=themes[m];if(T.buf)return Promise.resolve(T.buf);if(T.p)return T.p;const c=ac();if(!c)return Promise.resolve(null);
+ T.p=(async()=>{for(const f of themeFiles(m)){try{const r=await fetch(THEME_DIR+f);if(!r.ok)continue;const ab=await r.arrayBuffer();const buf=await new Promise((res,rej)=>c.decodeAudioData(ab,res,rej));T.buf=buf;return buf}catch(e){}}T.p=null;return null})();
+ return T.p}
+function ramp(g,to,secs){const c=actx;if(!c||!g)return;const t=c.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+secs)}catch(e){g.gain.value=to}}
+function themeLevel(m){if(!musicOn||musicVol<=0)return 0;return (musicDucked?DUCK_LEVEL:THEME_LEVEL[m])*musicVol/100}
+function playTheme(m){const T=themes[m],c=ac();if(!c||!T.buf||T.src)return;T.gain=c.createGain();T.gain.gain.value=0;T.gain.connect(master);
+ T.src=c.createBufferSource();T.src.buffer=T.buf;T.src.loop=true;T.src.connect(T.gain);T.src.start()}
+function stopThemeLater(m,secs){const T=themes[m];if(!T.src)return;const src=T.src,g=T.gain;T.src=null;T.gain=null;ramp(g,0,secs);setTimeout(()=>{try{src.stop()}catch(e){}try{src.disconnect();g.disconnect()}catch(e){}},Math.round(secs*1000)+80)}
+/* bring the music in line with the current mode, toggles and end-screen duck */
+function syncMusic(secs){if(!musicLive)return;const c=ac();if(!c)return;
+ if(!musicOn||musicVol<=0){for(const k of ['free','timed'])if(themes[k].gain)ramp(themes[k].gain,0,.25);return}   /* fade out over 0.25s and let the loop keep its place, so turning Music back on fades in where it left off */
+ const m=themeMode(),want=++themeWanted;
+ loadTheme(m).then(buf=>{if(!buf||want!==themeWanted||!musicLive||!musicOn||musicVol<=0||themeMode()!==m)return;
+  const fresh=!themes[m].src;playTheme(m);const other=m==='free'?'timed':'free',xf=themes[other].src?XFADE:(fresh?.8:.25);
+  ramp(themes[m].gain,themeLevel(m),xf);stopThemeLater(other,XFADE)})}
+function startMusic(){syncMusic()}
+function updateMusic(){if(!actx)return;for(const m of ['free','timed']){const T=themes[m];if(T.gain&&T.src)ramp(T.gain,themeLevel(m),.2)}}
+function musicGameStart(){musicLive=true;musicDucked=false;syncMusic()}      /* called by newGame(): Play Again restores the full level */
+function musicDuck(on){musicDucked=!!on;if(!actx)return;for(const m of ['free','timed']){const T=themes[m];if(T.gain&&T.src)ramp(T.gain,themeLevel(m),.4)}}
 let hiddenByUs=false;
-function suspendForBackground(){if(!actx)return;try{if(musicGain)musicGain.gain.setValueAtTime(0,actx.currentTime)}catch(e){}
+function suspendForBackground(){if(!actx)return;
  if(actx.state==='running'){hiddenByUs=true;try{actx.suspend()}catch(e){}}}
-function resumeFromBackground(){if(!actx||!unlocked||!hiddenByUs)return;hiddenByUs=false;try{actx.resume()}catch(e){}updateMusic()}
+function resumeFromBackground(){if(!actx||!unlocked||!hiddenByUs)return;hiddenByUs=false;try{actx.resume()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendForBackground();else resumeFromBackground()});
 window.addEventListener('pagehide',suspendForBackground);
 window.addEventListener('pageshow',resumeFromBackground);
-function stopAudio(){try{if(musicSrc){musicSrc.stop();musicSrc=null}}catch(e){}try{if(actx&&actx.state==='running')actx.suspend()}catch(e){}}
+function stopAudio(){for(const m of ['free','timed']){const T=themes[m];try{if(T.src)T.src.stop()}catch(e){}T.src=null}try{if(actx&&actx.state==='running')actx.suspend()}catch(e){}}
 const semis=()=>1; /* 22 Dec 2026 (Luke t1144u): steady pitch */
 
 /* ================= GAME ================= */
@@ -694,7 +718,7 @@ function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#s
  {const am0=$('#anchor .mover');am0.style.opacity='0';const a0=anchor;cardImagesReady(a0).then(()=>{if(anchor===a0){setImg('#anchor',a0);am0.style.opacity='1'}})}
  clearSwap(false);$('#cMov').style.transform='';
  $('#verdict').className='';layout();hud();dealChallenger(false);
- if(!TEST)lsSet(K.g,num(K.g)+1)}
+ if(!TEST)lsSet(K.g,num(K.g)+1);musicGameStart()}
 
 const RM=window.matchMedia?matchMedia('(prefers-reduced-motion:reduce)'):{matches:false};
 /* Luke t1053u: points pop-ups as a Conquest-style stack centred over the revealed card */
@@ -767,8 +791,9 @@ function right(think){correct++;streak++;runBest=Math.max(runBest,streak);
  const rate=1;   /* 22 Dec 2026 (Luke t1109u): keep the streak / correct sounds at one steady normal pitch */
  chokeChimes();
  /* Scribal Chamber: oud/lyre pluck + chime, harp arpeggio from streak 3, brass swell from streak 6; never a higher pitch */
- if(isTimed())oudReveal(streak);   /* Free Play: one gentle chime only */
- playBuf('chimeDs',{rate:1,gain:isTimed()?.6:.45,group:'chime'});
+ if(isTimed()){oudReveal(streak);   /* Timed: oud/lyre + steady B-major chime, plus the steady streak chime from streak 3 */
+  playBuf('chimeDs',{rate:1,gain:.6,group:'chime'})}
+ else freeHarp();   /* Free Play: one calm, warm B-major harp interval (B4 + F#5), fixed pitch */
  if(isTimed()&&streak>=3)playBuf('chimeB',{rate:1,gain:.55,delay:.11,group:'chimeB'});
  if(newBest&&isTimed())playBuf('best',{delay:.25,gain:.8,group:'best'});
  const seq=dealSeq;
@@ -825,7 +850,7 @@ function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dea
   const ctaFn=uId?()=>{clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');$('#end').hidden=true;updateModeUI();newGame();}:null;
   window.ckCollection.renderNextMilestone($('#endNudge'),{game:'beforeAfter',unlockedId:uId,onCta:ctaFn,runValue:!isTimed()?runBest:0,bestScore:highScore,score:score,isNewBest:newHigh&&score>0});
  }
- $('#end').hidden=false;playBuf('end',{gain:.9});if(newHigh&&score>0)playBuf('best',{delay:.4,gain:.8,group:'best'})}
+ $('#end').hidden=false;musicDuck(true);playBuf('end',{gain:.9});if(newHigh&&score>0)playBuf('best',{delay:.4,gain:.8,group:'best'})}
 
 /* 22 Dec 2026 (Luke t1107u): Timed (60s) countdown. Runs while a Timed game is on, paused while Settings or the zoom view is open or the page is hidden. */
 function pairTimeout(){if(phase!=='ready'||!chall)return;phase='judging';buttons(false);missed++;lives--;streak=0;timedOut=lives<=0;hud();
@@ -836,7 +861,7 @@ function pairTimeout(){if(phase!=='ready'||!chall)return;phase='judging';buttons
   setTimeout(()=>{if(seq!==dealSeq)return;$('#verdict').className='';if(lives<=0){finish(false);return}swapped=false;dealChallenger(true)},410)},1100)}
 function clockPaused(){return settingsOpen||tutOpen||!$('#zoom').hidden||document.hidden}
 function clockLoop(now){const dt=(now-clockLast)/1000;clockLast=now;
- if(isTimed()&&clockOn&&(phase==='ready'||phase==='judging'||phase==='dealing')&&!clockPaused()&&dt>0&&dt<1){timeLeft-=dt;const _s=Math.ceil(timeLeft);if(_s<=3&&_s>=1&&_s!==lastTickSec){lastTickSec=_s;woodTick()}
+ if(isTimed()&&clockOn&&(phase==='ready'||phase==='judging'||phase==='dealing')&&!clockPaused()&&dt>0&&dt<1){timeLeft-=dt;const _s=Math.ceil(timeLeft);if(_s<=8&&_s>=1&&_s!==lastTickSec){lastTickSec=_s;woodTick()}   /* quiet warm tick through the final seconds of each Timed pair (pairs last 8s Easy / 6s Hard, so inside the final 10s); never in Free Play */
   if(timeLeft<=0){timeLeft=0;hud();if(phase==='ready'){clockOn=false;pairTimeout()}   /* an already-answered card is never penalised; the bar rests at 0 until the next pair lands */
    requestAnimationFrame(clockLoop);return}
   const t=Math.ceil(timeLeft),e=$('#tsecs');if(e&&e.textContent!==t+'s')hud()}
@@ -963,7 +988,7 @@ $('#calmToastX').onclick=hideCalmToast;
 $('#calmToastGo').onclick=()=>{hideCalmToast();clockMode='timed';pickClock='timed';lsSet(CLOCKK,'timed');updateModeUI();newGame()};
 
 if(TEST)window.__boa={state:()=>({phase,cardMode,clockMode,pickClock,timeLeft:+timeLeft.toFixed(2),clockOn,timedOut,bucket:bsBucket(),chooserOpen,score,streak,runBest,lives,correct,missed,anchor:anchor&&anchor.n,chall:chall&&chall.n,pool:pool.map(c=>c.n),draws:st.draws.slice(),order:st.order.slice(),highScore,bestStreak,landedAt}),
- answerRight:()=>{if(!chall)return;answer(chall.n<anchor.n?'before':'after')},answerWrong:()=>{if(!chall)return;answer(chall.n<anchor.n?'after':'before')},newGame,openTut,closeTut,tutOpen:()=>tutOpen,audioState:()=>actx?actx.state:null};
+ answerRight:()=>{if(!chall)return;answer(chall.n<anchor.n?'before':'after')},answerWrong:()=>{if(!chall)return;answer(chall.n<anchor.n?'after':'before')},newGame,openTut,closeTut,tutOpen:()=>tutOpen,audioState:()=>actx?actx.state:null,musicState:()=>({live:musicLive,ducked:musicDucked,ogg:OGG_OK,on:musicOn,mode:themeMode(),free:{loaded:!!themes.free.buf,playing:!!themes.free.src,gain:themes.free.gain?+themes.free.gain.gain.value.toFixed(3):null},timed:{loaded:!!themes.timed.buf,playing:!!themes.timed.src,gain:themes.timed.gain?+themes.timed.gain.gain.value.toFixed(3):null}})};
 
 if(window.ckCollection&&!window.ckCollection.isUnlocked('beforeAfter')){
  window.ckCollection.showLockScreen({title:'Before or After',needed:6});
