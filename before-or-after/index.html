@@ -99,7 +99,7 @@ body.timedmode #tbar{display:block}
 .quit-row .pbtn{margin-top:0}
 /* end */
 #end .panel{text-align:center}
-/* 22 Dec 2026 (Lydia + Oholiab): illuminated-manuscript ledger. 1 hero Score (+ Best / New Best!), 2 quiet secondary stats, Next Milestone, Play Again, quiet Back to Dashboard link. */
+/* 22 Dec 2026 (Lydia + Oholiab): illuminated-manuscript ledger. 1 hero Score (+ Best / New Best!), 2 quiet secondary stats, Next Milestone, Play Again, quiet Back to Games link. */
 #endMsg{margin:0 0 6px;font-style:italic;color:#e6d6b8;font-size:16px}
 .ehero{display:flex;flex-direction:column;align-items:center;padding:4px 0 10px;border-bottom:1px solid rgba(237,179,68,.16)}
 .ek{font-family:'Cinzel',serif;font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#C9A463}
@@ -269,7 +269,7 @@ body.timedmode #tbar{display:block}
 .b-hand{animation:bHand 4s ease-in-out infinite}
 .b-btn{animation:bBtn 4s linear infinite}
 .b-slot{animation:bSlot 4s linear infinite}
-@keyframes bHand{0%,46%{transform:translate(58cqw,70cqh) translate(-12.5%,-86.7%);opacity:0}54%{transform:translate(48cqw,78cqh) translate(-12.5%,-86.7%);opacity:1}59%,60%{transform:translate(33.2cqw,93.9cqh) translate(-12.5%,-86.7%)}62%,63%{transform:translate(33.2cqw,93.9cqh) translate(-12.5%,-86.7%) scale(.84)}66%{transform:translate(33.2cqw,93.9cqh) translate(-12.5%,-86.7%) scale(1)}84%{transform:translate(33.2cqw,93.9cqh) translate(-12.5%,-86.7%);opacity:1}90%{transform:translate(44cqw,84cqh) translate(-12.5%,-86.7%);opacity:0}100%{transform:translate(58cqw,70cqh) translate(-12.5%,-86.7%);opacity:0}}
+@keyframes bHand{0%,46%{transform:translate(58cqw,70cqh) translate(-12.5%,-86.7%);opacity:0}54%{transform:translate(48cqw,78cqh) translate(-12.5%,-86.7%);opacity:1}59%,60%{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%)}62%,63%{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%) scale(.84)}66%{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%) scale(1)}84%{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%);opacity:1}90%{transform:translate(44cqw,84cqh) translate(-12.5%,-86.7%);opacity:0}100%{transform:translate(58cqw,70cqh) translate(-12.5%,-86.7%);opacity:0}}
 @keyframes bBtn{0%,60%{filter:none;transform:none;box-shadow:none}62%,66%{filter:brightness(1.15);transform:translateY(2px) scale(.96);box-shadow:0 0 0 2px #fff0c4,0 0 14px rgba(246,213,138,.95)}70%,100%{filter:none;transform:none;box-shadow:none}}
 @keyframes bCard{0%,64%{transform:none;opacity:1}82%{transform:translate(-130%,106%);opacity:1}86%,91%{transform:translate(-130%,106%);opacity:1}94%{transform:translate(-130%,106%);opacity:0}95%{transform:none;opacity:0}98%,100%{transform:none;opacity:1}}
 @keyframes bSlot{0%,76%{border-color:rgba(237,179,68,.6);background:rgba(20,6,5,.3);box-shadow:none}84%,92%{border-color:#F6D58A;border-style:solid;background:rgba(246,213,138,.3);box-shadow:0 0 0 2px rgba(237,179,68,.6),0 0 18px rgba(246,213,138,.9)}96%,100%{border-color:rgba(237,179,68,.6);background:rgba(20,6,5,.3);box-shadow:none}}
@@ -288,7 +288,7 @@ body.timedmode #tbar{display:block}
  .d-card{transform:translate(-130%,121%) scale(.98)}
  .d-hand{transform:translate(19.2cqw,76.7cqh) translate(-12.5%,-86.7%)}
  .b-card{transform:translate(-130%,106%)}
- .b-hand{transform:translate(33.2cqw,93.9cqh) translate(-12.5%,-86.7%)}
+ .b-hand{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%)}
  .d-slot,.b-slot{border-color:#F6D58A;border-style:solid;background:rgba(246,213,138,.22)}
 }
 /* 22 Dec 2026 (Luke t1202u): Endless Calm Free Play. No score, no lives, no Game Over in Free Play; one quiet stat (Streak) + mode pill + settings. */
@@ -396,7 +396,7 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
  </div>
  <div id="endNudge" hidden></div>
  <button type="button" class="pbtn pri" id="again">Play Again</button>
- <button type="button" class="elink" id="portal">Back to Dashboard</button>
+ <button type="button" class="elink" id="portal">Back to Games</button>
 </div></div>
 
 <div id="calmToast" hidden role="status" aria-live="polite"><span id="calmToastMsg">Timed mode unlocked! Try Timed anytime, or keep playing peacefully.</span><button type="button" class="ct-go" id="calmToastGo">Try Timed</button><button type="button" class="ct-x" id="calmToastX" aria-label="Close">&#10005;</button></div>
@@ -689,7 +689,7 @@ function layout(){const t=$('#table'),app=$('#app'),W=t.clientWidth-16;const mob
  const bh=mob?40:44;document.documentElement.style.setProperty('--bh',bh+'px');
  /* 22 Dec 2026 (Luke t1160u): two rows of cards (next event on top, anchor + Before/After slots below) must fit one screen */
  const tb=$('#tbar');const tbh=(tb&&getComputedStyle(tb).display!=='none')?tb.offsetHeight:0;
- const metaTop=mob?10:14,metaBot=mob?8:12,rgap=mob?4:10;
+ const metaTop=mob?10:14,metaBot=mob?8:12,rgap=mob?22:10;
  const avail=app.clientHeight-$('#hud').offsetHeight-tbh-$('#bottom').offsetHeight-bh-metaTop-metaBot-rgap-34;
  let cw=Math.floor((W-2*gap)/3);cw=Math.min(cw,Math.floor((avail/2)*600/838),mob?150:210);cw=Math.max(64,cw);
  document.documentElement.style.setProperty('--cw',cw+'px');document.documentElement.style.setProperty('--gap',gap+'px');document.documentElement.style.setProperty('--rgap',rgap+'px')}
@@ -874,7 +874,7 @@ function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dea
  $('#endMsg').textContent=cleared?(missed===0?'Perfect deck! +50 bonus.':'You made it through all '+activeDeck.length+' cards.'):(timedOut?'Time ran out on your last heart.':'You ran out of lives.');
  /* 22 Dec 2026 ledger: hero Score with Best / New Best! beneath; Best Streak with Record / New record! note */
  const nbScore=newHigh&&score>0;$('#eHighNew').hidden=!nbScore;$('#eHighTxt').hidden=nbScore;$('#eHigh').textContent=highScore;
- const nbStreak=newBestStreakThisRun&&runBest>0,sn=$('#eStreakNote');sn.textContent=nbStreak?'New record!':'Record: '+bestStreak;sn.classList.toggle('gold',nbStreak);
+ const nbStreak=newBestStreakThisRun&&runBest>0,sn=$('#eStreakNote');sn.textContent=nbStreak?'New record!':'Record: '+bestStreak;sn.classList.toggle('gold',nbStreak);sn.hidden=!nbStreak&&!(bestStreak>runBest);   /* Lydia 22 Dec 2026: hide 'Record: X' when it only repeats this run's Best Streak (e.g. 0 / Record: 0, or a tied run) */
  $('#eScore').textContent=score;$('#eRun').textContent=runBest;$('#eCards').textContent=correct;
  if(window.ckCollection){
   if(!isTimed()){const _r=window.ckCollection.recordSkillProgress('beforeAfterTimed',runBest,false);if(_r&&_r.newlyUnlocked)window.__boaUnlockedTimed=true;}
