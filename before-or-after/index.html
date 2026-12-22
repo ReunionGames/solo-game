@@ -677,7 +677,10 @@ function preloadPool(){pool.forEach(c=>{imgReady(c.front);imgReady(cardBackSrc(c
 /* 22 Dec 2026 (Luke t1160u): the next-event card starts centred at the top and moves DOWN into the Before slot (left of the anchor) or the After slot (right of the anchor). */
 let swapped=false,pendingAnchor=null,placedSide=null,placeOff={dx:0,dy:0};
 const slotEl=side=>side==='before'?$('#slotL'):$('#slotR');
-function offsetTo(el){const c=$('#challenger .card').getBoundingClientRect(),t=el.getBoundingClientRect();return {dx:t.left-c.left,dy:t.top-c.top}}
+function offsetTo(el){const c=$('#challenger .card').getBoundingClientRect();   /* 22 Dec 2026 (Luke t1236u): after a drag-drop the slot's .hot glow (scale 1.05) is already switched off but still easing back over its 0.18s transition, so measuring it then landed the card ~3-7px up-left of the dotted slot. Measure the slot at its resting size (no transform, no transition) so drag lands exactly where the button does. */
+ const ls=el.classList.contains('lslot'),tr=el.style.transition,tf=el.style.transform;if(ls){el.style.transition='none';el.style.transform='none'}
+ const t=el.getBoundingClientRect();if(ls){el.style.transform=tf;el.style.transition=tr}
+ return {dx:t.left-c.left,dy:t.top-c.top}}
 function moveChall(off,dur){const m=$('#cMov');placeOff=off;m.style.transition=dur?'transform '+dur+'s cubic-bezier(.3,.8,.4,1)':'none';m.style.transform='translate('+off.dx.toFixed(1)+'px,'+off.dy.toFixed(1)+'px)'}
 function placeIn(side,dur){placedSide=side;swapped=side==='before';moveChall(offsetTo(slotEl(side)),dur==null?.42:dur)}
 function clearSwap(hideChall){const m=$('#cMov'),am=$('#anchor .mover');
