@@ -665,9 +665,9 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 }
 
 /* Discovery Padlock Unlock Celebration (Luke t1119u, t1137u-t1138u, 22 Dec 2026) */
-#ckMsOv{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,6,5,.86);backdrop-filter:blur(4px);font-family:'Fredoka','Patrick Hand',system-ui,sans-serif}
+#ckMsOv{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);z-index:120;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,6,5,.86);backdrop-filter:blur(4px);font-family:'Fredoka','Patrick Hand',system-ui,sans-serif}
 #ckMsOv[hidden]{display:none}
-#ckMsOv .ms-card{position:relative;width:min(360px,100%);background:radial-gradient(ellipse at 50% 24%,#4a1a17 0%,#260d0c 78%);border:2.5px solid #e0b86b;border-radius:22px;padding:24px 20px 20px;text-align:center;color:#f6ebd2;box-shadow:0 20px 54px rgba(0,0,0,.75);overflow:hidden}
+#ckMsOv .ms-card{position:relative;width:min(360px,100%);max-height:100%;box-sizing:border-box;background:radial-gradient(ellipse at 50% 24%,#4a1a17 0%,#260d0c 78%);border:2.5px solid #e0b86b;border-radius:22px;padding:24px 20px 20px;text-align:center;color:#f6ebd2;box-shadow:0 20px 54px rgba(0,0,0,.75);overflow:hidden}
 #ckMsOv .ms-stage{position:relative;width:136px;height:136px;margin:4px auto 12px;display:flex;align-items:center;justify-content:center}
 #ckMsOv .ms-emblem{width:118px;height:118px;display:flex;align-items:center;justify-content:center;filter:grayscale(.9) brightness(.55);transform:scale(.9);transition:filter .55s ease,transform .55s cubic-bezier(.22,1.25,.36,1)}
 #ckMsOv .ms-emblem img,#ckMsOv .ms-emblem svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
@@ -685,6 +685,19 @@ body:has(#ulock:not([hidden])) #stage.pan.v{padding-top:44px}
 #ckMsOv .ms-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:999px;font:inherit;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;box-sizing:border-box;margin-top:8px}
 #ckMsOv .ms-btn.pri{background:linear-gradient(180deg,#f5d78c,#d8a84e);color:#2a0f0e;border:2px solid #fff0c4;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #ckMsOv .ms-btn.sec{background:rgba(255,244,218,.1);color:#f5e6c8;border:1.5px solid rgba(224,184,107,.55)}
+
+#ckMsOv .ms-list{margin:0 0 12px;padding:0;list-style:none}
+#ckMsOv .ms-list li{margin:0 0 8px}
+#ckMsOv .ms-list b{display:block;font-size:22px;color:#fff0c4}
+#ckMsOv h2.ms-big{font-size:28px}
+html.short #ckMsOv{padding:8px}
+html.short #ckMsOv .ms-card{padding:14px 16px 12px}
+html.short #ckMsOv .ms-stage{width:92px;height:92px;margin:0 auto 6px}
+html.short #ckMsOv .ms-emblem{width:82px;height:82px}
+html.short #ckMsOv .ms-lock svg{width:46px;height:56px}
+html.short #ckMsOv h2{font-size:22px}
+html.short #ckMsOv p{font-size:15px;margin-bottom:8px}
+html.short #ckMsOv .ms-btn{min-height:42px;font-size:16px;margin-top:6px}
 @keyframes ckPadRattle{0%,100%{transform:rotate(0) scale(1)}18%{transform:rotate(-11deg) scale(1.04)}36%{transform:rotate(11deg) scale(1.06)}54%{transform:rotate(-9deg) scale(1.05)}74%{transform:rotate(8deg) scale(1.04)}}
 @keyframes ckPadSnap{0%{transform:scale(1.06) translateY(0);opacity:1}35%{transform:scale(1.22) translateY(-10px) rotate(-14deg);opacity:1}100%{transform:scale(.6) translateY(42px) rotate(24deg);opacity:0}}
 @keyframes ckMsSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(110deg)}}
@@ -814,7 +827,7 @@ function markHard(id){if(!id||placedSession)return;try{const raw=JSON.parse(loca
    Normal: this is the gate on the first unlock (the first card beyond the starting 13).
    Both moments are the same: unlocking a card that is not in STARTER_ALL. */
 function allowUnlockNow(card){const pastPromo=!!(card&&STARTER_ALL.indexOf(card.id)<0);const hook=isEasy()?'easy-beyond-13':'normal-first-unlock';/* future: if(pastPromo && !signedIn()) return false; */return true}
-function grantUnlock(c){if(!c||!c.id||starterIds().indexOf(c.id)>=0)return false;if(!allowUnlockNow(c))return false;const st=loadUnlockState();if(st.ids.indexOf(c.id)>=0)return false;const prevN=ownedIds().size;st.ids.push(c.id);saveUnlockState(st);markHard(c.id);try{if(window.ckCollection){const ms=window.ckCollection.milestonesCrossed(prevN,ownedIds().size);if(ms.length)window.__ckPendingMilestone=ms[ms.length-1]}}catch(e){}return true}
+function grantUnlock(c){if(!c||!c.id||starterIds().indexOf(c.id)>=0)return false;if(!allowUnlockNow(c))return false;const st=loadUnlockState();if(st.ids.indexOf(c.id)>=0)return false;const prevN=ownedIds().size;st.ids.push(c.id);saveUnlockState(st);markHard(c.id);try{if(window.ckCollection){const ms=window.ckCollection.milestonesCrossed(prevN,ownedIds().size);if(ms.length){window.__ckPendingMilestones=(window.__ckPendingMilestones||[]).concat(ms);window.__ckPendingMilestone=ms[ms.length-1];try{sessionStorage.setItem('ckDiscoveryPendingMs',JSON.stringify(window.__ckPendingMilestones.map(x=>x.id)))}catch(e){}}}}catch(e){}return true}
 /* Players who were on the old Normal pathway (saved 'normal', or played before the chooser existed and so defaulted to Normal) started with all 13 promo cards. Keep those 13 owned by adding the other 11 to their unlocked cards, then mark the device as Easy so the dashboard, Collection and Conquest count the same cards. */
 (function(){try{const playedBefore=(()=>{try{if(+localStorage.getItem('ckDiscoveryGames')>0)return true;if(+localStorage.getItem('ckDiscoveryBestSkill')>0)return true;if(loadUnlockState().ids.length)return true;if(seenSet().size)return true}catch(e){}return false})();   /* same test as hasPlayedBefore(), which lives inside the game closure */
  const wasNormal=OLDDIFF==='normal'||(OLDDIFF===null&&playedBefore);
@@ -1531,7 +1544,7 @@ function showUnlock(){const c=window.__disc&&window.__disc.unlockCard;if(!c||pha
 function revealUnlock(){const s=$('#ulock'),c=window.__disc&&window.__disc.unlockCard;if(!s||!s.classList.contains('pre'))return;s.classList.remove('pre');
  const playUnlockFx=()=>{if(quiet())return;unlockAudio();if(!actx)return;try{if(actx.state!=='running')actx.resume().catch(()=>{});stopSfx();const v=masterVol/100,t0=actx.currentTime+(RM.matches?0:.06);const fire=(buf,vol,at)=>{if(!buf)return 0;const src=actx.createBufferSource(),g=actx.createGain();src.buffer=buf;g.gain.value=vol*v;src.connect(g);g.connect(actx.destination);src.start(at);return buf.duration||0};const dingAt=t0;   /* Luke t809u: no best streak jingle on the card reveal, Spielberg's 2s choral B major (Luke t811u) */if(bufs.choral)fire(bufs.choral,(SCORE_VOL.choral||.6),dingAt);else{loadScoreSnds();endLater(()=>{if(bufs.choral&&!quiet()&&actx)fire(bufs.choral,(SCORE_VOL.choral||.6),actx.currentTime)},Math.max(50,Math.round((dingAt-actx.currentTime)*1000)))}}catch(e){}};
  const fin=()=>{if(s.hidden||s.classList.contains('shown'))return;s.classList.add('shown');const msg=s.querySelector('.ulbox p');if(msg)msg.textContent=UL_DONE;const tit=s.querySelector('.ultitle');if(tit)tit.textContent=(c&&c.title)||'';
-  s.dataset.at=performance.now();positionUnlock();window.__ev.push('unlockReveal');s.focus&&s.focus({preventScroll:true})};
+  s.dataset.at=performance.now();positionUnlock();window.__ev.push('unlockReveal');s.focus&&s.focus({preventScroll:true});if(window.__ckQueueMilestoneBeat)window.__ckQueueMilestoneBeat()};
  const old=s.querySelector('.ulfx');if(old)old.remove();
  const fx=document.createElement('div');fx.className='ulfx';fx.setAttribute('aria-hidden','true');fx.innerHTML='<div class="ulglow"></div>';
  const spot=s.querySelector('.ulspot');s.insertBefore(fx,spot||null);
@@ -1713,7 +1726,8 @@ function dgSetCard(gi,src){const abs=new URL(src,location.href).href;
  gi.onload=show;gi.onerror=()=>{};gi.src=src;if(gi.complete&&gi.naturalWidth>0)show()}
 function demoShowGate(){const g=$('#dgate');if(!g)return;const d=window.__disc;if(d&&d.unlockCard)demoCard=d.unlockCard;const fb=$('#dgfb');if(fb)fb.hidden=true;const dn=$('#dgn');if(dn)dn.textContent=String((d&&d.owned)||ownedDeck().length);const gi=$('#dgcard');if(gi&&demoCard){gi.alt=demoCard.title||'';dgSetCard(gi,revealArt(demoCard));gi.hidden=false}g.classList.add('on');window.__ev&&window.__ev.push('demoGate');const b=$('#dgo');if(b)b.focus({preventScroll:true})}
 function demoHideGate(){const g=$('#dgate');if(!g)return;const was=g.classList.contains('on');g.classList.remove('on');const d=window.__disc;if(was&&d&&d.style==='perfect'&&phase==='over')newRun()}   /* Not now / close: carry on with the next round (the card stays locked) */
-function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}const pm=window.__ckPendingMilestone;if(pm&&window.__ckShowMilestone){window.__ckPendingMilestone=null;window.__ckShowMilestone(pm,()=>{if(d&&d.style==='perfect'&&phase==='over')newRun()});return}if(d&&d.style==='perfect'&&phase==='over')newRun()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
+window.__ckAfterMilestone=function(){const d=window.__disc;hideUnlock();if(d&&d.style==='perfect'&&phase==='over')newRun()};
+function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}if(window.__ckMilestoneBusy&&window.__ckMilestoneBusy())return;if(window.__ckFlushMilestones&&window.__ckFlushMilestones(()=>{if(d&&d.style==='perfect'&&phase==='over')newRun()}))return;if(d&&d.style==='perfect'&&phase==='over')newRun()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
 function demoSignup(){
  if(demoCard)grantUnlock(demoCard);   /* claim the card on this device: same ckDiscoveryUnlocked key, so the portal and the full game see it */
  try{parent.postMessage({type:'ck-demo-signup'},'*')}catch(e){}
@@ -1788,70 +1802,135 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <script>
-/* Discovery Brass Padlock Unlock Celebration (Luke t1119u, t1137u-t1138u, 22 Dec 2026) */
+/* Discovery Brass Padlock Unlock Celebration (Luke t1119u, t1137u-t1138u, 22 Dec 2026)
+   22 Dec 2026 (Luke t1301u/t1302u): the celebration is its own beat straight after the new card has been revealed
+   (when the reveal finishes turning the card over), instead of waiting for the player to tap the reveal closed.
+   Every milestone crossed by that card is queued (UNLOCK_TREE via milestonesCrossed) and shown one after another.
+   The queue is kept in sessionStorage (ckDiscoveryPendingMs) so a reload before it is shown does not lose it. */
 (function(){
  if(window.__ckShowMilestone)return;
+ var PKEY='ckDiscoveryPendingMs', queue=[], showing=false, afterAll=null;
+ function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function playLatchChime(){
   try{
-   if(localStorage.getItem('ckDiscoveryMuteAll')==='1')return;
+   if(ls('ckDiscoveryMuteAll')==='1'||ls('ckEnduranceMute')==='1')return;
+   var vol=100;try{var raw=ls('ckDiscoveryVolume');if(raw!=null&&raw!==''){var n=+raw;if(isFinite(n))vol=Math.max(0,Math.min(100,n))}}catch(e){}
+   if(vol<=0)return;
+   var vf=vol/100;
    var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
    var c=new C();var t=c.currentTime;
-   /* Mechanical brass latch snap */
    var o0=c.createOscillator(),g0=c.createGain();
    o0.type='triangle';o0.frequency.setValueAtTime(340,t);o0.frequency.exponentialRampToValueAtTime(140,t+0.06);
-   g0.gain.setValueAtTime(0.001,t);g0.gain.linearRampToValueAtTime(0.22,t+0.008);g0.gain.exponentialRampToValueAtTime(0.001,t+0.08);
+   g0.gain.setValueAtTime(0.001,t);g0.gain.linearRampToValueAtTime(0.22*vf,t+0.008);g0.gain.exponentialRampToValueAtTime(0.001,t+0.08);
    o0.connect(g0);g0.connect(c.destination);o0.start(t);o0.stop(t+0.09);
-   /* Warm B-major antique-gold unlock chime (B4, D#5, F#5, B5) */
    var notes=[493.88,622.25,739.99,987.77];
    notes.forEach(function(freq,i){
     var at=t+0.09+i*0.075;
     var o=c.createOscillator(),g=c.createGain();
     o.type='sine';o.frequency.setValueAtTime(freq,at);
-    g.gain.setValueAtTime(0.001,at);g.gain.linearRampToValueAtTime(0.16,at+0.018);g.gain.exponentialRampToValueAtTime(0.001,at+0.55);
+    g.gain.setValueAtTime(0.001,at);g.gain.linearRampToValueAtTime(0.16*vf,at+0.018);g.gain.exponentialRampToValueAtTime(0.001,at+0.55);
     o.connect(g);g.connect(c.destination);o.start(at);o.stop(at+0.58);
    });
    setTimeout(function(){try{c.close()}catch(e){}},1200);
   }catch(e){}
  }
+ function saveQueue(){try{if(queue.length)sessionStorage.setItem(PKEY,JSON.stringify(queue.map(function(x){return x.id})));else sessionStorage.removeItem(PKEY)}catch(e){}}
+ function restoreQueue(){
+  try{
+   if(!window.ckCollection)return;
+   var ids=JSON.parse(sessionStorage.getItem(PKEY)||'null');
+   if(!Array.isArray(ids)||!ids.length)return;
+   var have=window.ckCollection.ownedCount();
+   ids.forEach(function(id){
+    var m=window.ckCollection.MILESTONES.filter(function(x){return x.id===id})[0];
+    if(m&&have>=m.cards&&!queue.some(function(q){return q.id===m.id}))queue.push(m);
+   });
+   saveQueue();
+  }catch(e){}
+ }
+ function takePending(){
+  var p=window.__ckPendingMilestones;
+  if((!p||!p.length)&&window.__ckPendingMilestone)p=[window.__ckPendingMilestone];
+  window.__ckPendingMilestones=null;window.__ckPendingMilestone=null;
+  (p||[]).forEach(function(m){if(m&&!queue.some(function(q){return q.id===m.id}))queue.push(m)});
+  saveQueue();
+ }
+ function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
  function showMilestone(m, onDone){
   if(!m||!window.ckCollection){if(onDone)onDone();return}
   var old=document.getElementById('ckMsOv');if(old)old.remove();
-  var port=window.ckCollection.linkAttrs('portal');
+  var isGame=m.kind==='game';
   var embHtml=m.emblem
-   ? '<img src="'+m.emblem+'" width="256" height="256" alt="'+m.title+' medallion">'
+   ? '<img src="'+m.emblem+'" width="256" height="256" alt="'+esc(m.title)+' medallion">'
    : window.ckCollection.emblemSvg(m.icon);
   var sparks='';
   for(var i=0;i<14;i++){
    var ang=(Math.PI*2*i)/14,dist=58+(i%3)*18;
    sparks+='<i style="--dx:'+Math.round(Math.cos(ang)*dist)+'px;--dy:'+Math.round(Math.sin(ang)*dist)+'px;--d:'+(i%4)*0.04+'s"></i>';
   }
-  var ov=document.createElement('div');
+  var play=window.ckCollection.linkAttrs(m.slug||'portal');
+    var ov=document.createElement('div');
   ov.id='ckMsOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ckMsTitle');
   ov.innerHTML=
    '<div class="ms-card">'+
-    '<p class="ms-kicker">New Unlock &middot; '+m.cards+' Cards Collected</p>'+
+    '<p class="ms-kicker">'+(isGame?'New game unlocked':'New unlock')+'</p>'+
     '<div class="ms-stage">'+
      '<div class="ms-sparks" aria-hidden="true">'+sparks+'</div>'+
      '<div class="ms-emblem">'+embHtml+'</div>'+
      '<div class="ms-lock" aria-hidden="true">'+window.ckCollection.brassPadlockSvg()+'</div>'+
     '</div>'+
-    '<h2 id="ckMsTitle">'+m.title+' Unlocked!</h2>'+
-    '<p>'+m.desc+'</p>'+
-    '<a class="ms-btn pri" id="ckMsPortal" href="'+port.href+'" target="'+port.target+'">Open Game Portal &rarr;</a>'+
-    '<button type="button" class="ms-btn sec" id="ckMsCont">Continue playing Discovery</button>'+
+    '<h2 id="ckMsTitle">'+esc(m.title)+' Unlocked!</h2>'+
+    '<p>'+esc(m.desc||'')+'</p>'+
+    '<a class="ms-btn pri" id="ckMsPlay" href="'+play.href+'" target="'+play.target+'">Try it now</a>'+
+    '<button type="button" class="ms-btn sec" id="ckMsCont">Play again</button>'+
    '</div>';
   document.body.appendChild(ov);
+  try{var ul=document.getElementById('ulock'); if(ul) ul.style.visibility='hidden';}catch(e){}
   var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(rm){ov.classList.add('open');playLatchChime();}
   else{
    requestAnimationFrame(function(){ov.classList.add('rattle')});
    setTimeout(function(){ov.classList.remove('rattle');ov.classList.add('open');playLatchChime()},560);
   }
-  var close=function(){ov.remove();if(onDone)onDone()};
-  var cb=ov.querySelector('#ckMsCont');if(cb)cb.onclick=close;
+  var cb=ov.querySelector('#ckMsCont');
+  if(cb)cb.onclick=function(){ov.remove();try{var ul=document.getElementById('ulock'); if(ul) ul.style.visibility='';}catch(e){}if(onDone)onDone()};
   window.__ckLastMilestone=m;
+  try{cb&&cb.focus({preventScroll:true})}catch(e){}
  }
- window.__ckShowMilestone=showMilestone;
+ function next(){
+  if(!queue.length){
+   showing=false;
+   var f=afterAll;afterAll=null;
+   if(f)f();
+   return;
+  }
+  showing=true;
+  var m=queue.shift();saveQueue();
+  showMilestone(m,next);
+ }
+ /* returns true if a celebration is showing or was started */
+ function flush(onDone){
+  takePending();
+  if(showing){if(onDone){var prev=afterAll;afterAll=function(){if(prev)prev();onDone()}}return true}
+  if(!queue.length)return false;
+  if(onDone)afterAll=onDone;
+  next();
+  return true;
+ }
+ window.__ckShowMilestone=function(m,onDone){if(m)queue.push(m);flush(onDone)};
+ window.__ckFlushMilestones=flush;
+ window.__ckMilestoneBusy=function(){return showing};
+ /* Straight after the card reveal finishes: give the revealed card a moment, then the New game unlocked beat. */
+ window.__ckQueueMilestoneBeat=function(){
+  takePending();
+  if(!queue.length||showing)return;
+  setTimeout(function(){ if(!showing&&queue.length) flush(function(){ try{ if(window.__ckAfterMilestone)window.__ckAfterMilestone(); }catch(e){} }); }, 1400);
+ };
+ restoreQueue();
+ if(queue.length){
+  var go=function(){setTimeout(function(){ if(queue.length&&!showing) flush(null); },600)};
+  if(document.readyState==='complete')go();else window.addEventListener('load',go);
+ }
  /* Direct test hook: ?test=1&milestone=6 */
  var mm=location.search.match(/[?&]milestone=(\d+)/);
  if(/[?&]test=1\b/.test(location.search)&&mm&&window.ckCollection){
