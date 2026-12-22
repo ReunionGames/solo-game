@@ -173,6 +173,10 @@ body.timedmode #tbar{display:block}
 .ctb{font-family:'Cinzel',serif;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 16px;border-radius:999px;border:0;background:none;color:#e6d6b8;cursor:pointer;min-height:30px}
 .ctb[aria-pressed="true"]{background:var(--gold);color:#3a1208}
 .chelp{margin:0;font-size:clamp(12.5px,3.3vw,15px);line-height:1.25;color:#e6d6b8;max-width:520px;align-self:center}
+/* 22 Dec 2026 (Luke t1237u): the mode description keeps the height of its tallest variant, so toggling Free Play / Timed never resizes the brass tablet or moves the Easy / Hard cards. Every variant shares one grid cell; only the active one is visible. */
+.chelp{display:grid;align-items:center;justify-items:center;width:100%}
+.chelp .chv{grid-area:1/1;text-align:center}
+.chelp .chv:not(.on){visibility:hidden;opacity:0;pointer-events:none}
 .mpanel .mshot{max-height:min(40vh,calc(var(--vh,100vh) * 0.36),330px)}
 #tsecs{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:21px;color:var(--gold2);font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
 #livesBox.urgent #tsecs{color:#ff6b5a;animation:turg .8s ease-in-out infinite alternate}
@@ -420,7 +424,7 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
   <button type="button" class="ctb" id="togFree" data-clock="free" aria-pressed="true">Free Play</button>
   <button type="button" class="ctb" id="togTimed" data-clock="timed" aria-pressed="false">Timed</button>
  </div>
- <p class="chelp" id="clockHelp" aria-live="polite"></p>
+ <p class="chelp" id="clockHelp" aria-live="polite"><span class="chv" data-ch="free"></span><span class="chv" data-ch="timed"></span><span class="chv" data-ch="freeLocked" aria-hidden="true"></span><span class="chv" data-ch="lockedHint" aria-hidden="true"></span></p>
  <div class="mgrid">
   <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
    <span class="mshot cardprev"><img src="../discovery/cards/mystery/1-5-the-flood-and-noahs-ark.webp" alt="Before or After in Easy mode with picture clues" draggable="false"></span>
@@ -995,6 +999,12 @@ $('#zoom').onclick=()=>{if(Date.now()-zoomOpened>150)closeZoom()};
 $('#anchor .card').onclick=()=>{if(!anchor)return;setCardImg($('#zoomImg'),anchor.front);$('#zoomImg').alt=anchor.title;$('#zoom').hidden=false;zoomOpened=Date.now();if(phase==='ready')pauseStart=performance.now()};
 
 const CLOCK_HELP={free:'No clock, no lives, no rush: work through your unlocked cards at your own pace.',timed:'Beat the clock on every pair: 8 seconds on Easy, 6 on Hard. If time runs out you lose a heart, and the clock starts again on the next pair.'};
+/* 22 Dec 2026 (Luke t1237u): stacked description variants (see .chelp .chv). Texts are unchanged. */
+function setClockHelp(which){
+ const hint=window.ckCollection?window.ckCollection.gateHint('beforeAfterTimed'):'Hit a streak of 8 in Free Play to unlock Timed';
+ const texts={free:CLOCK_HELP.free,timed:CLOCK_HELP.timed,freeLocked:CLOCK_HELP.free+' '+hint+'.',lockedHint:hint+'.'};
+ $('#clockHelp').querySelectorAll('.chv').forEach(el=>{const k=el.dataset.ch;if(el.textContent!==texts[k])el.textContent=texts[k];const on=k===which;el.classList.toggle('on',on);if(on)el.removeAttribute('aria-hidden');else el.setAttribute('aria-hidden','true')});
+}
 function boaTimedOpen(){return !window.ckCollection||window.ckCollection.isUnlocked('beforeAfterTimed')}
 function chooserText(){
  const open=boaTimedOpen();
@@ -1008,11 +1018,11 @@ function chooserText(){
  }
  $('#togTimed').setAttribute('aria-pressed',t?'true':'false');
  $('#togFree').setAttribute('aria-pressed',t?'false':'true');
- $('#clockHelp').textContent=t?CLOCK_HELP.timed:(!open?(CLOCK_HELP.free+' '+(window.ckCollection?window.ckCollection.gateHint('beforeAfterTimed'):'')+'.'):CLOCK_HELP.free);
+ setClockHelp(t?'timed':(!open?'freeLocked':'free'));
 }
 function setPickClock(c){
  if(hasPickedMode&&phase!=='over')return;
- if(c==='timed'&&!boaTimedOpen()){$('#clockHelp').textContent=(window.ckCollection?window.ckCollection.gateHint('beforeAfterTimed'):'Hit a streak of 8 in Free Play to unlock Timed')+'.';return}
+ if(c==='timed'&&!boaTimedOpen()){setClockHelp('lockedHint');return}
  pickClock=c;chooserText();
 }
 $('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPickClock('free');
