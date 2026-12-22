@@ -289,8 +289,32 @@
     var HARDK = { ckFallingCardsHard: 1 };
     function mergeHard(x, y) { x = x || {}; y = y || {}; var o = {}, f; function e(v) { return Array.isArray(v) ? [v[0] ? 1 : 0, +v[1] || 0] : [v ? 1 : 0, 0]; } for (f in y) if (f.length < 40) o[f] = e(y[f]); for (f in x) { if (f.length >= 40) continue; var p = e(x[f]); if (!o[f] || p[1] >= o[f][1]) o[f] = p; } return o; }
     var pulled = false, sDirty = false, sT = 0, applying = false, pushed = '';
+    /* 22 Dec 2026 (Luke t1279u-t1282u: clean start as a new player, without clearing the phone's browser data).
+       Server-driven reset: when the account's state_json carries _resetAt (epoch ms, set on the server when the account was wiped) that is newer than
+       this browser's ckResetAt, every cached game stat / score / streak / unlock key this browser holds is deleted BEFORE the account copy is merged in,
+       and ckResetAt is set to that _resetAt so it happens once per device (each device clears itself the next time it loads).
+       Kept: the login (ckAcctV1, ckAccessV1), the username (ckPlayerName) and the sound/music/display/difficulty settings.
+       The page never writes _resetAt; the server keeps it across later saves. */
+    var RKEY = 'ckResetAt';
+    var KEEPSET = { ckEnduranceMute: 1, ckConquestMuteAll: 1, ckDiscoveryMuteAll: 1, ckConquestVolume: 1, ckDiscoveryVolume: 1, ckConquestMusic: 1, ckDiscoveryMusic: 1, ckConquestMusicVol: 1, ckDiscoveryMusicVol: 1, ckConquestStreakPops: 1, ckDiscoveryStreakPops: 1, ckConquestLongFlips: 1, ckDiscoveryLongFlips: 1, ckConquestPointPops: 1, ckDiscoveryPointPops: 1, ckConqOneTapV1: 1, ckConqSbStyle: 1, ckDiscSbStyle: 1, ckDiscoveryDifficulty: 1, ckDiscoveryStartSaul: 1 };
+    function serverReset(st) {
+      try {
+        if (!st || typeof st !== 'object') return false;
+        var r = Number(st._resetAt); if (!(r > 0)) return false;
+        var lr = Number(g0.call(ls, RKEY) || 0) || 0; if (!(r > lr)) return false;
+        clearTimeout(sT); clearTimeout(pushT);   /* drop any upload already scheduled */
+        var del = ALLX.filter(function (k) { return !KEEPSET[k]; });
+        try { for (var i = 0; i < ls.length; i++) { var k = k0.call(ls, i); if (k && RX.test(k) && del.indexOf(k) < 0) del.push(k); } } catch (e) {}
+        /* device copies only: the memory-only Discovery/Conquest keys were already filled from THIS server answer (fresh) just before, so memory is left alone */
+      del.forEach(function (k) { try { r0.call(ls, k); } catch (e) {} });
+        try { var tm = times(), nt = {}; Object.keys(tm).forEach(function (k) { if (KEEPSET[k]) nt[k] = tm[k]; }); s0.call(ls, TKEY, JSON.stringify(nt)); } catch (e) {}
+        s0.call(ls, RKEY, String(r));
+        return true;
+      } catch (e) { return false; }
+    }
     function applyAccount(st) {
       if (!st || typeof st !== 'object') return;
+      serverReset(st);
       var tm = times(); applying = true;
       ALLX.forEach(function (k) { var a = st[k]; if (!a) return; var mv = merge(k, cur(k), tm[k], a); if (mv != null && mv !== cur(k)) put(k, mv); if (a.t) setTime(k, Math.max(tm[k] || 0, a.t)); });
       applying = false;
