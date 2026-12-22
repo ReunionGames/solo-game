@@ -54,12 +54,12 @@ body.timedmode #tbar{display:block}
 .mover{position:absolute;inset:0;transition:transform .26s cubic-bezier(.3,.8,.4,1)}
 .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .36s cubic-bezier(.4,.1,.3,1)}
 .flip.flipped{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--rx) / var(--ry);overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.55)}
-.face img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--rx) / var(--ry);overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.55);isolation:isolate;transform:translateZ(0)}  /* 22 Dec 2026 (Luke t1260u): own compositing layer so iOS WebKit doesn't leave a 1px light seam on the bottom edge */
+.face img{width:calc(100% + 2px);height:calc(100% + 2px);margin:-1px;max-width:none;display:block;object-fit:cover;pointer-events:none}  /* 22 Dec 2026 (Luke t1260u): 1px bleed inside the rounded overflow mask so the art always covers the last sub-pixel row on 2x/3x screens */
 /* 21 Dec 2026 (Luke t1082u): hide a card picture while its new image loads, so the previous card can never show */
 .face img.imgwait,#zoomImg.imgwait{visibility:hidden}
 .face.red,.face.pic{background:#2a1210}
-.face.pic{transform:rotateY(180deg)}
+.face.pic{transform:rotateY(180deg) translateZ(0)}
 #anchor .flip{transform:rotateY(180deg)}  /* anchor always picture side */
 #anchor .card{transition:box-shadow .4s}
 #anchor .card.glow1 .face{box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 2px rgba(237,179,68,.55),0 0 14px rgba(237,179,68,.45)}
@@ -201,6 +201,9 @@ body.timedmode #tbar{display:block}
 #btnAfter:hover:not(:disabled){filter:brightness(1.04)}
 .boa-emblem{width:clamp(60px,16vw,84px);height:clamp(60px,16vw,84px);margin:0 auto 2px;display:block;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 @keyframes boaWobble{0%,100%{transform:rotate(0deg)}22%{transform:rotate(-5deg)}48%{transform:rotate(4.5deg)}72%{transform:rotate(-2.5deg)}}
+/* 22 Dec 2026 (Luke t1264u): a revealed (flipped) card keeps its front side up while it wobbles: the wobble used to reset the flip to rotateY(0), turning the missed card back to its card back */
+@keyframes boaWobbleFlip{0%,100%{transform:rotateY(180deg) rotate(0deg)}22%{transform:rotateY(180deg) rotate(-5deg)}48%{transform:rotateY(180deg) rotate(4.5deg)}72%{transform:rotateY(180deg) rotate(-2.5deg)}}
+.card.wobble .flip.flipped{animation-name:boaWobbleFlip}
 .card.wobble .flip{animation:boaWobble .38s ease-in-out}
 @media (prefers-reduced-motion:reduce){.card.wobble .flip{animation:none}}
 .card .flip:not(.flipped) .face.pic{visibility:hidden;opacity:0}
@@ -333,6 +336,10 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
 #btnBefore:hover:not(:disabled),#btnAfter:hover:not(:disabled){filter:brightness(1.06)}
 .gb:active:not(:disabled),.pbtn:active:not(:disabled){transform:translateY(1px) scale(.99);filter:brightness(.93);box-shadow:none}
 .pbtn.pri,#calmToast .ct-go{border:0;border-radius:0;box-shadow:none;background-color:#C9902B;background-image:url("ui/btn-gold.webp");background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#240B0E;text-shadow:0 1px 0 rgba(255,240,195,.45)}
+/* 22 Dec 2026 (Luke t1261u): primary brass buttons lit from behind: luminous warm-ivory letters with a layered amber-gold glow, over a subtle darkened recessed centre band so the glow reads crisp; carved brass border of ui/btn-gold.webp untouched */
+.pbtn.pri,#calmToast .ct-go{position:relative;isolation:isolate;color:#FFFDF6;text-shadow:0 0 3px rgba(255,248,220,1),0 0 8px rgba(255,214,110,.95),0 0 18px rgba(255,190,60,.8),0 1px 2px rgba(40,14,2,.95)}
+.pbtn.pri::before,#calmToast .ct-go::before{content:"";position:absolute;inset:16% 9%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,rgba(48,16,2,.62) 0%,rgba(58,22,4,.46) 45%,rgba(70,30,6,.18) 72%,rgba(70,30,6,0) 100%);pointer-events:none}
+#calmToast .ct-go{color:#FFF8E3}
 .pbtn.pri{min-height:50px;padding:10px 28px}
 #calmToast .ct-go{padding:7px 14px}
 .pbtn.sec{border:0;border-radius:0;box-shadow:none;background-color:#310D0C;background-image:url("ui/btn-before.webp");background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#F6EFE2;text-shadow:0 1px 2px rgba(12,3,2,.85);padding:10px 26px}
@@ -630,7 +637,6 @@ const semis=()=>1; /* 22 Dec 2026 (Luke t1144u): steady pitch */
 
 /* ================= GAME ================= */
 let activeDeck=DECK.slice();
-let EDGE=[1,52];
 function refreshActiveDeck(){
  if(window.ckCollection){
   const res=window.ckCollection.filterDeck(DECK,6);
@@ -638,8 +644,6 @@ function refreshActiveDeck(){
   const dn=$('#deckNote');
   if(dn)dn.textContent='Playing with the '+res.ownedCount+' unlocked cards in your collection';
  }else{activeDeck=DECK.slice()}
- const ns=activeDeck.map(c=>c.n).sort((a,b)=>a-b);
- EDGE=ns.length>=2?[ns[0],ns[ns.length-1]]:[];
 }
 let pool=[],anchor=null,chall=null,score=0,streak=0,runBest=0,lives=3,correct=0,missed=0,dealt=0;
 let phase='idle',landedAt=0,pausedMs=0,pauseStart=0,settingsOpen=false;
@@ -668,15 +672,15 @@ function bsSync(){bestStreak=bsRead()}
 bestStreak=bsRead();
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
 const st={draws:[],order:[]};
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pick(cands,anchorN,strk){
- const gap=c=>Math.abs(c.n-anchorN), sameEra=c=>Math.floor((c.n-1))&&c.period===anchor.period;
- let w;
- if(strk<=2){const wide=cands.filter(c=>gap(c)>=10);const from=wide.length?wide:cands;return from[Math.floor(Math.random()*from.length)]}
- w=cands.map(c=>{const g=gap(c);let x=g<=3?5:g<=6?3:g<=9?1.4:.6;if(c.period===anchor.period)x*=2.2;if(strk>=7&&g<=3)x*=1.5;return x});
+ /* 22 Dec 2026 (Luke t1273u-t1275u): unpredictable draws. Free Play, or any collection of 24 or fewer, draws uniformly at random.
+    Timed with a larger collection keeps only a very gentle lean towards close gaps and the same period. */
+ if(!isTimed()||activeDeck.length<=24)return cands[Math.floor(Math.random()*cands.length)];
+ const gap=c=>Math.abs(c.n-anchorN);
+ const w=cands.map(c=>(gap(c)<=5?1.5:1)*(c.period===anchor.period?1.25:1));
  let t=w.reduce((a,b)=>a+b,0),r=Math.random()*t;for(let i=0;i<cands.length;i++){r-=w[i];if(r<=0)return cands[i]}return cands[cands.length-1]}
-/* draw the next challenger. Cards #1 and #52 are held back until the final 2 draws of the deck. */
-function drawNext(){if(!pool.length)return null;let cands=pool.filter(c=>!EDGE.includes(c.n));if(!cands.length)cands=pool.slice();
+/* draw the next challenger from anywhere in the remaining pool (22 Dec 2026, Luke t1275u: the first/last cards of the collection are no longer held back to the end of the run) */
+function drawNext(){if(!pool.length)return null;const cands=pool.slice();
  const c=pick(cands,anchor.n,streak);pool.splice(pool.indexOf(c),1);st.draws.push(c.n);return c}
 
 /* 21 Dec 2026 (Luke t1082u): a reused <img> keeps painting the OLD picture after src changes until the new one has loaded
@@ -779,8 +783,8 @@ async function dealChallenger(animate){const seq=++dealSeq;const next=drawNext()
 
 function newGame(){setTimeout(diffLockUI,0);bsSync();$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;hideCalmToast();
  refreshActiveDeck();
- const rest=shuffle(activeDeck.filter(c=>!EDGE.includes(c.n)).slice());
- pool=activeDeck.slice();anchor=(rest[0]||pool[0]);pool.splice(pool.indexOf(anchor),1);
+ pool=activeDeck.slice();anchor=pool[Math.floor(Math.random()*pool.length)];   /* 22 Dec 2026 (Luke t1275u): starting anchor chosen uniformly from the whole collection */
+ pool.splice(pool.indexOf(anchor),1);
  score=0;streak=0;runBest=0;lives=3;window.__boaUnlockedTimed=false;timeLeft=TIMED_S;clockOn=false;timedOut=false;lastTickSec=null;highScore=hsRead();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;correct=0;missed=0;st.draws=[];st.order=[anchor.n];
  {const am0=$('#anchor .mover');am0.style.opacity='0';const a0=anchor;cardImagesReady(a0).then(()=>{if(anchor===a0){setImg('#anchor',a0);am0.style.opacity='1'}})}
  clearSwap(false);$('#cMov').style.transform='';hideLearn();
@@ -908,8 +912,8 @@ function escT(t){return String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;'
 function learnCopy(ch,an,isBefore){const rel=isBefore?'before':'after';
  const l1=escT(ch.title)+' came <b>'+rel+'</b> '+escT(an.title);
  const l2=ch.period!==an.period
-  ? escT(PERIOD_NAMES[ch.period])+' (Period '+ch.period+') comes '+rel+' '+escT(PERIOD_NAMES[an.period])+' (Period '+an.period+')'
-  : 'Both in '+escT(PERIOD_NAMES[ch.period])+' \u2014 Event '+evInPeriod(ch)+' comes '+rel+' Event '+evInPeriod(an);
+  ? 'This event happens during '+escT(PERIOD_NAMES[ch.period])+', which comes '+rel+' the period of '+escT(PERIOD_NAMES[an.period])+'.'   /* 22 Dec 2026 (Luke t1270u): warm natural prose */
+  : 'Both happen during '+escT(PERIOD_NAMES[ch.period])+' \u2014 Event '+evInPeriod(ch)+' comes '+rel+' Event '+evInPeriod(an)+'.';   /* 22 Dec 2026 (Luke t1270u) */
  return '<p class="l1">'+l1+'</p><p class="l2">'+l2+'</p><p class="l3">Tap anywhere to continue</p>'}
 function hideLearn(){const L=$('#learn');if(L)L.classList.remove('show');learnHold=false;learnGo=null}
 function freeMiss(isBefore,seq){
@@ -938,10 +942,11 @@ function finish(cleared){setTimeout(diffLockUI,0);phase='over';clockOn=false;dea
  if(runBest>bestStreak){bestStreak=runBest;bsSave(false);bsOverall()}
  hud();
  const calmEnd=!isTimed();$('#end').classList.toggle('calmend',calmEnd);hideCalmToast();   /* 22 Dec 2026 (Luke t1238u): calm Free Play completion, no score / points / Game Over */
- if(calmEnd){$('#endTitle').textContent='Deck complete';$('#endMsg').textContent='You worked through all '+activeDeck.length+' unlocked cards.';}
+ const collLine=activeDeck.length>=DECK.length?'All '+DECK.length+' cards in your collection — the full timeline!':'All '+activeDeck.length+' unlocked cards in your collection so far (of '+DECK.length+').';   /* 22 Dec 2026 (Lydia 5-persona copy, Luke t1262u): explains why the run was e.g. 14 cards */
+ if(calmEnd){$('#endTitle').textContent='Deck complete';$('#endMsg').textContent=collLine;}
  else{
  $('#endTitle').textContent=cleared?'Deck cleared!':(timedOut?"Time's up!":'Game over');
- $('#endMsg').textContent=cleared?(missed===0?'Perfect deck! +50 bonus.':'You made it through all '+activeDeck.length+' cards.'):(timedOut?'Time ran out on your last heart.':'You ran out of lives.');
+ if(cleared&&missed===0){$('#endMsg').innerHTML='Perfect run! +50 bonus.<br>'+escT(collLine)}else{$('#endMsg').textContent=cleared?collLine:(timedOut?'Time ran out on your last heart.':'You ran out of lives.');}
  }
  /* 22 Dec 2026 ledger: hero Score with Best / New Best! beneath; Best Streak with Record / New record! note */
  const nbScore=newHigh&&score>0;$('#eHighNew').hidden=!nbScore;$('#eHighTxt').hidden=nbScore;$('#eHigh').textContent=highScore;
