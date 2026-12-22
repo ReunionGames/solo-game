@@ -639,22 +639,51 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
  function listFrom(j){var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;return top.map(function(t){return {rank:+t.rank,nickname:t.nickname,score:+t.score,ms:+t.ms,me:!!(me&&me.listed&&me.rank===t.rank&&me.nickname===t.nickname)}})}
 
  /* ---- carousel helper ---- */
- function Carousel(box,track,onChange){
-  var c={box:box,track:track,idx:0,n:0,onChange:onChange};
+ function Carousel(box,track,onChange,loop){
+  var c={box:box,track:track,idx:0,n:0,onChange:onChange,loop:!!loop,cloned:false,pending:null,lt:null};
   c.dots=box.querySelector('.lbdots');
-  c.count=function(){return track.children.length};
-  c.go=function(i,smooth){var n=c.count();if(!n)return;i=((i%n)+n)%n;var beh=(smooth===false||RM)?'auto':'smooth';try{track.scrollTo({left:i*track.clientWidth,behavior:beh})}catch(e){track.scrollLeft=i*track.clientWidth}c.set(i)};
+  c.count=function(){return track.children.length-(c.cloned?1:0)};   /* loop: the copy of the first slide at the end is not counted */
+  /* 22 Dec 2026 (Luke t1099u): top strip loops one way. After the last board it keeps sliding forward onto a copy of the first board, then silently jumps back to the real first board. */
+  c.addClone=function(){if(!c.loop)return;if(track.querySelector('[data-clone]')){c.cloned=true;return}c.cloned=false;var n=c.count();if(n<2)return;var k=track.children[0].cloneNode(true);k.setAttribute('data-clone','1');k.setAttribute('aria-hidden','true');k.removeAttribute('id');if(k.tagName==='A')k.setAttribute('tabindex','-1');track.appendChild(k);c.cloned=true};
+  c.snap=function(p){var sb=track.style.scrollBehavior,ss=track.style.scrollSnapType;track.style.scrollBehavior='auto';track.style.scrollSnapType='none';track.scrollLeft=p*track.clientWidth;void track.offsetWidth;track.style.scrollSnapType=ss;track.style.scrollBehavior=sb};
+  c.settle=function(){clearTimeout(c.lt);c.lt=null;if(c.pending==null)return;var n=c.count(),w=track.clientWidth||1,p=Math.round(track.scrollLeft/w),to=c.pending;c.pending=null;
+   if(p>=n){c.snap(0);p=0}
+   c.set(Math.max(0,Math.min(n-1,p)))};
+  c.arm=function(){clearTimeout(c.lt);var since=Date.now(),lastX=track.scrollLeft;
+   (function poll(){if(c.pending==null)return;var x=track.scrollLeft;if(x!==lastX){lastX=x;since=Date.now()}
+    if(Date.now()-since>140||Date.now()-c.pStart>2500){c.settle();return}
+    c.lt=setTimeout(poll,60)})()};
+  if(loop){
+   track.addEventListener('scrollend',function(){if(c.pending!=null)c.settle()});
+   ['pointerdown','touchstart','wheel'].forEach(function(ev){track.addEventListener(ev,function(){if(c.pending!=null)c.settle()},{passive:true})});
+   document.addEventListener('visibilitychange',function(){if(!document.hidden&&c.pending!=null)c.settle()});
+  }
+  c.go=function(i,smooth,fwd){var n=c.count();if(!n)return;
+   if(c.loop&&c.cloned){
+    var w=track.clientWidth||1,p=Math.round(track.scrollLeft/w);
+    if(c.pending!=null){clearTimeout(c.lt);c.lt=null;c.pending=null;c.snap(0);p=0}
+    else if(p>=n){c.snap(0);p=0}
+    var to=((i%n)+n)%n;
+    if(fwd&&to===0&&p===n-1){   /* last board -> first board: keep going forward onto the copy, then jump */
+     if(smooth===false||RM){c.snap(0);c.set(0);return}
+     c.pending=0;c.pStart=Date.now();c.set(0);
+     try{track.scrollTo({left:n*w,behavior:'smooth'})}catch(e){track.scrollLeft=n*w}
+     c.arm();return;
+    }
+    var beh=(smooth===false||RM)?'auto':'smooth';try{track.scrollTo({left:to*w,behavior:beh})}catch(e){track.scrollLeft=to*w}c.set(to);return;
+   }
+   i=((i%n)+n)%n;var beh=(smooth===false||RM)?'auto':'smooth';try{track.scrollTo({left:i*track.clientWidth,behavior:beh})}catch(e){track.scrollLeft=i*track.clientWidth}c.set(i)};
   c.set=function(i){if(i===c.idx&&c.painted)return;c.idx=i;c.painted=true;[].forEach.call(c.dots.children,function(d,k){d.setAttribute('aria-current',k===i?'true':'false')});if(onChange)onChange(i)};
   c.buildDots=function(){var n=c.count();c.dots.innerHTML='';for(var k=0;k<n;k++){(function(k){var d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Show leaderboard '+(k+1)+' of '+n);d.addEventListener('click',function(){c.pause();c.go(k)});c.dots.appendChild(d)})(k)}c.painted=false;c.set(Math.min(c.idx,Math.max(0,n-1)))};
-  var st=null;track.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){var w=track.clientWidth||1;c.set(Math.max(0,Math.min(c.count()-1,Math.round(track.scrollLeft/w))))},80)},{passive:true});
+  var st=null;track.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){if(c.pending!=null)return;var w=track.clientWidth||1,p=Math.round(track.scrollLeft/w),n=c.count();if(c.cloned&&p>=n){c.snap(0);p=0}c.set(Math.max(0,Math.min(n-1,p)))},80)},{passive:true});
   box.querySelector('.lbprev').addEventListener('click',function(){c.pause();c.go(c.idx-1)});
-  box.querySelector('.lbnext').addEventListener('click',function(){c.pause();c.go(c.idx+1)});
-  track.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){c.pause();c.go(c.idx+1)}else if(e.key==='ArrowLeft'){c.pause();c.go(c.idx-1)}});
-  window.addEventListener('resize',function(){track.scrollLeft=c.idx*track.clientWidth});
+  box.querySelector('.lbnext').addEventListener('click',function(){c.pause();c.go(c.idx+1,true,true)});
+  track.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){c.pause();c.go(c.idx+1,true,true)}else if(e.key==='ArrowLeft'){c.pause();c.go(c.idx-1)}});
+  window.addEventListener('resize',function(){c.pending=null;clearTimeout(c.lt);track.scrollLeft=c.idx*track.clientWidth});
   c.timer=null;c.holdUntil=0;
   c.pause=function(){c.holdUntil=Date.now()+6000};
   ['pointerdown','touchstart','wheel'].forEach(function(ev){box.addEventListener(ev,function(){c.pause()},{passive:true})});
-  c.auto=function(ms){if(RM)return;clearInterval(c.timer);c.timer=setInterval(function(){if(document.hidden||Date.now()<c.holdUntil||c.count()<2)return;c.go(c.idx+1)},ms)};
+  c.auto=function(ms){if(RM)return;clearInterval(c.timer);c.timer=setInterval(function(){if(document.hidden||Date.now()<c.holdUntil||c.count()<2)return;c.go(c.idx+1,true,true)},ms)};
   return c;
  }
  function slide(b,name,withTitle){
@@ -701,10 +730,10 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
  function bname(b){return NAMESRV[b]||NAMES[b]||b}
  var lbTrack=$('lbTrack'),topTrack=$('topTrack');
  var lbCar=Carousel($('lbBox'),lbTrack,function(i){var b=ORDER[i]||'conquest_demo';var a=$('lbView');if(a)a.href=boardHref(b)});
- var topCar=Carousel($('topLb'),topTrack,null);
+ var topCar=Carousel($('topLb'),topTrack,null,true);
  var built=false,topBuilt='';
  function buildCard(){if(built)return;built=true;ORDER.forEach(function(b){lbTrack.appendChild(slide(b,bname(b),false))});lbCar.buildDots();lbCar.go(0,false)}
- function buildTop(){var key=BOARDS.join(',');if(key===topBuilt)return;topBuilt=key;topTrack.innerHTML='';BOARDS.forEach(function(b){topTrack.appendChild(slide(b,bname(b),true))});topCar.buildDots();topCar.go(0,false);topCar.auto(2000)}
+ function buildTop(){var key=BOARDS.join(',');if(key===topBuilt)return;topBuilt=key;topTrack.innerHTML='';BOARDS.forEach(function(b){topTrack.appendChild(slide(b,bname(b),true))});topCar.addClone();topCar.buildDots();topCar.go(0,false);topCar.auto(2000)}
  function paintAll(){
   buildCard();buildTop();
   [].forEach.call(lbTrack.children,function(s){var b=s.dataset.board,d=DATA[b];if(d)fillSlide(s,d.list,d.ex,'me',bname(b))});
