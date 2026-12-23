@@ -42,10 +42,10 @@
     { id: 'timelineSort6',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 20, slug: 'tap-in-order',    title: '6-card hands', shortLabel: '6 cards', desc: '6-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
     { id: 'timelineSort8',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 32, slug: 'tap-in-order',    title: '8-card hands', shortLabel: '8 cards', desc: '8-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
     { id: 'timelineSortTimed', game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 11, slug: 'tap-in-order',    title: 'Timed mode', shortLabel: 'Timed',
-      gate: { type: 'count', target: 3, key: 'ckTioTimedUnlocked', countKey: 'ckTioCleanFreeHands', mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_cleanFreeHands',
+      gate: { type: 'streak', target: 3, key: 'ckTioTimedUnlocked', mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_freeBestStreak',   /* 23 Dec 2026: real consecutive streak (best clean hands in a row in Free Play), not the clean-hands total */
               label: 'Hit a streak of 3 in Free Play to unlock Timed', gapWord: 'more in a row', pluralWord: 'more in a row', cta: 'Try Timed' } },
     { id: 'timelineSortHard',  game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 11, slug: 'tap-in-order',    title: 'Hard mode', shortLabel: 'Hard',
-      gate: { type: 'count', target: 5, mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyCleanHands',
+      gate: { type: 'streak', target: 5, mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyBestStreak',   /* 23 Dec 2026: real consecutive streak (best clean hands in a row on Easy) */
               label: 'Hit a streak of 5 on Easy to unlock Hard mode', gapWord: 'more in a row on Easy', pluralWord: 'more in a row on Easy', cta: 'Try Hard' } },
 
     /* --- Timeline Rush --- */
@@ -211,6 +211,13 @@
     if (g.mapProgress) cur = Math.max(cur, Math.floor(+m[g.mapProgress] || 0));
     if (id === 'beforeAfterTimed') {
       cur = Math.max(cur, Math.floor(+m.easy_free || 0), Math.floor(+m.hard_free || 0), Math.floor(+m.easy || 0), Math.floor(+m.hard || 0));
+    }
+    /* 23 Dec 2026: Timeline Sort streaks. Free Play buckets (easy_free / hard_free) count clean hands in a row. */
+    if (id === 'timelineSortTimed') {
+      cur = Math.max(cur, Math.floor(+m.easy_free || 0), Math.floor(+m.hard_free || 0));
+    }
+    if (id === 'timelineSortHard') {
+      cur = Math.max(cur, Math.floor(+m.easy_free || 0));
     }
     if (cur >= g.target) flag = true;
     return { current: flag ? g.target : Math.min(g.target, cur), target: g.target, unlocked: !!flag };
