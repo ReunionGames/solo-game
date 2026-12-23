@@ -352,7 +352,7 @@ html.tio-short #startPortal{margin-top:0;font-size:12px;padding:2px 6px}
   <header id="hud">
     <div class="hud-l">
       <div class="hs" id="scoreBox"><span class="k">Score</span><span class="v" id="score">0</span></div>
-      <div class="hs" id="stk"><span class="k" id="stkLab">Clean hands</span><span class="v"><span id="streak">0</span><small id="bestWrap" hidden> &middot; <span id="best">0</span></small></span></div>
+      <div class="hs" id="stk"><span class="k" id="stkLab">Streak</span><span class="v"><span id="streak">0</span><small id="bestWrap" hidden> &middot; <span id="best">0</span></small></span></div>
     </div>
     <div class="hud-r">
       <button type="button" id="modeBadge" aria-label="Change mode" title="Change mode">Hard</button>
@@ -394,7 +394,7 @@ html.tio-short #startPortal{margin-top:0;font-size:12px;padding:2px 6px}
     <div class="chelp" id="clockHelp">
       <span class="chv on" id="chFree">Calm, untimed play &mdash; sort every unlocked card once at your own pace.</span>
       <span class="chv" id="chTimed">Race the 25s clock &mdash; right taps add time, streaks multiply score.</span>
-      <span class="chv hint" id="chLock">Clear 3 clean hands in Free Play to unlock Timed mode.</span>
+      <span class="chv hint" id="chLock">Hit a streak of 3 in Free Play to unlock Timed mode.</span>
     </div>
 
     <div class="mgrid" role="group" aria-label="Difficulty">
@@ -472,7 +472,7 @@ html.tio-short #startPortal{margin-top:0;font-size:12px;padding:2px 6px}
     <p id="endPerf" hidden></p>
     <p id="endMsg"></p>
     <div class="ehero">
-      <span class="ek" id="eHeroLab">Clean hands</span>
+      <span class="ek" id="eHeroLab">Best streak</span>
       <span id="eHeroVal">0</span>
       <span class="ebest" id="eBestLine" hidden></span>
     </div>
@@ -956,9 +956,9 @@ function hud(){
   document.body.classList.toggle('calmfree',free);
   document.body.classList.toggle('timedmode',!free);
   $('#score').textContent=score;
-  $('#stkLab').textContent=free?'Clean hands':'Streak · Best';
+  $('#stkLab').textContent=free?'Streak':'Streak · Best';
   $('#bestWrap').hidden=free;
-  $('#streak').textContent=free?runCleanHands:streak;
+  $('#streak').textContent=streak;   /* 23 Dec 2026 (Luke t1436u): Free Play shows the streak (clean hands in a row), not the clean-hands count */
   $('#best').textContent=bestStreak;
   const st=$('#stk');st.classList.remove('hot1','hot2','hot3');
   if(!free){if(streak>=9)st.classList.add('hot3');else if(streak>=6)st.classList.add('hot2');else if(streak>=3)st.classList.add('hot1')}
@@ -1272,13 +1272,12 @@ function finish(){
     $('#endTitle').textContent='Deck Complete';
     $('#endPerf').hidden=true;
     $('#endMsg').textContent=colLine;
-    $('#eHeroLab').textContent='Clean hands';
-    $('#eHeroVal').textContent=String(runCleanHands);
+    $('#eHeroLab').textContent='Best streak';
+    $('#eHeroVal').textContent=String(runBest);
     $('#eBestLine').hidden=true;
     $('#eSec1Lab').textContent='Hands played';
     $('#eSec1Val').textContent=String(handsPlayed);
-    $('#eSec2Lab').textContent='Best streak';
-    $('#eSec2Val').textContent=String(runBest);
+    $('#eSec1Lab').closest('.escol').hidden=false;$('#eSec2Lab').closest('.escol').hidden=true;   /* hero already shows Best streak */
   }else{
     const prevHigh=highScore;
     let isNewBest=false;
@@ -1293,8 +1292,8 @@ function finish(){
     if(isNewBest&&score>0){bl.innerHTML='<span class="nbadge">✦ New Best</span>';bl.hidden=false}
     else if(prevHigh>0&&prevHigh!==score){bl.textContent='Best: '+prevHigh;bl.hidden=false}
     else{bl.hidden=true}
-    $('#eSec1Lab').textContent='Clean hands';
-    $('#eSec1Val').textContent=String(runCleanHands);
+    $('#eSec1Lab').closest('.escol').hidden=true;   /* clean-hands count no longer shown; Best streak is the one streak */
+    $('#eSec2Lab').closest('.escol').hidden=false;
     $('#eSec2Lab').textContent='Best streak';
     $('#eSec2Val').textContent=String(runBest);
   }
@@ -1334,7 +1333,7 @@ function paintChooser(){
   $('#pickTimed').setAttribute('aria-disabled',timedOpen?'false':'true');
   const pt=$('#pickTimed');
   pt.innerHTML=(timedOpen?'':tioPadIco())+'Timed';
-  pt.title=timedOpen?'Timed mode':(window.ckCollection?window.ckCollection.lockTooltipText('timelineSortTimed'):'Clear 3 clean hands in Free Play to unlock Timed');
+  pt.title=timedOpen?'Timed mode':(window.ckCollection?window.ckCollection.lockTooltipText('timelineSortTimed'):'Hit a streak of 3 in Free Play to unlock Timed');
   showClockDesc(pickClock==='timed'?'timed':'free');
 
   $('#pickEasy').classList.toggle('cur',cardMode==='easy');
@@ -1344,7 +1343,7 @@ function paintChooser(){
   ph.classList.toggle('ck-lock-tile',!hardOpen);
   ph.setAttribute('aria-pressed',hardOpen&&cardMode==='hard'?'true':'false');
   ph.setAttribute('aria-disabled',hardOpen?'false':'true');
-  ph.title=hardOpen?'Hard mode':(window.ckCollection?window.ckCollection.lockTooltipText('timelineSortHard'):'Clear 5 clean hands on Easy to unlock Hard mode');
+  ph.title=hardOpen?'Hard mode':(window.ckCollection?window.ckCollection.lockTooltipText('timelineSortHard'):'Hit a streak of 5 on Easy to unlock Hard mode');
   let pad=ph.querySelector('.ck-tile-pad');
   if(!hardOpen&&!pad){pad=document.createElement('span');pad.className='ck-tile-pad';pad.setAttribute('aria-hidden','true');pad.innerHTML=(window.ckCollection&&window.ckCollection.brassPadlockSvg)?window.ckCollection.brassPadlockSvg():'';ph.appendChild(pad)}
   else if(hardOpen&&pad)pad.remove();

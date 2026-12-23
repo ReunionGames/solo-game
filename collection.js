@@ -43,10 +43,10 @@
     { id: 'timelineSort8',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 32, slug: 'tap-in-order',    title: '8-card hands', shortLabel: '8 cards', desc: '8-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
     { id: 'timelineSortTimed', game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 11, slug: 'tap-in-order',    title: 'Timed mode', shortLabel: 'Timed',
       gate: { type: 'count', target: 3, key: 'ckTioTimedUnlocked', countKey: 'ckTioCleanFreeHands', mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_cleanFreeHands',
-              label: 'Clear 3 clean hands in Free Play to unlock Timed', gapWord: 'more clean hand', pluralWord: 'more clean hands', cta: 'Try Timed' } },
+              label: 'Hit a streak of 3 in Free Play to unlock Timed', gapWord: 'more in a row', pluralWord: 'more in a row', cta: 'Try Timed' } },
     { id: 'timelineSortHard',  game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 11, slug: 'tap-in-order',    title: 'Hard mode', shortLabel: 'Hard',
       gate: { type: 'count', target: 5, mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyCleanHands',
-              label: 'Clear 5 clean hands on Easy to unlock Hard mode', gapWord: 'more clean hand on Easy', pluralWord: 'more clean hands on Easy', cta: 'Try Hard' } },
+              label: 'Hit a streak of 5 on Easy to unlock Hard mode', gapWord: 'more in a row on Easy', pluralWord: 'more in a row on Easy', cta: 'Try Hard' } },
 
     /* --- Timeline Rush --- */
     { id: 'timelineRush',      game: 'timelineRush', expansion: 'base', kind: 'game', cards: 13, slug: 'timeline-rush',   title: 'Timeline Rush',   desc: '13-card Timeline Rush is now open!', icon: 'rush', gate: null },
