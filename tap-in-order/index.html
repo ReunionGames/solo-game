@@ -404,7 +404,7 @@ html.tio-short #startPortal{margin-top:0;font-size:12px;padding:2px 6px}
         <span class="mcap">Picture clues</span>
       </button>
       <button type="button" class="mbtn cur" id="pickHard" data-mode="hard" aria-pressed="true">
-        <span class="mshot"><img src="../falling-cards/cards-title/2-2-moses-parts-the-sea.webp" alt="Hard mode burgundy card back" draggable="false"></span>
+        <span class="mshot"><img src="../discovery/cards/back/2-2-moses-parts-the-sea.webp" alt="Hard mode burgundy card back with full description" draggable="false"></span>
         <span class="mlab">Hard</span>
         <span class="mcap">Red backs</span>
       </button>
@@ -782,7 +782,7 @@ function bsSave(v){const m=bsMap(),k=bsBucket();if(v>(+m[k]||0)){m[k]=v;lsSet(K.
 function bsOverall(v){if(v>num(K.bs))lsSet(K.bs,v)}
 let bestStreak=bsRead();
 
-const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back.replace('../discovery/cards/back/','../falling-cards/cards-title/');
+const cardBackSrc=c=>cardMode==='easy'?c.back.replace('/cards/back/','/cards/mystery/'):c.back;   /* Hard: full description red backs (Luke t1440u, 23 Dec 2026); Timeline Rush keeps title-only backs */
 
 function refreshActiveDeck(){
   try{
