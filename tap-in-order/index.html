@@ -1001,7 +1001,7 @@ function tickClock(now){
 }
 requestAnimationFrame(tickClock);
 
-/* ================= DEALING (Solomon §5: deal-once Free Play, reshuffle-bag Timed) ================= */
+/* ================= DEALING (deal-once in Free Play AND Timed: 23 Dec 2026, Luke t1438u) ================= */
 function drawFreeHand(){
   if(!unseenQueue.length)return null;
   const take=unseenQueue.splice(0,N);
@@ -1016,24 +1016,12 @@ function drawFreeHand(){
   seenCards.push(...take);
   return shuffle(hand);
 }
+let timedDeckDone=false;
 function drawTimedHand(){
-  const hand=[],ids=new Set();
-  while(hand.length<N){
-    if(!timedBag.length){
-      timedBag=shuffle(activeDeck.filter(c=>!ids.has(c.id)));
-      /* Guard against immediate repeat hand when refilling fresh bag */
-      if(hand.length===0&&timedBag.length>=N){
-        const cand=timedBag.slice(0,N).map(c=>c.id).sort().join(',');
-        if(cand===lastTimedHandKey&&timedBag.length>N){
-          const swap=timedBag[N];timedBag[N]=timedBag[0];timedBag[0]=swap;
-        }
-      }
-    }
-    const c=timedBag.shift();
-    if(c&&!ids.has(c.id)){ids.add(c.id);hand.push(c)}
-  }
-  lastTimedHandKey=hand.map(c=>c.id).sort().join(',');
-  return hand;
+  /* 23 Dec 2026 (Luke t1438u): Timed, like Free Play, deals each unlocked card once and ends after the last hand.
+     A short last hand is topped up with earlier cards from this run; there is no second pass through the deck. */
+  if(!unseenQueue.length)return null;
+  return drawFreeHand();
 }
 function dealHand(hand){
   taps=[];
@@ -1051,7 +1039,7 @@ function dealHand(hand){
     }
   });
   /* Warm upcoming cards */
-  const ahead=isFree()?unseenQueue.slice(0,N):timedBag.slice(0,N);
+  const ahead=unseenQueue.slice(0,N);
   ahead.forEach(c=>{warmCardImg(c.front);warmCardImg(cardBackSrc(c))});
 }
 
@@ -1059,7 +1047,6 @@ function dealHand(hand){
 function onTap(s){
   if(phase!=='pick'||!s.card||settingsOpen||chooserOpen||tutOpen||!$('#zoom').hidden)return;
   unlockAudio();
-  if(!isFree()&&!timerStarted){timerStarted=true;clockLast=performance.now();drawTimer()}
   const idx=taps.indexOf(s.i);
   if(idx>=0){
     /* Un-tap */
@@ -1211,7 +1198,9 @@ function advanceNextHand(g){
     dealHand(next);phase='pick';
   }else{
     if(timeLeft<=0){finish();return}
-    dealHand(drawTimedHand());phase='pick';clockLast=performance.now();
+    const next=drawTimedHand();
+    if(!next){timedDeckDone=true;finish();return}
+    dealHand(next);phase='pick';clockLast=performance.now();
   }
 }
 
@@ -1256,10 +1245,13 @@ function newGame(){
   timeLeft=TIMED_START;timerStarted=false;lastTickSec=null;clockLast=0;
   bestStreak=bsRead();
   unseenQueue=shuffle(activeDeck.slice());seenCards=[];
-  timedBag=[];lastTimedHandKey='';timedSeenSet=new Set();
+  timedBag=[];lastTimedHandKey='';timedSeenSet=new Set();timedDeckDone=false;
   tlReset();buildBoard();layout();hud();drawTimer();
   const firstHand=isFree()?drawFreeHand():drawTimedHand();
-  dealHand(firstHand);
+  dealHand(firstHand||[]);
+  /* 23 Dec 2026 (Luke t1439u): the Timed clock starts as soon as the first hand is dealt, not on the first tap.
+     It still pauses while the mode chooser, tutorial, settings or zoom are open (clockPaused). */
+  if(!isFree()&&firstHand){timerStarted=true;clockLast=performance.now();drawTimer()}
   phase='pick';hasStartedOnce=true;
   musicGameStart();
   if(!TEST)maybeAutoTut();
@@ -1291,10 +1283,10 @@ function finish(){
     const prevHigh=highScore;
     let isNewBest=false;
     if(score>highScore){highScore=score;lsSet(K.hs,highScore);isNewBest=true}
-    $('#endTitle').textContent="Time's Up!";
+    $('#endTitle').textContent=timedDeckDone?'Deck Complete':"Time's Up!";
     $('#endPerf').hidden=!perfectAwarded;
     if(perfectAwarded)$('#endPerf').textContent='✦ Perfect run! +100 bonus.';
-    $('#endMsg').textContent=(timedSeenSet.size>=totalOwned||totalOwned>=52)?colLine:'Played from your '+totalOwned+' unlocked cards (of 52).';
+    $('#endMsg').textContent=(timedDeckDone||timedSeenSet.size>=totalOwned||totalOwned>=52)?colLine:'Played from your '+totalOwned+' unlocked cards (of 52).';
     $('#eHeroLab').textContent='Score';
     $('#eHeroVal').textContent=String(score);
     const bl=$('#eBestLine');
