@@ -58,49 +58,6 @@
     </div>
   </div>
 
-  <!-- Discovery View (inside the Journey) -->
-  <section class="disc-view" id="discView" hidden aria-label="Discovery round">
-    <header class="disc-header">
-      <div class="disc-brand">Game Mode: Discovery</div>
-      <div class="disc-meta">
-        <span id="discProgress">0 / 0</span>
-        <button type="button" class="btn-mini" id="discBackScroll">Back to scroll</button>
-      </div>
-    </header>
-    <div class="disc-main">
-      <div class="disc-prompt">
-        <p id="discPromptMain">Where does this event happen on your timeline?</p>
-        <p class="sub" id="discPromptSub">Tap a + space before or after the events below.</p>
-      </div>
-      <div class="disc-hand-area" id="discHandArea">
-        <div class="disc-hand-card" id="discHandCard"></div>
-      </div>
-      <div class="disc-tl-wrap">
-        <div class="disc-tl" id="discTimeline"></div>
-      </div>
-      <div class="disc-verdict" id="discVerdict"></div>
-    </div>
-  </section>
-
-  <!-- Mystery-Cover Reveal Overlay (after perfect Discovery round) -->
-  <div class="overlay" id="revealOv" hidden role="dialog" aria-modal="true" aria-labelledby="revealTitle">
-    <div class="frame-panel">
-      <p class="panel-kicker">Perfect Round</p>
-      <h2 class="panel-title" id="revealTitle">You've unlocked a new card!</h2>
-      <div class="reveal-card-stage" id="revealStage" role="button" tabindex="0" aria-label="Tap to reveal your new card">
-        <div class="reveal-mystery-q">
-          <span class="qm">?</span>
-          <span class="qt">Tap to reveal</span>
-        </div>
-        <div class="reveal-mystery-front">
-          <img id="revealMysteryImg" alt="Newly unlocked mystery card">
-        </div>
-      </div>
-      <p class="panel-copy" id="revealNote">Tap the mystery card to see what you unlocked.</p>
-      <button type="button" class="btn-gold" id="revealContinueBtn" hidden style="width:100%">Continue</button>
-    </div>
-  </div>
-
   <!-- Transition into Newly Unlocked Game -->
   <div class="game-transition" id="gameTransOv" hidden role="dialog" aria-modal="true" aria-labelledby="gameTransTitle">
     <div class="frame-panel">
@@ -120,7 +77,7 @@
       <span class="game-host-label" id="gameHostLabel">First Play · Free Play</span>
       <div class="game-host-actions">
         <button type="button" class="btn-mini" id="finishFirstPlayBtn" hidden>Finish first play</button>
-        <button type="button" class="btn-mini" id="stopFirstPlayBtn">Return to Discovery</button>
+        <button type="button" class="btn-mini" id="stopFirstPlayBtn">Back to scroll</button>
       </div>
     </div>
     <div class="game-howto-pill" id="gameHowToPill" hidden>
@@ -128,6 +85,17 @@
       <button type="button" class="btn-mini" id="gameHowToClose">Got it</button>
     </div>
     <iframe class="game-iframe" id="gameIframe" title="Unlocked Chronicles game"></iframe>
+  </section>
+
+  <!-- Existing Discovery game, unchanged, opened from the scroll (Luke t1536u, 23 Dec 2026) -->
+  <section class="game-host disc-host" id="discHost" hidden aria-label="Discovery">
+    <div class="game-host-bar">
+      <span class="game-host-label"><span class="game-host-name">Discovery</span></span>
+      <div class="game-host-actions">
+        <button type="button" class="btn-mini" id="discBackScroll">Back to scroll</button>
+      </div>
+    </div>
+    <iframe class="game-iframe" id="discIframe" title="Discovery"></iframe>
   </section>
 
   <!-- Shaking Brass Padlock Unlock Animation -->
@@ -156,24 +124,6 @@
       <p class="panel-copy" id="padlockCopy">Now available anytime from the Game Portal.</p>
       <div class="panel-rule"></div>
       <button type="button" class="btn-gold" id="padlockContinueBtn" style="width:100%">Continue</button>
-    </div>
-  </div>
-
-  <!-- Discovery Ending Choice (Mystery cover stays intact beside choice — Luke t1415u) -->
-  <div class="overlay" id="choiceOv" hidden role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
-    <div class="frame-panel">
-      <h2 class="panel-title" id="choiceTitle">Added to your collection</h2>
-      <div class="choice-card-wrap">
-        <img id="choiceMysteryImg" alt="Newly unlocked mystery card">
-      </div>
-      <p class="panel-copy" id="choiceCopy">See where this event lights up on the scroll, or try another round of Discovery.</p>
-      <div class="panel-rule"></div>
-      <div class="choice-actions">
-        <button type="button" class="btn-gold" id="choiceJourneyBtn">
-          <span>See it on the journey</span>
-        </button>
-        <button type="button" class="btn-burg" id="choiceDiscAgainBtn" style="width:100%">Try Discovery again</button>
-      </div>
     </div>
   </div>
 

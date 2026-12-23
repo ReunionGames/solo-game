@@ -119,7 +119,6 @@
   let pendingGameMilestone = null;
   let iframeObserver = null;
   let iframePollTimer = null;
-  let revealAutoTimer = null;
 
   // ---- Audio (Own ancient scroll atmosphere + gentle SFX) ----
   let audioCtx = null;
@@ -487,7 +486,7 @@
     if (!journeyState.discIntroSeen) {
       $('#discIntroOv').hidden = false;
     } else {
-      startDiscoveryRound();
+      openExistingDiscovery();
     }
   });
 
@@ -495,231 +494,115 @@
     journeyState.discIntroSeen = true;
     saveJourneyState(journeyState);
     $('#discIntroOv').hidden = true;
-    startDiscoveryRound();
+    openExistingDiscovery();
   });
 
-  // ---- Discovery Engine (inside the Journey) ----
-  let disc = null;
+  // ---- Existing Discovery game (Luke t1536u, 23 Dec 2026) ----
+  // The custom Discovery mini-game built inside the journey was scrapped. Whenever the scroll goes to
+  // Discovery gameplay it opens the existing Discovery game (../discovery/) unchanged, in a full-screen
+  // host with a slim "Back to scroll" bar, the same way the milestone games open. Cards unlocked there are
+  // saved by Discovery itself in ckDiscoveryUnlocked; the scroll picks them up when the player returns.
+  const DISCOVERY_URL = '../discovery/';
+  let discOpen = false;
+  let scrollBusy = false;          // a journey overlay (new game transition, first play, padlock) is showing
+  let syncQueued = false;
+  let revealQueue = [];
+  let milestoneQueue = [];
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-    }
-    return a;
+  // Discovery's own one-time migrations treat a device with saved unlocked cards but no saved difficulty as an
+  // old "Normal" player and add the other 11 promo cards. The journey saves its two starter cards itself, so
+  // before Discovery opens for the first time, mark the device the way Discovery marks a new Easy player.
+  function prepareDiscoveryDevice() {
+    try {
+      if (localStorage.getItem('ckDiscoveryDifficulty') === null) localStorage.setItem('ckDiscoveryDifficulty', 'easy');
+      if (localStorage.getItem('ckDiscoveryStartSaul') === null) localStorage.setItem('ckDiscoveryStartSaul', '1');
+    } catch (_) {}
   }
 
-  function startDiscoveryRound() {
-    $('#choiceOv').hidden = true;
-    $('#revealOv').hidden = true;
-    $('#discView').hidden = false;
-
-    const pool = ownedIds.map(id => CARD_BY_ID.get(id)).filter(Boolean);
-    const shuffled = shuffle(pool);
-    const roundCards = shuffled.slice(0, Math.min(7, shuffled.length));
-    const anchor = roundCards[0];
-    const handQueue = roundCards.slice(1);
-
-    disc = {
-      timeline: [{ card: anchor, flipped: true, status: '' }],
-      queue: handQueue,
-      current: handQueue.shift() || null,
-      total: roundCards.length - 1,
-      placed: 0,
-      wrong: 0,
-      busy: false,
-    };
-    renderDiscovery();
+  function openExistingDiscovery() {
+    if (musicOn) stopAmbientMusic();
+    prepareDiscoveryDevice();
+    discOpen = true;
+    $('#discIframe').src = DISCOVERY_URL;
+    $('#discHost').hidden = false;
   }
 
-  function renderDiscovery() {
-    if (!disc) return;
-    $('#discProgress').textContent = disc.placed + ' / ' + disc.total;
-
-    const handArea = $('#discHandArea');
-    const handCard = $('#discHandCard');
-    const verdict = $('#discVerdict');
-
-    if (disc.current && !disc.busy) {
-      handArea.hidden = false;
-      handCard.innerHTML = '<img src="' + disc.current.back + '" alt="' + esc(disc.current.title) + '">';
-      $('#discPromptMain').textContent = 'Where does this event happen on your timeline?';
-      $('#discPromptSub').textContent = 'Tap a + space before or after the events below.';
-      verdict.innerHTML = '';
-    } else if (!disc.current) {
-      handArea.hidden = true;
-    }
-
-    const tlEl = $('#discTimeline');
-    tlEl.innerHTML = '';
-
-    for (let i = 0; i <= disc.timeline.length; i++) {
-      if (disc.current && !disc.busy) {
-        const slot = document.createElement('button');
-        slot.type = 'button';
-        slot.className = 'disc-slot';
-        slot.dataset.idx = String(i);
-        const label = i === 0 ? 'Before' : (i === disc.timeline.length ? 'After' : 'Here');
-        slot.innerHTML = '+<span>' + label + '</span>';
-        slot.setAttribute('aria-label', 'Place event ' + label.toLowerCase() + ' position ' + (i + 1));
-        const idx = i;
-        slot.addEventListener('click', () => placeDiscoveryCard(idx));
-        tlEl.appendChild(slot);
-      }
-
-      if (i < disc.timeline.length) {
-        const item = disc.timeline[i];
-        const cardWrap = document.createElement('div');
-        cardWrap.className = 'disc-tl-card' + (item.status ? ' ' + item.status : '') + (item.flipped ? '' : ' face-down');
-        cardWrap.innerHTML =
-          '<div class="card-flipper">' +
-            '<div class="card-face front-face"><img src="' + item.card.front + '" alt="' + esc(item.card.title) + '"></div>' +
-            '<div class="card-face back-face"><img src="' + item.card.back + '" alt="' + esc(item.card.title) + '"></div>' +
-          '</div>';
-        tlEl.appendChild(cardWrap);
-      }
-    }
+  function closeExistingDiscovery() {
+    if (!discOpen) return;
+    discOpen = false;
+    $('#discHost').hidden = true;
+    $('#discIframe').src = 'about:blank';
+    syncFromDiscovery(true);
   }
 
-  function placeDiscoveryCard(slotIdx) {
-    if (!disc || disc.busy || !disc.current) return;
-    disc.busy = true;
-    const card = disc.current;
+  $('#discBackScroll').addEventListener('click', closeExistingDiscovery);
 
-    const prev = slotIdx > 0 ? disc.timeline[slotIdx - 1].card : null;
-    const next = slotIdx < disc.timeline.length ? disc.timeline[slotIdx].card : null;
-    const ok = (!prev || prev.n < card.n) && (!next || card.n < next.n);
-
-    const entry = { card: card, flipped: false, status: '' };
-    disc.timeline.splice(slotIdx, 0, entry);
-    renderDiscovery();
-
-    setTimeout(() => {
-      entry.flipped = true;
-      entry.status = ok ? 'ok' : 'bad';
-      playSfx(ok ? 'flip' : 'miss');
-      renderDiscovery();
-
-      if (ok) {
-        disc.placed++;
-        $('#discVerdict').innerHTML = '<div class="disc-verdict-msg">Spot on!</div>';
-        setTimeout(() => {
-          disc.current = disc.queue.shift() || null;
-          disc.busy = false;
-          if (!disc.current) {
-            finishDiscoveryRound();
-          } else {
-            renderDiscovery();
-          }
-        }, 720);
-      } else {
-        disc.wrong++;
-        disc.placed++;
-        const direction = (prev && card.n < prev.n) ? 'before' : 'after';
-        const idxNow = disc.timeline.indexOf(entry);
-        disc.timeline.splice(idxNow, 1);
-        const trueIdx = disc.timeline.filter(x => x.card.n < card.n).length;
-        disc.timeline.splice(trueIdx, 0, entry);
-        renderDiscovery();
-
-        const btnLabel = disc.queue.length ? 'Next event' : 'See result';
-        $('#discVerdict').innerHTML =
-          '<div class="disc-verdict-msg">Not quite — this event happened ' + direction + ' that spot.</div>' +
-          '<button type="button" class="btn-gold" id="discNextBtn">' + btnLabel + '</button>';
-        $('#discNextBtn').addEventListener('click', () => {
-          disc.current = disc.queue.shift() || null;
-          disc.busy = false;
-          if (!disc.current) finishDiscoveryRound();
-          else renderDiscovery();
-        });
-      }
-    }, 260);
+  // Collection count the way Discovery and the Game Portal count it: saved unlocked cards plus the two starters.
+  function collectionCount(ids) {
+    const set = new Set(ids);
+    set.add('1-2');
+    set.add('4-1');
+    return set.size;
   }
 
-  function finishDiscoveryRound() {
-    if (!disc) return;
-    if (disc.wrong > 0) {
-      $('#discHandArea').hidden = true;
-      $('#discPromptMain').textContent = (disc.total - disc.wrong) + ' of ' + disc.total + ' events in the right place';
-      $('#discPromptSub').textContent = 'Place every event cleanly in one round to unlock a new card.';
-      $('#discVerdict').innerHTML =
-        '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
-          '<button type="button" class="btn-gold" id="discRetryBtn">Have another go</button>' +
-          '<button type="button" class="btn-burg" id="discToScrollBtn">Back to scroll</button>' +
-        '</div>';
-      $('#discRetryBtn').addEventListener('click', () => startDiscoveryRound());
-      $('#discToScrollBtn').addEventListener('click', () => {
-        $('#discView').hidden = true;
-        renderScroll(null);
-      });
+  function syncFromDiscovery(fromClose) {
+    const stored = loadOwnedIds();
+    const before = ownedIds.slice();
+    const beforeSet = new Set(before);
+    const added = stored.filter(id => !beforeSet.has(id));
+    const revealedSet = new Set(journeyState.revealedIds);
+    const toLight = Array.from(new Set(before.concat(stored))).filter(id => !revealedSet.has(id));
+    if (!added.length && !toLight.length) {
+      if (fromClose && !discOpen && !scrollBusy) renderScroll(null);
       return;
     }
+    const prevCount = collectionCount(before);
+    ownedIds = Array.from(new Set(before.concat(stored)));
+    const newCount = collectionCount(ownedIds);
+    const crossed = DATA.GAME_MILESTONES.filter(m => prevCount < m.cards && newCount >= m.cards);
 
-    // Perfect round! Unlock the next card FIRST (Workshop 6 settled order)
-    const prevCount = ownedIds.length;
-    const unlocked = nextUnlockCard();
-    if (!unlocked) {
-      $('#discView').hidden = true;
-      renderScroll(null);
+    revealQueue = revealQueue.concat(toLight.filter(id => !revealQueue.includes(id)));
+    milestoneQueue = milestoneQueue.concat(crossed.filter(m => !milestoneQueue.includes(m)));
+
+    if (discOpen || scrollBusy) {
+      // Still playing Discovery, or a journey overlay is up: light the cards once the scroll is back in view.
+      syncQueued = true;
       return;
     }
-
-    ownedIds = saveOwnedIds(ownedIds.concat([unlocked.id]));
-    const newCount = ownedIds.length;
-    pendingEarnedCard = unlocked;
-    pendingGameMilestone = gameMilestoneForCount(prevCount, newCount);
-
-    openMysteryReveal(unlocked, pendingGameMilestone);
+    playRevealQueue();
   }
 
-  $('#discBackScroll').addEventListener('click', () => {
-    $('#discView').hidden = true;
-    renderScroll(null);
-  });
-
-  // ---- Mystery-Cover Reveal ----
-  function openMysteryReveal(card, gameMs) {
-    clearTimeout(revealAutoTimer);
-    pendingEarnedCard = card;
-    pendingGameMilestone = gameMs || null;
-    const stage = $('#revealStage');
-    stage.classList.remove('revealed');
-    $('#revealMysteryImg').src = card.reveal;
-    $('#revealMysteryImg').alt = card.title + ' (mystery card)';
-    $('#revealNote').textContent = 'Tap the mystery card to see what you unlocked.';
-    $('#revealContinueBtn').hidden = true;
-    $('#revealOv').hidden = false;
-
-    const doReveal = () => {
-      if (stage.classList.contains('revealed')) return;
-      stage.classList.add('revealed');
-      playSfx('lamp');
-      if (gameMs) {
-        $('#revealNote').textContent = 'You unlocked a new card — and opened ' + gameMs.title + '!';
-        revealAutoTimer = setTimeout(() => {
-          $('#revealOv').hidden = true;
-          openGameTransition(gameMs, card);
-        }, 1450);
-      } else {
-        $('#revealNote').textContent = 'Added to your collection as a mystery card.';
-        $('#revealContinueBtn').hidden = false;
-      }
-    };
-
-    stage.onclick = doReveal;
-    stage.onkeydown = e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        doReveal();
-      }
-    };
+  function playRevealQueue() {
+    if (discOpen || scrollBusy) { syncQueued = true; return; }
+    syncQueued = false;
+    if (revealQueue.length) {
+      const id = revealQueue.shift();
+      revealCardOnScroll(id);
+      if (revealQueue.length || milestoneQueue.length) setTimeout(playRevealQueue, 2600);
+      return;
+    }
+    if (milestoneQueue.length) {
+      const ms = milestoneQueue.shift();
+      const last = ownedIds.length ? CARD_BY_ID.get(ownedIds[ownedIds.length - 1]) : null;
+      scrollBusy = true;
+      openGameTransition(ms, last);
+    }
   }
 
-  $('#revealContinueBtn').addEventListener('click', () => {
-    $('#revealOv').hidden = true;
-    openDiscoveryChoice(pendingEarnedCard);
+  function resumeAfterOverlay() {
+    scrollBusy = false;
+    if (syncQueued) { syncQueued = false; syncFromDiscovery(false); }
+    playRevealQueue();
+  }
+
+  window.addEventListener('storage', e => {
+    if (e.key === UNLOCK_KEY || e.key === null) syncFromDiscovery(false);
   });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncFromDiscovery(false);
+  });
+  window.addEventListener('pageshow', () => syncFromDiscovery(false));
+  window.addEventListener('focus', () => { if (!discOpen) syncFromDiscovery(false); });
 
   // ---- Transition into Newly Unlocked Game ----
   function openGameTransition(gameMs, card) {
@@ -857,19 +740,15 @@
     const ms = pendingGameMilestone;
     cleanupGameHost();
     if (ms) openPadlockUnlock(ms);
-    else openDiscoveryChoice(pendingEarnedCard);
+    else { pendingGameMilestone = null; renderScroll(null); resumeAfterOverlay(); }
   });
 
   $('#stopFirstPlayBtn').addEventListener('click', () => {
     const ms = pendingGameMilestone;
     cleanupGameHost();
-    if (ms && ms.id === 'conquest') {
-      $('#discView').hidden = true;
-      if (pendingEarnedCard) revealCardOnScroll(pendingEarnedCard.id);
-      else renderScroll(null);
-    } else {
-      openDiscoveryChoice(pendingEarnedCard);
-    }
+    pendingGameMilestone = null;
+    renderScroll(null);
+    resumeAfterOverlay();
   });
 
   // ---- Shaking Brass Padlock Unlock Animation ----
@@ -906,43 +785,8 @@
     pendingGameMilestone = null;
     $('#padlockOv').hidden = true;
 
-    if (ms && ms.id === 'conquest') {
-      $('#discView').hidden = true;
-      if (pendingEarnedCard) revealCardOnScroll(pendingEarnedCard.id);
-      else renderScroll(null);
-      return;
-    }
-
-    openDiscoveryChoice(pendingEarnedCard);
-  });
-
-  // ---- Discovery Ending Choice (Mystery cover stays intact beside choice) ----
-  function openDiscoveryChoice(card) {
-    if (!card) {
-      $('#discView').hidden = true;
-      renderScroll(null);
-      return;
-    }
-    pendingEarnedCard = card;
-    $('#choiceMysteryImg').src = card.reveal;
-    $('#choiceMysteryImg').alt = card.title + ' (mystery card)';
-    $('#choiceTitle').textContent = 'New Card Unlocked';
-    $('#choiceCopy').textContent = 'See where this event lights up on the scroll, or try another round of Discovery.';
-    $('#choiceOv').hidden = false;
-  }
-
-  $('#choiceJourneyBtn').addEventListener('click', () => {
-    $('#choiceOv').hidden = true;
-    $('#discView').hidden = true;
-    const card = pendingEarnedCard;
-    pendingEarnedCard = null;
-    if (card) revealCardOnScroll(card.id);
-    else renderScroll(null);
-  });
-
-  $('#choiceDiscAgainBtn').addEventListener('click', () => {
-    $('#choiceOv').hidden = true;
-    startDiscoveryRound();
+    renderScroll(null);
+    resumeAfterOverlay();
   });
 
   // ---- Card Zoom ----
@@ -959,12 +803,12 @@
 
   window.__epicJourney = {
     getState: () => ({ ownedIds: ownedIds.slice(), journeyState: journeyState, pendingEarnedCard: pendingEarnedCard, pendingGameMilestone: pendingGameMilestone }),
-    startDiscoveryRound: startDiscoveryRound,
-    openMysteryReveal: openMysteryReveal,
+    openExistingDiscovery: openExistingDiscovery,
+    closeExistingDiscovery: closeExistingDiscovery,
+    syncFromDiscovery: syncFromDiscovery,
     openGameTransition: openGameTransition,
     launchNewGameFirstPlay: launchNewGameFirstPlay,
     openPadlockUnlock: openPadlockUnlock,
-    openDiscoveryChoice: openDiscoveryChoice,
     revealCardOnScroll: revealCardOnScroll,
   };
 
@@ -973,4 +817,6 @@
   if (introHeb) introHeb.textContent = toAncientMask('Chronicles of the Kingdom · The Epic Journey · Seven Periods', 1);
 
   renderScroll(null);
+  // Cards unlocked in Discovery while the scroll was closed or reloaded: light them on arrival.
+  syncFromDiscovery(false);
 })();
