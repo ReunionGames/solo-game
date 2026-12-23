@@ -989,6 +989,26 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div id="ulock" tabindex="-1" hidden role="dialog" aria-label="You've unlocked a new card!"><div class="ulhole"></div><div class="ulspot"><div class="ulcard"></div></div><div class="ulbox"><p>You've unlocked a new card!</p><p class="ultitle"></p></div><p class="ulnote">Play again and see if you can put it in the right place!</p></div>
 <div id="dgate" role="dialog" aria-modal="true" aria-labelledby="dgh"><div class="dgb"><button type="button" class="dgx" id="dgno" aria-label="Close">&times;</button><h2 id="dgh">You've won a new card!</h2><img class="dgcard" id="dgcard" alt="" hidden><p class="dgwhy" id="dgwhy">Thanks for playing the demo! You can carry on playing for free just by logging in, and you'll be able to unlock the rest of the deck as you go. Your cards are saved to your account, so you can pick up where you left off on any device.</p><div class="dga"><button type="button" class="btn gold" id="dgo">Log in free, claim your card</button></div><a class="btn green" id="dgphys" href="https://www.chroniclesofthekingdom.co.uk/product-page/bible-timeline-game?utm_source=solo-game&amp;utm_medium=web-game&amp;utm_campaign=discovery" target="_blank" rel="noopener">Buy the boxed card game</a><button type="button" class="btn sec" id="dgreplay">Play the demo again</button><div class="dgsell"><img class="dgbox" id="dgbox" src="https://static.wixstatic.com/media/551332_c2d9d223bf844d64a0f9468e80b070d4~mv2.jpg/v1/fit/w_300,h_300,q_80/file.jpg" alt="The Chronicles of the Kingdom game box"><p>This demo web game uses <span id="dgn">13</span> of the 52 cards.<br><b>52</b> Bible Event Cards &middot; <b>1+</b> players &middot; <b>Age 9+</b></p></div><p class="dglead">Leading a group? <a id="dglead" href="https://www.chroniclesofthekingdom.co.uk/post/leader-s-guide-preview-try-the-first-four-sessions-for-free" target="_blank" rel="noopener">Free Leader's Guide preview</a></p><p id="dgfb" hidden style="margin:12px 0 0;font-size:16px">Nothing happened? <a href="https://www.chroniclesofthekingdom.co.uk/game-portal" target="_blank" rel="noopener" style="color:var(--burg)">Open the sign-up in a new tab</a>.</p></div></div>
 <div id="cfx" aria-hidden="true"></div>
+<div id="pastep" hidden role="dialog" aria-modal="true" aria-labelledby="pah"></div>
+<style>
+/* Discovery play-again choice (Luke t1463u, t1484u, t1492u, t1496u, 23 Dec 2026): after a perfect run that unlocked a new card, the revealed-card screen is unchanged; tapping it to play again opens this separate calm choice step before the gameplay board. */
+#pastep{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);z-index:43;display:flex;align-items:center;justify-content:center;padding:16px 12px;box-sizing:border-box;overflow:auto;background:radial-gradient(120% 90% at 50% 30%,#fbf3de 0,var(--parch,#f4e8cb) 60%,#ead9b0 100%)}
+#pastep[hidden]{display:none}
+#pastep .pas{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,760px);color:var(--burg,#551309);text-align:center}
+#pastep .pam{display:flex;flex-direction:column;align-items:center;gap:6px}
+#pastep .pam img{display:block;width:min(40vw,170px);height:auto;border-radius:7px;box-shadow:0 6px 18px rgba(40,20,10,.35)}
+#pastep .pam span{font-size:15px;font-weight:600;color:var(--soft,#7F5C4F)}
+#pastep .pac{width:min(100%,440px);padding:16px 14px 10px;box-sizing:border-box;border:2px solid #E9D29E;outline:2px solid var(--burg,#551309);border-radius:14px;background:radial-gradient(120% 80% at 50% 0,#fbf3de 0,var(--parch,#f4e8cb) 62%);box-shadow:0 6px 20px rgba(40,20,10,.25)}
+#pastep h2{margin:0 0 10px;font-size:22px;line-height:1.2}
+#pastep .paopt{display:block;width:100%;margin:0 0 8px;padding:10px 12px;border-radius:10px;cursor:pointer;font:inherit;text-align:center;touch-action:manipulation}
+#pastep .paopt b{display:block;font-size:19px;line-height:1.2}
+#pastep .paopt span{display:block;margin-top:3px;font-size:15px;line-height:1.3;font-weight:400}
+#pastep .paopt.main{background:var(--burg,#551309);color:var(--parch,#f4e8cb);border:2px solid var(--gold,#c9a24a)}
+#pastep .paopt.sec{background:transparent;color:var(--burg,#551309);border:2px solid var(--burg,#551309)}
+#pastep .paback{display:inline-block;margin:2px 0 0;padding:6px 14px;background:none;border:0;font:inherit;font-size:16px;color:var(--burg,#551309);text-decoration:underline;cursor:pointer}
+@media (min-width:760px){#pastep .pas{flex-direction:row;justify-content:center;gap:32px}#pastep .pam img{width:200px}}
+@media (max-height:620px){#pastep .pam img{width:min(26vw,120px)}#pastep .pas{gap:10px}#pastep h2{font-size:19px}#pastep .paopt{padding:7px 10px}}
+</style>
 <script>
 /* ===== CARD DATA: all 52 Bible Event cards (Solomon card-index + Oholiab web art, 25 Nov 2026).
  id = period-event, n = 1..52 set order. title/verse from the card-index. slug matches Oholiab's web-card filenames.
@@ -1410,7 +1430,7 @@ let bootDone=false;
 /* Luke 13 Dec 2026 20:53: inside the Wix embed the old scrollIntoView lined the top of the game up with the top of the phone screen, which pushed the Wix site header out of sight. From the game alone the page cannot be placed just below that header (tested: scrollIntoView always aligns to the screen top, scroll-margin is ignored across the frame edge), so in the embed the game now leaves the page where it is, with the Wix header showing, and sends 'cotk-game-start' to the Wix page so page code there can do the placing later. topstrip-slim-2026-12-13 */
 function scrollGameIntoView(){try{if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:'cotk-game-start',source:'solo-game'},'*')}catch(e){}window.__ev&&window.__ev.push('gameStartMsg');return}const a=document.getElementById('app')||document.body;a.scrollIntoView({block:'start',inline:'nearest',behavior:RM.matches?'auto':'smooth'});window.__ev&&window.__ev.push('scrollIntoView');setTimeout(()=>{try{if(phase)relayout()}catch(e){}},RM.matches?60:900)}catch(e){}}
 addEventListener('click',()=>{if(bootDone)scrollGameIntoView()},{capture:true,once:true});
-function newRun(){ptsHard=0;hintRestart(false);stopSfx();pend=[];if(bootDone)scrollGameIntoView();musicBegin();clearT();cutChimes();clearEnd();hideSbt();lastRun=null;$('#end').style.display='none';hideUnlock();const nh=$('#nhs');if(nh)nh.remove();hideYc();closeRsq();clearConquerFx();conquerTestArmed=CONQUERTEST;
+function newRun(){paOffer=null;paKeep=null;paHideStep();ptsHard=0;hintRestart(false);stopSfx();pend=[];if(bootDone)scrollGameIntoView();musicBegin();clearT();cutChimes();clearEnd();hideSbt();lastRun=null;$('#end').style.display='none';hideUnlock();const nh=$('#nhs');if(nh)nh.remove();hideYc();closeRsq();clearConquerFx();conquerTestArmed=CONQUERTEST;
  if(placedPending){placedPending=false;placedSession=true;preloadOwned();showPlacedBoard();return}
  placedSession=false;preloadOwned();
  const pool=ownedDeck(),start=pickStartCard(pool);
@@ -1895,6 +1915,7 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  lastRun={nRight,nWrong,runBest,total,score,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsRun,runMs,finish,maxRun,perfect,newHS,prevHS,unlockCard,demoGate,oldScore,oldPrevHS,oldNewHS,stillLocked:lockedPlayable().length,owned:ownedDeck().length,cardMs:cardMs.slice(),placeLog:placeLog.slice(),longFlips:!!longFlips,device:playInput,prevHSTime,ptsHard,rowHits};try{if(!placedSession&&window.ckAcct)window.ckAcct.runEnded(lastRun)}catch(e){}
  if(!placedSession)saveTiming({at:new Date().toISOString(),who:'Luke',totalMs:runMs,longFlips:!!longFlips,device:playInput,nRight,nWrong,total,score,ptsSpeed,ptsRun,ptsNew,ptsConq,cards:placeLog.slice()});
  window.__ev.push('over:'+nRight+'/'+nWrong+'/'+runBest+':pts'+score+(unlockCard?':unlock:'+unlockCard.id:''));
+ (function(){paKeep=null;paOffer=null;if(perfect&&unlockCard&&!demoGate&&paGranted(unlockCard)){paOffer={ids:tl.map(e=>e.c.id),card:unlockCard,nRight,total,runBest,streak,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsHard,placeLog:placeLog.slice(),cardMs:cardMs.slice(),runMs,turn}}}());
  (lastRun&&lastRun.perfect?perfectFlow():renderEnd())}
 /* TEST ONLY (Luke t331u): 'Scoreboard: old / new' toggle outside the panel. Choice kept in sessionStorage only. Strip renderEnd's
    style switch, endOld, countUpOld, #sbt and its CSS before Discovery goes on Wix. */
@@ -2017,8 +2038,63 @@ function demoShowGate(){const g=$('#dgate');if(!g)return;
  {const pend=demoPending();if(demoPendReturn&&pend)demoCard=pend;}
  {const h=$('#dgh'),w=$('#dgwhy');if(h&&w){if(demoPendReturn){h.textContent=DG_AGAIN_H;w.textContent=DG_AGAIN_P}else{h.textContent=DG_FIRST_H;w.textContent=DG_FIRST_P}}}const d=window.__disc;if(d&&d.unlockCard)demoCard=d.unlockCard;const fb=$('#dgfb');if(fb)fb.hidden=true;const dn=$('#dgn');if(dn)dn.textContent=String((d&&d.owned)||ownedDeck().length);const gi=$('#dgcard');if(gi&&demoCard){gi.alt=demoCard.title||'';dgSetCard(gi,revealArt(demoCard));gi.hidden=false}g.classList.add('on');window.__ev&&window.__ev.push('demoGate');const b=$('#dgo');if(b)b.focus({preventScroll:true})}
 function demoHideGate(){const g=$('#dgate');if(!g)return;demoPendReturn=false;const was=g.classList.contains('on');g.classList.remove('on');const d=window.__disc;if(was&&d&&d.style==='perfect'&&phase==='over')newRun()}   /* Not now / close: carry on with the next round (the card stays locked) */
+/* ===== Discovery play-again choice (Luke t1463u / t1484u / t1492u / t1496u, 23 Dec 2026) =====
+   After a perfect run that unlocked a new card, the revealed-card screen stays as it normally is. When the player taps it to play again
+   (or taps Play again on a New game unlocked celebration), a separate calm step asks "How do you want to play again?":
+   "Start a new timeline" (the normal journey, with the new card included) or "Carry on adding to my timeline" (add the new card to the timeline
+   just built). The new card is shown beside the options on its mystery cover. Back returns to the revealed card.
+   Carry on: the player reads the new card, places it, then it flips to check, as in every Discovery turn. Placed right, the streak carries on
+   and another card is unlocked; if that unlocked a card, the same step follows its reveal. Placed wrong, the usual miss panel follows,
+   and Have another go starts from scratch. A perfect run that unlocked no card still starts the next round by itself, as before. */
+let paOffer=null;   /* {ids:[timeline card ids in order], card:newly unlocked card, nRight,total,runBest,streak,...} while the choice can be offered */
+let paKeep=null;    /* the offer being continued while the kept timeline is played */
+function paGranted(c){try{return !!c&&ownedIds().has(c.id)}catch(e){return false}}
+function paChoiceWanted(){const d=window.__disc;return !!(paOffer&&d&&d.unlockCard&&d.unlockCard.id===paOffer.card.id&&d.style==='perfect'&&phase==='over'&&!d.demoGate)}
+function paHideStep(){const p=$('#pastep');if(p)p.hidden=true}
+function paShowStep(){const p=$('#pastep'),o=paOffer;if(!p||!o)return false;
+ hideUnlock();
+ p.innerHTML='<div class="pas"><div class="pam"><img src="'+revealArt(o.card)+'" alt="Your new card, still a mystery"><span>Your new card</span></div>'+
+  '<div class="pac"><h2 id="pah">How do you want to play again?</h2>'+
+  '<button type="button" class="paopt main" id="panew"><b>Start a new timeline</b><span>We\'ll start a new timeline and bring your new card along.</span></button>'+
+  '<button type="button" class="paopt sec" id="pakeep"><b>Carry on adding to my timeline</b><span>Add your new card to the timeline you\'ve just built. Get it right and you\'ll unlock another card. If you miss, you\'ll start a new timeline next time.</span></button>'+
+  '<button type="button" class="paback" id="paback">Back</button></div></div>';
+ p.hidden=false;p.dataset.at=performance.now();
+ const paFresh=()=>performance.now()-(+p.dataset.at||0)<450;   /* ignore the tail of the tap that closed the reveal */
+ $('#panew').onclick=ev=>{ev.stopPropagation();if(paFresh())return;ui('tap');paOffer=null;paHideStep();window.__ev&&window.__ev.push('pa:new');newRun()};
+ $('#pakeep').onclick=ev=>{ev.stopPropagation();if(paFresh())return;ui('tap');window.__ev&&window.__ev.push('pa:keep:'+o.card.id);paHideStep();paStartKeep()};
+ $('#paback').onclick=ev=>{ev.stopPropagation();if(paFresh())return;ui('tap');paHideStep();paShowReveal();window.__ev&&window.__ev.push('pa:back')};
+ window.__ev&&window.__ev.push('pa:choice');$('#panew').focus({preventScroll:true});return true}
+function paShowReveal(){ /* Back: the revealed card again, as it was before the tap */
+ const s=$('#ulock'),c=paOffer&&paOffer.card;if(!s||!c)return;
+ const hold=s.querySelector('.ulcard');hold.innerHTML='';
+ const el=build(c,{up:true}),bk=el.querySelector('.back'),f=el.querySelector('.front');if(bk)bk.remove();
+ if(f){f.innerHTML='';const i=new Image();i.alt=c.title||'';watchImg(i,f,revealArt(c));f.appendChild(i)}
+ el.classList.add('ulreal');hold.appendChild(el);
+ s.classList.remove('pre','spin');s.classList.add('shown');
+ const msg=s.querySelector('.ulbox p');if(msg)msg.textContent=UL_DONE;
+ const tit=s.querySelector('.ultitle');if(tit)tit.textContent=c.title||'';
+ s.hidden=false;s.dataset.at=performance.now();setUlLock(true);
+ const fx=document.createElement('div');fx.className='ulfx';fx.setAttribute('aria-hidden','true');fx.innerHTML='<div class="ulglow"></div>';
+ const spot=s.querySelector('.ulspot');s.insertBefore(fx,spot||null);
+ positionUnlock();requestAnimationFrame(positionUnlock);s.focus&&s.focus({preventScroll:true})}
+function paStartKeep(){const o=paOffer;if(!o)return;paOffer=null;paKeep=o;paHideStep();
+ clearEnd();hideSbt();hintRestart(false);stopSfx();clearT();cutChimes();hideYc();closeRsq();clearConquerFx();
+ musicBegin();
+ tl=o.ids.map(id=>({c:byId(id),up:true})).filter(e=>e.c);
+ deck=[];hand=null;total=o.total+1;nRight=o.nRight;nWrong=0;runBest=o.runBest;streak=o.streak;
+ ptsC=o.ptsC;ptsRoll=o.ptsRoll;ptsNew=o.ptsNew;ptsConq=o.ptsConq;ptsSpeed=o.ptsSpeed;ptsRun=0;ptsHard=o.ptsHard||0;
+ cardMs=(o.cardMs||[]).slice();placeLog=(o.placeLog||[]).slice();runMs=o.runMs||0;
+ turn=o.turn;nbShown=false;best=getBest();bestStart=best;learned=true;s0Active=false;$('#s0').hidden=true;$('#fc').hidden=true;
+ resolved=null;sel=null;resetDecide();startRunClock();
+ preloadAhead();
+ /* deal the new card as the next card: read it, place it, then it flips to check */
+ hand=o.card;turn++;sel=null;lit=new Set();phase='choose';hideYc();big=false;loud=false;pulseOn=false;step3=false;pulseUntil=0;
+ $('#tlh').style.display='none';applyFrame();stats();renderStage();timeline();$('#tl').scrollTop=0;zoomHand();applyHandBar()}
+function paAfterPerfect(){ /* replaces newRun() when the reveal is tapped closed or a New game unlocked beat ends */
+ if(paChoiceWanted()&&paShowStep())return;
+ newRun()}
 function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}
- if(d&&d.perfect&&demoPending()&&!demoLoggedIn()&&ownedIds().size>=DEMO_GATE_AT-1){demoPendingPanel();return}if(d&&d.style==='perfect'&&phase==='over')newRun()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
+ if(d&&d.perfect&&demoPending()&&!demoLoggedIn()&&ownedIds().size>=DEMO_GATE_AT-1){demoPendingPanel();return}if(d&&d.style==='perfect'&&phase==='over')paAfterPerfect()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
 function demoReplay(){const g=$('#dgate');if(g)g.classList.remove('on');demoPendReturn=false;window.__ev&&window.__ev.push('demoReplay');newRun()}   /* 14 Dec 2026 (Luke pt823u): replay the demo with the cards already owned; the gated card is not granted, and the next perfect round shows this gate again */
 function demoSignup(){
  if(demoCard)grantUnlock(demoCard);demoClearPending();   /* claim the card on this device: same ckDiscoveryUnlocked key, so the portal and the full game see it */
