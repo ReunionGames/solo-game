@@ -11,7 +11,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--lea1);color:var(--ivory);font-family:'EB Garamond',Georgia,serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70%,#1a0807 100%)}
-#app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);display:flex;flex-direction:column;width:min(100%,1100px);margin:0 auto;overflow:hidden}
+#app{position:absolute;left:0;right:0;top:0;height:var(--boardh,100%); /* 23 Dec 2026 (Luke t1438u): the whole game stays fixed in place on the page and scrolls off with it, instead of moving and shrinking with the visible Wix slice */display:flex;flex-direction:column;width:min(100%,1100px);margin:0 auto;overflow:hidden}
 /* invisible full-height strip: an IntersectionObserver on it reports which slice of a tall Wix iframe is actually on screen (same trick as Before or After / Falling Cards) */
 #vs{position:absolute;left:0;top:0;width:1px;height:100%;visibility:hidden;pointer-events:none}
 /* HUD */
@@ -92,7 +92,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 #verdict.ok{background:var(--gold);color:#3a1208}
 #verdict.no{background:#7a1f18;color:#ffe1dc;border:1.5px solid #e0564a}
 /* overlays */
-.ov{position:fixed;left:0;right:0;bottom:auto;top:var(--vt,0px);height:var(--vh,100%);z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
+.ov{position:absolute;left:0;right:0;bottom:auto;top:var(--ovt,var(--vt,0px));height:var(--ovh,var(--vh,100%)); /* 23 Dec 2026 (Luke t1430u/t1438u): a modal is placed in the visible slice when it opens, then anchored to the game document so it scrolls off with the page */z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
 .ov[hidden]{display:none}
 .panel{width:min(100%,380px);max-height:100%;overflow:auto;background:#3a1613;border:2px solid var(--gold);border-radius:16px;padding:14px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .panel h2{margin:0 0 10px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--gold2);font-size:24px}
@@ -450,6 +450,7 @@ function applyViewport(){
  if(vv&&!zoomed&&vv.height>0){const vt=Math.max(0,vv.offsetTop||0),vh=Math.min(full-vt,vv.height);if(vh>0&&vh<h){t=vt;h=vh}}
  if(vis&&!zoomed&&vis.h>0){const it=Math.max(0,Math.min(vis.top,full)),ib=Math.min(full,it+vis.h);const nt=Math.max(t,it),nb=Math.min(t+h,ib);if(nb>nt){t=nt;h=nb-nt}}
  const r=document.documentElement;r.style.setProperty('--vt',Math.round(t)+'px');r.style.setProperty('--vh',Math.round(h)+'px');
+  boardFit(false);
 }
 try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersectionRect;vis=e.isIntersecting&&ir.height>0?{top:ir.top,h:ir.height}:null;applyViewport();layout()},{threshold:Array.from({length:101},(_,i)=>i/100)});io.observe(document.getElementById('vs'));
  const vs=document.getElementById('vs'),marks=[],seen=new Map(),NM=60;for(let k=0;k<NM;k++){const m=document.createElement('i');m.style.cssText='position:absolute;left:0;width:1px;height:1px;top:'+(k*100/NM)+'%';vs.appendChild(m);marks.push(m)}
@@ -460,11 +461,28 @@ try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersec
    if(z===NM-1&&vis&&vis.top+vis.h>=H-step)bot=vis.top+vis.h;
    else if(vis&&vis.top+vis.h<H-step)bot=Math.min(bot,vis.top+vis.h);   /* the strip's own visible slice is exact: never size past it (52-card bottom row clipped by up to ~13px in a tall Wix frame) */
    vis=bot>top?{top:top,h:bot-top}:vis}
-  applyViewport();layout()},{threshold:[0]});marks.forEach(m=>io2.observe(m));
+  applyViewport();layout();ovSliceSettled()},{threshold:[0]});marks.forEach(m=>io2.observe(m));
 }catch(e){}
 const relayout=()=>{applyViewport();layout()};
 if(window.visualViewport){window.visualViewport.addEventListener('resize',relayout);window.visualViewport.addEventListener('scroll',relayout)}
 applyViewport();
+/* 23 Dec 2026 (Luke t1430u/t1438u): keep the open-time placement of each modal (inside the visible Wix iframe slice), then anchor it to the document so scrolling the page carries it off screen with the game. */
+/* 23 Dec 2026 (Luke t1444u): lock the board size once the opening visible slice has settled, so scrolling the page never resizes the game. A real window resize / orientation change (aspect ratio) still re-fits it. */
+let boardLocked=false;
+function boardFit(force){const r=document.documentElement;if(window.__boardLocked&&!force)return;const h=(r.style.getPropertyValue('--vh')||'').trim();if(h)r.style.setProperty('--boardh',h)}
+function boardResize(){try{applyViewport()}catch(e){}boardFit(true);try{layout()}catch(e){}}
+window.addEventListener('resize',boardResize);window.addEventListener('orientationchange',boardResize);
+let ovSliceReady=false;const ovEarly=new Set();
+const ovAnchor=ov=>{const cs=getComputedStyle(document.documentElement);ov.style.setProperty('--ovt',(cs.getPropertyValue('--vt').trim()||'0px'));const h=(cs.getPropertyValue('--vh').trim()||'100%');ov.style.setProperty('--ovh',h);ov.style.setProperty('--vh',h);0}; /* freeze the slice height the modal opened with */
+function ovSliceSettled(){if(ovSliceReady)return;boardFit(false);window.__boardLocked=true;ovSliceReady=true;ovEarly.forEach(ov=>{if(!ov.hidden)ovAnchor(ov)});ovEarly.clear()}
+setTimeout(ovSliceSettled,1500);
+(function(){
+  const opened=ov=>{ovAnchor(ov);if(!ovSliceReady)ovEarly.add(ov);else ovEarly.delete(ov)};
+  const ovs=[...document.querySelectorAll('.ov')];
+  ovs.forEach(ov=>{if(!ov.hidden)opened(ov)});
+  try{const mo=new MutationObserver(ms=>{ms.forEach(m=>{const ov=m.target;if(!ov.hidden&&m.oldValue!==null)opened(ov);else if(ov.hidden)ovEarly.delete(ov)})});
+    ovs.forEach(ov=>mo.observe(ov,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true}));}catch(e){}
+})();
 
 /* ---------- layout ---------- */
 /* Card size maximised for every selection (Luke t1048u, 21 Dec 2026): for each candidate arrangement, work out the largest

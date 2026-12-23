@@ -18,7 +18,7 @@ body{background-color:#260D0C;background-image:url("assets/bg-desktop.webp");bac
 @media (max-width:699px){
   body{background-image:url("assets/bg-mobile.webp");background-position:center top}
 }
-#app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);display:flex;flex-direction:column;width:min(100%,1100px);margin:0 auto;overflow:hidden}
+#app{position:absolute;left:0;right:0;top:0;height:var(--boardh,100%); /* 23 Dec 2026 (Luke t1438u): the whole game stays fixed in place on the page and scrolls off with it, instead of moving and shrinking with the visible Wix slice */display:flex;flex-direction:column;width:min(100%,1100px);margin:0 auto;overflow:hidden}
 #vs{position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none}
 
 /* HUD: dark top scrim, inline ledger stats divided by gold hairlines */
@@ -127,7 +127,7 @@ body.timedmode #tbar{display:block}
 .ptpop.streak{color:#F6D58A;-webkit-text-stroke-color:#3A1208}
 
 /* Overlays & Painted Panel Frame (720x1040, border ~12.9% -> 14.5cqw inner padding) */
-.ov{position:fixed;left:0;right:0;bottom:auto;top:var(--vt,0px);height:var(--vh,100%);z-index:50; /* 22 Dec 2026 (Luke t1297u): overlays sit inside the visible Wix iframe slice, not the full iframe height */display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(16,5,4,.68)}
+.ov{position:absolute;left:0;right:0;bottom:auto;top:var(--ovt,var(--vt,0px));height:var(--ovh,var(--vh,100%));z-index:50; /* 23 Dec 2026 (Luke t1430u): a modal is anchored to the game document where the visible slice was when it opened, so it scrolls off with the page instead of following the window; --ovt/--ovh are set once per opening below */ /* 22 Dec 2026 (Luke t1297u): overlays sit inside the visible Wix iframe slice, not the full iframe height */display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(16,5,4,.68)}
 #modeOv{z-index:55;background:rgba(16,5,4,.52)}
 #tutOv{z-index:58;background:rgba(14,4,3,.80)}
 #zoom{z-index:62;background:rgba(14,4,3,.92);flex-direction:column;gap:8px;cursor:pointer}
@@ -325,21 +325,21 @@ body.timedmode #tbar{display:block}
   #startPortal{font-size:12px;padding:2px 6px}
 }
 /* 22 Dec 2026 (Lydia & Oholiab review): on short phone slices the old 24/26/20 padding put the start content on panel-frame.webp's carved limestone border (inner burgundy starts ~12% in from the sides, ~8-9% from top/bottom, corners deeper). Keep padding at the frame's inner rectangle (~13% sides, ~11-12% top/bottom; cqw = panel width) and tighten the inside so everything still fits with no scrolling. */
-html.tio-short .mpanel{gap:2px;padding:11.5cqw 13.5cqw 11cqw}
-html.tio-short #modeOv{padding:4px 6px}
-html.tio-short .decknote{font-size:12px;line-height:1.15}
-html.tio-short .howto{font-size:12.5px;line-height:1.15}
-html.tio-short .ctb{min-height:26px;padding:3px 12px}
-html.tio-short .hwrap{gap:2px}
-html.tio-short .mgrid{gap:8px}
-html.tio-short #modeTitle{font-size:clamp(17px,5vw,21px)}
-html.tio-short .chelp{font-size:12px;line-height:1.2}
-html.tio-short .mshot{width:min(100%,40px)}
-html.tio-short .mbtn{padding:4px 5px 3px;gap:1px}
-html.tio-short .hb{min-height:30px;padding:4px 6px;font-size:12px}
-html.tio-short .pbtn.pri{min-height:38px;padding:7px 14px;font-size:15px}
-html.tio-short .hhint{display:none}
-html.tio-short #startPortal{margin-top:0;font-size:12px;padding:2px 6px}
+.ov.ov-short .mpanel{gap:2px;padding:11.5cqw 13.5cqw 11cqw}
+.ov.ov-short#modeOv{padding:4px 6px}
+.ov.ov-short .decknote{font-size:12px;line-height:1.15}
+.ov.ov-short .howto{font-size:12.5px;line-height:1.15}
+.ov.ov-short .ctb{min-height:26px;padding:3px 12px}
+.ov.ov-short .hwrap{gap:2px}
+.ov.ov-short .mgrid{gap:8px}
+.ov.ov-short #modeTitle{font-size:clamp(17px,5vw,21px)}
+.ov.ov-short .chelp{font-size:12px;line-height:1.2}
+.ov.ov-short .mshot{width:min(100%,40px)}
+.ov.ov-short .mbtn{padding:4px 5px 3px;gap:1px}
+.ov.ov-short .hb{min-height:30px;padding:4px 6px;font-size:12px}
+.ov.ov-short .pbtn.pri{min-height:38px;padding:7px 14px;font-size:15px}
+.ov.ov-short .hhint{display:none}
+.ov.ov-short #startPortal{margin-top:0;font-size:12px;padding:2px 6px}
 @media (min-width:700px){
   .hs .v{font-size:25px}
   #table{padding:14px 20px 20px}
@@ -807,6 +807,7 @@ function applyViewport(){
   if(vv&&!zoomed&&vv.height>0){const vt=Math.max(0,vv.offsetTop||0),vh=Math.min(full-vt,vv.height);if(vh>0&&vh<h){t=vt;h=vh}}
   if(vis&&!zoomed&&vis.h>0){const it=Math.max(0,Math.min(vis.top,full)),ib=Math.min(full,it+vis.h);const nt=Math.max(t,it),nb=Math.min(t+h,ib);if(nb>nt){t=nt;h=nb-nt}}
   const r=document.documentElement;r.style.setProperty('--vt',Math.round(t)+'px');r.style.setProperty('--vh',Math.round(h)+'px');r.classList.toggle('tio-short',h<=660);
+  boardFit(false);
 }
 try{
   const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersectionRect;vis=e.isIntersecting&&ir.height>0?{top:ir.top,h:ir.height}:null;applyViewport();layout()},{threshold:Array.from({length:101},(_,i)=>i/100)});
@@ -824,7 +825,7 @@ try{
       else if(vis&&vis.top+vis.h<H-step)bot=Math.min(bot,vis.top+vis.h);
       vis=bot>top?{top,h:bot-top}:vis;
     }
-    applyViewport();layout();
+    applyViewport();layout();ovSliceSettled();
   },{threshold:[0]});
   marks.forEach(m=>io2.observe(m));
 }catch(e){}
@@ -832,6 +833,24 @@ const relayout=()=>{applyViewport();layout()};
 if(window.visualViewport){window.visualViewport.addEventListener('resize',relayout);window.visualViewport.addEventListener('scroll',relayout)}
 window.addEventListener('resize',relayout);
 applyViewport();
+/* 23 Dec 2026 (Luke t1430u): keep the open-time placement of each modal (inside the visible Wix iframe slice, Luke t1297u), then anchor it to the document so scrolling the page carries it off screen with the game board. */
+/* 23 Dec 2026 (Luke t1444u): lock the board size once the opening visible slice has settled, so scrolling the page never resizes the game. A real window resize / orientation change (aspect ratio) still re-fits it. */
+let boardLocked=false;
+function boardFit(force){const r=document.documentElement;if(window.__boardLocked&&!force)return;const h=(r.style.getPropertyValue('--vh')||'').trim();if(h)r.style.setProperty('--boardh',h)}
+function boardResize(){try{applyViewport()}catch(e){}boardFit(true);try{layout()}catch(e){}}
+window.addEventListener('resize',boardResize);window.addEventListener('orientationchange',boardResize);
+let ovSliceReady=false;const ovEarly=new Set();
+const ovAnchor=ov=>{const cs=getComputedStyle(document.documentElement);ov.style.setProperty('--ovt',(cs.getPropertyValue('--vt').trim()||'0px'));const h=(cs.getPropertyValue('--vh').trim()||'100%');ov.style.setProperty('--ovh',h);ov.style.setProperty('--vh',h);ov.classList.toggle('ov-short',document.documentElement.classList.contains('tio-short'))}; /* freeze the slice height and short-slice styling the modal opened with, so scrolling never restyles it */
+/* the start modal opens at boot, before the visible-slice observers first report: let those first reports place it, then never move it again */
+function ovSliceSettled(){if(ovSliceReady)return;boardFit(false);window.__boardLocked=true;ovSliceReady=true;ovEarly.forEach(ov=>{if(!ov.hidden)ovAnchor(ov)});ovEarly.clear()}
+setTimeout(ovSliceSettled,1500);
+(function(){
+  const opened=ov=>{ovAnchor(ov);if(!ovSliceReady)ovEarly.add(ov);else ovEarly.delete(ov)};
+  const ovs=[...document.querySelectorAll('.ov')];
+  ovs.forEach(ov=>{if(!ov.hidden)opened(ov)});
+  try{const mo=new MutationObserver(ms=>{ms.forEach(m=>{const ov=m.target;if(!ov.hidden&&m.oldValue!==null)opened(ov);else if(ov.hidden)ovEarly.delete(ov)})});
+    ovs.forEach(ov=>mo.observe(ov,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true}));}catch(e){}
+})();
 
 /* ================= CARD LAYOUT & 52-SLOT TIMELINE ================= */
 const tl=$('#tl');let tlSlots=[];

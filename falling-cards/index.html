@@ -505,12 +505,16 @@ function applyViewport(){
   if(vis&&vis.top<=1&&vis.h>0&&vis.h<h)h=vis.h;
   if(h<Math.min(full,320))h=Math.min(full,320);
  }
- const r=document.documentElement;r.style.setProperty('--vt','0px');r.style.setProperty('--vh',Math.round(h)+'px');
+ const r=document.documentElement;r.style.setProperty('--vt','0px');if(!(window.__boardLocked&&!window.__boardForce))r.style.setProperty('--vh',Math.round(h)+'px'); /* 23 Dec 2026 (Luke t1444u): once the opening size has settled, scrolling never changes the game height; a real window resize still does */
 }
 try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersectionRect;if(e.rootBounds&&e.rootBounds.height>0)rootH=Math.round(e.rootBounds.height);vis=e.isIntersecting&&ir.height>0?{top:ir.top,h:ir.height}:null;applyViewport();layout()},{threshold:Array.from({length:101},(_,i)=>i/100)});io.observe(document.getElementById('vs'))}catch(e){}
 window.addEventListener('resize',()=>{applyViewport();layout()});
 if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{applyViewport();layout()});window.visualViewport.addEventListener('scroll',()=>{applyViewport();layout()})}
 applyViewport();
+/* 23 Dec 2026 (Luke t1444u): lock the game size once the opening visible slice has settled */
+setTimeout(()=>{window.__boardLocked=true},1500);
+window.addEventListener('resize',()=>{window.__boardForce=true;applyViewport();window.__boardForce=false;layout()});
+window.addEventListener('orientationchange',()=>{window.__boardForce=true;applyViewport();window.__boardForce=false;layout()});
 
 function drawCardPos(){
  $('#fcard').style.transform='translate3d(0,'+cardY.toFixed(1)+'px,0)';

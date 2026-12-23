@@ -11,7 +11,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--lea1);color:var(--ivory);font-family:'EB Garamond',Georgia,serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70%,#1a0807 100%)}
-#app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);display:flex;flex-direction:column;justify-content:flex-start;width:min(100%,1100px);margin:0 auto}
+#app{overflow:hidden;position:absolute;left:0;right:0;top:0;height:var(--boardh,100%); /* 23 Dec 2026 (Luke t1438u): the whole game stays fixed in place on the page and scrolls off with it, instead of moving and shrinking with the visible Wix slice */display:flex;flex-direction:column;justify-content:flex-start;width:min(100%,1100px);margin:0 auto}
 /* invisible full-height strip: an IntersectionObserver on it reports which slice of a tall Wix iframe is actually on screen (same trick as Falling Cards / Discovery) */
 #vs{position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none} /* 22 Dec 2026 (Luke t1297u): was width:1px, same Wix-iframe visible-slice bug fixed in Discovery (54e7088) */
 /* HUD */
@@ -91,7 +91,7 @@ body.timedmode #tbar{display:block}
 .gb:disabled{opacity:.45;cursor:default}
 .gb .ar{font-size:18px;letter-spacing:0}
 /* overlays */
-.ov{position:fixed;left:0;right:0;bottom:auto;top:var(--vt,0px);height:var(--vh,100%);z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
+.ov{position:absolute;left:0;right:0;bottom:auto;top:var(--ovt,var(--vt,0px));height:var(--ovh,var(--vh,100%)); /* 23 Dec 2026 (Luke t1430u/t1438u): a modal is placed in the visible slice when it opens, then anchored to the game document so it scrolls off with the page */z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
 .ov[hidden]{display:none}
 .panel{width:min(100%,380px);max-height:100%;overflow:auto;background:linear-gradient(180deg,#2D100F 0%,#1E0A09 100%);border:1.5px solid #C9902B;border-radius:6px;padding:18px 18px 16px;box-shadow:inset 0 0 0 4px #1E0A09,inset 0 0 0 5px rgba(201,144,43,.32),0 18px 42px rgba(0,0,0,.7)}
 .panel h2{margin:0 0 12px;padding-bottom:8px;text-align:center;font-family:'Cinzel',serif;font-weight:700;color:#F3D388;font-size:21px;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,transparent,#C9902B,transparent) bottom/100% 1px no-repeat}
@@ -378,32 +378,32 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
 .tbl{background-color:#310D0C;background-image:url("ui/btn-before.webp");color:#F6EFE2;text-shadow:0 1px 1px rgba(12,3,2,.85)}
 .tbr{background-color:#DFC389;background-image:url("ui/btn-after.webp");color:#2A0D0C;text-shadow:0 1px 0 rgba(255,248,232,.55)}
 /* 22 Dec 2026 (Luke t1297u): Before or After start screen cut off through the Easy / Hard cards in the Wix iPhone frame. Luke's iPhone renders the page about 320 CSS px wide, so the intro text wraps onto extra lines, and the visible slice above the Wix "Stay in the story" footer is only about 470px tall: the intro tablet needed about 563px. On short visible slices (html.ck-short, set from --vh in applyViewport) the start, end and Settings tablets tighten their vertical spacing, emblem and Easy / Hard card previews so the whole tablet fits with no clipping and no scrolling. Desktop and taller phones are unchanged. */
-html.ck-short #modeOv .mpanel{gap:3px;padding-top:30px;padding-bottom:28px}
-html.ck-short #modeOv .boa-emblem{width:44px;height:44px;margin-bottom:0}
-html.ck-short #modeOv #modeTitle{font-size:19px}
-html.ck-short #modeOv .ck-deck-note{margin:0}
-html.ck-short #modeOv .mhow{font-size:14px;line-height:1.2}
-html.ck-short #modeOv .msub{margin:0}
-html.ck-short #modeOv .ctb{min-height:28px;padding:3px 14px}
-html.ck-short #modeOv .chelp{line-height:1.2}
-html.ck-short #modeOv .mbtn{padding:4px;gap:2px}
-html.ck-short #modeOv .mshot.cardprev img{max-height:clamp(56px,calc(var(--vh,100vh) - 380px),120px)} /* shrinks the card previews on the shortest slices so Easy / Hard labels stay inside the frame */
-html.ck-short #modeOv .mlab{font-size:15px;margin-top:0}
-html.ck-short #modeOv .mcap{font-size:12px}
-html.ck-short #end .panel h2{margin-bottom:6px;padding-bottom:5px}
-html.ck-short #end .panel h2{font-size:19px}
-html.ck-short #endMsg{margin-bottom:2px}
-html.ck-short #end .esec{padding-top:4px;padding-bottom:6px}
-html.ck-short #end .elink{margin-top:4px}
-html.ck-short #settings .pbtn{margin-top:8px;min-height:42px}
-html.ck-short #settings .quit-row{margin-top:8px;padding-top:8px}
-html.ck-short #end .ehero{padding:2px 0 5px}
-html.ck-short #end .ck-msbar{margin-top:6px}
-html.ck-short #end .panel,html.ck-short #settings .panel{padding-top:26px;padding-bottom:22px}
-html.ck-short #end #eScore{font-size:34px}
-html.ck-short #end.calmend .escol b{font-size:34px}
-html.ck-short #end .pbtn.pri{margin-top:6px}
-html.ck-short #settings .srow{padding:3px 0}
+.ov.ov-short#modeOv .mpanel{gap:3px;padding-top:30px;padding-bottom:28px}
+.ov.ov-short#modeOv .boa-emblem{width:44px;height:44px;margin-bottom:0}
+.ov.ov-short#modeOv #modeTitle{font-size:19px}
+.ov.ov-short#modeOv .ck-deck-note{margin:0}
+.ov.ov-short#modeOv .mhow{font-size:14px;line-height:1.2}
+.ov.ov-short#modeOv .msub{margin:0}
+.ov.ov-short#modeOv .ctb{min-height:28px;padding:3px 14px}
+.ov.ov-short#modeOv .chelp{line-height:1.2}
+.ov.ov-short#modeOv .mbtn{padding:4px;gap:2px}
+.ov.ov-short#modeOv .mshot.cardprev img{max-height:clamp(56px,calc(var(--vh,100vh) - 380px),120px)} /* shrinks the card previews on the shortest slices so Easy / Hard labels stay inside the frame */
+.ov.ov-short#modeOv .mlab{font-size:15px;margin-top:0}
+.ov.ov-short#modeOv .mcap{font-size:12px}
+.ov.ov-short#end .panel h2{margin-bottom:6px;padding-bottom:5px}
+.ov.ov-short#end .panel h2{font-size:19px}
+.ov.ov-short#endMsg{margin-bottom:2px}
+.ov.ov-short#end .esec{padding-top:4px;padding-bottom:6px}
+.ov.ov-short#end .elink{margin-top:4px}
+.ov.ov-short#settings .pbtn{margin-top:8px;min-height:42px}
+.ov.ov-short#settings .quit-row{margin-top:8px;padding-top:8px}
+.ov.ov-short#end .ehero{padding:2px 0 5px}
+.ov.ov-short#end .ck-msbar{margin-top:6px}
+.ov.ov-short#end .panel,.ov.ov-short#settings .panel{padding-top:26px;padding-bottom:22px}
+.ov.ov-short#end #eScore{font-size:34px}
+.ov.ov-short#end.calmend .escol b{font-size:34px}
+.ov.ov-short#end .pbtn.pri{margin-top:6px}
+.ov.ov-short#settings .srow{padding:3px 0}
 </style>
 </head>
 <body>
@@ -773,6 +773,7 @@ function applyViewport(){
  if(vis&&!zoomed&&vis.h>0){const it=Math.max(0,Math.min(vis.top,full)),ib=Math.min(full,it+vis.h);const nt=Math.max(t,it),nb=Math.min(t+h,ib);if(nb>nt){t=nt;h=nb-nt}}
  const r=document.documentElement;r.style.setProperty('--vt',Math.round(t)+'px');r.style.setProperty('--vh',Math.round(h)+'px');
  r.classList.toggle('ck-short',h<=590);   /* 22 Dec 2026 (Luke t1297u): compact start / end / Settings tablets on short visible slices */
+  boardFit(false);
 }
 try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersectionRect;vis=e.isIntersecting&&ir.height>0?{top:ir.top,h:ir.height}:null;applyViewport();layout()},{threshold:Array.from({length:101},(_,i)=>i/100)});io.observe(document.getElementById('vs'));
  /* the strip's visible ratio stays the same while a tall iframe slides past with a constant visible height, so also watch 1px markers down the strip and read the visible slice from which markers are on screen */
@@ -783,10 +784,27 @@ try{const io=new IntersectionObserver(es=>{const e=es[es.length-1],ir=e.intersec
    if(a===0&&vis&&vis.top<=step)top=vis.top;
    if(z===N-1&&vis&&vis.top+vis.h>=H-step)bot=vis.top+vis.h;
    vis=bot>top?{top:top,h:bot-top}:vis}
-  applyViewport();layout()},{threshold:[0]});marks.forEach(m=>io2.observe(m));
+  applyViewport();layout();ovSliceSettled()},{threshold:[0]});marks.forEach(m=>io2.observe(m));
 }catch(e){}
 if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{applyViewport();layout()});window.visualViewport.addEventListener('scroll',()=>{applyViewport();layout()})}
 applyViewport();
+/* 23 Dec 2026 (Luke t1430u/t1438u): keep the open-time placement of each modal (inside the visible Wix iframe slice), then anchor it to the document so scrolling the page carries it off screen with the game. */
+/* 23 Dec 2026 (Luke t1444u): lock the board size once the opening visible slice has settled, so scrolling the page never resizes the game. A real window resize / orientation change (aspect ratio) still re-fits it. */
+let boardLocked=false;
+function boardFit(force){const r=document.documentElement;if(window.__boardLocked&&!force)return;const h=(r.style.getPropertyValue('--vh')||'').trim();if(h)r.style.setProperty('--boardh',h)}
+function boardResize(){try{applyViewport()}catch(e){}boardFit(true);try{layout()}catch(e){}}
+window.addEventListener('resize',boardResize);window.addEventListener('orientationchange',boardResize);
+let ovSliceReady=false;const ovEarly=new Set();
+const ovAnchor=ov=>{const cs=getComputedStyle(document.documentElement);ov.style.setProperty('--ovt',(cs.getPropertyValue('--vt').trim()||'0px'));const h=(cs.getPropertyValue('--vh').trim()||'100%');ov.style.setProperty('--ovh',h);ov.style.setProperty('--vh',h);ov.classList.toggle('ov-short',document.documentElement.classList.contains('ck-short'))}; /* freeze the slice height the modal opened with */
+function ovSliceSettled(){if(ovSliceReady)return;boardFit(false);window.__boardLocked=true;ovSliceReady=true;ovEarly.forEach(ov=>{if(!ov.hidden)ovAnchor(ov)});ovEarly.clear()}
+setTimeout(ovSliceSettled,1500);
+(function(){
+  const opened=ov=>{ovAnchor(ov);if(!ovSliceReady)ovEarly.add(ov);else ovEarly.delete(ov)};
+  const ovs=[...document.querySelectorAll('.ov')];
+  ovs.forEach(ov=>{if(!ov.hidden)opened(ov)});
+  try{const mo=new MutationObserver(ms=>{ms.forEach(m=>{const ov=m.target;if(!ov.hidden&&m.oldValue!==null)opened(ov);else if(ov.hidden)ovEarly.delete(ov)})});
+    ovs.forEach(ov=>mo.observe(ov,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true}));}catch(e){}
+})();
 window.addEventListener('resize',()=>{applyViewport();layout()});
 
 function hud(){document.body.classList.toggle('calmfree',!isTimed());$('#score').textContent=score;$('#streak').textContent=streak;
