@@ -83,7 +83,7 @@ body.timedmode #tbar{display:block}
 .card{position:relative;width:var(--cw);aspect-ratio:600/838;cursor:pointer;perspective:900px;outline:none;transition:transform .14s ease-out}
 .card:focus-visible .face{box-shadow:0 0 0 2px var(--gold2)}
 .card.picked{transform:translateY(-2px)}
-.card.picked .flip{filter:drop-shadow(0 0 8px rgba(237,179,68,.55))}
+/* 23 Dec 2026: the picked glow filter used to sit on .flip, which flattened the 3D card flip; the gold outline on .card.picked .face below marks picked cards */
 .card.picked .face{box-shadow:0 0 0 2px var(--gold),0 6px 16px rgba(0,0,0,.55)}
 .card.gone{opacity:0;pointer-events:none;transition:opacity .18s ease-out}
 .card.sweep .mover{transition:transform .26s ease-out,opacity .26s ease-out;transform:translateY(-26px) scale(.92);opacity:0}
@@ -1090,7 +1090,7 @@ async function evaluateHand(){
       }
       hud();
       /* Flip face up briefly then cascade into 52-slot timeline */
-      slots.forEach(s=>{s.cardEl.querySelector('.flip').classList.add('flipped');s.state='front'});
+      slots.forEach(s=>{s.cardEl.classList.remove('picked');s.cardEl.querySelector('.flip').classList.add('flipped');s.state='front'}); /* 23 Dec 2026 (Luke t1433u/t1434u): drop the picked glow first; its filter on .flip flattened the 3D flip, so a correct hand showed the mystery/back face mirrored instead of the real card */
       flipClick();
       await sleep(340);if(g!==gen)return;
       playParchmentBrush();
@@ -1123,7 +1123,7 @@ async function evaluateHand(){
       if(streak>=3)popLines.push(['Streak '+streak,'streak']);
       if(perfLine)popLines.push(perfLine);
       popPts($('#board'),popLines);
-      slots.forEach(s=>{s.cardEl.querySelector('.flip').classList.add('flipped');s.state='front'});
+      slots.forEach(s=>{s.cardEl.classList.remove('picked');s.cardEl.querySelector('.flip').classList.add('flipped');s.state='front'}); /* 23 Dec 2026 (Luke t1433u/t1434u): drop the picked glow first; its filter on .flip flattened the 3D flip, so a correct hand showed the mystery/back face mirrored instead of the real card */
       flipClick();
       await sleep(280);if(g!==gen)return;
       playParchmentBrush();
