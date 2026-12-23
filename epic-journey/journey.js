@@ -1,0 +1,930 @@
+/* ==========================================================================
+   Chronicles of the Kingdom — Standalone Epic Journey (journey.js)
+   Implements the settled Workshop 3-6 + Luke t1415u design.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const DATA = window.CK_EPIC_JOURNEY_DATA;
+  if (!DATA) return;
+
+  const UNLOCK_KEY = 'ckDiscoveryUnlocked';
+  const JOURNEY_KEY = 'ckEpicJourneyState';
+  const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+  const CARD_BY_ID = new Map(DATA.CARDS.map(c => [c.id, c]));
+  const $ = sel => document.querySelector(sel);
+
+  // Representative ancient lettering (Luke t1422u): Hebrew for OT (Periods 1-5), Greek for NT (Periods 6-7)
+  const HEBREW_CHARS = 'אבגדהוזחטיכלמנסעפצקרשת';
+  const GREEK_CHARS = 'αβγδεζηθικλμνξοπρστυφχψω';
+  const ANCIENT_PREVIEW = {
+    1: 'בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ · וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר',
+    2: 'וְאֵלֶּה שְׁמוֹת בְּנֵי יִשְׂרָאֵל · שְׁמַע יִשְׂרָאֵל יְהוָה אֱלֹהֵינוּ יְהוָה אֶחָד',
+    3: 'וַיְהִי בִּימֵי שְׁפֹט הַשֹּׁפְטִים · עַמֵּךְ עַמִּי וֵאלֹהַיִךְ אֱלֹהָי',
+    4: 'וְנֶאְמַן בֵּיתְךָ וּמַמְלַכְתְּךָ עַד־עוֹלָם · כִּסְאֲךָ יִהְיֶה נָכוֹן עַד־עוֹלָם',
+    5: 'בְּשׁוּב יְהוָה אֶת־שִׁיבַת צִיּוֹן · יְרוּשָׁלִַם הַבְּנוּיָה כְּעִיר שֶׁחֻבְּרָה־לָּהּ',
+    6: 'Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν · καὶ τὸ φῶς ἐν τῇ σκοτίᾳ φαίνει',
+    7: 'Καὶ εἶδον οὐρανὸν καινὸν καὶ γῆν καινήν · τὴν πόλιν τὴν ἁγίαν Ἰερουσαλὴμ καινήν'
+  };
+
+  function toAncientMask(text, periodNum) {
+    const pool = periodNum <= 5 ? HEBREW_CHARS : GREEK_CHARS;
+    let out = '';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (/[A-Za-z0-9]/.test(ch)) out += pool[(i * 7 + ch.charCodeAt(0)) % pool.length];
+      else out += ch;
+    }
+    return out;
+  }
+
+  function morphAncientToEnglish(el, targetText, periodNum, durationMs) {
+    if (!el) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = targetText;
+      return;
+    }
+    const pool = periodNum <= 5 ? HEBREW_CHARS : GREEK_CHARS;
+    el.classList.add('morphing-ancient');
+    el.textContent = toAncientMask(targetText, periodNum);
+    const start = performance.now();
+    const len = targetText.length;
+    function step(now) {
+      const p = Math.min(1, (now - start) / durationMs);
+      const resolved = Math.floor(p * len);
+      let out = targetText.slice(0, resolved);
+      for (let i = resolved; i < len; i++) {
+        const ch = targetText[i];
+        if (/[A-Za-z0-9]/.test(ch)) out += pool[(i * 5 + Math.floor(now / 90)) % pool.length];
+        else out += ch;
+      }
+      el.textContent = out;
+      if (p < 1) requestAnimationFrame(step);
+      else { el.textContent = targetText; el.classList.remove('morphing-ancient'); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ---- Collection & Journey State ----
+  function loadOwnedIds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(UNLOCK_KEY) || 'null');
+      if (raw && raw.v === 1 && Array.isArray(raw.ids)) {
+        return raw.ids.filter(id => CARD_BY_ID.has(id));
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function saveOwnedIds(ids) {
+    const uniq = Array.from(new Set(ids.filter(id => CARD_BY_ID.has(id))));
+    try {
+      localStorage.setItem(UNLOCK_KEY, JSON.stringify({ v: 1, ids: uniq }));
+    } catch (_) {}
+    return uniq;
+  }
+
+  function loadJourneyState(owned) {
+    let st = null;
+    try {
+      const raw = JSON.parse(localStorage.getItem(JOURNEY_KEY) || 'null');
+      if (raw && raw.v === 1) st = raw;
+    } catch (_) {}
+    if (!st) {
+      // Returning player who already owns cards: show them already face up, skip two-card opening
+      st = {
+        v: 1,
+        revealedIds: owned.slice(),
+        discIntroSeen: owned.length >= 2,
+        firstPlaySeen: {},
+      };
+      saveJourneyState(st);
+    } else {
+      st.revealedIds = (st.revealedIds || []).filter(id => CARD_BY_ID.has(id));
+      st.firstPlaySeen = st.firstPlaySeen || {};
+    }
+    return st;
+  }
+
+  function saveJourneyState(st) {
+    try {
+      localStorage.setItem(JOURNEY_KEY, JSON.stringify(st));
+    } catch (_) {}
+  }
+
+  let ownedIds = loadOwnedIds();
+  let journeyState = loadJourneyState(ownedIds);
+
+  let pendingEarnedCard = null;
+  let pendingGameMilestone = null;
+  let iframeObserver = null;
+  let iframePollTimer = null;
+  let revealAutoTimer = null;
+
+  // ---- Audio (Own ancient scroll atmosphere + gentle SFX) ----
+  let audioCtx = null;
+  let musicOn = false;
+  let musicTimer = null;
+  let droneGain = null;
+  let droneOscs = [];
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  const LYRE_NOTES = [293.66, 329.63, 349.23, 440.0, 493.88, 523.25, 587.33];
+
+  function pluckLyre(freq, vol) {
+    const ctx = ensureAudio();
+    if (!ctx || !musicOn) return;
+    try {
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(now);
+      o.stop(now + 2.3);
+    } catch (_) {}
+  }
+
+  function startAmbientMusic() {
+    if (musicOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    musicOn = true;
+    $('#audioBtn').textContent = '♫';
+    $('#audioBtn').setAttribute('aria-pressed', 'true');
+    try {
+      const now = ctx.currentTime;
+      droneGain = ctx.createGain();
+      droneGain.gain.setValueAtTime(0.0001, now);
+      droneGain.gain.linearRampToValueAtTime(0.025, now + 1.4);
+      droneGain.connect(ctx.destination);
+      droneOscs = [146.83, 220.0].map(f => {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, now);
+        o.connect(droneGain);
+        o.start(now);
+        return o;
+      });
+    } catch (_) {}
+    let step = 0;
+    const pattern = [0, 3, 2, 4, 1, 3, 5, 3];
+    musicTimer = setInterval(() => {
+      if (!musicOn) return;
+      const n = LYRE_NOTES[pattern[step % pattern.length]];
+      step++;
+      pluckLyre(n, 0.032);
+    }, 2400);
+  }
+
+  function stopAmbientMusic() {
+    musicOn = false;
+    $('#audioBtn').textContent = '♪';
+    $('#audioBtn').setAttribute('aria-pressed', 'false');
+    clearInterval(musicTimer);
+    musicTimer = null;
+    if (droneGain && audioCtx) {
+      try {
+        droneGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+      } catch (_) {}
+    }
+    setTimeout(() => {
+      droneOscs.forEach(o => { try { o.stop(); } catch (_) {} });
+      droneOscs = [];
+    }, 450);
+  }
+
+  function playSfx(kind) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      if (kind === 'flip' || kind === 'lamp') {
+        const freqs = kind === 'lamp' ? [293.66, 440.0, 587.33] : [392.0, 523.25];
+        freqs.forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, now + i * 0.07);
+          g.gain.setValueAtTime(0.0001, now + i * 0.07);
+          g.gain.linearRampToValueAtTime(0.08, now + i * 0.07 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.85);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(now + i * 0.07);
+          o.stop(now + i * 0.07 + 0.9);
+        });
+      } else if (kind === 'padlock') {
+        const o0 = ctx.createOscillator();
+        const g0 = ctx.createGain();
+        o0.type = 'triangle';
+        o0.frequency.setValueAtTime(320, now);
+        o0.frequency.exponentialRampToValueAtTime(130, now + 0.07);
+        g0.gain.setValueAtTime(0.14, now);
+        g0.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        o0.connect(g0);
+        g0.connect(ctx.destination);
+        o0.start(now);
+        o0.stop(now + 0.1);
+        [493.88, 622.25, 739.99, 987.77].forEach((f, i) => {
+          const at = now + 0.1 + i * 0.075;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, at);
+          g.gain.setValueAtTime(0.0001, at);
+          g.gain.linearRampToValueAtTime(0.09, at + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.65);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(at);
+          o.stop(at + 0.7);
+        });
+      } else if (kind === 'miss') {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(190, now);
+        o.frequency.exponentialRampToValueAtTime(125, now + 0.18);
+        g.gain.setValueAtTime(0.09, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(now);
+        o.stop(now + 0.24);
+      }
+    } catch (_) {}
+  }
+
+  $('#audioBtn').addEventListener('click', () => {
+    if (musicOn) stopAmbientMusic();
+    else startAmbientMusic();
+  });
+
+  // ---- Unlock Order Helpers ----
+  function nextUnlockCard() {
+    const ownedSet = new Set(ownedIds);
+    for (const id of DATA.LANDMARK_ORDER) {
+      if (!ownedSet.has(id)) return CARD_BY_ID.get(id);
+    }
+    for (const c of DATA.CARDS) {
+      if (!ownedSet.has(c.id)) return c;
+    }
+    return null;
+  }
+
+  function gameMilestoneForCount(prevCount, newCount) {
+    return DATA.GAME_MILESTONES.find(m => prevCount < m.cards && newCount >= m.cards) || null;
+  }
+
+  // ---- Render the Dark Ancient Scroll ----
+  function renderScroll(justLitCardId) {
+    const revealedSet = new Set(journeyState.revealedIds);
+    const ownedSet = new Set(ownedIds);
+
+    $('#collectionPill').textContent = ownedIds.length + ' / 52 cards';
+
+    const wrap = $('#stretches');
+    wrap.innerHTML = '';
+
+    for (const period of DATA.PERIODS) {
+      const periodCards = DATA.CARDS.filter(c => c.period === period.num);
+      const revealedInPeriod = periodCards.filter(c => revealedSet.has(c.id));
+      const isLit = revealedInPeriod.length > 0;
+
+      const sec = document.createElement('section');
+      sec.className = 'stretch' + (isLit ? ' lit' : '');
+      sec.dataset.period = String(period.num);
+      if (justLitCardId && revealedInPeriod.some(c => c.id === justLitCardId)) {
+        sec.classList.add('just-lit');
+      }
+
+      const node = document.createElement('div');
+      node.className = 'stretch-node';
+      node.setAttribute('aria-hidden', 'true');
+      sec.appendChild(node);
+
+      const head = document.createElement('div');
+      head.className = 'stretch-head';
+      const title = document.createElement('h2');
+      title.className = 'stretch-title';
+      title.textContent = ROMAN[period.num] + '. ' + period.name;
+      head.appendChild(title);
+
+      if (isLit) {
+        const cnt = document.createElement('span');
+        cnt.className = 'stretch-count';
+        cnt.textContent = revealedInPeriod.length + ' of ' + periodCards.length + ' events';
+        head.appendChild(cnt);
+      }
+      sec.appendChild(head);
+
+      if (!isLit) {
+        const ancient = document.createElement('p');
+        ancient.className = 'ancient-unlit ' + (period.num <= 5 ? 'hebrew' : 'greek');
+        ancient.setAttribute('aria-hidden', 'true');
+        ancient.textContent = ANCIENT_PREVIEW[period.num] || '';
+        sec.appendChild(ancient);
+      } else {
+        const list = document.createElement('div');
+        list.className = 'stretch-cards';
+        for (const card of revealedInPeriod) {
+          const isNew = card.id === justLitCardId;
+          const entry = document.createElement('div');
+          entry.className = 'entry' + (isNew ? ' featured' : '');
+          entry.id = 'card-entry-' + card.id;
+
+          const flipWrap = document.createElement('div');
+          flipWrap.className = 'card-flip-wrap' + (isNew ? ' face-down' : '');
+          flipWrap.setAttribute('role', 'button');
+          flipWrap.setAttribute('tabindex', '0');
+          flipWrap.setAttribute('aria-label', 'Enlarge ' + card.title);
+          flipWrap.innerHTML =
+            '<div class="card-flipper">' +
+              '<div class="card-face front-face"><img src="' + card.front + '" alt="' + esc(card.title) + '"></div>' +
+              '<div class="card-face back-face"><img src="' + card.back + '" alt="' + esc(card.title) + ' card back"></div>' +
+            '</div>';
+          flipWrap.addEventListener('click', () => openZoom(card.front, card.title));
+          flipWrap.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openZoom(card.front, card.title);
+            }
+          });
+          entry.appendChild(flipWrap);
+
+          const body = document.createElement('div');
+          body.className = 'entry-body';
+          body.innerHTML =
+            '<p class="entry-verse">' + esc(card.verse) + '</p>' +
+            '<h3 class="entry-title">' + esc(card.title) + '</h3>' +
+            '<p class="entry-unpack">' + esc(card.unpack) + '</p>';
+          entry.appendChild(body);
+          list.appendChild(entry);
+
+          if (isNew) {
+            const titleEl = body.querySelector('.entry-title');
+            const unpackEl = body.querySelector('.entry-unpack');
+            if (titleEl) titleEl.textContent = toAncientMask(card.title, period.num);
+            if (unpackEl) unpackEl.textContent = toAncientMask(card.unpack, period.num);
+            requestAnimationFrame(() => {
+              setTimeout(() => {
+                flipWrap.classList.remove('face-down');
+                playSfx('lamp');
+                morphAncientToEnglish(titleEl, card.title, period.num, 700);
+                morphAncientToEnglish(unpackEl, card.unpack, period.num, 1100);
+              }, 140);
+            });
+          }
+        }
+        sec.appendChild(list);
+      }
+      wrap.appendChild(sec);
+    }
+
+    updateContinueDock(ownedSet, revealedSet);
+  }
+
+  function updateContinueDock(ownedSet, revealedSet) {
+    const btn = $('#continueBtn');
+    const hint = $('#dockHint');
+
+    if (!revealedSet.has('1-2') && ownedIds.length < 2) {
+      btn.textContent = 'Continue';
+      hint.textContent = 'Light the first key event on the scroll';
+      return;
+    }
+    if (!revealedSet.has('4-3') && ownedIds.length < 2) {
+      btn.textContent = 'Continue';
+      hint.textContent = 'Light the second key event on the scroll';
+      return;
+    }
+    const unrevealed = ownedIds.find(id => !revealedSet.has(id));
+    if (unrevealed) {
+      btn.textContent = 'Reveal New Card';
+      hint.textContent = 'Light your newly unlocked card on the scroll';
+      return;
+    }
+    if (ownedIds.length >= 52) {
+      btn.textContent = 'All 52 Events Lit';
+      hint.textContent = 'Every card in your collection is illuminated on the scroll';
+      return;
+    }
+    btn.textContent = 'Continue Journey';
+    hint.textContent = 'Play Discovery to unlock the next card into your collection';
+  }
+
+  function revealCardOnScroll(cardId) {
+    if (!ownedIds.includes(cardId)) {
+      ownedIds = saveOwnedIds(ownedIds.concat([cardId]));
+    }
+    if (!journeyState.revealedIds.includes(cardId)) {
+      journeyState.revealedIds.push(cardId);
+      saveJourneyState(journeyState);
+    }
+    renderScroll(cardId);
+    const el = document.getElementById('card-entry-' + cardId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  // ---- Continue Button Flow ----
+  $('#continueBtn').addEventListener('click', () => {
+    if (!musicOn) startAmbientMusic();
+    const revealedSet = new Set(journeyState.revealedIds);
+
+    if (!revealedSet.has('1-2') && ownedIds.length < 2) {
+      revealCardOnScroll('1-2');
+      return;
+    }
+    if (!revealedSet.has('4-3') && ownedIds.length < 2) {
+      revealCardOnScroll('4-3');
+      return;
+    }
+    const unrevealed = ownedIds.find(id => !revealedSet.has(id));
+    if (unrevealed) {
+      revealCardOnScroll(unrevealed);
+      return;
+    }
+    if (ownedIds.length >= 52) return;
+
+    if (!journeyState.discIntroSeen) {
+      $('#discIntroOv').hidden = false;
+    } else {
+      startDiscoveryRound();
+    }
+  });
+
+  $('#startDiscBtn').addEventListener('click', () => {
+    journeyState.discIntroSeen = true;
+    saveJourneyState(journeyState);
+    $('#discIntroOv').hidden = true;
+    startDiscoveryRound();
+  });
+
+  // ---- Discovery Engine (inside the Journey) ----
+  let disc = null;
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function startDiscoveryRound() {
+    $('#choiceOv').hidden = true;
+    $('#revealOv').hidden = true;
+    $('#discView').hidden = false;
+
+    const pool = ownedIds.map(id => CARD_BY_ID.get(id)).filter(Boolean);
+    const shuffled = shuffle(pool);
+    const roundCards = shuffled.slice(0, Math.min(7, shuffled.length));
+    const anchor = roundCards[0];
+    const handQueue = roundCards.slice(1);
+
+    disc = {
+      timeline: [{ card: anchor, flipped: true, status: '' }],
+      queue: handQueue,
+      current: handQueue.shift() || null,
+      total: roundCards.length - 1,
+      placed: 0,
+      wrong: 0,
+      busy: false,
+    };
+    renderDiscovery();
+  }
+
+  function renderDiscovery() {
+    if (!disc) return;
+    $('#discProgress').textContent = disc.placed + ' / ' + disc.total;
+
+    const handArea = $('#discHandArea');
+    const handCard = $('#discHandCard');
+    const verdict = $('#discVerdict');
+
+    if (disc.current && !disc.busy) {
+      handArea.hidden = false;
+      handCard.innerHTML = '<img src="' + disc.current.back + '" alt="' + esc(disc.current.title) + '">';
+      $('#discPromptMain').textContent = 'Where does this event happen on your timeline?';
+      $('#discPromptSub').textContent = 'Tap a + space before or after the events below.';
+      verdict.innerHTML = '';
+    } else if (!disc.current) {
+      handArea.hidden = true;
+    }
+
+    const tlEl = $('#discTimeline');
+    tlEl.innerHTML = '';
+
+    for (let i = 0; i <= disc.timeline.length; i++) {
+      if (disc.current && !disc.busy) {
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.className = 'disc-slot';
+        slot.dataset.idx = String(i);
+        const label = i === 0 ? 'Before' : (i === disc.timeline.length ? 'After' : 'Here');
+        slot.innerHTML = '+<span>' + label + '</span>';
+        slot.setAttribute('aria-label', 'Place event ' + label.toLowerCase() + ' position ' + (i + 1));
+        const idx = i;
+        slot.addEventListener('click', () => placeDiscoveryCard(idx));
+        tlEl.appendChild(slot);
+      }
+
+      if (i < disc.timeline.length) {
+        const item = disc.timeline[i];
+        const cardWrap = document.createElement('div');
+        cardWrap.className = 'disc-tl-card' + (item.status ? ' ' + item.status : '') + (item.flipped ? '' : ' face-down');
+        cardWrap.innerHTML =
+          '<div class="card-flipper">' +
+            '<div class="card-face front-face"><img src="' + item.card.front + '" alt="' + esc(item.card.title) + '"></div>' +
+            '<div class="card-face back-face"><img src="' + item.card.back + '" alt="' + esc(item.card.title) + '"></div>' +
+          '</div>';
+        tlEl.appendChild(cardWrap);
+      }
+    }
+  }
+
+  function placeDiscoveryCard(slotIdx) {
+    if (!disc || disc.busy || !disc.current) return;
+    disc.busy = true;
+    const card = disc.current;
+
+    const prev = slotIdx > 0 ? disc.timeline[slotIdx - 1].card : null;
+    const next = slotIdx < disc.timeline.length ? disc.timeline[slotIdx].card : null;
+    const ok = (!prev || prev.n < card.n) && (!next || card.n < next.n);
+
+    const entry = { card: card, flipped: false, status: '' };
+    disc.timeline.splice(slotIdx, 0, entry);
+    renderDiscovery();
+
+    setTimeout(() => {
+      entry.flipped = true;
+      entry.status = ok ? 'ok' : 'bad';
+      playSfx(ok ? 'flip' : 'miss');
+      renderDiscovery();
+
+      if (ok) {
+        disc.placed++;
+        $('#discVerdict').innerHTML = '<div class="disc-verdict-msg">Spot on!</div>';
+        setTimeout(() => {
+          disc.current = disc.queue.shift() || null;
+          disc.busy = false;
+          if (!disc.current) {
+            finishDiscoveryRound();
+          } else {
+            renderDiscovery();
+          }
+        }, 720);
+      } else {
+        disc.wrong++;
+        disc.placed++;
+        const direction = (prev && card.n < prev.n) ? 'before' : 'after';
+        const idxNow = disc.timeline.indexOf(entry);
+        disc.timeline.splice(idxNow, 1);
+        const trueIdx = disc.timeline.filter(x => x.card.n < card.n).length;
+        disc.timeline.splice(trueIdx, 0, entry);
+        renderDiscovery();
+
+        const btnLabel = disc.queue.length ? 'Next event' : 'See result';
+        $('#discVerdict').innerHTML =
+          '<div class="disc-verdict-msg">Not quite — this event happened ' + direction + ' that spot.</div>' +
+          '<button type="button" class="btn-gold" id="discNextBtn">' + btnLabel + '</button>';
+        $('#discNextBtn').addEventListener('click', () => {
+          disc.current = disc.queue.shift() || null;
+          disc.busy = false;
+          if (!disc.current) finishDiscoveryRound();
+          else renderDiscovery();
+        });
+      }
+    }, 260);
+  }
+
+  function finishDiscoveryRound() {
+    if (!disc) return;
+    if (disc.wrong > 0) {
+      $('#discHandArea').hidden = true;
+      $('#discPromptMain').textContent = (disc.total - disc.wrong) + ' of ' + disc.total + ' events in the right place';
+      $('#discPromptSub').textContent = 'Place every event cleanly in one round to unlock a new card.';
+      $('#discVerdict').innerHTML =
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+          '<button type="button" class="btn-gold" id="discRetryBtn">Have another go</button>' +
+          '<button type="button" class="btn-burg" id="discToScrollBtn">Back to scroll</button>' +
+        '</div>';
+      $('#discRetryBtn').addEventListener('click', () => startDiscoveryRound());
+      $('#discToScrollBtn').addEventListener('click', () => {
+        $('#discView').hidden = true;
+        renderScroll(null);
+      });
+      return;
+    }
+
+    // Perfect round! Unlock the next card FIRST (Workshop 6 settled order)
+    const prevCount = ownedIds.length;
+    const unlocked = nextUnlockCard();
+    if (!unlocked) {
+      $('#discView').hidden = true;
+      renderScroll(null);
+      return;
+    }
+
+    ownedIds = saveOwnedIds(ownedIds.concat([unlocked.id]));
+    const newCount = ownedIds.length;
+    pendingEarnedCard = unlocked;
+    pendingGameMilestone = gameMilestoneForCount(prevCount, newCount);
+
+    openMysteryReveal(unlocked, pendingGameMilestone);
+  }
+
+  $('#discBackScroll').addEventListener('click', () => {
+    $('#discView').hidden = true;
+    renderScroll(null);
+  });
+
+  // ---- Mystery-Cover Reveal ----
+  function openMysteryReveal(card, gameMs) {
+    clearTimeout(revealAutoTimer);
+    pendingEarnedCard = card;
+    pendingGameMilestone = gameMs || null;
+    const stage = $('#revealStage');
+    stage.classList.remove('revealed');
+    $('#revealMysteryImg').src = card.reveal;
+    $('#revealMysteryImg').alt = card.title + ' (mystery card)';
+    $('#revealNote').textContent = 'Tap the mystery card to see what you unlocked.';
+    $('#revealContinueBtn').hidden = true;
+    $('#revealOv').hidden = false;
+
+    const doReveal = () => {
+      if (stage.classList.contains('revealed')) return;
+      stage.classList.add('revealed');
+      playSfx('lamp');
+      if (gameMs) {
+        $('#revealNote').textContent = 'You unlocked a new card — and opened ' + gameMs.title + '!';
+        revealAutoTimer = setTimeout(() => {
+          $('#revealOv').hidden = true;
+          openGameTransition(gameMs, card);
+        }, 1450);
+      } else {
+        $('#revealNote').textContent = 'Added to your collection as a mystery card.';
+        $('#revealContinueBtn').hidden = false;
+      }
+    };
+
+    stage.onclick = doReveal;
+    stage.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        doReveal();
+      }
+    };
+  }
+
+  $('#revealContinueBtn').addEventListener('click', () => {
+    $('#revealOv').hidden = true;
+    openDiscoveryChoice(pendingEarnedCard);
+  });
+
+  // ---- Transition into Newly Unlocked Game ----
+  function openGameTransition(gameMs, card) {
+    pendingGameMilestone = gameMs;
+    if (card) pendingEarnedCard = card;
+    const ov = $('#gameTransOv');
+    ov.style.backgroundImage = 'url("' + gameMs.bg + '")';
+    $('#gameTransTitle').textContent = gameMs.title;
+    $('#gameTransCopy').textContent = 'Welcome to ' + gameMs.settingName + '. Play one short Free Play now — your newly unlocked card is already in the deck.';
+    if (card) {
+      $('#transEdgeImg').src = card.reveal;
+      $('#transEdgeCard').hidden = false;
+    } else {
+      $('#transEdgeCard').hidden = true;
+    }
+    ov.hidden = false;
+  }
+
+  $('#gameTransGoBtn').addEventListener('click', () => {
+    $('#gameTransOv').hidden = true;
+    if (pendingGameMilestone) launchNewGameFirstPlay(pendingGameMilestone);
+  });
+
+  // ---- Embedded Real Game First-Play Host ----
+  function cleanupGameHost() {
+    if (iframeObserver) {
+      try { iframeObserver.disconnect(); } catch (_) {}
+      iframeObserver = null;
+    }
+    clearInterval(iframePollTimer);
+    iframePollTimer = null;
+    $('#gameIframe').src = 'about:blank';
+    $('#gameHost').hidden = true;
+  }
+
+  function launchNewGameFirstPlay(gameMs) {
+    pendingGameMilestone = gameMs;
+    if (musicOn) stopAmbientMusic();
+
+    $('#gameHostLabel').textContent = gameMs.title + ' · First Play (Free Play)';
+    $('#finishFirstPlayBtn').hidden = false;
+    $('#gameHost').hidden = false;
+
+    const hasBuiltInTut = gameMs.id === 'beforeAfter' || gameMs.id === 'timelineSort';
+    const showHowTo = !hasBuiltInTut && !journeyState.firstPlaySeen[gameMs.id];
+    if (showHowTo) {
+      $('#gameHowToText').textContent = gameMs.howTo;
+      $('#gameHowToPill').hidden = false;
+      journeyState.firstPlaySeen[gameMs.id] = true;
+      saveJourneyState(journeyState);
+    } else {
+      $('#gameHowToPill').hidden = true;
+    }
+
+    const iframe = $('#gameIframe');
+    iframe.onload = () => {
+      try {
+        const doc = iframe.contentDocument;
+        if (!doc) return;
+
+        const autoStart = () => {
+          const modeOv = doc.getElementById('modeOv');
+          if (modeOv && !modeOv.hidden) {
+            const freeBtn = doc.getElementById('togFree') || doc.getElementById('pickFree');
+            if (freeBtn) freeBtn.click();
+            const easyBtn = doc.getElementById('pickEasy');
+            if (easyBtn) {
+              easyBtn.click();
+              return true;
+            }
+          }
+          const modePick = doc.getElementById('modePick');
+          if (modePick && !modePick.hidden) {
+            const b13 = modePick.querySelector('button[data-n="13"], button');
+            if (b13) { b13.click(); return true; }
+          }
+          return false;
+        };
+
+        autoStart();
+        setTimeout(autoStart, 220);
+
+        const checkEnded = () => {
+          const endEl = doc.getElementById('end');
+          if (!endEl) return false;
+          const style = iframe.contentWindow.getComputedStyle(endEl);
+          const visible = !endEl.hidden && style.display !== 'none' && style.visibility !== 'hidden';
+          if (visible) {
+            endEl.hidden = true;
+            endEl.style.display = 'none';
+            cleanupGameHost();
+            openPadlockUnlock(gameMs);
+            return true;
+          }
+          return false;
+        };
+
+        iframeObserver = new MutationObserver(() => checkEnded());
+        iframeObserver.observe(doc.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'style', 'class'] });
+        iframePollTimer = setInterval(checkEnded, 350);
+      } catch (_) {}
+    };
+
+    iframe.src = gameMs.url;
+  }
+
+  $('#gameHowToClose').addEventListener('click', () => {
+    $('#gameHowToPill').hidden = true;
+  });
+
+  $('#finishFirstPlayBtn').addEventListener('click', () => {
+    const ms = pendingGameMilestone;
+    cleanupGameHost();
+    if (ms) openPadlockUnlock(ms);
+    else openDiscoveryChoice(pendingEarnedCard);
+  });
+
+  $('#stopFirstPlayBtn').addEventListener('click', () => {
+    const ms = pendingGameMilestone;
+    cleanupGameHost();
+    if (ms && ms.id === 'conquest') {
+      $('#discView').hidden = true;
+      if (pendingEarnedCard) revealCardOnScroll(pendingEarnedCard.id);
+      else renderScroll(null);
+    } else {
+      openDiscoveryChoice(pendingEarnedCard);
+    }
+  });
+
+  // ---- Shaking Brass Padlock Unlock Animation ----
+  function openPadlockUnlock(gameMs) {
+    pendingGameMilestone = gameMs;
+    const ov = $('#padlockOv');
+    const stage = $('#padlockStage');
+    ov.style.backgroundImage = 'url("' + gameMs.bg + '")';
+    stage.classList.remove('shaking', 'unlocked');
+
+    const emb = $('#padlockEmblem');
+    if (gameMs.emblem) {
+      emb.src = gameMs.emblem;
+      emb.alt = gameMs.title + ' emblem';
+      emb.hidden = false;
+    } else {
+      emb.hidden = true;
+    }
+
+    $('#padlockTitle').textContent = gameMs.title;
+    $('#padlockCopy').textContent = gameMs.title + ' is now available anytime from the Game Portal.';
+    ov.hidden = false;
+
+    setTimeout(() => stage.classList.add('shaking'), 160);
+    setTimeout(() => {
+      stage.classList.remove('shaking');
+      stage.classList.add('unlocked');
+      playSfx('padlock');
+    }, 820);
+  }
+
+  $('#padlockContinueBtn').addEventListener('click', () => {
+    const ms = pendingGameMilestone;
+    pendingGameMilestone = null;
+    $('#padlockOv').hidden = true;
+
+    if (ms && ms.id === 'conquest') {
+      $('#discView').hidden = true;
+      if (pendingEarnedCard) revealCardOnScroll(pendingEarnedCard.id);
+      else renderScroll(null);
+      return;
+    }
+
+    openDiscoveryChoice(pendingEarnedCard);
+  });
+
+  // ---- Discovery Ending Choice (Mystery cover stays intact beside choice) ----
+  function openDiscoveryChoice(card) {
+    if (!card) {
+      $('#discView').hidden = true;
+      renderScroll(null);
+      return;
+    }
+    pendingEarnedCard = card;
+    $('#choiceMysteryImg').src = card.reveal;
+    $('#choiceMysteryImg').alt = card.title + ' (mystery card)';
+    $('#choiceTitle').textContent = 'New Card Unlocked';
+    $('#choiceCopy').textContent = 'See where this event lights up on the scroll, or try another round of Discovery.';
+    $('#choiceOv').hidden = false;
+  }
+
+  $('#choiceJourneyBtn').addEventListener('click', () => {
+    $('#choiceOv').hidden = true;
+    $('#discView').hidden = true;
+    const card = pendingEarnedCard;
+    pendingEarnedCard = null;
+    if (card) revealCardOnScroll(card.id);
+    else renderScroll(null);
+  });
+
+  $('#choiceDiscAgainBtn').addEventListener('click', () => {
+    $('#choiceOv').hidden = true;
+    startDiscoveryRound();
+  });
+
+  // ---- Card Zoom ----
+  function openZoom(src, alt) {
+    $('#zoomImg').src = src;
+    $('#zoomImg').alt = alt || '';
+    $('#zoomOv').hidden = false;
+  }
+  $('#zoomOv').addEventListener('click', () => { $('#zoomOv').hidden = true; });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  window.__epicJourney = {
+    getState: () => ({ ownedIds: ownedIds.slice(), journeyState: journeyState, pendingEarnedCard: pendingEarnedCard, pendingGameMilestone: pendingGameMilestone }),
+    startDiscoveryRound: startDiscoveryRound,
+    openMysteryReveal: openMysteryReveal,
+    openGameTransition: openGameTransition,
+    launchNewGameFirstPlay: launchNewGameFirstPlay,
+    openPadlockUnlock: openPadlockUnlock,
+    openDiscoveryChoice: openDiscoveryChoice,
+    revealCardOnScroll: revealCardOnScroll,
+  };
+
+  renderScroll(null);
+})();

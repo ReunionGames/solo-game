@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Epic Journey — Chronicles of the Kingdom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./journey.css">
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand-title">The Epic Journey</div>
+    <div class="topbar-right">
+      <div class="count-pill" id="collectionPill">0 / 52 cards</div>
+      <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle journey music" title="Toggle music">&#9835;</button>
+    </div>
+  </header>
+
+  <!-- Main Dark Ancient Scroll -->
+  <main class="scroll-shell" id="scrollShell">
+    <article class="scroll-sheet" id="scrollSheet">
+      <!-- Genuine Hebrew decorative border (decorative only) -->
+      <div class="hebrew-rail left" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦ בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦</div>
+      <div class="hebrew-rail right" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦ בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦</div>
+
+      <section class="scroll-intro" id="scrollIntro">
+        <p class="intro-kicker">Chronicles of the Kingdom</p>
+        <h1>The Epic Journey</h1>
+        <p class="intro-lead" id="introLead">
+          This ancient scroll guides you through the whole story of the Bible, across seven periods. Unlock cards into your collection and light the story piece by piece.
+        </p>
+        <p class="intro-hebrew" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ</p>
+      </section>
+
+      <div class="stretches" id="stretches"></div>
+    </article>
+  </main>
+
+  <!-- Clearly lit Continue dock -->
+  <div class="continue-dock" id="continueDock">
+    <p class="dock-hint" id="dockHint">Begin with the first key event on the scroll</p>
+    <button type="button" class="btn-gold" id="continueBtn">Continue</button>
+  </div>
+
+  <!-- Discovery Explanation Modal (shown once after the two starters) -->
+  <div class="overlay" id="discIntroOv" hidden role="dialog" aria-modal="true" aria-labelledby="discIntroTitle">
+    <div class="frame-panel">
+      <p class="panel-kicker">Next Step</p>
+      <h2 class="panel-title" id="discIntroTitle">Play Discovery</h2>
+      <p class="panel-copy">
+        Place each event where it belongs on your timeline, before or after the events already there, then flip it to check. Place every event cleanly to unlock a new card into your collection.
+      </p>
+      <div class="panel-rule"></div>
+      <button type="button" class="btn-gold" id="startDiscBtn" style="width:100%">Start Discovery</button>
+    </div>
+  </div>
+
+  <!-- Discovery View (inside the Journey) -->
+  <section class="disc-view" id="discView" hidden aria-label="Discovery round">
+    <header class="disc-header">
+      <div class="disc-brand">Game Mode: Discovery</div>
+      <div class="disc-meta">
+        <span id="discProgress">0 / 0</span>
+        <button type="button" class="btn-mini" id="discBackScroll">Back to scroll</button>
+      </div>
+    </header>
+    <div class="disc-main">
+      <div class="disc-prompt">
+        <p id="discPromptMain">Where does this event happen on your timeline?</p>
+        <p class="sub" id="discPromptSub">Tap a + space before or after the events below.</p>
+      </div>
+      <div class="disc-hand-area" id="discHandArea">
+        <div class="disc-hand-card" id="discHandCard"></div>
+      </div>
+      <div class="disc-tl-wrap">
+        <div class="disc-tl" id="discTimeline"></div>
+      </div>
+      <div class="disc-verdict" id="discVerdict"></div>
+    </div>
+  </section>
+
+  <!-- Mystery-Cover Reveal Overlay (after perfect Discovery round) -->
+  <div class="overlay" id="revealOv" hidden role="dialog" aria-modal="true" aria-labelledby="revealTitle">
+    <div class="frame-panel">
+      <p class="panel-kicker">Perfect Round</p>
+      <h2 class="panel-title" id="revealTitle">You've unlocked a new card!</h2>
+      <div class="reveal-card-stage" id="revealStage" role="button" tabindex="0" aria-label="Tap to reveal your new card">
+        <div class="reveal-mystery-q">
+          <span class="qm">?</span>
+          <span class="qt">Tap to reveal</span>
+        </div>
+        <div class="reveal-mystery-front">
+          <img id="revealMysteryImg" alt="Newly unlocked mystery card">
+        </div>
+      </div>
+      <p class="panel-copy" id="revealNote">Tap the mystery card to see what you unlocked.</p>
+      <button type="button" class="btn-gold" id="revealContinueBtn" hidden style="width:100%">Continue</button>
+    </div>
+  </div>
+
+  <!-- Transition into Newly Unlocked Game -->
+  <div class="game-transition" id="gameTransOv" hidden role="dialog" aria-modal="true" aria-labelledby="gameTransTitle">
+    <div class="frame-panel">
+      <p class="panel-kicker">New Game Opened</p>
+      <h2 class="panel-title" id="gameTransTitle">Before or After</h2>
+      <p class="panel-copy" id="gameTransCopy">Your collection has opened a new game. Try one short Free Play now.</p>
+      <button type="button" class="btn-gold" id="gameTransGoBtn" style="width:100%">Enter Game</button>
+    </div>
+    <div class="trans-edge-card" id="transEdgeCard" hidden>
+      <img id="transEdgeImg" alt="Unlocked mystery card waiting">
+    </div>
+  </div>
+
+  <!-- Embedded Real Game First-Play Host -->
+  <section class="game-host" id="gameHost" hidden aria-label="New game first play">
+    <div class="game-host-bar">
+      <span class="game-host-label" id="gameHostLabel">First Play · Free Play</span>
+      <div class="game-host-actions">
+        <button type="button" class="btn-mini" id="finishFirstPlayBtn" hidden>Finish</button>
+        <button type="button" class="btn-mini" id="stopFirstPlayBtn">Return to Discovery</button>
+      </div>
+    </div>
+    <div class="game-howto-pill" id="gameHowToPill" hidden>
+      <span id="gameHowToText"></span>
+      <button type="button" class="btn-mini" id="gameHowToClose">Got it</button>
+    </div>
+    <iframe class="game-iframe" id="gameIframe" title="Unlocked Chronicles game"></iframe>
+  </section>
+
+  <!-- Shaking Brass Padlock Unlock Animation -->
+  <div class="padlock-overlay" id="padlockOv" hidden role="dialog" aria-modal="true" aria-labelledby="padlockTitle">
+    <div class="frame-panel">
+      <p class="panel-kicker">&#10022; New Game Unlocked &#10022;</p>
+      <div class="padlock-stage" id="padlockStage">
+        <img class="padlock-emblem" id="padlockEmblem" alt="">
+        <div class="padlock-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 28V20C20 13.4 25.4 8 32 8C38.6 8 44 13.4 44 20V28" stroke="#edb344" stroke-width="5.5" stroke-linecap="round"/>
+            <rect x="13" y="27" width="38" height="29" rx="6" fill="url(#brassGrad)" stroke="#f6dfa6" stroke-width="2.2"/>
+            <circle cx="32" cy="40" r="4" fill="#2b1208"/>
+            <path d="M32 42V49" stroke="#2b1208" stroke-width="3.2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="brassGrad" x1="13" y1="27" x2="51" y2="56" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f2cc72"/>
+                <stop offset="0.55" stop-color="#c9902b"/>
+                <stop offset="1" stop-color="#7c4f11"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+      <h2 class="panel-title" id="padlockTitle">Before or After</h2>
+      <p class="panel-copy" id="padlockCopy">Now available anytime from the Game Portal.</p>
+      <div class="panel-rule"></div>
+      <button type="button" class="btn-gold" id="padlockContinueBtn" style="width:100%">Continue</button>
+    </div>
+  </div>
+
+  <!-- Discovery Ending Choice (Mystery cover stays intact beside choice — Luke t1415u) -->
+  <div class="overlay" id="choiceOv" hidden role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
+    <div class="frame-panel">
+      <p class="panel-kicker">Card Unlocked</p>
+      <h2 class="panel-title" id="choiceTitle">Added to your collection</h2>
+      <div class="choice-card-wrap">
+        <img id="choiceMysteryImg" alt="Newly unlocked mystery card">
+      </div>
+      <p class="panel-copy" id="choiceCopy">See where this event lights up on the scroll, or try another round of Discovery.</p>
+      <div class="panel-rule"></div>
+      <div class="choice-actions">
+        <button type="button" class="btn-gold scroll-strip-btn" id="choiceJourneyBtn">
+          <span class="plain-scroll-strip" aria-hidden="true"></span>
+          <span>See it on the journey</span>
+        </button>
+        <button type="button" class="btn-burg" id="choiceDiscAgainBtn" style="width:100%">Try Discovery again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Zoom Modal -->
+  <div class="overlay" id="zoomOv" hidden role="dialog" aria-label="Card enlarged">
+    <img class="zoom-img" id="zoomImg" alt="">
+    <p class="panel-copy" style="margin-top:10px">Tap anywhere to close</p>
+  </div>
+
+  <script src="../collection.js"></script>
+  <script src="./data.js"></script>
+  <script src="./journey.js"></script>
+</body>
+</html>
