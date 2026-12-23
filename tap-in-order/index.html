@@ -264,7 +264,7 @@ body.timedmode #tbar{display:block}
 .tcard{position:relative;width:min(100%,92px);aspect-ratio:600/838;border-radius:var(--rx)/var(--ry);box-shadow:0 4px 12px rgba(0,0,0,.6);transition:transform .16s}
 .tcard img{display:block;width:100%;height:100%;object-fit:cover;border-radius:var(--rx)/var(--ry)}
 .tseal{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%) scale(.7);width:24px;height:24px;background:url("assets/seal-brass.webp") center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;font-size:12px;color:#FFFDF6;text-shadow:0 1px 2px rgba(24,7,5,.95);opacity:0}
-.thand{position:absolute;width:40px;height:40px;left:0;top:0;pointer-events:none;z-index:6;filter:drop-shadow(0 4px 8px rgba(0,0,0,.65));animation:tutHand 4.5s ease-in-out infinite}
+.thand{position:absolute;width:40px;height:40px;left:0;top:0;pointer-events:none;z-index:6;filter:drop-shadow(0 4px 8px rgba(0,0,0,.65));animation:tutHand 4.5s ease-in-out infinite;transform-origin:12.5% 86.7%}  /* 23 Dec 2026 (Luke t1431u, t1432u): hand-only graphic, no wrist; left/top place the fingertip (12.5%, 86.7% of the image), so they are the centre of the card being tapped */
 /* Scrambled order in stage: col 1 = 2-2 (tap 2nd), col 2 = 6-7 (tap 3rd), col 3 = 1-2 (tap 1st) */
 .tcard.tc1{animation:tc1Glow 4.5s ease-in-out infinite}
 .tcard.tc2{animation:tc2Glow 4.5s ease-in-out infinite}
@@ -273,17 +273,18 @@ body.timedmode #tbar{display:block}
 .tcard.tc2 .tseal{animation:ts2 4.5s ease-in-out infinite}
 .tcard.tc3 .tseal{animation:ts3 4.5s ease-in-out infinite}
 @keyframes tutHand{
-  0%,6%{left:78%;top:56%;opacity:0;transform:scale(1)}
-  12%{left:78%;top:54%;opacity:1;transform:scale(1)}
-  18%{left:78%;top:54%;opacity:1;transform:scale(.88)}
-  24%{left:78%;top:54%;opacity:1;transform:scale(1)}
-  34%{left:16%;top:54%;opacity:1;transform:scale(1)}
-  40%{left:16%;top:54%;opacity:1;transform:scale(.88)}
-  46%{left:16%;top:54%;opacity:1;transform:scale(1)}
-  56%{left:47%;top:54%;opacity:1;transform:scale(1)}
-  62%{left:47%;top:54%;opacity:1;transform:scale(.88)}
-  68%{left:47%;top:54%;opacity:1;transform:scale(1)}
-  76%,100%{left:47%;top:64%;opacity:0;transform:scale(1)}
+  /* tap order: tc1 Creation (right column, 82.9%) -> tc2 Moses (left column, 17.1%) -> tc3 Crucifixion (middle, 50%); card centres are ~45.5% down the stage */
+  0%,6%{left:82.9%;top:47.5%;opacity:0;transform:translate(-12.5%,-86.7%) scale(1)}
+  12%{left:82.9%;top:45.5%;opacity:1;transform:translate(-12.5%,-86.7%) scale(1)}
+  18%{left:82.9%;top:45.5%;opacity:1;transform:translate(-12.5%,-86.7%) scale(.88)}
+  24%{left:82.9%;top:45.5%;opacity:1;transform:translate(-12.5%,-86.7%) scale(1)}
+  34%{left:17.1%;top:45.5%;opacity:1;transform:translate(-12.5%,-86.7%) scale(1)}
+  40%{left:17.1%;top:45.5%;opacity:1;transform:translate(-12.5%,-86.7%) scale(.88)}
+  46%{left:17.1%;top:45.5%;opacity:1;transform:translate(-12.5%,-86.7%) scale(1)}
+  56%{left:50%;top:45.5%;opacity:1;transform:translate(-12.5%,-86.7%) scale(1)}
+  62%{left:50%;top:45.5%;opacity:1;transform:translate(-12.5%,-86.7%) scale(.88)}
+  68%{left:50%;top:45.5%;opacity:1;transform:translate(-12.5%,-86.7%) scale(1)}
+  76%,100%{left:50%;top:55.5%;opacity:0;transform:translate(-12.5%,-86.7%) scale(1)}
 }
 @keyframes ts1{0%,17%{opacity:0;transform:translateX(-50%) scale(1.15)}21%,82%{opacity:1;transform:translateX(-50%) scale(1)}90%,100%{opacity:0}}
 @keyframes ts2{0%,39%{opacity:0;transform:translateX(-50%) scale(1.15)}43%,82%{opacity:1;transform:translateX(-50%) scale(1)}90%,100%{opacity:0}}

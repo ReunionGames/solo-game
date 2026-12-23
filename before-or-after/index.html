@@ -279,7 +279,7 @@ body.timedmode #tbar{display:block}
 .tboard.btns{aspect-ratio:300/262}
 .tboard.btns .tm{top:3.5%;height:34%}
 .tboard.btns .ta,.tboard.btns .ts{top:44%;height:34%}
-.thand{position:absolute;left:0;top:0;width:17%;height:auto;aspect-ratio:1/1;display:block;z-index:5;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));transform-origin:12.5% 86.7%}  /* 22 Dec 2026 (Luke t1225u): Oholiab's down-left hand; fingertip at (12.5%,86.7%) of the image sits on the element's (0,0), so translate(x%,y%) puts the fingertip at x% of the board width / y% of the board height */
+.thand{position:absolute;left:0;top:0;width:17%;height:auto;aspect-ratio:1/1;display:block;z-index:5;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));transform-origin:12.5% 86.7%}  /* 22 Dec 2026 (Luke t1225u): Oholiab's down-left hand; fingertip at (12.5%,86.7%) of the image sits on the element's (0,0), so translate(x%,y%) puts the fingertip at x% of the board width / y% of the board height. 23 Dec 2026 (Luke t1431u, t1432u): hand-only graphic, no wrist; the button demo puts the fingertip on the centre of the BEFORE button (33cqw, 94.5cqh) */
 .tarrow{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}
 #tutGo{width:min(100%,320px);margin-top:2px;min-height:46px}
 /* shared 4s cycle: drag demo runs 0-45%, button demo runs 50-95% */
@@ -293,7 +293,7 @@ body.timedmode #tbar{display:block}
 .b-hand{animation:bHand 4s ease-in-out infinite}
 .b-btn{animation:bBtn 4s linear infinite}
 .b-slot{animation:bSlot 4s linear infinite}
-@keyframes bHand{0%,46%{transform:translate(58cqw,70cqh) translate(-12.5%,-86.7%);opacity:0}54%{transform:translate(48cqw,78cqh) translate(-12.5%,-86.7%);opacity:1}59%,60%{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%)}62%,63%{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%) scale(.84)}66%{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%) scale(1)}84%{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%);opacity:1}90%{transform:translate(44cqw,84cqh) translate(-12.5%,-86.7%);opacity:0}100%{transform:translate(58cqw,70cqh) translate(-12.5%,-86.7%);opacity:0}}
+@keyframes bHand{0%,46%{transform:translate(48cqw,64cqh) translate(-12.5%,-86.7%);opacity:0}54%{transform:translate(38cqw,72cqh) translate(-12.5%,-86.7%);opacity:1}59%,60%{transform:translate(33cqw,94.5cqh) translate(-12.5%,-86.7%)}62%,63%{transform:translate(33cqw,94.5cqh) translate(-12.5%,-86.7%) scale(.84)}66%{transform:translate(33cqw,94.5cqh) translate(-12.5%,-86.7%) scale(1)}84%{transform:translate(33cqw,94.5cqh) translate(-12.5%,-86.7%);opacity:1}90%{transform:translate(34cqw,78cqh) translate(-12.5%,-86.7%);opacity:0}100%{transform:translate(48cqw,64cqh) translate(-12.5%,-86.7%);opacity:0}}
 @keyframes bBtn{0%,60%{filter:none;transform:none;box-shadow:none}62%,66%{filter:brightness(1.15);transform:translateY(2px) scale(.96);box-shadow:0 0 0 2px #fff0c4,0 0 14px rgba(246,213,138,.95)}70%,100%{filter:none;transform:none;box-shadow:none}}
 @keyframes bCard{0%,64%{transform:none;opacity:1}82%{transform:translate(-130%,106%);opacity:1}86%,91%{transform:translate(-130%,106%);opacity:1}94%{transform:translate(-130%,106%);opacity:0}95%{transform:none;opacity:0}98%,100%{transform:none;opacity:1}}
 @keyframes bSlot{0%,76%{border-color:rgba(237,179,68,.6);background:rgba(20,6,5,.3);box-shadow:none}84%,92%{border-color:#F6D58A;border-style:solid;background:rgba(246,213,138,.3);box-shadow:0 0 0 2px rgba(237,179,68,.6),0 0 18px rgba(246,213,138,.9)}96%,100%{border-color:rgba(237,179,68,.6);background:rgba(20,6,5,.3);box-shadow:none}}
@@ -312,7 +312,7 @@ body.timedmode #tbar{display:block}
  .d-card{transform:translate(-130%,121%) scale(.98)}
  .d-hand{transform:translate(19.2cqw,76.7cqh) translate(-12.5%,-86.7%)}
  .b-card{transform:translate(-130%,106%)}
- .b-hand{transform:translate(43cqw,100.5cqh) translate(-12.5%,-86.7%)}
+ .b-hand{transform:translate(33cqw,94.5cqh) translate(-12.5%,-86.7%)}
  .d-slot,.b-slot{border-color:#F6D58A;border-style:solid;background:rgba(246,213,138,.22)}
 }
 /* 22 Dec 2026 (Luke t1202u): Endless Calm Free Play. No score, no lives, no Game Over in Free Play; one quiet stat (Streak) + mode pill + settings. */
