@@ -726,7 +726,7 @@ html.short #ckMsOv.ms-boa .ms-rule{margin-bottom:8px}
 /* Timeline Sort unlock celebration only: Archivist's Courtyard style (Luke t1333u, 23 Dec 2026). panel-frame.webp is drawn at portrait 720x1040, so it is fitted as a 9-slice: the four carved corners (slice 255px, which holds each corner star and both olive sprigs) keep their native proportions, and only the plain limestone/brass edges and the burgundy centre stretch. Other unlocks are unchanged. */
 #ckMsOv.ms-ts .ms-card,#ckMsOv.ms-ts.ms-ts .ms-card{width:min(372px,92vw);max-height:min(92dvh,100%);container-type:inline-size;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:clamp(46px,18.3cqw,68px);border-image:url('../tap-in-order/assets/panel-frame.webp') 255 fill / clamp(46px,18.3cqw,68px) stretch;background:#3a0f0e;border-radius:0;box-shadow:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7));padding:clamp(2px,1cqw,6px) clamp(0px,.5cqw,4px);font-family:'Cinzel',Georgia,serif;overflow:visible}
 #ckMsOv.ms-ts .ms-kicker{font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:clamp(10px,2.9cqw,12px);letter-spacing:.16em;text-transform:uppercase;color:#c9a463;margin:0 0 6px}
-#ckMsOv.ms-ts .ms-stage,#ckMsOv.ms-ts.ms-ts .ms-stage{width:clamp(112px,38.5cqw,149px);height:clamp(112px,38.5cqw,149px);margin:2px auto 8px;background:radial-gradient(circle, rgba(237,179,68,.26) 0%, transparent 68%)}
+#ckMsOv.ms-ts .ms-stage,#ckMsOv.ms-ts.ms-ts .ms-stage{width:clamp(112px,38.5cqw,149px);height:clamp(112px,38.5cqw,149px);margin:2px auto 8px;border-radius:50%;background:radial-gradient(circle closest-side at 50% 50%, rgba(237,179,68,.30) 0%, rgba(237,179,68,.16) 36%, rgba(237,179,68,.04) 58%, rgba(237,179,68,0) 72%)}
 #ckMsOv.ms-ts .ms-emblem,#ckMsOv.ms-ts.ms-ts .ms-emblem{width:clamp(93px,32cqw,123px);height:clamp(93px,32cqw,123px)}
 #ckMsOv.ms-ts.ms-settled .ms-lock{display:none} /* padlock gone once the snap has finished, even where animations are frozen (test mode) */
 #ckMsOv.ms-ts.open .ms-emblem{filter:grayscale(0) brightness(1);transform:scale(1)}
@@ -1925,7 +1925,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(ts)ov.classList.add('ms-ts');else ov.classList.remove('ms-ts');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ckMsTitle');
   ov.innerHTML=
    '<div class="ms-card">'+
-    '<p class="ms-kicker">'+((boa||ts)?'✦ New game unlocked ✦':isGame?'New game unlocked':'New unlock')+'</p>'+
+    '<p class="ms-kicker">'+((boa||(ts&&!tsHand))?'✦ New game unlocked ✦':tsHand?'✦ Bigger hand unlocked ✦':isGame?'New game unlocked':'New unlock')+'</p>'+
     '<div class="ms-stage">'+
      '<div class="ms-sparks" aria-hidden="true">'+sparks+'</div>'+
      '<div class="ms-emblem">'+embHtml+'</div>'+
