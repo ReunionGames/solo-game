@@ -49,6 +49,12 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .pill{display:inline-block;min-width:38px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--gold);color:var(--gold2);font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;line-height:1.35;background:rgba(0,0,0,.25);white-space:nowrap}
 .pill.good{background:var(--gold);color:#3a1208;border-color:var(--gold2)}
 /* stage */
+/* 23 Dec 2026 (Luke t1475u): 3, 2, 1 countdown covering the cards before a timed game; the clock starts when it lifts */
+#countdown{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#3E1514 0%,#260D0C 70%,#1b0908 100%);cursor:default}
+#countdown[hidden]{display:none!important}
+#countdown .cdn{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(90px,24vmin,220px);line-height:1;color:var(--gold2);text-shadow:0 0 28px rgba(237,179,68,.55),0 4px 14px rgba(0,0,0,.7);animation:cdpop .9s ease-out both}
+@keyframes cdpop{0%{transform:scale(.55);opacity:0}18%{transform:scale(1.08);opacity:1}75%{transform:scale(1);opacity:1}100%{transform:scale(.94);opacity:.85}}
+@media (prefers-reduced-motion:reduce){#countdown .cdn{animation:none}}
 #table{flex:1 1 auto;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 12px calc(18px + env(safe-area-inset-bottom,0px))}
 #board{display:grid;gap:var(--gap);justify-content:center;align-content:start;grid-template-columns:repeat(2,var(--cw))}
 #board.tri .slot:nth-child(3){grid-column:1 / span 2;justify-self:center}
@@ -197,7 +203,13 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 @media (max-width:389px){.db{font-size:12.5px;padding-left:6px;padding-right:6px}}
 @media (prefers-reduced-motion:reduce){.flip,.mover{transition-duration:.01s!important}}
 /* Time Trial (21 Dec 2026, Luke t1060u) */
-#tbar.tt #tfill{width:100%!important;opacity:.35}
+/* 23 Dec 2026 (Luke t1489u): Time Trial top bar. #ttBest = the previous best time, shrinking smoothly as the stopwatch runs (the pace to chase). #tfill = this game's progress, dropping by one card's share (1/13, 1/26 or 1/52) each time a card is placed. */
+#tbar.tt #tfill{opacity:1;transition:width .25s ease-out;z-index:2}
+#ttBest{position:absolute;left:0;top:9px;height:5px;width:100%;background:linear-gradient(90deg,rgba(247,238,220,.55),rgba(247,238,220,.85));border-radius:0 3px 3px 0;box-shadow:2px 0 0 0 #F7EEDC;z-index:1;pointer-events:none}
+#ttBest[hidden],#ttBestLab[hidden]{display:none!important}
+#ttBest.gone{box-shadow:none}
+#tbar.tt #tsecs{top:8px}
+#ttBestLab{position:absolute;left:6px;top:8px;background:rgba(38,13,12,.82);padding:0 5px;border-radius:6px;line-height:13px;font-family:'Fredoka',sans-serif;font-size:11px;color:#d9bf8a;z-index:3;pointer-events:none;font-variant-numeric:tabular-nums}
 #tbar.tt #tsecs{font-variant-numeric:tabular-nums}
 .ctb{white-space:nowrap}
 @media (max-width:420px){.ctb{font-size:14px;padding-left:11px;padding-right:11px}}
@@ -249,11 +261,12 @@ body.calmfree #prog{visibility:hidden}
   <div class="hs" id="stk"><span class="k" id="stkLab">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small id="bestWrap">&middot; <span id="best">0</span></small></span></div>
   <div class="hud-r"><button type="button" id="modeBadge" aria-label="Change mode" title="Switch Easy or Hard mode">Hard</button><button type="button" id="gear" aria-label="Settings" title="Settings">&#9881;</button></div>
  </header>
- <div id="tbar" role="progressbar" aria-label="Time left"><div id="tfill" class="idle"></div><span id="tsecs">25s</span><span id="tflash" hidden></span><span id="freeBadge" hidden>Free Play &middot; no timer</span></div>
+ <div id="tbar" role="progressbar" aria-label="Time left"><div id="ttBest" hidden></div><div id="tfill" class="idle"></div><span id="ttBestLab" hidden></span><span id="tsecs">25s</span><span id="tflash" hidden></span><span id="freeBadge" hidden>Free Play &middot; no timer</span></div>
  <div id="ctrl">
   <div id="sub"><span id="prompt">Tap earliest &rarr; latest</span><span id="verdict" aria-live="polite"></span><span class="pill" id="prog">0 / 52</span><span id="contHint" role="button">Tap to continue</span><div id="pops"></div></div>
  </div>
  <main id="table">
+  <div id="countdown" hidden aria-live="assertive"><span class="cdn">3</span></div>
   <div id="board" class="d4"></div>
    </main>
 </div>
@@ -523,16 +536,35 @@ function drawTimer(){const f=$('#tfill'),p=clamp(timeLeft/tCap(),0,1);f.style.wi
  f.classList.toggle('amber',timeLeft<tCap()*.3&&timeLeft>5);f.classList.toggle('low',timeLeft<=5&&timerStarted&&phase!=='over');f.classList.toggle('idle',!timerStarted);
  $('#tsecs').textContent=Math.ceil(timeLeft)+'s';
  const free=isFree(),tb=$('#tbar');tb.classList.toggle('free',free);$('#freeBadge').hidden=!free;tb.classList.toggle('tt',isTT());
- if(isTT()){$('#tsecs').textContent=fmtTT(ttShown());f.classList.remove('amber','low');f.classList.add('idle');tb.setAttribute('aria-label','Time Trial stopwatch');return}
+ if(isTT()){$('#tsecs').textContent=fmtTT(ttShown());f.classList.remove('amber','low','idle');
+  const bb=$('#ttBest'),bl=$('#ttBestLab'),best=num(ttBestKey()),el=ttShown();
+  f.style.width=((N-cleared)/N*100)+'%';
+  if(best>0){const bp=clamp(1-el/best,0,1);bb.hidden=false;bb.style.width=(bp*100)+'%';bb.classList.toggle('gone',bp<=0);bl.hidden=false;bl.textContent='Best '+fmtTT(best);}
+  else{bb.hidden=true;bl.hidden=true;}
+  tb.setAttribute('aria-label','Time Trial stopwatch'+(best>0?', best '+fmtTT(best):''));return}
+ $('#ttBest').hidden=true;$('#ttBestLab').hidden=true;
  tb.setAttribute('aria-label',free?'Free Play, no timer':'Time left')}
 function refillAmount(){const base=REFILL[N];return Math.max(1.5,base-(cleared>20?.5:0))}
 let tflashT=0;function timeFlash(txt,cls){const e=$('#tflash');e.textContent=txt;e.hidden=false;e.className=cls;void e.offsetWidth;e.classList.add('show');clearTimeout(tflashT);tflashT=setTimeout(()=>{e.hidden=true},1000)}
 function flashRefill(){const f=$('#tfill');f.classList.remove('refill');void f.offsetWidth;f.classList.add('refill');setTimeout(()=>f.classList.remove('refill'),420)}
+/* 23 Dec 2026 (Luke t1475u): Timed and Time Trial start with a 3, 2, 1 countdown over the cards, so nobody can study the board before the clock runs. The clock / stopwatch starts the moment the countdown lifts and the cards can be seen. Free Play has no countdown. */
+let cdOn=false,cdLeft=0,cdShown=null;
+const cdTimed=()=>isTimed()||isTT();
+function cdShow(n){const e=$('#countdown'),sp=e.querySelector('.cdn');if(sp.textContent!==String(n)){sp.textContent=String(n);sp.style.animation='none';void sp.offsetWidth;sp.style.animation=''}e.hidden=false}
+function cdHide(){cdOn=false;const e=$('#countdown');if(e)e.hidden=true}
+function cdStart(){cdOn=true;cdLeft=3000;cdShown=3;cdShow(3)}
+function cdTick(dt){if(!cdOn||settingsOpen||chooserOpen||pageHidden||document.hidden||phase==='over')return;cdLeft-=dt*1000;
+ if(cdLeft<=0){cdHide();started=true;lockDiffs();
+  if(isTimed()){timerStarted=true;clockLast=performance.now()}
+  if(isTT())ttStartClock();
+  drawTimer();return}
+ const n=Math.ceil(cdLeft/1000);if(n!==cdShown){cdShown=n;cdShow(n)}}
 function clockActive(){return isTimed()&&timerStarted&&phase==='pick'&&!settingsOpen&&!chooserOpen&&!pageHidden&&!document.hidden}
 function clockLoop(now){const dt=(now-clockLast)/1000;clockLast=now;
  if(clockActive()&&dt>0&&dt<1){timeLeft-=dt;
   if(timeLeft<=5&&timeLeft>0){const s=Math.ceil(timeLeft);if(s!==lastTickSec){lastTickSec=s;playBuf('tick',{gain:.22,group:'tick'})}}else lastTickSec=null;
   if(timeLeft<=0){timeLeft=0;drawTimer();finish(false);requestAnimationFrame(clockLoop);return}}
+ cdTick(dt);
  if(isTT()&&ttRun&&phase!=='over')ttTick(now);
  drawTimer();requestAnimationFrame(clockLoop)}
 requestAnimationFrame(t=>{clockLast=t;ttLast=t;clockLoop(t)});
@@ -604,13 +636,13 @@ let verdictT=0;
 function verdict(txt,cls,ms){const v=$('#verdict');v.textContent=txt;v.className='show '+cls;clearTimeout(verdictT);if(ms)verdictT=setTimeout(()=>v.className='',ms)}
 
 /* ---------- new game ---------- */
-function newGame(keepDiff){hideCalmToast();setTimeout(diffLockUI,0);bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
+function newGame(keepDiff){cdHide();hideCalmToast();setTimeout(diffLockUI,0);bsSync();gen++;$('#end').hidden=true;$('#settings').hidden=true;settingsOpen=false;$('#verdict').className='';
  const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,N):{deck:DECK.slice(),ownedCount:DECK.length};
  deck=shuffle(_res.deck.slice()).slice(0,N);score=0;streak=0;runBest=0;cleared=0;taps=[];phase='pick';
  timeLeft=tStart();timerStarted=false;started=false;ttRun=false;ttFinal=null;ttMs=0;ttTaps=[];$('#ttLb').hidden=true;$('#lbBtn').hidden=true;lastTickSec=null;lockDiffs();drawTimer();bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
  buildBoard();dealAll();$('#app').classList.toggle('ultmode',isUlt());layout();hud();drawTimer();
  $('#prompt').innerHTML='Tap earliest &rarr; latest';
- if(isTT())ttStartClock();   /* the stopwatch starts as soon as the board is dealt */
+ cdHide();if(cdTimed()&&!TEST)cdStart();else if(isTT())ttStartClock();   /* Time Trial stopwatch starts when the countdown lifts (Luke t1475u); ?test=1 skips the countdown */
  if(!isFree())lsSet(K.g,num(K.g)+1);   /* ?test=1 uses its own ...Test key, so real counts stay untouched; Free Play games are not counted */
  loneCheck()}
 document.querySelectorAll('.db').forEach(btn=>btn.onclick=()=>{const n=+btn.dataset.n;unlockAudio();if(started&&phase!=='over')return;if(n===N&&phase!=='over')return;N=n;lsSet(DIFFK,N);newGame()});
@@ -637,7 +669,7 @@ function onTap(s){if(phase!=='pick'||settingsOpen||chooserOpen||!s.card||s.state
  if(taps.length===alive().length)reveal()}
 
 /* ---------- Ultimate 52: tap single cards from earliest to latest (Luke t1041u, 21 Dec 2026) ---------- */
-function ultTap(s){
+function ultTap(s){if(cdOn)return;   /* no taps while the countdown covers the cards */
  started=true;if(!timerStarted){timerStarted=true;clockLast=performance.now();lockDiffs()}
  const rest=slots.filter(x=>x.card&&x.state==='red');const earliest=Math.min(...rest.map(x=>x.card.n));
  if(s.card.n===earliest){
@@ -650,7 +682,7 @@ function ultTap(s){
   if(isTT())ttTaps.push({n:s.card.n,ok:true,t:ttShown()});
   if(isTimed()){timeLeft=Math.min(tCap(),timeLeft+REFILL[52]);flashRefill();drawTimer();timeFlash('+'+REFILL[52]+'s','plus')}
   playBuf('chimeDs',{rate:semis(streak-1),group:'reveal'});
-  badge(s,String(s.card.n),'tick');s.el.classList.add('solved');   /* flips and ticks straight away (Luke t1043u, 21 Dec 2026) */
+  s.num=cleared;badge(s,String(s.num),'tick');s.el.classList.add('solved');   /* 23 Dec 2026 (Luke t1474u): the badge shows this card's place in this game (1, 2, 3 ... up to 13 / 26 / 52), counted in placement order like Timeline Sort's tap numbers, not the card's position out of 52 */   /* flips and ticks straight away (Luke t1043u, 21 Dec 2026) */
   if(!isFree()){if(pointPops||!streakPops)pop('+'+pts,'');else if(streakPops&&streak>=2)pop('Streak '+streak,'');}
   if(newBest&&!isFree()){setTimeout(()=>pop('New best streak!','best'),260);playBuf('best',{delay:.25,gain:.8,group:'best'})}
   hud();
@@ -930,7 +962,7 @@ $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');
 $('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)closeChooser()});
 if(TEST)window.__tio={
- state:()=>({phase,cardMode,clockMode,pickClock,started,chooserOpen,N,score,streak,runBest,cleared,timeLeft:+timeLeft.toFixed(2),timerStarted,settingsOpen,deckLeft:deck.length,taps:taps.slice(),highScore,bestStreak,bestCelebrated,
+ state:()=>({phase,cardMode,clockMode,pickClock,started,chooserOpen,N,score,streak,runBest,cleared,timeLeft:+timeLeft.toFixed(2),timerStarted,countdown:cdOn,settingsOpen,deckLeft:deck.length,taps:taps.slice(),highScore,bestStreak,bestCelebrated,
    slots:slots.map(s=>({i:s.i,n:s.card?s.card.n:null,num:s.num,st:s.state,pill:s.el.querySelector('.pill').classList.contains('on'),badge:(s.cardEl.querySelector('.med')||{}).textContent||null}))}),
  tap:i=>onTap(slots[i]),
  /* arrange: board card numbers left-to-right/top order, then the upcoming deck order */
