@@ -1015,4 +1015,72 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
  setTimeout(paintGates,2000);
 })();
 </script>
+<script>
+/* 23 Dec 2026 (SPI-163 / TB-057, Luke-approved t1253u): soft, zero-download Web Audio SFX for the Game Portal.
+   SFX only, no background music. Shares the games' settings: silent when ckEnduranceMute === '1' or ckConquestVolume is 0,
+   gain scaled by ckConquestVolume (0-100, 100 when unset, like Before or After / Timeline Sort). */
+(function(){
+ 'use strict';
+ var ctx=null;
+ function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function vol(){var r=ls('ckConquestVolume');if(r==null||r==='')return 1;var n=+r;if(!isFinite(n))return 1;return Math.max(0,Math.min(100,n))/100}
+ function quiet(){return ls('ckEnduranceMute')==='1'||vol()<=0}
+ function ac(){
+  if(!ctx){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C()}
+  if(ctx.state==='suspended'&&ctx.resume){try{var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  return ctx;
+ }
+ function voice(c,type,freq,t0,peak,attack,decay,lpHz,glide){
+  var o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+  o.type=type;o.frequency.setValueAtTime(freq,t0);
+  if(glide)o.frequency.exponentialRampToValueAtTime(glide,t0+decay);
+  f.type='lowpass';f.frequency.value=lpHz;f.Q.value=0.5;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.linearRampToValueAtTime(peak,t0+attack);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+attack+decay);
+  o.connect(f);f.connect(g);g.connect(c.destination);
+  o.start(t0);o.stop(t0+attack+decay+0.03);
+ }
+ /* Hub UI controls: ultra-soft rounded cedarwood / parchment press */
+ function press(){
+  try{
+   if(quiet())return;
+   var c=ac();if(!c)return;
+   var v=vol(),t=c.currentTime;
+   voice(c,'sine',205,t,0.20*v,0.006,0.065,900,150);
+   voice(c,'triangle',190,t,0.04*v,0.006,0.055,700,0);
+  }catch(e){}
+ }
+ /* Game-card launch ("stepping through the door"): warm wood tap + quiet B-major open-fifth pluck (B3 + F#4) */
+ function launch(){
+  try{
+   if(quiet())return;
+   var c=ac();if(!c)return;
+   var v=vol(),t=c.currentTime;
+   voice(c,'sine',230,t,0.20*v,0.005,0.06,1000,140);
+   voice(c,'triangle',190,t,0.035*v,0.005,0.05,700,0);
+   var p=t+0.035;
+   voice(c,'triangle',246.94,p,0.075*v,0.008,0.32,1400,0);
+   voice(c,'sine',246.94,p,0.045*v,0.008,0.32,1400,0);
+   voice(c,'triangle',369.99,p+0.012,0.055*v,0.008,0.30,1700,0);
+   voice(c,'sine',369.99,p+0.012,0.035*v,0.008,0.30,1700,0);
+  }catch(e){}
+ }
+ var LAUNCH=/^(playD|playBA|playFC|playPB|playTIO|playTR|playC|discBA|discFC|discTIO|discTR)$/;
+ var HUB='a[href],button,[role="button"],.tag,.art-lock,.lbdots button,.who,.name-tap,.edit-link,.coll-link,.viewc-link';
+ var lastAt=0;
+ function onDown(ev){
+  try{
+   if(ev.button!=null&&ev.button>0)return;
+   var el=ev.target&&ev.target.closest?ev.target.closest(HUB):null;
+   if(!el||el.hidden)return;
+   var now=Date.now();if(now-lastAt<40)return;lastAt=now;   /* one sound per tap */
+   var isLaunch=el.tagName==='A'&&LAUNCH.test(el.id||'')&&!el.classList.contains('locked')&&el.getAttribute('aria-disabled')!=='true'&&el.getClientRects().length>0;
+   if(isLaunch)launch();else press();
+  }catch(e){}
+ }
+ document.addEventListener('pointerdown',onDown,true);
+ window.ckPortalSfx={press:press,launch:launch};
+})();
+</script>
 </body></html>
