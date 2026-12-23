@@ -537,7 +537,7 @@ function drawTimer(){const f=$('#tfill'),p=clamp(timeLeft/tCap(),0,1);f.style.wi
  $('#tsecs').textContent=Math.ceil(timeLeft)+'s';
  const free=isFree(),tb=$('#tbar');tb.classList.toggle('free',free);$('#freeBadge').hidden=!free;tb.classList.toggle('tt',isTT());
  if(isTT()){$('#tsecs').textContent=fmtTT(ttShown());f.classList.remove('amber','low','idle');
-  const bb=$('#ttBest'),bl=$('#ttBestLab'),best=num(ttBestKey()),el=ttShown();
+  const bb=$('#ttBest'),bl=$('#ttBestLab'),best=ttBestRead(),el=ttShown();
   f.style.width=((N-cleared)/N*100)+'%';
   if(best>0){const bp=clamp(1-el/best,0,1);bb.hidden=false;bb.style.width=(bp*100)+'%';bb.classList.toggle('gone',bp<=0);bl.hidden=false;bl.textContent='Best '+fmtTT(best);}
   else{bb.hidden=true;bl.hidden=true;}
@@ -575,7 +575,30 @@ const ttActive=()=>ttRun&&phase!=='over'&&!settingsOpen&&!chooserOpen&&!pageHidd
 function ttTick(now){const dt=now-ttLast;ttLast=now;if(ttActive()&&dt>0)ttMs+=dt}
 function ttShown(){if(ttFinal!=null)return ttFinal;let ms=ttMs;const now=performance.now();if(ttActive())ms+=Math.max(0,now-ttLast);return Math.floor(ms)}
 function fmtTT(ms){ms=Math.max(0,Math.floor(ms));const cc=Math.floor((ms%1000)/10),sec=Math.floor(ms/1000)%60,m=Math.floor(ms/60000);return m+':'+(sec<10?'0':'')+sec+'.'+(cc<10?'0':'')+cc}
-const ttBestKey=()=>cardMode==='easy'?K.tte:K.tth;
+const ttBestKey=()=>cardMode==='easy'?K.tte:K.tth;   /* old shared per-mode best (kept only as a "has finished a Time Trial" marker) */
+/* 23 Dec 2026: Time Trial best time kept separately for each Easy/Hard and game size (13, 26, 52), in one map {easy_13: ms, ...}.
+   Migration of the old shared per-mode best: Timeline Rush was always a 52-card game until the 13/26/52 sizes arrived (72e4c15, 22 Dec 2026 12:10:36 UTC).
+   progress-store.js stamps each change to the old key in ckAcctStateT, so if the old best was last written before that moment it can only be a 52-card time
+   and is kept as the 52-card best for that mode. Otherwise its size is unknown, so it is not shown for any size (each size starts without a best).
+   The old keys are never deleted or changed by the migration. */
+const TTMAPK=TEST?'ckTimelineRushTTBestBySizeTest':'ckTimelineRushTTBestBySize';
+const TTSIZES_AT=Date.UTC(2026,11,22,12,10,36);
+function ttMap(){try{const o=JSON.parse(lsGet(TTMAPK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function ttMigrate(){
+ const m=ttMap();
+ /* account reset from the server stamps ckResetAt (progress-store.js); if that moved on since this map was saved, the account was wiped, so start the map again */
+ const ra=+lsGet('ckResetAt')||0;
+ if(m._resetAt!=null&&ra>+m._resetAt){for(const k of Object.keys(m))delete m[k]}
+ if(m._migrated){if(m._resetAt!==ra){m._resetAt=ra;lsSet(TTMAPK,JSON.stringify(m))}return}
+ m._resetAt=ra;
+ let tm={};try{tm=JSON.parse(lsGet('ckAcctStateT')||'{}')||{}}catch(e){}
+ for(const mode of ['easy','hard']){const lk=mode==='easy'?K.tte:K.tth,old=num(lk),t=+tm[lk]||0;
+  if(old>0&&t>0&&t<TTSIZES_AT&&!(+m[mode+'_52']>0))m[mode+'_52']=old}
+ m._migrated=1;lsSet(TTMAPK,JSON.stringify(m))}
+const ttSlot=()=>cardMode+'_'+N;
+function ttBestRead(){ttMigrate();return Math.max(0,Math.floor(+ttMap()[ttSlot()]||0))}
+function ttBestWrite(t){ttMigrate();const m=ttMap();m[ttSlot()]=t;lsSet(TTMAPK,JSON.stringify(m));
+ const lk=ttBestKey(),o=num(lk);if(!o||t<o)lsSet(lk,t)}   /* keep the old per-mode key as the overall marker (lower wins), so collection progress still sees a finished Time Trial */
 function ttStartClock(){ttMs=0;ttFinal=null;ttTaps=[];ttRun=true;ttLast=performance.now()}
 function ttStopClock(){const now=performance.now();if(ttActive())ttMs+=Math.max(0,now-ttLast);ttLast=now;ttRun=false;ttFinal=Math.floor(ttMs);return ttFinal}
 
@@ -829,14 +852,14 @@ function acctTok(){try{const t=JSON.parse(lsGet('ckAcctV1'));return t&&t.access?
 const EROWS=()=>[...document.querySelectorAll('#end .erow')];
 const EROW_LABELS=EROWS().map(r=>r.querySelector('span').textContent);
 function ttEndUI(done){
- const rows=EROWS(),bk=ttBestKey(),prev=num(bk),t=ttFinal;
+ const rows=EROWS(),prev=ttBestRead(),t=ttFinal;
  const isNew=done&&t>0&&(!prev||t<prev);
- if(isNew)lsSet(bk,t);
- const best=num(bk);
+ if(isNew)ttBestWrite(t);
+ const best=ttBestRead();
  $('#endTitle').textContent=done?'Time Trial finished!':'Time Trial ended';
- $('#endMsg').textContent=done?(isNew?(prev?'New personal best!':'Your first Time Trial finish!'):'Personal best ('+(cardMode==='easy'?'Easy':'Hard')+'): '+fmtTT(best)):'';
+ $('#endMsg').textContent=done?(isNew?(prev?'New personal best!':'Your first Time Trial finish!'):'Personal best ('+(cardMode==='easy'?'Easy':'Hard')+', '+N+' cards): '+fmtTT(best)):'';
  $('#badgeWrap').innerHTML='';nbClear();nbRow('eHigh',isNew&&!!prev);
- const vals=[[done?'Your time':'Time',done?fmtTT(t):'–'],['Personal best ('+(cardMode==='easy'?'Easy':'Hard')+')',best?fmtTT(best):'–'],['Best streak this game',runBest],['Cards cleared',cleared+' of 52'],null];
+ const vals=[[done?'Your time':'Time',done?fmtTT(t):'–'],['Personal best ('+(cardMode==='easy'?'Easy':'Hard')+', '+N+' cards)',best?fmtTT(best):'–'],['Best streak this game',runBest],['Cards cleared',cleared+' of 52'],null];
  rows.forEach((r,i)=>{const v=vals[i];r.hidden=!v;if(v){r.querySelector('span').textContent=v[0];r.querySelector('b').textContent=v[1]}});
  $('#lbBtn').hidden=false;
  if(done){ttShowLb(cardMode);ttSubmit(t)}
