@@ -284,10 +284,18 @@
       if (SEEN[k]) { var sx = pj(lv) || {}, sy = pj(a.v) || {}, ids = []; (Array.isArray(sx.ids) ? sx.ids : []).concat(Array.isArray(sy.ids) ? sy.ids : []).forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); return JSON.stringify({ v: 1, ids: ids }); }
       if (STRUG[k]) { var gx = pj(lv) || {}, gy = pj(a.v) || {}, m = {}; Object.keys(gy).forEach(function (f) { m[f] = gy[f]; }); Object.keys(gx).forEach(function (f) { var p = gx[f] || {}, q = m[f] || {}; var e = {}; for (var z in q) e[z] = q[z]; for (var w in p) e[w] = p[w]; e.miss = Math.max(pn(p.miss), pn(q.miss)); if (p.flagged || q.flagged) e.flagged = true; m[f] = e; }); return JSON.stringify(m); }
       if (HARDK[k]) return JSON.stringify(mergeHard(pj(lv), pj(a.v)));   /* 21 Dec 2026 (Luke t1079u): Falling Cards hard cards, per card the newest change wins, so a cleared card stays cleared */
+      if (k === 'ckTimelineRushTTBestBySize') return JSON.stringify(mergeTTSize(pj(lv), pj(a.v)));   /* 23 Dec 2026: Time Trial best per Easy/Hard and size {easy_13: ms, ...}; per entry the lower time wins */
       if (k === 'ckFallingCardsProgress') { var fx = pj(lv) || {}, fy = pj(a.v) || {}, ml = Math.max(1, pn(fx.maxLevel), pn(fy.maxLevel), (fx.perfectFast === true || fy.perfectFast === true) ? 4 : 1); return JSON.stringify({ maxLevel: Math.min(4, ml), perfectFast: ml >= 4 }); }
       return (a.t || 0) > (lt || 0) || !(lt > 0) ? a.v : null;   /* settings, mode times: newest change wins; a local value never changed on this device yields to the account */
     }
     var HARDK = { ckFallingCardsHard: 1 };
+    function mergeTTSize(x, y) {   /* 23 Dec 2026: lower positive time wins per easy_13..hard_52; _migrated stays once set; if the two copies come from different account-reset generations (_resetAt), only the newer generation's copy is kept, so a device that missed a reset cannot bring old bests back */
+      x = x || {}; y = y || {}; var rx = +x._resetAt || 0, ry = +y._resetAt || 0;
+      if (rx !== ry) { var w = ry > rx ? y : x, c = {}; for (var g in w) c[g] = w[g]; return c; }
+      var o = {}; ['easy_13', 'easy_26', 'easy_52', 'hard_13', 'hard_26', 'hard_52'].forEach(function (f) { var p1 = pn(x[f]), p2 = pn(y[f]), v = p1 && p2 ? Math.min(p1, p2) : (p1 || p2); if (v) o[f] = v; });
+      if (x._migrated || y._migrated) o._migrated = 1;
+      if (x._resetAt != null || y._resetAt != null) o._resetAt = Math.max(rx, ry);
+      return o; }
     function mergeHard(x, y) { x = x || {}; y = y || {}; var o = {}, f; function e(v) { return Array.isArray(v) ? [v[0] ? 1 : 0, +v[1] || 0] : [v ? 1 : 0, 0]; } for (f in y) if (f.length < 40) o[f] = e(y[f]); for (f in x) { if (f.length >= 40) continue; var p = e(x[f]); if (!o[f] || p[1] >= o[f][1]) o[f] = p; } return o; }
     var pulled = false, sDirty = false, sT = 0, applying = false, pushed = '';
     /* 22 Dec 2026 (Luke t1279u-t1282u: clean start as a new player, without clearing the phone's browser data).
