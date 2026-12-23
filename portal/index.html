@@ -232,6 +232,8 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .lbhl{outline:2px solid #d9a326;outline-offset:3px;box-shadow:0 0 0 6px rgba(217,163,38,.22),0 0 18px rgba(217,163,38,.45)}
 #lbTut{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
 #lbTut[hidden]{display:none!important}
+/* phone: sit the welcome card a little lower so there is a clear gap under the Discovery description (the Discovery panel itself runs on below the fold) */
+@media (max-width:480px){#lbTut{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}}
 .lbt-card{pointer-events:auto;position:relative;width:min(100%,420px);box-sizing:border-box;background:var(--panel);border:2px solid var(--burg);border-radius:14px;box-shadow:0 0 0 2px var(--gold),0 10px 26px rgba(43,14,6,.38);color:var(--ink);text-align:center;padding:12px 16px 14px;animation:lbtIn .28s ease-out;outline:none}
 .lbt-card:focus{outline:none}
 @keyframes lbtIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
@@ -241,6 +243,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .lbt-k{margin:0 30px;font-size:13px;letter-spacing:.12em;font-variant:small-caps;font-weight:700;color:var(--lab)}
 .lbt-h{margin:2px 30px 6px;font-size:22px;line-height:1.15;font-weight:700;font-variant:small-caps;color:var(--burg)}
 .lbt-p{margin:0 0 10px;font-size:17px;line-height:1.3;color:var(--ink)}
+.lbt-p{text-wrap:balance}   /* no single word left alone on the last line (desktop beat 2) */
 .lbt-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lbt-dots{display:inline-flex;gap:6px;padding-left:4px}
 .lbt-dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--burg);box-sizing:border-box}
