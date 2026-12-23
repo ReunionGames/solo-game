@@ -177,6 +177,14 @@
     return false;
   }
 
+  /* Legacy access lets a returning player keep the Timeline Sort game itself, but the later
+     4-, 6- and 8-card hands (kind 'tier') still need their own 15, 20 and 32 unlocked cards.
+     Finishing a Timeline Sort game sets ckTapInOrderGames, which must not open those hands (Luke t1437u, 23 Dec 2026). */
+  function legacyCardsOk(node) {
+    if (node && node.game === 'timelineSort' && node.kind === 'tier') return false;
+    return hasLegacyAccess(node.game);
+  }
+
   function getNode(id) {
     if (id === 'timelineSort3') return NODE_MAP.timelineSort;
     if (id === 'timelineRush13') return NODE_MAP.timelineRush;
@@ -245,7 +253,7 @@
     if (node.id === 'discovery') return true;
     if (node.id === 'conquest') return ownedCount() >= node.cards;
     /* Check card collection requirement (honouring legacy access for returning testers) */
-    var cardsOk = ownedCount() >= (node.cards || 0) || hasLegacyAccess(node.game);
+    var cardsOk = ownedCount() >= (node.cards || 0) || legacyCardsOk(node);
     if (!cardsOk) return false;
     if (!node.gate) return true;
     if (node.gate.requires && !isUnlocked(node.gate.requires)) return false;
@@ -266,7 +274,7 @@
     var out = [];
     var have = ownedCount();
     var cardsNeed = node.cards || 0;
-    var cardsOk = cardsNeed <= 0 || have >= cardsNeed || (node.id !== 'conquest' && hasLegacyAccess(node.game));
+    var cardsOk = cardsNeed <= 0 || have >= cardsNeed || (node.id !== 'conquest' && legacyCardsOk(node));
     if (!cardsOk) {
       var left = Math.max(0, cardsNeed - have);
       out.push({

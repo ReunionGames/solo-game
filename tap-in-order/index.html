@@ -1325,8 +1325,11 @@ function tioPadIco(){return (window.ckCollection&&window.ckCollection.brassPadlo
 function paintChooser(){
   refreshActiveDeck();
   const timedOpen=tioTimedOpen(),hardOpen=tioHardOpen();
+  /* While the chooser is open, show the choices being made (selMode / selN); they are applied on Play or on close. */
+  const shownMode=chooserOpen?selMode:cardMode, shownN=chooserOpen?selN:N;
   if(!timedOpen&&pickClock==='timed')pickClock='free';
   if(!hardOpen&&cardMode==='hard')cardMode='easy';
+  if(!hardOpen&&selMode==='hard')selMode='easy';
   $('#pickFree').setAttribute('aria-pressed',pickClock==='free'?'true':'false');
   $('#pickTimed').setAttribute('aria-pressed',pickClock==='timed'?'true':'false');
   $('#pickTimed').classList.toggle('ck-lock-pill',!timedOpen);
@@ -1336,12 +1339,12 @@ function paintChooser(){
   pt.title=timedOpen?'Timed mode':(window.ckCollection?window.ckCollection.lockTooltipText('timelineSortTimed'):'Hit a streak of 3 in Free Play to unlock Timed');
   showClockDesc(pickClock==='timed'?'timed':'free');
 
-  $('#pickEasy').classList.toggle('cur',cardMode==='easy');
-  $('#pickEasy').setAttribute('aria-pressed',cardMode==='easy'?'true':'false');
+  $('#pickEasy').classList.toggle('cur',shownMode==='easy');
+  $('#pickEasy').setAttribute('aria-pressed',shownMode==='easy'?'true':'false');
   const ph=$('#pickHard');
-  ph.classList.toggle('cur',hardOpen&&cardMode==='hard');
+  ph.classList.toggle('cur',hardOpen&&shownMode==='hard');
   ph.classList.toggle('ck-lock-tile',!hardOpen);
-  ph.setAttribute('aria-pressed',hardOpen&&cardMode==='hard'?'true':'false');
+  ph.setAttribute('aria-pressed',hardOpen&&shownMode==='hard'?'true':'false');
   ph.setAttribute('aria-disabled',hardOpen?'false':'true');
   ph.title=hardOpen?'Hard mode':(window.ckCollection?window.ckCollection.lockTooltipText('timelineSortHard'):'Hit a streak of 5 on Easy to unlock Hard mode');
   let pad=ph.querySelector('.ck-tile-pad');
@@ -1352,7 +1355,7 @@ function paintChooser(){
     const n=+b.dataset.n,ok=handUnlocked(n);
     b.classList.toggle('locked',!ok);
     b.removeAttribute('disabled');
-    b.setAttribute('aria-pressed',ok&&N===n?'true':'false');
+    b.setAttribute('aria-pressed',ok&&shownN===n?'true':'false');
     b.setAttribute('aria-disabled',ok?'false':'true');
     b.innerHTML=(ok?'':tioPadIco())+n+' cards';
     b.title=ok?(n+'-card hand'):(window.ckCollection?window.ckCollection.lockTooltipText(HAND_NODE[n]):('Unlock '+n+'-card hands in Discovery'));
@@ -1364,8 +1367,33 @@ function showClockDesc(which){
   $('#chTimed').classList.toggle('on',which==='timed');
   $('#chLock').classList.toggle('on',which==='lock');
 }
-function openChooser(){chooserOpen=true;pickClock=clockMode;paintChooser();$('#modeOv').hidden=false}
-function closeChooser(){chooserOpen=false;$('#modeOv').hidden=true;if(window.ckCollection&&window.ckCollection.hideLockTooltip)window.ckCollection.hideLockTooltip()}
+/* Mode choices in the chooser are drafts until Play (or closing it). If a game is in progress and the
+   player changes Free Play / Timed, Easy / Hard or cards per hand, the game restarts with the new setting
+   (Luke t1437u, 23 Dec 2026). Closing it without a change carries on with the same game.
+   Sound and music live in Settings and never restart the game. */
+let selMode=cardMode,selN=N;
+function gameInProgress(){return hasStartedOnce&&phase!=='over'&&phase!=='idle'}
+function openChooser(){chooserOpen=true;pickClock=clockMode;selMode=cardMode;selN=N;paintChooser();$('#modeOv').hidden=false}
+function applyChooserSelection(){
+  const clock=tioTimedOpen()?pickClock:'free';
+  const mode=(!tioHardOpen()&&selMode==='hard')?'easy':selMode;
+  const hand=handUnlocked(selN)?selN:3;
+  const changed=clock!==clockMode||mode!==cardMode||hand!==N;
+  clockMode=clock;cardMode=mode;N=hand;
+  lsSet(K.clock,clockMode);lsSet(K.mode,cardMode);lsSet(K.hand,N);
+  return changed;
+}
+function closeChooser(){
+  const wasOpen=chooserOpen;
+  chooserOpen=false;$('#modeOv').hidden=true;
+  if(window.ckCollection&&window.ckCollection.hideLockTooltip)window.ckCollection.hideLockTooltip();
+  if(wasOpen){
+    const live=gameInProgress();
+    if(applyChooserSelection()&&live){newGame();return}
+    hud();
+  }
+  clockLast=performance.now();
+}
 
 /* Click-anywhere 2-state toggle: clicking ANYWHERE on #clockTog flips Free Play <-> Timed whenever Timed is unlocked! */
 $('#clockTog').addEventListener('click',e=>{
@@ -1381,7 +1409,7 @@ $('#clockTog').addEventListener('click',e=>{
   $('#pickTimed').setAttribute('aria-pressed',pickClock==='timed'?'true':'false');
   showClockDesc(pickClock);
 });
-$('#pickEasy').onclick=()=>{unlockAudio();cardMode='easy';lsSet(K.mode,'easy');paintChooser()};
+$('#pickEasy').onclick=()=>{unlockAudio();selMode='easy';paintChooser()};
 $('#pickHard').onclick=()=>{
   unlockAudio();
   if(!tioHardOpen()){
@@ -1390,7 +1418,7 @@ $('#pickHard').onclick=()=>{
     }
     return;
   }
-  cardMode='hard';lsSet(K.mode,'hard');paintChooser();
+  selMode='hard';paintChooser();
 };
 $$('#handRow .hb').forEach(b=>{
   b.onclick=()=>{
@@ -1402,13 +1430,13 @@ $$('#handRow .hb').forEach(b=>{
       }
       return;
     }
-    N=n;lsSet(K.hand,N);paintChooser();
+    selN=n;paintChooser();
   };
 });
 $('#startBtn').onclick=()=>{
   unlockAudio();
-  clockMode=tioTimedOpen()?pickClock:'free';if(!tioHardOpen()&&cardMode==='hard')cardMode='easy';
-  lsSet(K.clock,clockMode);lsSet(K.mode,cardMode);lsSet(K.hand,N);
+  chooserOpen=false;
+  applyChooserSelection();
   newGame();
 };
 $('#modeBadge').onclick=openChooser;
