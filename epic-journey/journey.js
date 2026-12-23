@@ -291,7 +291,92 @@
     return DATA.GAME_MILESTONES.find(m => prevCount < m.cards && newCount >= m.cards) || null;
   }
 
+  // A card unlocked in Discovery but not yet flipped on the scroll: face-down in its place, inviting a tap (Luke t1537u)
+  function buildWaitingEntry(card, period, focus) {
+    const entry = document.createElement('div');
+    entry.className = 'entry waiting' + (focus ? ' focus-waiting' : '');
+    entry.id = 'card-entry-' + card.id;
+    entry.dataset.waiting = card.id;
+
+    const flipWrap = document.createElement('div');
+    flipWrap.className = 'card-flip-wrap face-down waiting-card';
+    flipWrap.setAttribute('role', 'button');
+    flipWrap.setAttribute('tabindex', '0');
+    flipWrap.setAttribute('aria-label', 'Tap to flip your new card');
+    flipWrap.innerHTML =
+      '<div class="card-flipper">' +
+        '<div class="card-face front-face"><img src="' + card.front + '" alt=""></div>' +
+        '<div class="card-face back-face"><img src="' + card.back + '" alt="Your new card, face down"></div>' +
+      '</div>';
+    const flip = () => flipWaitingCard(card.id);
+    flipWrap.addEventListener('click', flip);
+    flipWrap.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+    });
+    entry.appendChild(flipWrap);
+
+    const body = document.createElement('div');
+    body.className = 'entry-body';
+    const hint = document.createElement('p');
+    hint.className = 'waiting-hint';
+    hint.textContent = 'Tap to flip your new card';
+    body.appendChild(hint);
+    const ancient = document.createElement('p');
+    ancient.className = 'ancient-unlit waiting-ancient ' + (period.num <= 5 ? 'hebrew' : 'greek');
+    ancient.setAttribute('aria-hidden', 'true');
+    ancient.textContent = toAncientMask(card.title + ' ' + card.unpack, period.num).replace(/[.,;:!?'"()]/g, '');
+    body.appendChild(ancient);
+    entry.appendChild(body);
+    return entry;
+  }
+
+  function scrollToEntry(cardId) {
+    const el = document.getElementById('card-entry-' + cardId);
+    if (!el) return;
+    const shell = document.getElementById('scrollShell');
+    const topbar = document.querySelector('.topbar');
+    const clear = (topbar ? topbar.getBoundingClientRect().bottom : 51) + 14;
+    const stretch = el.closest('.stretch') || el;
+    // If the period heading is lit, bring the heading in; for a waiting card, centre the card itself in view.
+    const anchor = el.classList.contains('waiting') ? el : stretch;
+    let target = anchor.getBoundingClientRect().top - shell.getBoundingClientRect().top + shell.scrollTop - clear;
+    if (el.classList.contains('waiting')) {
+      target -= Math.max(0, (shell.clientHeight - clear - el.getBoundingClientRect().height) / 3);
+    }
+    shell.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+  }
+
+  function waitingIds() {
+    const revealedSet = new Set(journeyState.revealedIds);
+    return ownedIds.filter(id => !revealedSet.has(id));
+  }
+
+  function showWaitingCard(cardId) {
+    focusWaitingId = cardId || (waitingIds()[0] || null);
+    renderScroll(null);
+    if (focusWaitingId) scrollToEntry(focusWaitingId);
+  }
+
+  function flipWaitingCard(cardId) {
+    if (!waitingIds().includes(cardId)) return;
+    focusWaitingId = null;
+    revealCardOnScroll(cardId);
+    // Milestone game unlocked by this card: show the journey's new-game moment once the flip and light have played.
+    setTimeout(() => {
+      if (discOpen || scrollBusy) return;
+      // Wait until every waiting card has been flipped before the new-game moment.
+      if (waitingIds().length) return;
+      const ms = milestoneQueue.shift();
+      if (ms) {
+        scrollBusy = true;
+        openGameTransition(ms, CARD_BY_ID.get(cardId));
+      }
+    }, 2400);
+  }
+
   // ---- Render the Dark Ancient Scroll ----
+  let focusWaitingId = null;
+
   function renderScroll(justLitCardId) {
     const revealedSet = new Set(journeyState.revealedIds);
     const ownedSet = new Set(ownedIds);
@@ -304,6 +389,8 @@
     for (const period of DATA.PERIODS) {
       const periodCards = DATA.CARDS.filter(c => c.period === period.num);
       const revealedInPeriod = periodCards.filter(c => revealedSet.has(c.id));
+      // Owned cards not yet flipped on the scroll wait face-down in their own place (Luke t1537u)
+      const shownInPeriod = periodCards.filter(c => revealedSet.has(c.id) || ownedSet.has(c.id));
       const isLit = revealedInPeriod.length > 0;
 
       const sec = document.createElement('section');
@@ -342,16 +429,27 @@
       }
       sec.appendChild(head);
 
-      if (!isLit) {
+      if (!shownInPeriod.length) {
         const ancient = document.createElement('p');
         ancient.className = 'ancient-unlit ' + (period.num <= 5 ? 'hebrew' : 'greek');
         ancient.setAttribute('aria-hidden', 'true');
         ancient.textContent = ancientPreview(period);
         sec.appendChild(ancient);
       } else {
+        if (!isLit) {
+          const ancient = document.createElement('p');
+          ancient.className = 'ancient-unlit ' + (period.num <= 5 ? 'hebrew' : 'greek');
+          ancient.setAttribute('aria-hidden', 'true');
+          ancient.textContent = ancientPreview(period);
+          sec.appendChild(ancient);
+        }
         const list = document.createElement('div');
         list.className = 'stretch-cards';
-        for (const card of revealedInPeriod) {
+        for (const card of shownInPeriod) {
+          if (!revealedSet.has(card.id)) {
+            list.appendChild(buildWaitingEntry(card, period, card.id === focusWaitingId));
+            continue;
+          }
           const isNew = card.id === justLitCardId;
           const entry = document.createElement('div');
           entry.className = 'entry' + (isNew ? ' featured' : '');
@@ -428,8 +526,8 @@
     }
     const unrevealed = ownedIds.find(id => !revealedSet.has(id));
     if (unrevealed) {
-      btn.textContent = 'Reveal New Card';
-      hint.textContent = 'Light your newly unlocked card on the scroll';
+      btn.textContent = 'Find Your New Card';
+      hint.textContent = 'Tap your face-down card on the scroll to flip it';
       return;
     }
     if (ownedIds.length >= 52) {
@@ -478,7 +576,7 @@
     }
     const unrevealed = ownedIds.find(id => !revealedSet.has(id));
     if (unrevealed) {
-      revealCardOnScroll(unrevealed);
+      showWaitingCard(unrevealed);
       return;
     }
     if (ownedIds.length >= 52) return;
@@ -502,11 +600,11 @@
   // Discovery gameplay it opens the existing Discovery game (../discovery/) unchanged, in a full-screen
   // host with a slim "Back to scroll" bar, the same way the milestone games open. Cards unlocked there are
   // saved by Discovery itself in ckDiscoveryUnlocked; the scroll picks them up when the player returns.
-  const DISCOVERY_URL = '../discovery/';
+  const DISCOVERY_URL = '../discovery/?journey=1';
   let discOpen = false;
   let scrollBusy = false;          // a journey overlay (new game transition, first play, padlock) is showing
   let syncQueued = false;
-  let revealQueue = [];
+  let pendingFocusId = null;
   let milestoneQueue = [];
 
   // Discovery's own one-time migrations treat a device with saved unlocked cards but no saved difficulty as an
@@ -527,12 +625,12 @@
     $('#discHost').hidden = false;
   }
 
-  function closeExistingDiscovery() {
+  function closeExistingDiscovery(focusId) {
     if (!discOpen) return;
     discOpen = false;
     $('#discHost').hidden = true;
     $('#discIframe').src = 'about:blank';
-    syncFromDiscovery(true);
+    syncFromDiscovery(true, focusId || null);
   }
 
   $('#discBackScroll').addEventListener('click', closeExistingDiscovery);
@@ -545,55 +643,65 @@
     return set.size;
   }
 
-  function syncFromDiscovery(fromClose) {
+  // Newly unlocked cards are NOT revealed automatically (Luke t1537u): they sit face-down in their place on the
+  // scroll until the player taps them. Milestone game unlocks wait until the new card has been flipped.
+  function syncFromDiscovery(fromClose, focusId) {
     const stored = loadOwnedIds();
     const before = ownedIds.slice();
     const beforeSet = new Set(before);
     const added = stored.filter(id => !beforeSet.has(id));
     const revealedSet = new Set(journeyState.revealedIds);
-    const toLight = Array.from(new Set(before.concat(stored))).filter(id => !revealedSet.has(id));
-    if (!added.length && !toLight.length) {
-      if (fromClose && !discOpen && !scrollBusy) renderScroll(null);
-      return;
-    }
+    const waitingBefore = before.filter(id => !revealedSet.has(id));
+    // Focus / visibility / storage syncs with nothing new must not rebuild the scroll: a rebuild between
+    // pointerdown and pointerup on the face-down card swallows the tap (the click never fires).
+    if (!added.length && !fromClose) return;
+
     const prevCount = collectionCount(before);
     ownedIds = Array.from(new Set(before.concat(stored)));
     const newCount = collectionCount(ownedIds);
     const crossed = DATA.GAME_MILESTONES.filter(m => prevCount < m.cards && newCount >= m.cards);
-
-    revealQueue = revealQueue.concat(toLight.filter(id => !revealQueue.includes(id)));
     milestoneQueue = milestoneQueue.concat(crossed.filter(m => !milestoneQueue.includes(m)));
 
     if (discOpen || scrollBusy) {
-      // Still playing Discovery, or a journey overlay is up: light the cards once the scroll is back in view.
       syncQueued = true;
+      if (focusId) pendingFocusId = focusId;
       return;
     }
-    playRevealQueue();
-  }
-
-  function playRevealQueue() {
-    if (discOpen || scrollBusy) { syncQueued = true; return; }
     syncQueued = false;
-    if (revealQueue.length) {
-      const id = revealQueue.shift();
-      revealCardOnScroll(id);
-      if (revealQueue.length || milestoneQueue.length) setTimeout(playRevealQueue, 2600);
+    const waiting = waitingIds();
+    if (waiting.length) {
+      const focus = (focusId && waiting.includes(focusId)) ? focusId : (pendingFocusId && waiting.includes(pendingFocusId) ? pendingFocusId : (added.length ? added[added.length - 1] : waiting[0]));
+      pendingFocusId = null;
+      showWaitingCard(focus);
       return;
     }
+    pendingFocusId = null;
+    if (fromClose || added.length) renderScroll(null);
     if (milestoneQueue.length) {
       const ms = milestoneQueue.shift();
-      const last = ownedIds.length ? CARD_BY_ID.get(ownedIds[ownedIds.length - 1]) : null;
       scrollBusy = true;
-      openGameTransition(ms, last);
+      openGameTransition(ms, ownedIds.length ? CARD_BY_ID.get(ownedIds[ownedIds.length - 1]) : null);
     }
   }
 
   function resumeAfterOverlay() {
     scrollBusy = false;
-    if (syncQueued) { syncQueued = false; syncFromDiscovery(false); }
-    playRevealQueue();
+    if (syncQueued) { syncQueued = false; syncFromDiscovery(true); return; }
+    if (!waitingIds().length && milestoneQueue.length) {
+      const ms = milestoneQueue.shift();
+      scrollBusy = true;
+      openGameTransition(ms, ownedIds.length ? CARD_BY_ID.get(ownedIds[ownedIds.length - 1]) : null);
+    }
   }
+
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin) return;
+    const iframe = $('#discIframe');
+    if (!iframe || e.source !== iframe.contentWindow) return;
+    const d = e.data;
+    if (!d || d.type !== 'cotk-journey-return') return;
+    closeExistingDiscovery(typeof d.cardId === 'string' ? d.cardId : null);
+  });
 
   window.addEventListener('storage', e => {
     if (e.key === UNLOCK_KEY || e.key === null) syncFromDiscovery(false);

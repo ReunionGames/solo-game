@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=8"></script><script src="../collection.js?v=1"></script><script src="/solo-game/gate.js?v=7"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=9"></script><script src="../collection.js?v=1"></script><script src="/solo-game/gate.js?v=7"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Game Mode: Discovery</title>
@@ -709,6 +709,7 @@ html.short #ckMsOv .ms-btn{min-height:42px;font-size:16px;margin-top:6px}
 #ckMsOv.ms-boa.open .ms-emblem{filter:grayscale(0) brightness(1);transform:scale(1)}
 #ckMsOv.ms-boa .ms-lock svg,#ckMsOv.ms-boa.ms-boa .ms-lock svg{width:clamp(40px,14cqw,54px);height:auto}
 #ckMsOv.ms-boa.open .ms-lock svg{animation:ckPadSnap .45s cubic-bezier(.2,.9,.3,1) forwards}
+#ckMsOv.ms-boa.ms-settled .ms-lock{display:none} /* padlock gone once the snap has finished, even where animations are frozen (test mode), as on Timeline Sort */
 #ckMsOv.ms-boa h2,html.short #ckMsOv.ms-boa h2{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(17px,5.8cqw,23px);text-transform:uppercase;color:#f2d68b;text-shadow:0 1px 6px rgba(0,0,0,.65);line-height:1.2;margin:0 0 6px}
 #ckMsOv.ms-boa p:not(.ms-kicker){font-family:'EB Garamond',Georgia,serif;font-weight:400;font-size:clamp(14px,4.1cqw,16.5px);color:#efe3cc;line-height:1.35;max-width:26ch;margin:0 auto 12px}
 #ckMsOv.ms-boa .ms-rule{height:1px;margin:0 0 clamp(10px,3cqw,14px);background:linear-gradient(90deg, transparent, rgba(212,175,90,.42), transparent)}
@@ -758,7 +759,7 @@ html.short #ckMsOv.ms-ts .ms-rule{margin-bottom:8px}
 <div id="pill" class="pill" hidden></div>
 </div>
 <div id="rsq" hidden role="dialog" aria-label="Restart this run?"><p>Restart this run?</p><div class="rsq-acts"><button type="button" class="btn sec" id="rsq-no">Cancel</button><button type="button" class="btn" id="rsq-go">Restart</button></div></div>
-<div id="vol" hidden role="dialog" aria-label="Settings"><div class="vol-row"><span class="vol-lab" id="sfx-lab">Sounds</span><button type="button" class="vol-tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sounds volume"></div><div class="vol-row"><span class="vol-lab" id="mus-lab">Music</span><button type="button" class="vol-tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div><div class="vol-row"><span class="vol-lab" id="pop-lab">Streak pop-ups</span><button type="button" class="vol-tog" id="pop-tog" role="switch" aria-checked="true" aria-labelledby="pop-lab"></button></div><div class="vol-row"><span class="vol-lab" id="flip-lab">Long flips</span><button type="button" class="vol-tog" id="flip-tog" role="switch" aria-checked="true" aria-labelledby="flip-lab"></button></div></div>
+<div id="vol" hidden role="dialog" aria-label="Settings"><!-- Luke t1460u (23 Dec 2026): Sounds, Music, Streak pop-ups and Long flips removed from Discovery Settings; only Quit game remains --></div>
 <div id="zoom" role="dialog" aria-label="Your card, large"><div class="z"></div><div class="zs"><div class="zt"></div><button class="btn zb"></button></div><div id="fc" hidden role="dialog" aria-label="This is your first card"><p class="fcmsg">This is your first card. Read it, and then tap to place it on the timeline.</p><p class="fchint">Tap anywhere to read it</p></div></div>
 <div id="s0" hidden><div class="s0hole"></div><div class="s0box"><p></p><button class="gbtn" id="s0go">Got it</button></div></div>
 <div id="help"></div>
@@ -766,6 +767,26 @@ html.short #ckMsOv.ms-ts .ms-rule{margin-bottom:8px}
 <div id="ulock" tabindex="-1" hidden role="dialog" aria-label="You've unlocked a new card!"><div class="ulhole"></div><div class="ulspot"><div class="ulcard"></div></div><div class="ulbox"><p>You've unlocked a new card!</p><p class="ultitle"></p></div><p class="ulnote">Play again and see if you can put it in the right place!</p></div>
 <div id="dgate" role="dialog" aria-modal="true" aria-labelledby="dgh"><div class="dgb"><button type="button" class="dgx" id="dgno" aria-label="Close">&times;</button><h2 id="dgh">You've won a new card!</h2><img class="dgcard" id="dgcard" alt="" hidden><p class="dgwhy" id="dgwhy">Log in free to claim this card and keep unlocking more. Your cards are saved to your account, so you can pick up where you left off on any device.</p><div class="dga"><button type="button" class="btn gold" id="dgo">Log in free, claim your card</button></div><a class="btn green" id="dgphys" href="https://www.chroniclesofthekingdom.co.uk/product-page/bible-timeline-game?utm_source=solo-game&amp;utm_medium=web-game&amp;utm_campaign=discovery" target="_blank" rel="noopener">Buy the boxed card game</a><div class="dgsell"><img class="dgbox" id="dgbox" src="https://static.wixstatic.com/media/551332_c2d9d223bf844d64a0f9468e80b070d4~mv2.jpg/v1/fit/w_300,h_300,q_80/file.jpg" alt="The Chronicles of the Kingdom game box"><p>This demo web game uses <span id="dgn">13</span> of the 52 cards.<br><b>52</b> Bible Event Cards &middot; <b>1+</b> players &middot; <b>Age 9+</b></p></div><p class="dglead">Leading a group? <a id="dglead" href="https://www.chroniclesofthekingdom.co.uk/post/leader-s-guide-preview-try-the-first-four-sessions-for-free" target="_blank" rel="noopener">Free Leader's Guide preview</a></p><p id="dgfb" hidden style="margin:12px 0 0;font-size:16px">Nothing happened? <a href="https://www.chroniclesofthekingdom.co.uk/game-portal" target="_blank" rel="noopener" style="color:var(--burg)">Open the sign-up in a new tab</a>.</p></div></div>
 <div id="cfx" aria-hidden="true"></div>
+<div id="pastep" hidden role="dialog" aria-modal="true" aria-labelledby="pah"></div>
+<style>
+/* Discovery play-again choice (Luke t1463u, t1484u, t1492u, t1496u, 23 Dec 2026): after a perfect run that unlocked a new card, the revealed-card screen is unchanged; tapping it to play again opens this separate calm choice step before the gameplay board. */
+#pastep{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);z-index:43;display:flex;align-items:center;justify-content:center;padding:16px 12px;box-sizing:border-box;overflow:auto;background:radial-gradient(120% 90% at 50% 30%,#fbf3de 0,var(--parch,#f4e8cb) 60%,#ead9b0 100%)}
+#pastep[hidden]{display:none}
+#pastep .pas{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,760px);color:var(--burg,#551309);text-align:center}
+#pastep .pam{display:flex;flex-direction:column;align-items:center;gap:6px}
+#pastep .pam img{display:block;width:min(40vw,170px);height:auto;border-radius:7px;box-shadow:0 6px 18px rgba(40,20,10,.35)}
+#pastep .pam span{font-size:15px;font-weight:600;color:var(--soft,#7F5C4F)}
+#pastep .pac{width:min(100%,440px);padding:16px 14px 10px;box-sizing:border-box;border:2px solid #E9D29E;outline:2px solid var(--burg,#551309);border-radius:14px;background:radial-gradient(120% 80% at 50% 0,#fbf3de 0,var(--parch,#f4e8cb) 62%);box-shadow:0 6px 20px rgba(40,20,10,.25)}
+#pastep h2{margin:0 0 10px;font-size:22px;line-height:1.2}
+#pastep .paopt{display:block;width:100%;margin:0 0 8px;padding:10px 12px;border-radius:10px;cursor:pointer;font:inherit;text-align:center;touch-action:manipulation}
+#pastep .paopt b{display:block;font-size:19px;line-height:1.2}
+#pastep .paopt span{display:block;margin-top:3px;font-size:15px;line-height:1.3;font-weight:400}
+#pastep .paopt.main{background:var(--burg,#551309);color:var(--parch,#f4e8cb);border:2px solid var(--gold,#c9a24a)}
+#pastep .paopt.sec{background:transparent;color:var(--burg,#551309);border:2px solid var(--burg,#551309)}
+#pastep .paback{display:inline-block;margin:2px 0 0;padding:6px 14px;background:none;border:0;font:inherit;font-size:16px;color:var(--burg,#551309);text-decoration:underline;cursor:pointer}
+@media (min-width:760px){#pastep .pas{flex-direction:row;justify-content:center;gap:32px}#pastep .pam img{width:200px}}
+@media (max-height:620px){#pastep .pam img{width:min(26vw,120px)}#pastep .pas{gap:10px}#pastep h2{font-size:19px}#pastep .paopt{padding:7px 10px}}
+</style>
 <script>
 /* ===== CARD DATA: all 52 Bible Event cards (Solomon card-index + Oholiab web art, 25 Nov 2026).
  id = period-event, n = 1..52 set order. title/verse from the card-index. slug matches Oholiab's web-card filenames.
@@ -1013,14 +1034,15 @@ Object.assign(SND,{smash:'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAA
 /* Luke t444u: Discovery streakpop is Spielberg's B-note file (audio/streakpop-B), loaded with the same ogg/mp3 fallback as the other file sounds. The previous embedded streakpop is unchanged on Conquest. */
 const VOL={clack:.8,flip:.7,tick:.6,thud:.75,jingle:.55,place:.85,pop:.6,uitap:.12,smash:.5,streakpop:.6,conquer:.55},MUTEKEY='ckEnduranceMute',VOLKEY='ckDiscoveryVolume',ALLMUTEKEY='ckDiscoveryMuteAll',POPKEY='ckDiscoveryStreakPops',FLIPKEY='ckDiscoveryLongFlips',PTSOPKEY='ckDiscoveryPointPops';
 window.__ev=[];
-let actx=null,bufs={},muted=(()=>{try{return localStorage.getItem(MUTEKEY)==='1'}catch(e){return false}})(),allMuted=(()=>{try{return localStorage.getItem(ALLMUTEKEY)==='1'}catch(e){return false}})(),streakPops=true,pointPops=false,longFlips=(()=>{try{const f=localStorage.getItem(FLIPKEY);return f==null||f===''||f!=='0'}catch(e){return true}})();   /* Luke t439u: Long flips default on when there is no saved setting */
+let actx=null,bufs={},muted=false/* Luke t1460u (23 Dec 2026): the Discovery Settings panel no longer has the Sounds, Music, Streak pop-ups or Long flips controls, so old saved settings for them are no longer read and Discovery uses its normal defaults (sounds and music on at full volume, streak pop-ups on, long flips on). The header mute button (ckDiscoveryMuteAll) still mutes. Saved values are left in storage untouched. */,allMuted=(()=>{try{return localStorage.getItem(ALLMUTEKEY)==='1'}catch(e){return false}})(),streakPops=true,pointPops=false,longFlips=true;   /* Luke t439u: Long flips default on when there is no saved setting */
 (function loadPopToggles(){try{const sRaw=localStorage.getItem(POPKEY),pRaw=localStorage.getItem(PTSOPKEY);streakPops=(sRaw==null||sRaw==='')?true:sRaw!=='0';if(pRaw==='1')pointPops=true;else if(pRaw==='0')pointPops=false;else pointPops=!streakPops;pointPops=false;   /* Luke t439u: Streak pop-ups default on for a fresh player with no saved setting; a saved off stays off */localStorage.setItem(POPKEY,streakPops?'1':'0');localStorage.setItem(PTSOPKEY,pointPops?'1':'0')}catch(e){streakPops=true;pointPops=false}})();   /* Luke t389u-t391u: only one of the two pop-up modes can be on; both may be off. Default is Streak on, Points off (advanced). A saved both-on state migrates to Streak only. If Points was never saved and Streak is already off, Points stays on so a tester who had turned Streak off is not reset. */
-let masterVol=(()=>{try{const raw=localStorage.getItem(VOLKEY);if(raw==null||raw==='')return 100;const n=+raw;if(Number.isFinite(n))return Math.max(0,Math.min(100,Math.round(n)))}catch(e){}return 100})();
+streakPops=true;   /* Luke t1460u (23 Dec 2026): Streak pop-ups control removed from Discovery Settings, so a saved off is no longer used */
+let masterVol=100;
 function quiet(){return allMuted||muted||masterVol<=0}   /* SFX silence; allMuted is the header master mute (Luke t327u); music has its own toggle (Luke t275u) */
 function useVolSlider(){return true}   /* t275u/t327u: the gear opens the Settings panel on desktop and mobile; the speaker is a master mute */
 const MUSKEY='ckDiscoveryMusic',MUSVOLKEY='ckDiscoveryMusicVol',MUSIC_BASE=.25,MUSIC_FADE_IN=2.5,MUSIC_FADE_OUT=1.8;   /* Spielberg loop, no-heartbeat version (Luke 25 Nov ~10:25). 25% sits under SFX. Not in the one-sound SFX rule. */
-let musicOn=(()=>{try{return localStorage.getItem(MUSKEY)!=='0'}catch(e){return true}})();
-let musicVol=(()=>{try{const raw=localStorage.getItem(MUSVOLKEY);if(raw==null||raw==='')return 100;const n=+raw;if(Number.isFinite(n))return Math.max(0,Math.min(100,Math.round(n)))}catch(e){}return 100})();
+let musicOn=true;
+let musicVol=100;
 let musicBuf=null,musicSrc=null,musicGain=null,musicFmt=null,musicOffs=0,musicAt=0,musicOver=false,musicPendingIn=false,musicLoading=null;
 function musicWanted(){return !allMuted&&musicOn&&musicVol>0}
 function musicLevel(){return musicWanted()?MUSIC_BASE*(musicVol/100):0}
@@ -1107,7 +1129,7 @@ function volUI(){const m=$('#mute'),r=$('#volr'),mr=$('#musr'),p=$('#vol'),st=$(
   if(pt){pt.setAttribute('aria-checked',streakPops?'true':'false');pt.setAttribute('aria-label',streakPops?'Streak pop-ups on':'Streak pop-ups off')}
   if(ft){ft.setAttribute('aria-checked',longFlips?'true':'false');ft.setAttribute('aria-label',longFlips?'Long flips on':'Long flips off')}
   if(ppt){ppt.setAttribute('aria-checked',pointPops?'true':'false');ppt.setAttribute('aria-label',pointPops?'Points pop-ups on':'Points pop-ups off')}}
-function applyVol(){try{localStorage.setItem(VOLKEY,String(masterVol));localStorage.setItem(MUTEKEY,muted?'1':'0');localStorage.setItem(ALLMUTEKEY,allMuted?'1':'0')}catch(e){}volUI();if(bothSilent()&&silentEl)silentEl.pause();else if(audioWanted())iosPlayback()}
+function applyVol(){try{localStorage.setItem(VOLKEY,String(masterVol));/* Luke t1460u: shared ckEnduranceMute left untouched */localStorage.setItem(ALLMUTEKEY,allMuted?'1':'0')}catch(e){}volUI();if(bothSilent()&&silentEl)silentEl.pause();else if(audioWanted())iosPlayback()}
 function applyAllMute(){if(allMuted)stopSfx();applyVol();applyMusic();window.__ev&&window.__ev.push(allMuted?'muteAll':'unmuteAll')}
 $('#mute').onclick=ev=>{ev.stopPropagation();ev.preventDefault();closeRsq();closeVol();allMuted=!allMuted;applyAllMute();if(!allMuted&&audioWanted()){unlockAudio();if(!quiet())ui('tap')}};
 $('#set').onclick=ev=>{ev.stopPropagation();ev.preventDefault();closeRsq();const p=$('#vol');if(!p)return;if(p.hidden){p.hidden=false;volUI();placeVol();unlockAudio();pauseDecide();const r=$('#volr');if(r)r.focus()}else closeVol()};
@@ -1186,7 +1208,7 @@ let bootDone=false;
 /* Luke 13 Dec 2026 20:53: inside the Wix embed the old scrollIntoView lined the top of the game up with the top of the phone screen, which pushed the Wix site header out of sight. From the game alone the page cannot be placed just below that header (tested: scrollIntoView always aligns to the screen top, scroll-margin is ignored across the frame edge), so in the embed the game now leaves the page where it is, with the Wix header showing, and sends 'cotk-game-start' to the Wix page so page code there can do the placing later. topstrip-slim-2026-12-13 */
 function scrollGameIntoView(){try{if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:'cotk-game-start',source:'solo-game'},'*')}catch(e){}window.__ev&&window.__ev.push('gameStartMsg');return}const a=document.getElementById('app')||document.body;a.scrollIntoView({block:'start',inline:'nearest',behavior:RM.matches?'auto':'smooth'});window.__ev&&window.__ev.push('scrollIntoView');setTimeout(()=>{try{if(phase)relayout()}catch(e){}},RM.matches?60:900)}catch(e){}}
 addEventListener('click',()=>{if(bootDone)scrollGameIntoView()},{capture:true,once:true});
-function newRun(){ptsHard=0;hintRestart(false);stopSfx();pend=[];if(bootDone)scrollGameIntoView();musicBegin();clearT();cutChimes();clearEnd();hideSbt();lastRun=null;$('#end').style.display='none';hideUnlock();const nh=$('#nhs');if(nh)nh.remove();hideYc();closeRsq();clearConquerFx();conquerTestArmed=CONQUERTEST;
+function newRun(){paOffer=null;paKeep=null;paHideStep();ptsHard=0;hintRestart(false);stopSfx();pend=[];if(bootDone)scrollGameIntoView();musicBegin();clearT();cutChimes();clearEnd();hideSbt();lastRun=null;$('#end').style.display='none';hideUnlock();const nh=$('#nhs');if(nh)nh.remove();hideYc();closeRsq();clearConquerFx();conquerTestArmed=CONQUERTEST;
  if(placedPending){placedPending=false;placedSession=true;preloadOwned();showPlacedBoard();return}
  placedSession=false;preloadOwned();
  const pool=ownedDeck(),start=pickStartCard(pool);
@@ -1659,6 +1681,7 @@ function over(){bankCard();flushPlay();clearPointPops();hintRestart(false);music
  lastRun={nRight,nWrong,runBest,total,score,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsRun,runMs,finish,maxRun,perfect,newHS,prevHS,unlockCard,demoGate,conqCheck,oldScore,oldPrevHS,oldNewHS,stillLocked:lockedPlayable().length,owned:ownedDeck().length,cardMs:cardMs.slice(),placeLog:placeLog.slice(),longFlips:!!longFlips,device:playInput,prevHSTime,ptsHard,rowHits};
  if(!placedSession)saveTiming({at:new Date().toISOString(),who:'Luke',totalMs:runMs,longFlips:!!longFlips,device:playInput,nRight,nWrong,total,score,ptsSpeed,ptsRun,ptsNew,ptsConq,cards:placeLog.slice()});
  window.__ev.push('over:'+nRight+'/'+nWrong+'/'+runBest+':pts'+score+(unlockCard?':unlock:'+unlockCard.id:''));
+ (function(){paKeep=null;paOffer=null;if(perfect&&unlockCard&&!demoGate&&paGranted(unlockCard)){paOffer={ids:tl.map(e=>e.c.id),card:unlockCard,nRight,total,runBest,streak,ptsC,ptsRoll,ptsNew,ptsConq,ptsSpeed,ptsHard,placeLog:placeLog.slice(),cardMs:cardMs.slice(),runMs,turn}}}());
  (lastRun&&lastRun.perfect?perfectFlow():renderEnd());
  if(!placedSession)accountSave(lastRun)}
 /* Luke t664u/t665u: save the run to the player's account (cards follow them across devices) and, on a perfect run with all 52 cards, ask the server to open Conquest.
@@ -1772,8 +1795,63 @@ function dgSetCard(gi,src){const abs=new URL(src,location.href).href;
  gi.onload=show;gi.onerror=()=>{};gi.src=src;if(gi.complete&&gi.naturalWidth>0)show()}
 function demoShowGate(){const g=$('#dgate');if(!g)return;const d=window.__disc;if(d&&d.unlockCard)demoCard=d.unlockCard;const fb=$('#dgfb');if(fb)fb.hidden=true;const dn=$('#dgn');if(dn)dn.textContent=String((d&&d.owned)||ownedDeck().length);const gi=$('#dgcard');if(gi&&demoCard){gi.alt=demoCard.title||'';dgSetCard(gi,revealArt(demoCard));gi.hidden=false}g.classList.add('on');window.__ev&&window.__ev.push('demoGate');const b=$('#dgo');if(b)b.focus({preventScroll:true})}
 function demoHideGate(){const g=$('#dgate');if(!g)return;const was=g.classList.contains('on');g.classList.remove('on');const d=window.__disc;if(was&&d&&d.style==='perfect'&&phase==='over')newRun()}   /* Not now / close: carry on with the next round (the card stays locked) */
-window.__ckAfterMilestone=function(){const d=window.__disc;hideUnlock();if(d&&d.style==='perfect'&&phase==='over')newRun()};
-function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}if(window.__ckMilestoneBusy&&window.__ckMilestoneBusy())return;if(window.__ckFlushMilestones&&window.__ckFlushMilestones(()=>{if(d&&d.style==='perfect'&&phase==='over')newRun()}))return;if(d&&d.style==='perfect'&&phase==='over')newRun()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
+window.__ckAfterMilestone=function(){const d=window.__disc;hideUnlock();if(d&&d.style==='perfect'&&phase==='over')paAfterPerfect()};
+/* ===== Discovery play-again choice (Luke t1463u / t1484u / t1492u / t1496u, 23 Dec 2026) =====
+   After a perfect run that unlocked a new card, the revealed-card screen stays as it normally is. When the player taps it to play again
+   (or taps Play again on a New game unlocked celebration), a separate calm step asks "How do you want to play again?":
+   "Start a new timeline" (the normal journey, with the new card included) or "Carry on adding to my timeline" (add the new card to the timeline
+   just built). The new card is shown beside the options on its mystery cover. Back returns to the revealed card.
+   Carry on: the player reads the new card, places it, then it flips to check, as in every Discovery turn. Placed right, the streak carries on
+   and another card is unlocked; if that unlocked a card, the same step follows its reveal. Placed wrong, the usual miss panel follows,
+   and Have another go starts from scratch. A perfect run that unlocked no card still starts the next round by itself, as before. */
+let paOffer=null;   /* {ids:[timeline card ids in order], card:newly unlocked card, nRight,total,runBest,streak,...} while the choice can be offered */
+let paKeep=null;    /* the offer being continued while the kept timeline is played */
+function paGranted(c){try{return !!c&&ownedIds().has(c.id)}catch(e){return false}}
+function paChoiceWanted(){const d=window.__disc;return !!(paOffer&&d&&d.unlockCard&&d.unlockCard.id===paOffer.card.id&&d.style==='perfect'&&phase==='over'&&!d.demoGate)}
+function paHideStep(){const p=$('#pastep');if(p)p.hidden=true}
+function paShowStep(){const p=$('#pastep'),o=paOffer;if(!p||!o)return false;
+ hideUnlock();
+ p.innerHTML='<div class="pas"><div class="pam"><img src="'+revealArt(o.card)+'" alt="Your new card, still a mystery"><span>Your new card</span></div>'+
+  '<div class="pac"><h2 id="pah">How do you want to play again?</h2>'+
+  '<button type="button" class="paopt main" id="panew"><b>Start a new timeline</b><span>We\'ll start a new timeline and bring your new card along.</span></button>'+
+  '<button type="button" class="paopt sec" id="pakeep"><b>Carry on adding to my timeline</b><span>Add your new card to the timeline you\'ve just built. Get it right and you\'ll unlock another card. If you miss, you\'ll start a new timeline next time.</span></button>'+
+  '<button type="button" class="paback" id="paback">Back</button></div></div>';
+ p.hidden=false;p.dataset.at=performance.now();
+ const paFresh=()=>performance.now()-(+p.dataset.at||0)<450;   /* ignore the tail of the tap that closed the reveal */
+ $('#panew').onclick=ev=>{ev.stopPropagation();if(paFresh())return;ui('tap');paOffer=null;paHideStep();window.__ev&&window.__ev.push('pa:new');newRun()};
+ $('#pakeep').onclick=ev=>{ev.stopPropagation();if(paFresh())return;ui('tap');window.__ev&&window.__ev.push('pa:keep:'+o.card.id);paHideStep();paStartKeep()};
+ $('#paback').onclick=ev=>{ev.stopPropagation();if(paFresh())return;ui('tap');paHideStep();paShowReveal();window.__ev&&window.__ev.push('pa:back')};
+ window.__ev&&window.__ev.push('pa:choice');$('#panew').focus({preventScroll:true});return true}
+function paShowReveal(){ /* Back: the revealed card again, as it was before the tap */
+ const s=$('#ulock'),c=paOffer&&paOffer.card;if(!s||!c)return;
+ const hold=s.querySelector('.ulcard');hold.innerHTML='';
+ const el=build(c,{up:true}),bk=el.querySelector('.back'),f=el.querySelector('.front');if(bk)bk.remove();
+ if(f){f.innerHTML='';const i=new Image();i.alt=c.title||'';watchImg(i,f,revealArt(c));f.appendChild(i)}
+ el.classList.add('ulreal');hold.appendChild(el);
+ s.classList.remove('pre','spin');s.classList.add('shown');
+ const msg=s.querySelector('.ulbox p');if(msg)msg.textContent=UL_DONE;
+ const tit=s.querySelector('.ultitle');if(tit)tit.textContent=c.title||'';
+ s.hidden=false;s.dataset.at=performance.now();setUlLock(true);
+ const fx=document.createElement('div');fx.className='ulfx';fx.setAttribute('aria-hidden','true');fx.innerHTML='<div class="ulglow"></div>';
+ const spot=s.querySelector('.ulspot');s.insertBefore(fx,spot||null);
+ positionUnlock();requestAnimationFrame(positionUnlock);s.focus&&s.focus({preventScroll:true})}
+function paStartKeep(){const o=paOffer;if(!o)return;paOffer=null;paKeep=o;paHideStep();
+ clearEnd();hideSbt();hintRestart(false);stopSfx();clearT();cutChimes();hideYc();closeRsq();clearConquerFx();
+ musicBegin();
+ tl=o.ids.map(id=>({c:byId(id),up:true})).filter(e=>e.c);
+ deck=[];hand=null;total=o.total+1;nRight=o.nRight;nWrong=0;runBest=o.runBest;streak=o.streak;
+ ptsC=o.ptsC;ptsRoll=o.ptsRoll;ptsNew=o.ptsNew;ptsConq=o.ptsConq;ptsSpeed=o.ptsSpeed;ptsRun=0;ptsHard=o.ptsHard||0;
+ cardMs=(o.cardMs||[]).slice();placeLog=(o.placeLog||[]).slice();runMs=o.runMs||0;
+ turn=o.turn;nbShown=false;best=getBest();bestStart=best;learned=true;s0Active=false;$('#s0').hidden=true;$('#fc').hidden=true;
+ resolved=null;sel=null;resetDecide();startRunClock();
+ preloadAhead();
+ /* deal the new card as the next card: read it, place it, then it flips to check */
+ hand=o.card;turn++;sel=null;lit=new Set();phase='choose';hideYc();big=false;loud=false;pulseOn=false;step3=false;pulseUntil=0;
+ $('#tlh').style.display='none';applyFrame();stats();renderStage();timeline();$('#tl').scrollTop=0;zoomHand();applyHandBar()}
+function paAfterPerfect(){ /* replaces newRun() when the reveal is tapped closed or a New game unlocked beat ends */
+ if(paChoiceWanted()&&paShowStep())return;
+ newRun()}
+function demoAfterUnlock(){const d=window.__disc;if(d&&d.demoGate&&d.unlockCard){demoShowGate();return}if(window.__ckMilestoneBusy&&window.__ckMilestoneBusy())return;if(window.__ckFlushMilestones&&window.__ckFlushMilestones(()=>{if(d&&d.style==='perfect'&&phase==='over')paAfterPerfect()}))return;if(d&&d.style==='perfect'&&phase==='over')paAfterPerfect()}   /* perfect round: reveal closed -> next round by itself; at the gate the sign-up step comes first */
 function demoSignup(){
  if(demoCard)grantUnlock(demoCard);   /* claim the card on this device: same ckDiscoveryUnlocked key, so the portal and the full game see it */
  try{parent.postMessage({type:'ck-demo-signup'},'*')}catch(e){}
@@ -1859,9 +1937,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function playLatchChime(){
   try{
-   if(ls('ckDiscoveryMuteAll')==='1'||ls('ckEnduranceMute')==='1')return;
+   if(ls('ckDiscoveryMuteAll')==='1')return;   /* Luke t1460u (23 Dec 2026): the old Sounds toggle is gone from Discovery Settings, so only the header mute silences this chime */
    var vol=100;try{var raw=ls('ckDiscoveryVolume');if(raw!=null&&raw!==''){var n=+raw;if(isFinite(n))vol=Math.max(0,Math.min(100,n))}}catch(e){}
-   if(vol<=0)return;
+   vol=100;   /* Luke t1460u: old saved Sounds volume no longer used */
    var vf=vol/100;
    var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
    var c=new C();var t=c.currentTime;
@@ -1945,7 +2023,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    requestAnimationFrame(function(){ov.classList.add('rattle')});
    setTimeout(function(){ov.classList.remove('rattle');ov.classList.add('open');playLatchChime()},560);
   }
-  if(ts)setTimeout(function(){ov.classList.add('ms-settled')},rm?0:1100);
+  if(ts||boa)setTimeout(function(){ov.classList.add('ms-settled')},rm?0:1100); /* Before or After too: remove its padlock once the unlock has finished */
   var cb=ov.querySelector('#ckMsCont');
   if(cb)cb.onclick=function(){ov.remove();try{var ul=document.getElementById('ulock'); if(ul) ul.style.visibility='';}catch(e){}if(onDone)onDone()};
   window.__ckLastMilestone=m;
@@ -2013,4 +2091,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
 })();
 </script>
+<script src="./journey-mode.js?v=1"></script>
 </body></html>
