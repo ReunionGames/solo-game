@@ -57,7 +57,9 @@ button, a {
   justify-content: space-between;
   gap: 8px;
   padding: max(8px, env(safe-area-inset-top)) 14px 8px;
-  background: linear-gradient(180deg, rgba(11, 4, 4, 0.92) 0%, rgba(11, 4, 4, 0.65) 78%, rgba(11, 4, 4, 0) 100%);
+  background: #0b0404;
+  border-bottom: 1px solid rgba(198, 145, 52, 0.22);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
 
@@ -423,7 +425,7 @@ button, a {
 .ancient-unlit.hebrew {
   font-family: 'Frank Ruhl Libre', 'SBL Hebrew', 'Times New Roman', serif;
   direction: rtl;
-  text-align: right;
+  text-align: left;
 }
 
 .ancient-unlit.greek {
@@ -549,6 +551,25 @@ button, a {
   font-style: normal;
   line-height: 1.5;
   color: #f3e6cc;
+}
+
+/* Unlit period heading in ancient lettering */
+.stretch-title.ancient-heading {
+  text-transform: none;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+.stretch-title.ancient-heading.hebrew {
+  font-family: 'Frank Ruhl Libre', 'SBL Hebrew', 'Times New Roman', serif;
+  direction: rtl;
+  text-align: left;
+  font-size: clamp(15px, 4vw, 18px);
+}
+.stretch-title.ancient-heading.greek {
+  font-family: 'EB Garamond', 'Palatino Linotype', Georgia, serif;
+  direction: ltr;
+  text-align: left;
+  font-size: clamp(15px, 4vw, 18px);
 }
 
 .morphing-ancient {
@@ -975,9 +996,10 @@ button, a {
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--gold-pale);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.25;
+  min-width: 0;
 }
 
 .game-host-actions {
@@ -1145,24 +1167,7 @@ button, a {
   margin-top: 12px;
 }
 
-.scroll-strip-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-}
 
-.plain-scroll-strip {
-  display: inline-block;
-  width: 28px;
-  height: 12px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #1b0e0a 0%, #3a1f14 50%, #1b0e0a 100%);
-  border: 1px solid rgba(224, 170, 69, 0.72);
-  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.7);
-  flex-shrink: 0;
-}
 
 .zoom-img {
   width: min(320px, 84vw);
@@ -1176,4 +1181,18 @@ button, a {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Embedded game bar: the full game name always stays on one line (SPI-178) */
+.game-host-name { white-space: nowrap; }
+.game-host-mode { white-space: nowrap; opacity: 0.82; }
+@media (max-width: 420px) {
+  .game-host-label { display: flex; flex-direction: column; align-items: flex-start; }
+  .game-host-mode { font-size: 0.86em; letter-spacing: 0.06em; }
+}
+/* Very narrow phones: buttons drop to their own row so the full game name is never covered */
+@media (max-width: 400px) {
+  .game-host-bar { flex-wrap: wrap; }
+  .game-host-label { flex: 1 1 100%; }
+  .game-host-actions { margin-left: auto; }
 }

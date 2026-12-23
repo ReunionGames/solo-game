@@ -18,15 +18,14 @@
   // Representative ancient lettering (Luke t1422u): Hebrew for OT (Periods 1-5), Greek for NT (Periods 6-7)
   const HEBREW_CHARS = 'אבגדהוזחטיכלמנסעפצקרשת';
   const GREEK_CHARS = 'αβγδεζηθικλμνξοπρστυφχψω';
-  const ANCIENT_PREVIEW = {
-    1: 'בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ · וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר',
-    2: 'וְאֵלֶּה שְׁמוֹת בְּנֵי יִשְׂרָאֵל · שְׁמַע יִשְׂרָאֵל יְהוָה אֱלֹהֵינוּ יְהוָה אֶחָד',
-    3: 'וַיְהִי בִּימֵי שְׁפֹט הַשֹּׁפְטִים · עַמֵּךְ עַמִּי וֵאלֹהַיִךְ אֱלֹהָי',
-    4: 'וְנֶאְמַן בֵּיתְךָ וּמַמְלַכְתְּךָ עַד־עוֹלָם · כִּסְאֲךָ יִהְיֶה נָכוֹן עַד־עוֹלָם',
-    5: 'בְּשׁוּב יְהוָה אֶת־שִׁיבַת צִיּוֹן · יְרוּשָׁלִַם הַבְּנוּיָה כְּעִיר שֶׁחֻבְּרָה־לָּהּ',
-    6: 'Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν · καὶ τὸ φῶς ἐν τῇ σκοτίᾳ φαίνει',
-    7: 'Καὶ εἶδον οὐρανὸν καινὸν καὶ γῆν καινήν · τὴν πόλιν τὴν ἁγίαν Ἰερουσαλὴμ καινήν'
-  };
+  // Unlit preview lines are representative lettering masked from that period's own heading and intro (SPI-178),
+  // never real verses borrowed from elsewhere.
+  function ancientPreview(period) {
+    const heading = ROMAN[period.num] + '. ' + period.name;
+    const lead = period.introLead ? ' · ' + period.introLead : '';
+    // Representative lettering only: drop Latin punctuation so no English marks sit among the ancient letters
+    return toAncientMask(heading + lead, period.num).replace(/[.,;:!?'"()]/g, '');
+  }
 
   function toAncientMask(text, periodNum) {
     const pool = periodNum <= 5 ? HEBREW_CHARS : GREEK_CHARS;
@@ -324,7 +323,16 @@
       head.className = 'stretch-head';
       const title = document.createElement('h2');
       title.className = 'stretch-title';
-      title.textContent = ROMAN[period.num] + '. ' + period.name;
+      const headingText = ROMAN[period.num] + '. ' + period.name;
+      const justLitHere = isLit && sec.classList.contains('just-lit');
+      if (!isLit || justLitHere) {
+        // Unlit headings are written in ancient lettering (Hebrew OT, Greek NT) and morph to English when lit (Luke t1422u)
+        title.classList.add('ancient-heading', period.num <= 5 ? 'hebrew' : 'greek');
+        title.textContent = toAncientMask(headingText, period.num);
+        title.setAttribute('aria-label', headingText);
+      } else {
+        title.textContent = headingText;
+      }
       head.appendChild(title);
 
       if (isLit) {
@@ -339,7 +347,7 @@
         const ancient = document.createElement('p');
         ancient.className = 'ancient-unlit ' + (period.num <= 5 ? 'hebrew' : 'greek');
         ancient.setAttribute('aria-hidden', 'true');
-        ancient.textContent = ANCIENT_PREVIEW[period.num] || '';
+        ancient.textContent = ancientPreview(period);
         sec.appendChild(ancient);
       } else {
         const list = document.createElement('div');
@@ -387,6 +395,10 @@
               setTimeout(() => {
                 flipWrap.classList.remove('face-down');
                 playSfx('lamp');
+                morphAncientToEnglish(title, headingText, period.num, 900);
+                const dropAncient = () => title.classList.remove('ancient-heading', 'hebrew', 'greek');
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) dropAncient();
+                else setTimeout(dropAncient, 950);
                 morphAncientToEnglish(titleEl, card.title, period.num, 700);
                 morphAncientToEnglish(unpackEl, card.unpack, period.num, 1100);
               }, 140);
@@ -740,7 +752,7 @@
     pendingGameMilestone = gameMs;
     if (musicOn) stopAmbientMusic();
 
-    $('#gameHostLabel').textContent = gameMs.title + ' · First Play (Free Play)';
+    $('#gameHostLabel').innerHTML = '<span class="game-host-name">' + esc(gameMs.title) + '</span> <span class="game-host-mode">· First Play (Free Play)</span>';
     $('#finishFirstPlayBtn').hidden = false;
     $('#gameHost').hidden = false;
 
@@ -925,6 +937,10 @@
     openDiscoveryChoice: openDiscoveryChoice,
     revealCardOnScroll: revealCardOnScroll,
   };
+
+  // Intro line under the opening explanation: representative Hebrew lettering of the page title (not a real verse)
+  const introHeb = $('#scrollIntro .intro-hebrew');
+  if (introHeb) introHeb.textContent = toAncientMask('Chronicles of the Kingdom · The Epic Journey · Seven Periods', 1);
 
   renderScroll(null);
 })();
