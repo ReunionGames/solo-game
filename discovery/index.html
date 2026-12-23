@@ -709,6 +709,7 @@ html.short #ckMsOv .ms-btn{min-height:42px;font-size:16px;margin-top:6px}
 #ckMsOv.ms-boa.open .ms-emblem{filter:grayscale(0) brightness(1);transform:scale(1)}
 #ckMsOv.ms-boa .ms-lock svg,#ckMsOv.ms-boa.ms-boa .ms-lock svg{width:clamp(40px,14cqw,54px);height:auto}
 #ckMsOv.ms-boa.open .ms-lock svg{animation:ckPadSnap .45s cubic-bezier(.2,.9,.3,1) forwards}
+#ckMsOv.ms-boa.ms-settled .ms-lock{display:none} /* padlock gone once the snap has finished, even where animations are frozen (test mode), as on Timeline Sort */
 #ckMsOv.ms-boa h2,html.short #ckMsOv.ms-boa h2{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(17px,5.8cqw,23px);text-transform:uppercase;color:#f2d68b;text-shadow:0 1px 6px rgba(0,0,0,.65);line-height:1.2;margin:0 0 6px}
 #ckMsOv.ms-boa p:not(.ms-kicker){font-family:'EB Garamond',Georgia,serif;font-weight:400;font-size:clamp(14px,4.1cqw,16.5px);color:#efe3cc;line-height:1.35;max-width:26ch;margin:0 auto 12px}
 #ckMsOv.ms-boa .ms-rule{height:1px;margin:0 0 clamp(10px,3cqw,14px);background:linear-gradient(90deg, transparent, rgba(212,175,90,.42), transparent)}
@@ -1946,7 +1947,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    requestAnimationFrame(function(){ov.classList.add('rattle')});
    setTimeout(function(){ov.classList.remove('rattle');ov.classList.add('open');playLatchChime()},560);
   }
-  if(ts)setTimeout(function(){ov.classList.add('ms-settled')},rm?0:1100);
+  if(ts||boa)setTimeout(function(){ov.classList.add('ms-settled')},rm?0:1100); /* Before or After too: remove its padlock once the unlock has finished */
   var cb=ov.querySelector('#ckMsCont');
   if(cb)cb.onclick=function(){ov.remove();try{var ul=document.getElementById('ulock'); if(ul) ul.style.visibility='';}catch(e){}if(onDone)onDone()};
   window.__ckLastMilestone=m;
