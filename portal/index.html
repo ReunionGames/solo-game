@@ -668,7 +668,9 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
  var API='https://cotk-game-api.chronicles-kingdom.workers.dev',MIN_REAL=5;
  var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>';
  var ORDER=['conquest_demo','conquest_26','conquest'];   /* 13, 26, 52 cards */
- var NAMES={conquest_demo:'Conquest 13',conquest_26:'Conquest 26',conquest:'Conquest 52'};
+ var NAMES={conquest_demo:'Conquest 13',conquest_26:'Conquest 26',conquest:'Conquest 52',timeline_rush_easy:'Timeline Rush Easy',timeline_rush_hard:'Timeline Rush Hard'};
+ function isTR(b){return String(b).indexOf('timeline_rush')===0}
+ function fmtTT(ms){ms=Math.max(0,Math.floor(+ms||0));var cc=Math.floor((ms%1000)/10),sec=Math.floor(ms/1000)%60;return Math.floor(ms/60000)+':'+(sec<10?'0':'')+sec+'.'+(cc<10?'0':'')+cc}   /* Timeline Rush Time Trial: M:SS.cc, as on the full board */
  var RM=false;try{RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
  var hdr={};try{var t=JSON.parse(rd('ckAcctV1'));if(t&&t.access)hdr.Authorization='Bearer '+t.access}catch(e){}
  function getLb(b){return fetch(API+'/leaderboard'+(b&&b!=='conquest'?'?board='+encodeURIComponent(b):''),{headers:hdr,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
@@ -690,8 +692,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
   var li=document.createElement('li');if(r.me)li.className='me';
   var rk=document.createElement('span');rk.className='rk';rk.textContent='#'+r.rank;
   var nm=document.createElement('span');nm.className='nm';nm.textContent=String(r.nickname==null?'':r.nickname)+((r.me&&r.nickname!=='You')?' (you)':'');
-  var sc=document.createElement('span');sc.className='sc';sc.textContent=fmt(+r.score||0);
-  var tm=document.createElement('span');tm.className='tm';tm.textContent=fmtT(r.ms);
+  var sc=document.createElement('span');sc.className='sc';sc.textContent=r.tr?fmtTT(r.ms):fmt(+r.score||0);   /* Timeline Rush rows: the fastest time is the score */
+  var tm=document.createElement('span');tm.className='tm';tm.textContent=r.tr?'':fmtT(r.ms);
   li.appendChild(rk);li.appendChild(nm);li.appendChild(sc);li.appendChild(tm);return li;
  }
  /* fill a slide's window. mode 'me' = 3 rows around the player (Conquest card, as before); mode 'top' = top 2 full rows + a peek of the 3rd */
@@ -716,6 +718,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
   win.classList.toggle('has-above',above);win.classList.toggle('has-below',below);
   win.setAttribute('aria-label',name+' leaderboard, ranks '+list[first].rank+' to '+list[last].rank+(isExample?' (example scores)':''));
  }
+ function trListFrom(j){var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;return top.map(function(t){return {rank:+t.rank,nickname:t.nickname,score:0,ms:+t.timeMs||0,tr:true,me:!!(me&&me.listed&&me.rank===t.rank&&me.nickname===t.nickname)}})}
  function listFrom(j){var top=(j&&Array.isArray(j.top))?j.top:[],me=j&&j.me;return top.map(function(t){return {rank:+t.rank,nickname:t.nickname,score:+t.score,ms:+t.ms,me:!!(me&&me.listed&&me.rank===t.rank&&me.nickname===t.nickname)}})}
 
  /* ---- carousel helper ---- */
@@ -813,7 +816,9 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
  var topCar=Carousel($('topLb'),topTrack,null,true);
  var built=false,topBuilt='';
  function buildCard(){if(built)return;built=true;ORDER.forEach(function(b){lbTrack.appendChild(slide(b,bname(b),false))});lbCar.buildDots();lbCar.go(0,false)}
- function buildTop(){var key=BOARDS.join(',');if(key===topBuilt)return;topBuilt=key;topTrack.innerHTML='';BOARDS.forEach(function(b){topTrack.appendChild(slide(b,bname(b),true))});topCar.addClone();topCar.buildDots();topCar.go(0,false);topCar.auto(2000)}
+ var TRB=['timeline_rush_easy','timeline_rush_hard'];
+ var TOPB=BOARDS.concat(TRB);   /* 23 Dec 2026 (Luke t1329u): the top strip covers every leaderboard: Conquest 13 / 26 / 52, then Timeline Rush Time Trial Easy / Hard */
+ function buildTop(){var key=TOPB.join(',');if(key===topBuilt)return;topBuilt=key;topTrack.innerHTML='';TOPB.forEach(function(b){topTrack.appendChild(slide(b,bname(b),true))});topCar.addClone();topCar.buildDots();topCar.go(0,false);topCar.auto(2000)}
  function paintAll(){
   buildCard();buildTop();
   [].forEach.call(lbTrack.children,function(s){var b=s.dataset.board,d=DATA[b];if(d)fillSlide(s,d.list,d.ex,'me',bname(b))});
@@ -833,24 +838,28 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
   getLb().then(function(j0){
    var boards=(j0&&Array.isArray(j0.boards)&&j0.boards.length)?j0.boards.map(function(x){NAMESRV[x.id]=x.name;return x.id}):ORDER.slice();
    BOARDS=ORDER.filter(function(b){return boards.indexOf(b)>=0}).concat(boards.filter(function(b){return ORDER.indexOf(b)<0}));
+   TOPB=BOARDS.concat(TRB);
    var jobs=boards.map(function(b){var p=(b==='conquest')?Promise.resolve(j0):getLb(b);return p.then(function(j){store(b,j)}).catch(function(){OKB[b]=false;DATA[b]={real:[],list:[],ex:false}})});
-   var tr=TRB.map(function(b){return getLb(b).then(function(j){ME[b]=!!(j&&j.me);OKB[b]=true}).catch(function(){OKB[b]=false})});   /* Timeline Rush Time Trial boards (read only) */
+   var tr=TRB.map(function(b){return getLb(b).then(function(j){ME[b]=!!(j&&j.me);OKB[b]=true;var real=trListFrom(j);DATA[b]={real:real,list:real,ex:false}}).catch(function(){OKB[b]=false;DATA[b]={real:[],list:[],ex:false}})});   /* Timeline Rush Time Trial boards, shown in the top strip too */
    return Promise.all(jobs.concat(tr));
   }).catch(function(){OKB.conquest=false;DATA.conquest={real:[],list:exampleRows(),ex:true};ORDER.forEach(function(b){if(!DATA[b])DATA[b]={real:[],list:[],ex:false}})}).then(function(){paintAll();gate()}).catch(function(){});
  }
- var TRB=['timeline_rush_easy','timeline_rush_hard'];
  /* tap opens the board; a swipe must not count as a tap */
  (function(){var x0=null,y0=null;topTrack.addEventListener('pointerdown',function(e){x0=e.clientX;y0=e.clientY});topTrack.addEventListener('click',function(e){if(x0!=null&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)){e.preventDefault()}},true)})();
  window.ckDrawLb=loadAll;buildCard();buildTop();drawModes();loadAll();
 
  /* ---- 23 Dec 2026 (Luke t1329u): hide the leaderboard previews until this player has a real entry on a leaderboard, and show a one-time welcome moment the first time they get on one.
     On a leaderboard = the server returns a "me" for this signed-in player on Conquest 13 / 26 / 52 or Timeline Rush Time Trial Easy / Hard (a saved best from a full Conquest run or a finished Time Trial).
-    Welcome state is kept in ckDiscSbStyle, an existing account-synced key that no page reads any more (the old scoreboard-style switch uses sessionStorage), so it follows the account to other devices without a worker change.
-    Value "lbgate:<notyet|seen>:<reset stamp>": notyet = seen on the portal while not on any board; seen = welcome shown, or already on a board when first checked (existing players are never interrupted).
+    Welcome state is kept in ckPortalLbWelcome, its own account-synced key (progress-store.js; the worker must list it in STATE_KEYS before it syncs between devices).
+    Value "lbgate:<notyet|pending|seen>:<reset stamp>[:<board>]": notyet = seen on the portal while not on any board; pending = a leaderboard-eligible game (Conquest, Timeline Rush) was about to send a score while the player was on no board and had no state yet;
+    seen = welcome shown, or already on a board when first checked with no state (existing players are never interrupted). The optional board is the one that game submitted to, so the welcome can start the strip there.
+    A brand-new player who gets on a board before ever opening the portal therefore still gets the welcome; an existing player already on a board has no pending mark, so gets none.
     The reset stamp ties it to the account's last server reset, so a wiped account starts again as a newcomer. ---- */
- var GK='ckDiscSbStyle';
+ var GK='ckPortalLbWelcome';
  function stamp(){var r='';try{r=String(+(localStorage.getItem('ckResetAt')||0)||0)}catch(e){}return r}
- function gState(){var v='';try{v=localStorage.getItem(GK)||''}catch(e){}var m=/^lbgate:(notyet|seen):(\d+)$/.exec(v);return (m&&m[2]===stamp())?m[1]:''}
+ function gRaw(){var v='';try{v=localStorage.getItem(GK)||''}catch(e){}var m=/^lbgate:(notyet|pending|seen):(\d+)(?::([a-z_0-9]+))?$/.exec(v);return (m&&m[2]===stamp())?m:null}
+ function gState(){var m=gRaw();return m?m[1]:''}
+ function gBoard(){var m=gRaw();return (m&&m[3])||''}
  function setG(st){try{if(gState()!==st)localStorage.setItem(GK,'lbgate:'+st+':'+stamp())}catch(e){}}
  function signedIn(){try{var t=JSON.parse(localStorage.getItem('ckAcctV1'));return !!(t&&(t.access||t.device))}catch(e){return false}}
  function showLb(on){var a=$('topLb'),b=$('lbBox');if(a)a.hidden=!on;if(b)b.hidden=!on;if(on){try{topCar.go(topCar.idx,false);lbCar.go(lbCar.idx,false)}catch(e){}paintAll()}}
@@ -859,16 +868,16 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
   if(!signedIn()){showLb(false);return}
   var on=Object.keys(ME).some(function(b){return ME[b]});
   var allOk=OKB.conquest!==false&&TRB.every(function(b){return OKB[b]!==false});
-  if(!on){showLb(false);if(allOk)setG('notyet');return}   /* unknown (a board failed to load): keep hidden, change nothing */
+  if(!on){showLb(false);if(allOk&&gState()!=='pending')setG('notyet');return}   /* unknown (a board failed to load): keep hidden, change nothing */
   showLb(true);
   var st=gState();
-  if(st==='notyet'){if(!decided){decided=true;openTut()}}
+  if(st==='notyet'||st==='pending'){if(!decided){decided=true;openTut()}}
   else if(st!=='seen')setG('seen');   /* already on a board before this change: just show the leaderboard */
   decided=true;
  }
  var BEATS=[
-  {k:'\u2726 Well done \u2726',h:'You\u2019re on the leaderboard!',p:'You\u2019ve just been added. Your name is now up there with the other players.'},
-  {k:'\u2726 Finding them \u2726',h:'Look at the top of this page',p:'The leaderboards sit right at the top of the Game Portal. Swipe across, or use the arrows, to look through them, and tap one to open the full board.'},
+  {k:'\u2726 Well done \u2726',h:'You\u2019re on the leaderboard!',p:'You\u2019ve just been added to a leaderboard.'},
+  {k:'\u2726 Finding them \u2726',h:'Look at the top of this page',p:'The leaderboards sit right at the top of the Game Dashboard. Swipe across, or use the arrows, to look through them, and tap one to open the full board.'},
   {k:'\u2726 Keep going \u2726',h:'See how high you can climb',p:'Every good run can lift you higher. Enjoy the climb!'}
  ];
  var tut=null,beat=0,prevFocus=null;
@@ -897,7 +906,10 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
    tut.querySelector('.lbt-go').addEventListener('click',nextBeat);
    tut.querySelector('.lbt-x').addEventListener('click',closeTut);
   }
-  beat=0;prevFocus=document.activeElement;topCar.frozen=true;try{topCar.go(0,false)}catch(e){}   /* hold the strip still, on the first board, while the welcome is open */
+  beat=0;prevFocus=document.activeElement;topCar.frozen=true;
+  var sb=gBoard(),si=sb?TOPB.indexOf(sb):-1;   /* start on the board the player was just added to, when the game recorded it and they are on it */
+  if(si<0||!ME[sb]){var mine=TOPB.filter(function(b){return ME[b]});si=(mine.length===1)?TOPB.indexOf(mine[0]):0}
+  try{topCar.go(si,false)}catch(e){}   /* hold the strip still while the welcome is open */
   tut.hidden=false;paintBeat();
   setG('seen');   /* shown once: counted as seen as soon as it opens */
   document.addEventListener('keydown',onKey,true);

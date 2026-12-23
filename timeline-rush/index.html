@@ -810,8 +810,9 @@ document.querySelectorAll('#ttTabs button').forEach(b=>b.onclick=()=>ttShowLb(b.
 $('#lbBtn').onclick=()=>{if($('#ttLb').hidden)ttShowLb(cardMode);else $('#ttLb').hidden=true};
 function ttSubmit(t){
  const tk=acctTok();if(!tk||TEST){$('#endMsg').textContent+=tk?'':' Sign in to put your time on the leaderboard.';return}
- fetch(TR_API+'/timeline-rush/time',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({mode:cardMode,timeMs:t,cleared,taps:ttTaps,input:matchMedia('(pointer: coarse)').matches?'touch':'mouse'})})
-  .then(r=>r.json()).then(j=>{if(j&&j.ok){if(j.me&&!j.me.listed)$('#endMsg').textContent+=' Choose a nickname on the Game Dashboard to appear on the leaderboard.';else if(j.me&&j.me.listed)$('#endMsg').textContent+=' You are #'+j.me.rank+' on the leaderboard.';ttShowLb(lbMode)}}).catch(()=>{})}
+ var pre=Promise.resolve();try{if(window.ckLbWelcomeBefore)pre=window.ckLbWelcomeBefore('timeline_rush_'+cardMode)}catch(e){}   /* 23 Dec 2026 (Luke t1329u): leaderboard welcome pending check, finished before the time goes up */
+ Promise.resolve(pre).catch(function(){}).then(function(){fetch(TR_API+'/timeline-rush/time',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({mode:cardMode,timeMs:t,cleared,taps:ttTaps,input:matchMedia('(pointer: coarse)').matches?'touch':'mouse'})})
+  .then(r=>r.json()).then(j=>{if(j&&j.ok){if(j.me&&!j.me.listed)$('#endMsg').textContent+=' Choose a nickname on the Game Dashboard to appear on the leaderboard.';else if(j.me&&j.me.listed)$('#endMsg').textContent+=' You are #'+j.me.rank+' on the leaderboard.';ttShowLb(lbMode)}}).catch(()=>{})})}
 
 /* ================= settings ================= */
 function tog(id,on){$(id).setAttribute('aria-checked',on?'true':'false')}
@@ -926,5 +927,24 @@ if(window.ckCollection&&!window.ckCollection.isUnlocked('timelineRush')){
 }else{
  paintSizeTog();layout();drawTimer();updateModeUI();if(MODE_Q){hasPickedMode=true;updateModeUI();newGame()}else{openChooser()}
 }
+</script>
+<!-- 23 Dec 2026 (Luke t1329u): leaderboard welcome. Just before this page sends a leaderboard score, if the player has no welcome state yet on this account (reset stamp), check every leaderboard; if they are on none, mark the welcome "pending" in ckPortalLbWelcome (with this board), so the Game Dashboard shows the one-time welcome even if they never opened it before getting on a board. Existing players already on a board are left alone. Never delays or blocks the score itself. -->
+<script>
+window.ckLbWelcomeMark=function(board){
+ var GK='ckPortalLbWelcome',API='https://cotk-game-api.chronicles-kingdom.workers.dev',ALL=['conquest_demo','conquest_26','conquest','timeline_rush_easy','timeline_rush_hard'];
+ function stamp(){var r='';try{r=String(+(localStorage.getItem('ckResetAt')||0)||0)}catch(e){}return r}
+ function cur(){var v='';try{v=localStorage.getItem(GK)||''}catch(e){}var m=/^lbgate:(notyet|pending|seen):(\d+)(?::([a-z_0-9]+))?$/.exec(v);return (m&&m[2]===stamp())?m[1]:''}
+ try{
+  var t=JSON.parse(localStorage.getItem('ckAcctV1')),tok=t&&t.access;if(!tok)return;
+  var st=cur();if(st==='seen'||st==='pending')return;
+  if(st==='notyet'){localStorage.setItem(GK,'lbgate:notyet:'+stamp()+':'+board);return}
+  return Promise.all(ALL.map(function(b){return fetch(API+'/leaderboard'+(b==='conquest'?'':'?board='+b),{headers:{Authorization:'Bearer '+tok},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}))
+   .then(function(js){if(js.some(function(j){return j&&j.me}))return;var s=cur();if(s==='seen'||s==='pending')return;localStorage.setItem(GK,'lbgate:'+(s==='notyet'?'notyet':'pending')+':'+stamp()+':'+board)})
+   .catch(function(){});
+ }catch(e){}
+ return Promise.resolve();
+};
+/* Resolves when the check is done (or after 2.5 s), so the score is only sent after the 'before' state is known. */
+window.ckLbWelcomeBefore=function(board){var p;try{p=window.ckLbWelcomeMark(board)}catch(e){}return Promise.race([Promise.resolve(p).catch(function(){}),new Promise(function(res){setTimeout(res,2500)})])};
 </script>
 </body></html>

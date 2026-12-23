@@ -873,7 +873,7 @@ document.addEventListener('click', function (ev) {
 window.ckAcct = {
   loggedIn: loggedIn,
   // 19 Dec 2026 (Luke t876u): the game script can't reach api() inside this login block, so the demo score goes through here
-  demoScore: function (b) { return loggedIn() ? api('POST', '/score', b) : Promise.resolve(null); },
+  demoScore: function (b) { if (!loggedIn()) return Promise.resolve(null); var pre = Promise.resolve(); try { if (window.ckLbWelcomeBefore) pre = window.ckLbWelcomeBefore('conquest_demo'); } catch (e) {} return pre.then(function () { return api('POST', '/score', b); }); },
   hasAccess: hasAccess,
   login: function () { startLogin(); },
   // a run counts as started when its first card is placed (not on page load or level pick); runStarted() re-arms for the next run
@@ -886,11 +886,12 @@ window.ckAcct = {
     pushT = setTimeout(function () {
       pushProgress().then(function () {
         if (GAME !== 'conquest' || !r || !r.placeLog || !r.placeLog.length) return;
-        return api('POST', '/score', { game: 'conquest', board: r.board || 'conquest', score: r.score, runMs: Math.round(r.runMs || 0), input: r.device === 'touch' ? 'touch' : 'mouse', log: r.placeLog.map(function (e) { return { id: e.id, ok: !!e.ok, dealtMs: Math.round(e.dealtMs || 0) }; }) }).then(function (j) {
+        var pre = Promise.resolve(); try { if (window.ckLbWelcomeBefore) pre = window.ckLbWelcomeBefore(r.board || 'conquest'); } catch (e) {}   /* 23 Dec 2026 (Luke t1329u): leaderboard welcome pending check, finished before the score goes up */
+        return pre.then(function () { return api('POST', '/score', { game: 'conquest', board: r.board || 'conquest', score: r.score, runMs: Math.round(r.runMs || 0), input: r.device === 'touch' ? 'touch' : 'mouse', log: r.placeLog.map(function (e) { return { id: e.id, ok: !!e.ok, dealtMs: Math.round(e.dealtMs || 0) }; }) }).then(function (j) {
           if (!j.accepted) return toast('Practice run saved (only full runs reach the leaderboard)');
           var me = j.me; toast(me && me.listed ? ('Score saved. You are #' + me.rank + ' on the leaderboard') : 'Score saved. Pick a nickname to join the leaderboard');
           if (!S.nick) openNick(false);
-        }).catch(function (e) { toast('Score not saved' + (e && e.body && e.body.error ? ' (' + e.body.error + ')' : '')); });
+        }).catch(function (e) { toast('Score not saved' + (e && e.body && e.body.error ? ' (' + e.body.error + ')' : '')); }); });
       });
     }, 400);
   }
@@ -2261,5 +2262,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   new MutationObserver(function(){paintEndMs()}).observe(end,{childList:true,subtree:false,attributes:true,attributeFilter:['style']});
  }
 })();
+</script>
+<!-- 23 Dec 2026 (Luke t1329u): leaderboard welcome. Just before this page sends a leaderboard score, if the player has no welcome state yet on this account (reset stamp), check every leaderboard; if they are on none, mark the welcome "pending" in ckPortalLbWelcome (with this board), so the Game Dashboard shows the one-time welcome even if they never opened it before getting on a board. Existing players already on a board are left alone. Never delays or blocks the score itself. -->
+<script>
+window.ckLbWelcomeMark=function(board){
+ var GK='ckPortalLbWelcome',API='https://cotk-game-api.chronicles-kingdom.workers.dev',ALL=['conquest_demo','conquest_26','conquest','timeline_rush_easy','timeline_rush_hard'];
+ function stamp(){var r='';try{r=String(+(localStorage.getItem('ckResetAt')||0)||0)}catch(e){}return r}
+ function cur(){var v='';try{v=localStorage.getItem(GK)||''}catch(e){}var m=/^lbgate:(notyet|pending|seen):(\d+)(?::([a-z_0-9]+))?$/.exec(v);return (m&&m[2]===stamp())?m[1]:''}
+ try{
+  var t=JSON.parse(localStorage.getItem('ckAcctV1')),tok=t&&t.access;if(!tok)return;
+  var st=cur();if(st==='seen'||st==='pending')return;
+  if(st==='notyet'){localStorage.setItem(GK,'lbgate:notyet:'+stamp()+':'+board);return}
+  return Promise.all(ALL.map(function(b){return fetch(API+'/leaderboard'+(b==='conquest'?'':'?board='+b),{headers:{Authorization:'Bearer '+tok},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}))
+   .then(function(js){if(js.some(function(j){return j&&j.me}))return;var s=cur();if(s==='seen'||s==='pending')return;localStorage.setItem(GK,'lbgate:'+(s==='notyet'?'notyet':'pending')+':'+stamp()+':'+board)})
+   .catch(function(){});
+ }catch(e){}
+ return Promise.resolve();
+};
+/* Resolves when the check is done (or after 2.5 s), so the score is only sent after the 'before' state is known. */
+window.ckLbWelcomeBefore=function(board){var p;try{p=window.ckLbWelcomeMark(board)}catch(e){}return Promise.race([Promise.resolve(p).catch(function(){}),new Promise(function(res){setTimeout(res,2500)})])};
 </script>
 </body></html>

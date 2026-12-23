@@ -252,7 +252,8 @@
     var MEMX = ['ckDiscoveryBestPoints', 'ckConquestBestPoints', 'ckDiscoveryRowBests', 'ckConquestRowBests', 'ckDiscoverySeen', 'ckConquestSeen', 'ckDiscoveryStruggle', 'ckConquestStruggle'];
     var DEVX = ['ckConquestModeBestStreaks', 'ckConquestModeBests', 'ckConquestModeBestTimes',
       'ckEnduranceMute', 'ckConquestMuteAll', 'ckDiscoveryMuteAll', 'ckConquestVolume', 'ckDiscoveryVolume', 'ckConquestMusic', 'ckDiscoveryMusic', 'ckConquestMusicVol', 'ckDiscoveryMusicVol', 'ckConquestStreakPops', 'ckDiscoveryStreakPops', 'ckConquestLongFlips', 'ckDiscoveryLongFlips', 'ckConquestPointPops', 'ckDiscoveryPointPops',
-      'ckConqOneTapV1', 'ckConqSbStyle', 'ckDiscSbStyle', 'ckDiscoveryDifficulty', 'ckDiscoveryStartSaul'];
+      'ckConqOneTapV1', 'ckConqSbStyle', 'ckDiscSbStyle', 'ckDiscoveryDifficulty', 'ckDiscoveryStartSaul',
+      'ckPortalLbWelcome'];   /* 23 Dec 2026 (Luke t1329u): Game Dashboard leaderboard welcome state, saved to the account (newest change wins); needs the worker STATE_KEYS update */
     /* 20 Dec 2026: Before or After high score, best streak and games played, saved to the account (higher wins). localStorage stays the local cache. */
     var BOAX = ['ckBeforeAfterHighScore', 'ckBeforeAfterBestStreak', 'ckBeforeAfterGames'];
     /* 20 Dec 2026: Tap in Order high score, best streak and games played, saved to the account (higher wins). */
