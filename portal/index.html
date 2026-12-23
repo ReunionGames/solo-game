@@ -227,6 +227,8 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .panel.ultimate{border-color:var(--gold);box-shadow:0 6px 20px rgba(85,19,9,.22)}
 .ultimate-sub{margin:-2px 0 8px;font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--lab)}
 /* 23 Dec 2026 (Luke t1329u): leaderboard previews stay hidden until this player is on a leaderboard; [hidden] above collapses the space */
+#topLb .lb-pin{margin:3px 0 0;padding-top:3px;border-top:1px dashed rgba(85,19,9,.35)}
+#topLb .lb-win:not(.peek3):after{opacity:0}
 .lbhl{outline:2px solid #d9a326;outline-offset:3px;box-shadow:0 0 0 6px rgba(217,163,38,.22),0 0 18px rgba(217,163,38,.45)}
 #lbTut{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
 #lbTut[hidden]{display:none!important}
@@ -819,16 +821,32 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
  var TRB=['timeline_rush_easy','timeline_rush_hard'];
  var TOPB=BOARDS.concat(TRB);   /* 23 Dec 2026 (Luke t1329u): the top strip covers every leaderboard: Conquest 13 / 26 / 52, then Timeline Rush Time Trial Easy / Hard */
  function buildTop(){var key=TOPB.join(',');if(key===topBuilt)return;topBuilt=key;topTrack.innerHTML='';TOPB.forEach(function(b){topTrack.appendChild(slide(b,bname(b),true))});topCar.addClone();topCar.buildDots();topCar.go(0,false);topCar.auto(2000)}
+  /* Lydia review (23 Dec 2026): while the one-time welcome is open, if this player is on the board on show but not in its visible top three, pin their own row under the top three (e.g. "#7 Tester 412"). Removed again when the welcome closes, so the normal strip stays slim. */
+  var PIN=false;
+  function pinMe(s,b,d){
+   var old=s.querySelector('.lb-pin');if(old)old.parentNode.removeChild(old);
+   if(!PIN||!ME[b]||d.ex||!d.me||d.real.length<3)return;
+   var me=d.me,top=d.real.slice(0,3);
+   if(+me.rank>=1&&+me.rank<=3)return;   /* already in the visible top three */
+   if(top.some(function(r){return r.me||String(r.nickname)===String(me.nickname)}))return;
+   if(!(+me.rank>0))return;
+   var tr=isTR(b),nick=String(me.nickname==null?'':me.nickname).trim()||'You';
+   var li=mkRow({rank:+me.rank,nickname:nick,score:+me.score||0,ms:tr?(+me.timeMs||0):(+me.ms||0),tr:tr,me:true});
+   var ol=document.createElement('ol');ol.className='lb-rows lb-pin';ol.setAttribute('aria-label','Your place on the '+bname(b)+' leaderboard');
+   var win=s.querySelector('.lb-win'),rh=win.style.getPropertyValue('--rh')||'28px';ol.style.setProperty('--rh',rh);
+   ol.appendChild(li);win.parentNode.insertBefore(ol,win.nextSibling);
+   win.classList.remove('peek3');
+  }
  function paintAll(){
   buildCard();buildTop();
   [].forEach.call(lbTrack.children,function(s){var b=s.dataset.board,d=DATA[b];if(d)fillSlide(s,d.list,d.ex,'me',bname(b))});
-  [].forEach.call(topTrack.children,function(s){var b=s.dataset.board,d=DATA[b];if(!d)return;var top=d.real.slice(0,3).map(function(r,i){r=Object.assign({},r);r.rank=i+1;return r});fillSlide(s,d.ex?d.list.slice(0,3).map(function(r,i){return r}):top,d.ex,'top',bname(b))});
+  [].forEach.call(topTrack.children,function(s){var b=s.dataset.board,d=DATA[b];if(!d)return;var top=d.real.slice(0,3).map(function(r,i){r=Object.assign({},r);r.rank=i+1;return r});fillSlide(s,d.ex?d.list.slice(0,3).map(function(r,i){return r}):top,d.ex,'top',bname(b));pinMe(s,b,d)});   /* Lydia review, 23 Dec 2026: own row pinned under the top three while the welcome is open */
   drawModes();
  }
  function store(b,j){
   var real=listFrom(j),ex=false,list=real;
   if(b==='conquest'&&real.length<MIN_REAL){list=exampleRows();ex=true}
-  DATA[b]={real:real,list:list,ex:ex};
+  DATA[b]={real:real,list:list,ex:ex,me:(j&&j.me)||null};
   if(j&&j.me&&+j.me.score>0)SRV[b]={score:+j.me.score,ms:+j.me.ms||0};
   ME[b]=!!(j&&j.me);   /* 23 Dec 2026 (Luke t1329u): a real recorded entry of this player on this board (the server only returns me for a saved best; example rows never set it) */
   OKB[b]=!!j;
@@ -840,7 +858,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
    BOARDS=ORDER.filter(function(b){return boards.indexOf(b)>=0}).concat(boards.filter(function(b){return ORDER.indexOf(b)<0}));
    TOPB=BOARDS.concat(TRB);
    var jobs=boards.map(function(b){var p=(b==='conquest')?Promise.resolve(j0):getLb(b);return p.then(function(j){store(b,j)}).catch(function(){OKB[b]=false;DATA[b]={real:[],list:[],ex:false}})});
-   var tr=TRB.map(function(b){return getLb(b).then(function(j){ME[b]=!!(j&&j.me);OKB[b]=true;var real=trListFrom(j);DATA[b]={real:real,list:real,ex:false}}).catch(function(){OKB[b]=false;DATA[b]={real:[],list:[],ex:false}})});   /* Timeline Rush Time Trial boards, shown in the top strip too */
+   var tr=TRB.map(function(b){return getLb(b).then(function(j){ME[b]=!!(j&&j.me);OKB[b]=true;var real=trListFrom(j);DATA[b]={real:real,list:real,ex:false,me:(j&&j.me)||null}}).catch(function(){OKB[b]=false;DATA[b]={real:[],list:[],ex:false}})});   /* Timeline Rush Time Trial boards, shown in the top strip too */
    return Promise.all(jobs.concat(tr));
   }).catch(function(){OKB.conquest=false;DATA.conquest={real:[],list:exampleRows(),ex:true};ORDER.forEach(function(b){if(!DATA[b])DATA[b]={real:[],list:[],ex:false}})}).then(function(){paintAll();gate()}).catch(function(){});
  }
@@ -876,14 +894,14 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
   decided=true;
  }
  var BEATS=[
-  {k:'\u2726 Well done \u2726',h:'You\u2019re on the leaderboard!',p:'You\u2019ve just been added to a leaderboard.'},
-  {k:'\u2726 Finding them \u2726',h:'Look at the top of this page',p:'The leaderboards sit right at the top of the Game Dashboard. Swipe across, or use the arrows, to look through them, and tap one to open the full board.'},
+  {k:'\u2726 Well done \u2726',h:'You\u2019re on the leaderboard!',p:'You\u2019ve just been added to the {board} leaderboard.'},
+  {k:'\u2726 Finding them \u2726',h:'Look at the top of this page',p:'Swipe or use the arrows to see each board. Tap one to open it.'},
   {k:'\u2726 Keep going \u2726',h:'See how high you can climb',p:'Every good run can lift you higher. Enjoy the climb!'}
  ];
- var tut=null,beat=0,prevFocus=null;
+ var tut=null,beat=0,prevFocus=null,WBOARD='';
  function paintBeat(){
   var b=BEATS[beat];
-  tut.querySelector('.lbt-k').textContent=b.k;tut.querySelector('.lbt-h').textContent=b.h;tut.querySelector('.lbt-p').textContent=b.p;
+  tut.querySelector('.lbt-k').textContent=b.k;tut.querySelector('.lbt-h').textContent=b.h;tut.querySelector('.lbt-p').textContent=b.p.replace('{board}',bname(WBOARD||TOPB[topCar.idx]||'conquest_demo'));
   tut.querySelector('.lbt-go').textContent=beat===BEATS.length-1?'Let\u2019s go':'Next';
   [].forEach.call(tut.querySelectorAll('.lbt-dots i'),function(d,i){d.className=i===beat?'on':''});
   tut.setAttribute('data-beat',String(beat+1));
@@ -891,7 +909,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
  }
  function closeTut(){
   if(!tut||tut.hidden)return;
-  tut.hidden=true;setG('seen');topCar.frozen=false;
+  tut.hidden=true;setG('seen');topCar.frozen=false;PIN=false;try{paintAll()}catch(e){}
   var t=$('topLb');if(t)t.classList.remove('lbhl');
   document.removeEventListener('keydown',onKey,true);
   try{if(prevFocus&&prevFocus.focus)prevFocus.focus({preventScroll:true})}catch(e){}
@@ -906,9 +924,11 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)rend
    tut.querySelector('.lbt-go').addEventListener('click',nextBeat);
    tut.querySelector('.lbt-x').addEventListener('click',closeTut);
   }
-  beat=0;prevFocus=document.activeElement;topCar.frozen=true;
+  beat=0;prevFocus=document.activeElement;topCar.frozen=true;PIN=true;WBOARD='';
   var sb=gBoard(),si=sb?TOPB.indexOf(sb):-1;   /* start on the board the player was just added to, when the game recorded it and they are on it */
-  if(si<0||!ME[sb]){var mine=TOPB.filter(function(b){return ME[b]});si=(mine.length===1)?TOPB.indexOf(mine[0]):0}
+  if(si<0||!ME[sb]){var mine=TOPB.filter(function(b){return ME[b]});si=mine.length?TOPB.indexOf(mine[0]):0}   /* otherwise the first board they are on */
+  WBOARD=TOPB[si]||'';
+  try{paintAll()}catch(e){}   /* draw the pinned own row */
   try{topCar.go(si,false)}catch(e){}   /* hold the strip still while the welcome is open */
   tut.hidden=false;paintBeat();
   setG('seen');   /* shown once: counted as seen as soon as it opens */
