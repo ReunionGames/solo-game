@@ -453,7 +453,14 @@
     renderScroll(cardId);
     const el = document.getElementById('card-entry-' + cardId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Bring the newly lit period's heading in just under the top bar, so the heading is never
+      // cut off on a phone now that the Continue dock takes its own space at the foot.
+      const shell = document.getElementById('scrollShell');
+      const stretch = el.closest('.stretch') || el;
+      const topbar = document.querySelector('.topbar');
+      const clear = (topbar ? topbar.getBoundingClientRect().bottom : 51) + 14;
+      const target = stretch.getBoundingClientRect().top - shell.getBoundingClientRect().top + shell.scrollTop - clear;
+      shell.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
     }
   }
 
@@ -772,6 +779,29 @@
       try {
         const doc = iframe.contentDocument;
         if (!doc) return;
+
+        // Embedded first play only: give the Before or After how-to more room inside its painted frame
+        // so the two diagrams read larger on a phone (Lydia, 23 Dec 2026). The game's own files are unchanged.
+        if (gameMs.id === 'beforeAfter' && !doc.getElementById('ejTutRoom')) {
+          const st = doc.createElement('style');
+          st.id = 'ejTutRoom';
+          st.textContent =
+            '#tutOv{padding:4px}' +
+            '@media (max-width:699px),(orientation:portrait){' +
+            '.tutpanel{gap:6px;padding:clamp(40px,11.5cqw,46px) clamp(24px,7cqw,30px) clamp(40px,11.5cqw,46px)}' +
+            '.tutwin{gap:6px}' +
+            '.tutlab{flex:0 0 62px;font-size:clamp(11px,3.2vw,14px)}' +
+            '.tboard{width:min(58vw,240px)}' +
+            '#tutHead{font-size:clamp(14px,4vw,19px)}' +
+            '#tutGo{margin-bottom:0;min-height:44px}' +
+            '}' +
+            '@media (max-width:359px),(max-height:500px){' +
+            '.tboard{width:min(52vw,200px)}' +
+            '#tutHead{font-size:13.5px;padding-top:2px}' +
+            '.tutlab{flex-basis:56px}' +
+            '}';
+          (doc.head || doc.documentElement).appendChild(st);
+        }
 
         const autoStart = () => {
           const modeOv = doc.getElementById('modeOv');
