@@ -726,8 +726,9 @@ html.short #ckMsOv.ms-boa .ms-rule{margin-bottom:8px}
 /* Timeline Sort unlock celebration only: Archivist's Courtyard style (Luke t1333u, 23 Dec 2026). panel-frame.webp is drawn at portrait 720x1040, so it is fitted as a 9-slice: the four carved corners (slice 255px, which holds each corner star and both olive sprigs) keep their native proportions, and only the plain limestone/brass edges and the burgundy centre stretch. Other unlocks are unchanged. */
 #ckMsOv.ms-ts .ms-card,#ckMsOv.ms-ts.ms-ts .ms-card{width:min(372px,92vw);max-height:min(92dvh,100%);container-type:inline-size;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:clamp(46px,18.3cqw,68px);border-image:url('../tap-in-order/assets/panel-frame.webp') 255 fill / clamp(46px,18.3cqw,68px) stretch;background:#3a0f0e;border-radius:0;box-shadow:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7));padding:clamp(2px,1cqw,6px) clamp(0px,.5cqw,4px);font-family:'Cinzel',Georgia,serif;overflow:visible}
 #ckMsOv.ms-ts .ms-kicker{font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:clamp(10px,2.9cqw,12px);letter-spacing:.16em;text-transform:uppercase;color:#c9a463;margin:0 0 6px}
-#ckMsOv.ms-ts .ms-stage,#ckMsOv.ms-ts.ms-ts .ms-stage{width:clamp(84px,29cqw,112px);height:clamp(84px,29cqw,112px);margin:2px auto 8px;background:radial-gradient(circle, rgba(237,179,68,.26) 0%, transparent 68%)}
-#ckMsOv.ms-ts .ms-emblem,#ckMsOv.ms-ts.ms-ts .ms-emblem{width:clamp(70px,24cqw,92px);height:clamp(70px,24cqw,92px)}
+#ckMsOv.ms-ts .ms-stage,#ckMsOv.ms-ts.ms-ts .ms-stage{width:clamp(112px,38.5cqw,149px);height:clamp(112px,38.5cqw,149px);margin:2px auto 8px;background:radial-gradient(circle, rgba(237,179,68,.26) 0%, transparent 68%)}
+#ckMsOv.ms-ts .ms-emblem,#ckMsOv.ms-ts.ms-ts .ms-emblem{width:clamp(93px,32cqw,123px);height:clamp(93px,32cqw,123px)}
+#ckMsOv.ms-ts.ms-settled .ms-lock{display:none} /* padlock gone once the snap has finished, even where animations are frozen (test mode) */
 #ckMsOv.ms-ts.open .ms-emblem{filter:grayscale(0) brightness(1);transform:scale(1)}
 #ckMsOv.ms-ts .ms-lock svg,#ckMsOv.ms-ts.ms-ts .ms-lock svg{width:clamp(40px,14cqw,54px);height:auto}
 #ckMsOv.ms-ts.open .ms-lock svg{animation:ckPadSnap .45s cubic-bezier(.2,.9,.3,1) forwards}
@@ -738,7 +739,7 @@ html.short #ckMsOv.ms-boa .ms-rule{margin-bottom:8px}
 #ckMsOv.ms-ts .ms-btn.pri{position:relative;isolation:isolate;width:100%;height:clamp(44px,13cqw,52px);background-color:#c9902b;background-image:url('../tap-in-order/assets/btn-gold.webp');background-position:center;background-size:100% 100%;background-repeat:no-repeat;border:0;border-radius:0;box-shadow:none;font-weight:700;font-size:clamp(13px,4cqw,16px);letter-spacing:.12em;color:#fffdf6;text-shadow:0 0 3px rgba(255,248,220,1),0 0 8px rgba(255,214,110,.95),0 0 18px rgba(255,190,60,.8),0 1px 2px rgba(40,14,2,.95);transition:transform .08s ease,filter .08s ease}
 #ckMsOv.ms-ts .ms-btn.pri::before{content:"";position:absolute;inset:16% 9%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,rgba(48,16,2,.62) 0%,rgba(58,22,4,.46) 45%,rgba(70,30,6,.18) 72%,rgba(70,30,6,0) 100%);pointer-events:none}
 #ckMsOv.ms-ts .ms-btn.pri:active{transform:translateY(1px) scale(.99);filter:brightness(.93)}
-#ckMsOv.ms-ts .ms-btn.sec{width:100%;height:clamp(38px,11.5cqw,46px);margin-top:clamp(8px,2.5cqw,12px);border-radius:4px;background:linear-gradient(180deg,#2e100e,#1b0706);border:1.5px solid #9c6f2a;box-shadow:none;font-weight:600;font-size:clamp(12px,3.6cqw,14px);letter-spacing:.1em;color:#eed49b}
+#ckMsOv.ms-ts .ms-btn.sec{width:100%;height:clamp(38px,11.5cqw,46px);margin-top:clamp(8px,2.5cqw,12px);border-radius:4px;background:linear-gradient(180deg,#2e100e,#1b0706);border:1px solid rgba(138,106,58,.6);box-shadow:none;font-weight:600;font-size:clamp(12px,3.6cqw,14px);letter-spacing:.1em;color:#dcc79c}
 #ckMsOv.ms-ts .ms-btn:focus:not(:focus-visible){outline:none}
 #ckMsOv.ms-ts .ms-btn:focus-visible{outline:2px solid rgba(237,179,68,.8);outline-offset:2px}
 html.short #ckMsOv.ms-ts .ms-card{padding:0}
@@ -1905,8 +1906,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(!m||!window.ckCollection){if(onDone)onDone();return}
   var old=document.getElementById('ckMsOv');if(old)old.remove();
   var isGame=m.kind==='game';
-  var embHtml=m.emblem
-   ? '<img src="'+m.emblem+'" width="256" height="256" alt="'+esc(m.title)+' medallion">'
+  var tsHand={timelineSort4:4,timelineSort6:6,timelineSort8:8}[m&&m.id]||0;
+  var ts=!!(m&&m.id==='timelineSort')||!!tsHand;
+  var tsDesc=ts?('Sort '+(tsHand===8?'an ':'a ')+(tsHand||3)+'-card hand from earliest to latest.'):'';
+  var embHtml=(m.emblem||(tsHand?'../assets/emblems/timeline-sort.png':''))
+   ? '<img src="'+(m.emblem||'../assets/emblems/timeline-sort.png')+'" width="256" height="256" alt="'+esc(m.title)+' medallion">'
    : window.ckCollection.emblemSvg(m.icon);
   var sparks='';
   for(var i=0;i<14;i++){
@@ -1918,7 +1922,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   ov.id='ckMsOv';
   var boa=!!(m&&m.id==='beforeAfter');
   if(boa)ov.classList.add('ms-boa');else ov.classList.remove('ms-boa');
-  var ts=!!(m&&m.id==='timelineSort');
   if(ts)ov.classList.add('ms-ts');else ov.classList.remove('ms-ts');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ckMsTitle');
   ov.innerHTML=
    '<div class="ms-card">'+
@@ -1929,7 +1932,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      '<div class="ms-lock" aria-hidden="true">'+window.ckCollection.brassPadlockSvg()+'</div>'+
     '</div>'+
     '<h2 id="ckMsTitle">'+esc(m.title)+' Unlocked!</h2>'+
-    '<p>'+esc(m.desc||'')+'</p>'+
+    '<p>'+esc(ts?tsDesc:(m.desc||''))+'</p>'+
     ((boa||ts)?'<div class="ms-rule" aria-hidden="true"></div>':'')+
     '<a class="ms-btn pri" id="ckMsPlay" href="'+play.href+'" target="'+play.target+'">Try it now</a>'+
     '<button type="button" class="ms-btn sec" id="ckMsCont">Play again</button>'+
@@ -1942,10 +1945,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    requestAnimationFrame(function(){ov.classList.add('rattle')});
    setTimeout(function(){ov.classList.remove('rattle');ov.classList.add('open');playLatchChime()},560);
   }
+  if(ts)setTimeout(function(){ov.classList.add('ms-settled')},rm?0:1100);
   var cb=ov.querySelector('#ckMsCont');
   if(cb)cb.onclick=function(){ov.remove();try{var ul=document.getElementById('ulock'); if(ul) ul.style.visibility='';}catch(e){}if(onDone)onDone()};
   window.__ckLastMilestone=m;
-  try{cb&&cb.focus({preventScroll:true})}catch(e){}
+  if(ts){ov.setAttribute('tabindex','-1');try{ov.focus({preventScroll:true})}catch(e){}} /* Timeline Sort: no focus ring drawn round PLAY AGAIN on open; keyboard focus still shows it */
+  else  try{cb&&cb.focus({preventScroll:true})}catch(e){}
  }
  function next(){
   if(!queue.length){
