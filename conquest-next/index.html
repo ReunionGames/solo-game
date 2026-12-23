@@ -782,7 +782,7 @@ function pushProgress() {
 /* ---- anonymous play counter: random device code in localStorage only, no cookies, no personal data.
    Off when the browser says Do Not Track / Global Privacy Control, or when the player switches on "Don't count my plays" (flag ckNoCount, checked on every event, so it stops at once and also removes the stored code). ---- */
 var runCounted = false;
-function optedOut() { try { return localStorage.getItem('ckNoCount') === '1'; } catch (e) { return false; } }
+function optedOut() { return false; }   /* Luke t1460u (23 Dec 2026): the "Don't count my plays" toggle is removed, so an old saved ckNoCount opt-out is no longer honoured and plays are counted. Browser Do Not Track / Global Privacy Control is still respected. */
 function setOptOut(on) { try { if (on) { localStorage.setItem('ckNoCount', '1'); localStorage.removeItem('ckDevice'); } else { localStorage.removeItem('ckNoCount'); } } catch (e) {} }
 function deviceCode() {
   try {
@@ -892,14 +892,8 @@ function mount() {
   ui.ov = el('div'); ui.ov.id = 'ckov'; ui.ov.addEventListener('click', function (e) { if (e.target === ui.ov) closeOv(); }); document.body.appendChild(ui.ov);
   var vol = document.getElementById('vol');
   ui.row = el('div'); ui.row.id = 'ckacct';
-  ui.cnt = el('div', 'vol-row'); ui.cnt.id = 'ckcount';
-  ui.cnt.innerHTML = '<span class="vol-lab" id="ckcount-lab">Don\'t count my plays</span><button type="button" class="vol-tog" id="ck-nocount" role="switch" aria-labelledby="ckcount-lab"></button>';
-  var nc = ui.cnt.querySelector('#ck-nocount');
-  function showNc() { nc.setAttribute('aria-checked', optedOut() ? 'true' : 'false'); }
-  nc.addEventListener('click', function (e) { e.stopPropagation(); setOptOut(!optedOut()); showNc(); });
-  ui.cnt.addEventListener('click', function (e) { e.stopPropagation(); });
-  showNc();
-  if (vol) { vol.appendChild(ui.cnt); vol.appendChild(ui.row); ui.row.addEventListener('click', function (e) { e.stopPropagation(); }); }
+  /* Luke t1460u (23 Dec 2026): "Don't count my plays" toggle removed */
+  if (vol) { /* Luke t914u (19 Dec 2026): account / nickname / log out block no longer shown in the in-game Settings (still on the portal); row kept off-page so render() and sync are unchanged */ ui.row.addEventListener('click', function (e) { e.stopPropagation(); }); }
   render();
   // returning from a full-page redirect login
   if (cbCode && cbState && !isPopupCb) {

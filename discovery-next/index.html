@@ -845,7 +845,7 @@ function pushProgress() {
 /* ---- anonymous play counter: random device code in localStorage only, no cookies, no personal data.
    Off when the browser says Do Not Track / Global Privacy Control, or when the player switches on "Don't count my plays" (flag ckNoCount, checked on every event, so it stops at once and also removes the stored code). ---- */
 var runCounted = false;
-function optedOut() { try { return localStorage.getItem('ckNoCount') === '1'; } catch (e) { return false; } }
+function optedOut() { return false; }   /* Luke t1460u (23 Dec 2026): the "Don't count my plays" toggle is removed, so an old saved ckNoCount opt-out is no longer honoured and plays are counted. Browser Do Not Track / Global Privacy Control is still respected. */
 function setOptOut(on) { try { if (on) { localStorage.setItem('ckNoCount', '1'); localStorage.removeItem('ckDevice'); } else { localStorage.removeItem('ckNoCount'); } } catch (e) {} }
 function deviceCode() {
   try {
@@ -955,14 +955,8 @@ function mount() {
   ui.ov = el('div'); ui.ov.id = 'ckov'; ui.ov.addEventListener('click', function (e) { if (e.target === ui.ov) closeOv(); }); document.body.appendChild(ui.ov);
   var vol = document.getElementById('vol');
   ui.row = el('div'); ui.row.id = 'ckacct';
-  ui.cnt = el('div', 'vol-row'); ui.cnt.id = 'ckcount';
-  ui.cnt.innerHTML = '<span class="vol-lab" id="ckcount-lab">Don\'t count my plays</span><button type="button" class="vol-tog" id="ck-nocount" role="switch" aria-labelledby="ckcount-lab"></button>';
-  var nc = ui.cnt.querySelector('#ck-nocount');
-  function showNc() { nc.setAttribute('aria-checked', optedOut() ? 'true' : 'false'); }
-  nc.addEventListener('click', function (e) { e.stopPropagation(); setOptOut(!optedOut()); showNc(); });
-  ui.cnt.addEventListener('click', function (e) { e.stopPropagation(); });
-  showNc();
-  if (vol) { vol.appendChild(ui.cnt); vol.appendChild(ui.row); ui.row.addEventListener('click', function (e) { e.stopPropagation(); }); }
+  /* Luke t1460u (23 Dec 2026): "Don't count my plays" toggle removed */
+  if (vol) { /* Luke t1460u (23 Dec 2026): account / nickname / log out block no longer shown in Discovery's in-game Settings (still on the portal); row kept off-page so render(), login and sync are unchanged */ ui.row.addEventListener('click', function (e) { e.stopPropagation(); }); }
   render();
   // returning from a full-page redirect login
   if (cbCode && cbState && !isPopupCb) {
@@ -991,7 +985,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div id="pill" class="pill" hidden></div>
 </div>
 <div id="rsq" hidden role="dialog" aria-label="Restart this run?"><p>Restart this run?</p><div class="rsq-acts"><button type="button" class="btn sec" id="rsq-no">Cancel</button><button type="button" class="btn" id="rsq-go">Restart</button></div></div>
-<div id="vol" hidden role="dialog" aria-label="Settings"><div class="vol-row"><span class="vol-lab" id="sfx-lab">Sounds</span><button type="button" class="vol-tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sounds volume"></div><div class="vol-row"><span class="vol-lab" id="mus-lab">Music</span><button type="button" class="vol-tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div><div class="vol-row"><span class="vol-lab" id="pop-lab">Streak pop-ups</span><button type="button" class="vol-tog" id="pop-tog" role="switch" aria-checked="true" aria-labelledby="pop-lab"></button></div><div class="vol-row"><span class="vol-lab" id="flip-lab">Long flips</span><button type="button" class="vol-tog" id="flip-tog" role="switch" aria-checked="true" aria-labelledby="flip-lab"></button></div></div>
+<div id="vol" hidden role="dialog" aria-label="Settings"><!-- Luke t1460u (23 Dec 2026): Sounds, Music, Streak pop-ups and Long flips removed from Discovery Settings; only Quit game remains --></div>
 <div id="zoom" role="dialog" aria-label="Your card, large"><div class="z"></div><div class="zs"><div class="zt"></div><button class="btn zb"></button></div><div id="fc" hidden role="dialog" aria-label="This is your first card"><p class="fcmsg">This is your first card. Read it, and then tap to place it on the timeline.</p><p class="fchint">Tap anywhere to read it</p></div></div>
 <div id="s0" hidden><div class="s0hole"></div><div class="s0box"><p></p><button class="gbtn" id="s0go">Got it</button></div></div>
 <div id="help"></div>
@@ -1246,14 +1240,15 @@ Object.assign(SND,{smash:'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAA
 /* Luke t444u: Discovery streakpop is Spielberg's B-note file (audio/streakpop-B), loaded with the same ogg/mp3 fallback as the other file sounds. The previous embedded streakpop is unchanged on Conquest. */
 const VOL={clack:.8,flip:.7,tick:.6,thud:.75,jingle:.55,place:.85,pop:.6,uitap:.12,smash:.5,streakpop:.6,conquer:.55},MUTEKEY='ckEnduranceMute',VOLKEY='ckDiscoveryVolume',ALLMUTEKEY='ckDiscoveryMuteAll',POPKEY='ckDiscoveryStreakPops',FLIPKEY='ckDiscoveryLongFlips',PTSOPKEY='ckDiscoveryPointPops';
 window.__ev=[];
-let actx=null,bufs={},muted=(()=>{try{return localStorage.getItem(MUTEKEY)==='1'}catch(e){return false}})(),allMuted=(()=>{try{return localStorage.getItem(ALLMUTEKEY)==='1'}catch(e){return false}})(),streakPops=true,pointPops=false,longFlips=(()=>{try{const f=localStorage.getItem(FLIPKEY);return f==null||f===''||f!=='0'}catch(e){return true}})();   /* Luke t439u: Long flips default on when there is no saved setting */
+let actx=null,bufs={},muted=false/* Luke t1460u (23 Dec 2026): the Discovery Settings panel no longer has the Sounds, Music, Streak pop-ups or Long flips controls, so old saved settings for them are no longer read and Discovery uses its normal defaults (sounds and music on at full volume, streak pop-ups on, long flips on). The header mute button (ckDiscoveryMuteAll) still mutes. Saved values are left in storage untouched. */,allMuted=(()=>{try{return localStorage.getItem(ALLMUTEKEY)==='1'}catch(e){return false}})(),streakPops=true,pointPops=false,longFlips=true;   /* Luke t439u: Long flips default on when there is no saved setting */
 (function loadPopToggles(){try{const sRaw=localStorage.getItem(POPKEY),pRaw=localStorage.getItem(PTSOPKEY);streakPops=(sRaw==null||sRaw==='')?true:sRaw!=='0';if(pRaw==='1')pointPops=true;else if(pRaw==='0')pointPops=false;else pointPops=!streakPops;pointPops=false;   /* Luke t439u: Streak pop-ups default on for a fresh player with no saved setting; a saved off stays off */localStorage.setItem(POPKEY,streakPops?'1':'0');localStorage.setItem(PTSOPKEY,pointPops?'1':'0')}catch(e){streakPops=true;pointPops=false}})();   /* Luke t389u-t391u: only one of the two pop-up modes can be on; both may be off. Default is Streak on, Points off (advanced). A saved both-on state migrates to Streak only. If Points was never saved and Streak is already off, Points stays on so a tester who had turned Streak off is not reset. */
-let masterVol=(()=>{try{const raw=localStorage.getItem(VOLKEY);if(raw==null||raw==='')return 100;const n=+raw;if(Number.isFinite(n))return Math.max(0,Math.min(100,Math.round(n)))}catch(e){}return 100})();
+streakPops=true;   /* Luke t1460u (23 Dec 2026): Streak pop-ups control removed from Discovery Settings, so a saved off is no longer used */
+let masterVol=100;
 function quiet(){return allMuted||muted||masterVol<=0}   /* SFX silence; allMuted is the header master mute (Luke t327u); music has its own toggle (Luke t275u) */
 function useVolSlider(){return true}   /* t275u/t327u: the gear opens the Settings panel on desktop and mobile; the speaker is a master mute */
 const MUSKEY='ckDiscoveryMusic',MUSVOLKEY='ckDiscoveryMusicVol',MUSIC_BASE=.25,MUSIC_FADE_IN=2.5,MUSIC_FADE_OUT=1.8;   /* Spielberg loop, no-heartbeat version (Luke 25 Nov ~10:25). 25% sits under SFX. Not in the one-sound SFX rule. */
-let musicOn=(()=>{try{return localStorage.getItem(MUSKEY)!=='0'}catch(e){return true}})();
-let musicVol=(()=>{try{const raw=localStorage.getItem(MUSVOLKEY);if(raw==null||raw==='')return 100;const n=+raw;if(Number.isFinite(n))return Math.max(0,Math.min(100,Math.round(n)))}catch(e){}return 100})();
+let musicOn=true;
+let musicVol=100;
 let musicBuf=null,musicSrc=null,musicGain=null,musicFmt=null,musicOffs=0,musicAt=0,musicOver=false,musicPendingIn=false,musicLoading=null;
 function musicWanted(){return !allMuted&&musicOn&&musicVol>0}
 function musicLevel(){return musicWanted()?MUSIC_BASE*(musicVol/100):0}
@@ -1340,7 +1335,7 @@ function volUI(){const m=$('#mute'),r=$('#volr'),mr=$('#musr'),p=$('#vol'),st=$(
   if(pt){pt.setAttribute('aria-checked',streakPops?'true':'false');pt.setAttribute('aria-label',streakPops?'Streak pop-ups on':'Streak pop-ups off')}
   if(ft){ft.setAttribute('aria-checked',longFlips?'true':'false');ft.setAttribute('aria-label',longFlips?'Long flips on':'Long flips off')}
   if(ppt){ppt.setAttribute('aria-checked',pointPops?'true':'false');ppt.setAttribute('aria-label',pointPops?'Points pop-ups on':'Points pop-ups off')}}
-function applyVol(){try{localStorage.setItem(VOLKEY,String(masterVol));localStorage.setItem(MUTEKEY,muted?'1':'0');localStorage.setItem(ALLMUTEKEY,allMuted?'1':'0')}catch(e){}volUI();if(bothSilent()&&silentEl)silentEl.pause();else if(audioWanted())iosPlayback()}
+function applyVol(){try{localStorage.setItem(VOLKEY,String(masterVol));/* Luke t1460u: shared ckEnduranceMute left untouched */localStorage.setItem(ALLMUTEKEY,allMuted?'1':'0')}catch(e){}volUI();if(bothSilent()&&silentEl)silentEl.pause();else if(audioWanted())iosPlayback()}
 function applyAllMute(){if(allMuted)stopSfx();applyVol();applyMusic();window.__ev&&window.__ev.push(allMuted?'muteAll':'unmuteAll')}
 $('#mute').onclick=ev=>{ev.stopPropagation();ev.preventDefault();closeRsq();closeVol();allMuted=!allMuted;applyAllMute();if(!allMuted&&audioWanted()){unlockAudio();if(!quiet())ui('tap')}};
 $('#set').onclick=ev=>{ev.stopPropagation();ev.preventDefault();closeRsq();const p=$('#vol');if(!p)return;if(p.hidden){p.hidden=false;volUI();placeVol();unlockAudio();pauseDecide();const r=$('#volr');if(r)r.focus()}else closeVol()};
@@ -2020,4 +2015,40 @@ if(TEST)window.__ckUnlock={show:showUnlock,hide:hideUnlock,pick:pickUnlock,owned
 (()=>{const set=()=>{const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',Math.round(h.getBoundingClientRect().height)+'px')};
 const start=()=>{set();const h=document.querySelector('header');if(h&&window.ResizeObserver)new ResizeObserver(set).observe(h);addEventListener('resize',set)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
-</script></body></html>
+</script><!-- Luke t991u (20 Dec 2026): Quit game button at the bottom of the Settings panel, all games. Added to discovery-next on 23 Dec 2026 (Luke t1460u) because this page never had it, and its Settings panel would otherwise be empty once the other settings were removed. Same button as discovery/. -->
+<style>
+#vol .quit-row{margin-top:0;padding-top:0;display:flex;justify-content:center}
+#vol .quit-row .quit-btn{width:100%;min-height:44px;font:inherit;font-size:17px;font-weight:600;background:none;color:var(--burg,#551309);border:1.5px solid #cdb98a;border-radius:8px;cursor:pointer;touch-action:manipulation}
+#vol .quit-row .quit-btn:hover{background:#efe3c4}
+/* Back to dashboard on the end panel (Luke t1092u, 21 Dec 2026) */
+.miss .backdash{min-height:40px;font-size:16px;padding:0 22px;border-color:#c9b07c}
+</style>
+<script>
+(function(){
+  var DEMO = false;
+  function loggedIn(){ try { var t = JSON.parse(localStorage.getItem('ckAcctV1')); return !!(t && t.access); } catch(e){ return false; } }
+  function add(){
+    var v = document.getElementById('vol'); if (!v || document.getElementById('quitgame')) return;
+    var row = document.createElement('div'); row.className = 'quit-row';
+    row.innerHTML = '<button type="button" class="quit-btn" id="quitgame">Quit game</button>';
+    v.appendChild(row);
+    row.firstChild.addEventListener('click', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      try { if (typeof stopMusicSrc === 'function') stopMusicSrc(); } catch(e){}
+      try { if (typeof silentEl !== 'undefined' && silentEl && !silentEl.paused) silentEl.pause(); } catch(e){}
+      try { if (typeof actx !== 'undefined' && actx && actx.state === 'running') actx.suspend(); } catch(e){}
+      var framed = false; try { framed = window.top !== window.self; } catch(e){ framed = true; }
+      var member = loggedIn();   /* logged-out visitors (Discovery demo, 13-card Conquest demo) have no dashboard */
+      // Members: back to the game dashboard (the Wix game-portal page when embedded, the dashboard page when opened on its own).
+      // Logged-out demo visitors: leave the game to the website's Ways to play page.
+      var url = member ? (framed ? 'https://www.chroniclesofthekingdom.co.uk/game-portal' : '../portal/') : 'https://www.chroniclesofthekingdom.co.uk/ways-to-play';
+      if (framed) {
+        var ok = true; try { window.top.location.href = url; } catch(e){ ok = false; }
+        if (!ok) { try { if (!window.open(url, '_blank', 'noopener')) throw 0; } catch(e){ location.href = member ? '../portal/' : url; } }
+      } else location.href = url;
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+</script>
+</body></html>
