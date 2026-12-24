@@ -942,7 +942,20 @@ button, a {
 .disc-host .game-host-bar { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 4px; }
 
 /* Face-down new card waiting on the scroll to be tapped (Luke t1537u, 23 Dec 2026) */
-.entry.waiting .waiting-card { cursor: pointer; filter: drop-shadow(0 0 14px rgba(240, 190, 90, 0.55)); animation: waitingPulse 2.2s ease-in-out infinite; }
+/* Luke t1556u (24 Dec 2026): no dark drop-shadow on the face-down card; the light comes from underneath it.
+   Only a warm golden under-glow seeps out past the card edges, on a layer behind the card so it never washes over the red text. */
+.entry.waiting .waiting-card { cursor: pointer; }
+.entry.waiting .waiting-card .card-face { box-shadow: none; }
+.entry.waiting .waiting-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 7px;
+  pointer-events: none;
+  box-shadow: 0 0 10px 2px rgba(255, 206, 110, 0.55), 0 0 26px 8px rgba(240, 180, 70, 0.38), 0 0 52px 18px rgba(237, 170, 60, 0.2);
+  animation: waitingPulse 2.2s ease-in-out infinite;
+}
 .entry.waiting .waiting-hint {
   margin: 0 0 6px;
   font-family: 'Cinzel', Georgia, serif;
@@ -954,7 +967,7 @@ button, a {
 }
 .entry.waiting .waiting-ancient { margin: 0; }
 @keyframes waitingPulse {
-  0%, 100% { filter: drop-shadow(0 0 8px rgba(240, 190, 90, 0.35)); }
-  50% { filter: drop-shadow(0 0 20px rgba(255, 214, 120, 0.8)); }
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .entry.waiting .waiting-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .entry.waiting .waiting-card::before { animation: none; } }

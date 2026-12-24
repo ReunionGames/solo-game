@@ -29,7 +29,26 @@
     'html.ck-journey .ck-jr-prompt{display:inline-block;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,236,190,.75);background:rgba(40,18,10,.45);font-size:17px;letter-spacing:.02em;animation:ckJrPulse 2.2s ease-in-out infinite}' +
     '@keyframes ckJrPulse{0%,100%{opacity:.72}50%{opacity:1}}' +
     'html.ck-journey #ckMsOv.ck-jr-early #ckMsCont,html.ck-journey #ckMsOv.ck-jr-early #ckMsPlay{display:none!important}' +
-    'html.ck-journey .ck-jr-back{display:inline-block;margin-top:10px;padding:9px 18px;border-radius:8px;border:2px solid #c9a24a;background:#551309;color:#f4e8cb;font:inherit;font-weight:700;cursor:pointer}';
+    'html.ck-journey .ck-jr-back{display:inline-block;margin-top:10px;padding:9px 18px;border-radius:8px;border:2px solid #c9a24a;background:#551309;color:#f4e8cb;font:inherit;font-weight:700;cursor:pointer}' +
+    /* Luke t1553u (24 Dec 2026): journey-mode reveal spins and settles on the red description side. */
+    'html.ck-journey #ulock.ck-jr-red .ulcard{animation:none!important}' +
+    'html.ck-journey #ulock.ck-jr-red .ulq{animation:none!important;transition:opacity .16s linear}' +
+    'html.ck-journey #ulock.ck-jr-red.ck-jr-going .ulq{opacity:0}' +
+    'html.ck-journey #ulock.ck-jr-red .ulreal{animation:none!important;opacity:0!important}' +
+    /* The glow layer holds a still clone of the mystery front; hide that picture (keep its gold drop-shadow glow) so it never shows through the turning card. */
+    'html.ck-journey #ulock.ck-jr-red .ulglow img{opacity:0}' +
+    'html.ck-journey #ulock .ck-jr-3d{position:absolute;inset:0;z-index:3;perspective:1200px;pointer-events:none}' +
+    /* Solid card-shaped backing behind the turning card, so the board card underneath never shows through while it is edge-on. */
+    'html.ck-journey #ulock .ck-jr-3d::before{content:"";position:absolute;inset:0;border-radius:var(--card-rx,5%)/var(--card-ry,4%);background:#2a140c}' +
+    'html.ck-journey #ulock .ck-jr-turn{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}' +
+    'html.ck-journey #ulock .ck-jr-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}' +
+    'html.ck-journey #ulock .ck-jr-face img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 5px #8a4b00) drop-shadow(0 0 16px #F2B81C)}' +
+    'html.ck-journey #ulock .ck-jr-face.ck-jr-desc{transform:rotateY(180deg)}' +
+    'html.ck-journey #ulock .ck-jr-turn.ck-jr-spin{animation:ckJrSpinRed 1.7s cubic-bezier(.2,.62,.25,1) forwards}' +
+    'html.ck-journey #ulock .ck-jr-turn.ck-jr-settled{transform:rotateY(900deg)}' +
+    '@keyframes ckJrSpinRed{0%{transform:rotateY(0deg)}100%{transform:rotateY(900deg)}}' +
+    'html.ck-journey #ulock.ck-jr-spinning .ulnote{visibility:hidden}' +
+    '@media (prefers-reduced-motion:reduce){html.ck-journey #ulock .ck-jr-turn.ck-jr-spin{animation:none;transform:rotateY(900deg)}}';
   document.head.appendChild(css);
 
   var returned = false;
@@ -64,10 +83,73 @@
     setNote = (function (fn) { return function () { noteObs.disconnect(); try { fn(); } finally { noteObs.observe(ulock, noteOpt); } }; })(setNote);
   }
 
+  /* Luke t1553u (24 Dec 2026): when the player taps the mystery card, it spins unhurriedly (2.5 turns, 1.7s, ease-out),
+     glimpsing the mystery front (cards/mystery/...), and settles on the red description side (cards/back/...) face-up,
+     so the player can read the new card's description for as long as they like before tapping to return. */
+  var SPIN_MS = 1700;
+  var reduced = false;
+  try { reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  function spinning() { var s = document.getElementById('ulock'); return !!(s && s.classList.contains('ck-jr-spinning')); }
+  function faceImg(src, alt) { var i = new Image(); i.alt = alt || ''; i.decoding = 'async'; if (src) i.src = src; return i; }
+  function buildSpinner(s, c, settled) {
+    var hold = s.querySelector('.ulcard');
+    if (!hold || hold.querySelector('.ck-jr-3d')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'ck-jr-3d';
+    wrap.setAttribute('aria-hidden', 'true');
+    var turn = document.createElement('div');
+    turn.className = 'ck-jr-turn ' + (settled ? 'ck-jr-settled' : 'ck-jr-spin');
+    var fm = document.createElement('div'); fm.className = 'ck-jr-face ck-jr-myst';
+    fm.appendChild(faceImg((c && (c.reveal || c.front)) || '', ''));
+    var fd = document.createElement('div'); fd.className = 'ck-jr-face ck-jr-desc';
+    fd.appendChild(faceImg((c && c.back) || '', 'Your new card, description side'));
+    turn.appendChild(fm); turn.appendChild(fd); wrap.appendChild(turn); hold.appendChild(wrap);
+    return turn;
+  }
+  function settle(s, turn) {
+    if (turn) { turn.classList.remove('ck-jr-spin'); turn.classList.add('ck-jr-settled'); }
+    s.classList.remove('ck-jr-spinning');
+    s.classList.add('ck-jr-settled');
+    s.dataset.at = performance.now();   /* the 400ms tap guard now counts from the moment it settled */
+    setNote();
+  }
+  function startSpin(s) {
+    if (s.classList.contains('ck-jr-red')) return;
+    var c = window.__disc && window.__disc.unlockCard;
+    s.classList.add('ck-jr-red', 'ck-jr-going');
+    var turn = buildSpinner(s, c, false);
+    if (!turn) { s.classList.remove('ck-jr-red', 'ck-jr-going'); return; }
+    if (reduced) { settle(s, turn); return; }
+    s.classList.add('ck-jr-spinning');
+    var done = false;
+    var finish = function () { if (done) return; done = true; settle(s, turn); };
+    turn.addEventListener('animationend', finish);
+    setTimeout(finish, SPIN_MS + 400);   /* failsafe if animationend is skipped */
+  }
+  function restoreSettled(s) {
+    /* The revealed card was rebuilt without a spin (e.g. Back from the Play again step): show the red description side. */
+    if (!s.classList.contains('shown') || s.querySelector('.ck-jr-3d')) return;
+    var c = (window.__disc && window.__disc.unlockCard) || null;
+    s.classList.add('ck-jr-red', 'ck-jr-going', 'ck-jr-settled');
+    buildSpinner(s, c, true);
+  }
+  if (ulock) {
+    new MutationObserver(function () {
+      if (ulock.hidden || ulock.classList.contains('pre')) {
+        /* Reset for the next reveal: Discovery's hideUnlock only clears its own pre/spin/shown classes. */
+        if (ulock.classList.contains('ck-jr-red')) ulock.classList.remove('ck-jr-red', 'ck-jr-going', 'ck-jr-spinning', 'ck-jr-settled');
+        return;
+      }
+      if (ulock.classList.contains('spin') && !ulock.classList.contains('ck-jr-red')) { startSpin(ulock); return; }
+      if (ulock.classList.contains('shown')) restoreSettled(ulock);
+    }).observe(ulock, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true, subtree: true });
+  }
+
   /* Taps on the revealed card screen: in the first 7 cards, go straight back to the journey. */
   document.addEventListener('click', function (ev) {
     var s = document.getElementById('ulock');
     if (!s || s.hidden || !s.classList.contains('shown')) return;
+    if (s.classList.contains('ck-jr-spinning')) { ev.stopPropagation(); ev.preventDefault(); return; }   /* let the spin finish first */
     if (!earlyJourney()) return;
     if (performance.now() - (+s.dataset.at || 0) < 400) return;
     ev.stopPropagation();
@@ -78,6 +160,7 @@
     if (!(ev.key === 'Enter' || ev.key === ' ')) return;
     var s = document.getElementById('ulock');
     if (!s || s.hidden || !s.classList.contains('shown') || !earlyJourney()) return;
+    if (s.classList.contains('ck-jr-spinning')) { ev.stopPropagation(); ev.preventDefault(); return; }
     ev.stopPropagation();
     ev.preventDefault();
     returnToJourney(currentCardId());
