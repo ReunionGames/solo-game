@@ -98,7 +98,9 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 #verdict.ok{background:var(--gold);color:#3a1208}
 #verdict.no{background:#7a1f18;color:#ffe1dc;border:1.5px solid #e0564a}
 /* overlays */
-.ov{position:absolute;left:0;right:0;bottom:auto;top:var(--ovt,var(--vt,0px));height:var(--ovh,var(--vh,100%)); /* 23 Dec 2026 (Luke t1430u/t1438u): a modal is placed in the visible slice when it opens, then anchored to the game document so it scrolls off with the page */z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,6,5,.82);padding:14px}
+.ov{position:absolute;left:0;right:0;bottom:auto;top:var(--ovt,var(--vt,0px));height:var(--ovh,var(--vh,100%)); /* 23 Dec 2026 (Luke t1430u/t1438u): a modal is placed in the visible slice when it opens, then anchored to the game document so it scrolls off with the page */z-index:50;display:flex;align-items:center;justify-content:center;background:transparent;--ovbg:rgba(20,6,5,.82);padding:14px}
+/* 24 Dec 2026 (Luke t1575u): same full-frame modal darkness as Timeline Sort 32dc873. The dark overlay used to be only as tall as the visible slice the modal opened in, so when the game frame is taller than the screen the strip below the slice stayed un-dimmed. The panel stays placed inside the slice exactly as before; only the darkness is painted on a layer behind it that covers the whole frame height. Still position:absolute, anchored to the document, so it scrolls off with the page. Covers the start chooser, settings, end and zoom overlays. */
+.ov::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--ovt,var(--vt,0px)));height:100vh;z-index:-1;background:var(--ovbg);pointer-events:none}
 .ov[hidden]{display:none}
 .panel{width:min(100%,380px);max-height:100%;overflow:auto;background:#3a1613;border:2px solid var(--gold);border-radius:16px;padding:14px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .panel h2{margin:0 0 10px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--gold2);font-size:24px}
@@ -127,7 +129,7 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--lea2) 0%,var(--lea1) 70
 .erow.newbest{background:linear-gradient(90deg,rgba(237,179,68,.26),rgba(237,179,68,.08));border-radius:8px;box-shadow:inset 3px 0 0 var(--gold)}
 @media (max-width:359px){.erow{font-size:15px;gap:5px}.erow .ev{gap:4px}.nbadge{font-size:10px;padding:1px 5px}}
 #endMsg{margin:4px 0 8px;font-style:italic;color:#e6d6b8}
-#zoom{background:rgba(15,4,3,.92);flex-direction:column;gap:8px;z-index:60}
+#zoom{--ovbg:rgba(15,4,3,.92);flex-direction:column;gap:8px;z-index:60}
 #zoom img{max-height:78%;max-width:92%;border-radius:10px;box-shadow:0 10px 40px #000}
 #zoom p{margin:0;color:#e6d6b8;font-size:15px}
 @media (min-width:700px){
