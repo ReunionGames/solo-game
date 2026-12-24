@@ -69,7 +69,7 @@ body.timedmode #tbar{display:block}
 /* Subtle 52-card background timeline */
 /* 23 Dec 2026 (Luke t1435u): background timeline cards are dark and solid, not transparent and ghostly */
 #tl{position:absolute;inset:8px 10px;display:grid;gap:2px;pointer-events:none;z-index:0}
-.tls{position:relative;border:1px solid rgba(120,86,40,.22);border-radius:2px;background:#1B0807;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.tls{position:relative;border:0;border-radius:2px;background:transparent;overflow:hidden; /* 24 Dec 2026 (Luke t1574u): the empty background grid slots are invisible; they stay only as layout references so placed cards land in the same places */display:flex;align-items:center;justify-content:center}
 .tls img{width:100%;height:100%;object-fit:contain;display:block;border-radius:2px;filter:brightness(.36) saturate(.6) sepia(.18)}
 .tls.land{animation:tlLand .4s ease-out}
 @keyframes tlLand{0%{box-shadow:0 0 0 2px rgba(246,213,138,.9)}100%{box-shadow:none}}
@@ -128,10 +128,12 @@ body.timedmode #tbar{display:block}
 .ptpop.streak{color:#F6D58A;-webkit-text-stroke-color:#3A1208}
 
 /* Overlays & Painted Panel Frame (720x1040, border ~12.9% -> 14.5cqw inner padding) */
-.ov{position:absolute;left:0;right:0;bottom:auto;top:var(--ovt,var(--vt,0px));height:var(--ovh,var(--vh,100%));z-index:50; /* 23 Dec 2026 (Luke t1430u): a modal is anchored to the game document where the visible slice was when it opened, so it scrolls off with the page instead of following the window; --ovt/--ovh are set once per opening below */ /* 22 Dec 2026 (Luke t1297u): overlays sit inside the visible Wix iframe slice, not the full iframe height */display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(16,5,4,.68)}
-#modeOv{z-index:55;background:rgba(16,5,4,.52)}
-#tutOv{z-index:58;background:rgba(14,4,3,.80)}
-#zoom{z-index:62;background:rgba(14,4,3,.92);flex-direction:column;gap:8px;cursor:pointer}
+.ov{position:absolute;left:0;right:0;bottom:auto;top:var(--ovt,var(--vt,0px));height:var(--ovh,var(--vh,100%));z-index:50; /* 23 Dec 2026 (Luke t1430u): a modal is anchored to the game document where the visible slice was when it opened, so it scrolls off with the page instead of following the window; --ovt/--ovh are set once per opening below */ /* 22 Dec 2026 (Luke t1297u): overlays sit inside the visible Wix iframe slice, not the full iframe height */display:flex;align-items:center;justify-content:center;padding:10px;background:transparent;--ovbg:rgba(16,5,4,.68)}
+/* 24 Dec 2026 (Luke t1575u): the dark overlay used to be only as tall as the visible slice the modal opened in, so when the game frame is taller than the screen the strip below the slice (bottom of the board) stayed un-dimmed. The panel stays placed inside the slice exactly as before; only the darkness is painted on a layer behind it that covers the whole frame height. Still position:absolute, anchored to the document, so it scrolls off with the page. */
+.ov::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--ovt,var(--vt,0px)));height:100vh;z-index:-1;background:var(--ovbg);pointer-events:none}
+#modeOv{z-index:55;--ovbg:rgba(16,5,4,.52)}
+#tutOv{z-index:58;--ovbg:rgba(14,4,3,.80)}
+#zoom{z-index:62;--ovbg:rgba(14,4,3,.92);flex-direction:column;gap:8px;cursor:pointer}
 #zoom img{max-height:78%;max-width:92%;border-radius:10px;box-shadow:0 10px 40px #000}
 #zoom p{margin:0;color:#e6d6b8;font-size:15px}
 
@@ -866,12 +868,47 @@ const TL_SPIRAL={"4":[25,24,28,29,30,26,22,21,20,16,17,18,14,13,12,8,9,10,6,5,4,
 function spiralOrder(cols){return TL_SPIRAL[cols]||Array.from({length:52},(_,i)=>i)}
 function tlSpiralFor(cols){if(cols!==tlCols){tlCols=cols;tlSpiral=spiralOrder(cols)}return tlSpiral}
 function tlRankDeck(){tlRank=new Map();activeDeck.slice().sort((a,b)=>a.n-b.n).forEach((c,k)=>tlRank.set(c.id,k))}
+/* 24 Dec 2026 (Luke t1577u): the centre-out spiral is replaced by a centred cluster. For the N cards in this game's collection, pick the
+   sub-rectangle (subCols x subRows) that holds N cards with as few empty slots as possible and whose shape best matches the board's aspect ratio
+   (landscape block on desktop, portrait block on phones), centre that block in the 52-slot grid (ties prefer up and left, Luke t1495u), and fill it
+   left to right, top to bottom in chronological order. With all 52 cards the full grid is used in normal order, as before. */
+function tlClusterSlots(cols){
+  const N=Math.max(1,Math.min(52,activeDeck.length||52)),rows=Math.ceil(52/cols);
+  if(N>=52)return Array.from({length:52},(_,i)=>i);
+  const t=$('#table'),W=t.clientWidth,H=t.clientHeight; /* board/table aspect ratio */
+  const s0=tlSlots[0],sr0=s0?s0.getBoundingClientRect():null;
+  const slotW=sr0&&sr0.width>0?sr0.width:W/cols,slotH=sr0&&sr0.height>0?sr0.height:H/rows;
+  let sc=1,srows=N,bs=1e9;
+  for(let c=1;c<=cols;c++){
+    const r=Math.ceil(N/c);if(r>rows||c*r<N)continue;
+    const score=Math.abs(Math.log(((c*slotW)/(r*slotH))/(W/H)))+((c*r-N)/Math.max(1,N))*0.6;
+    if(score<bs-1e-9){bs=score;sc=c;srows=r}
+  }
+  const lastN=52-(rows-1)*cols,off=Math.floor((cols-lastN)/2);
+  let startRow=Math.floor((rows-srows)/2); /* ties prefer up */
+  const lastRowCount=N-(srows-1)*sc;
+  /* if the block's last row would land on the grid's short bottom row and not fit there, move the block up if there is room */
+  if(startRow+srows-1===rows-1&&lastRowCount>lastN&&startRow>0)startRow--;
+  const out=[];
+  for(let r=0;r<srows;r++){
+    const rowCount=r===srows-1?lastRowCount:sc,gr=startRow+r;
+    let startCol=Math.floor((cols-rowCount)/2); /* ties prefer left */
+    if(gr===rows-1)startCol=Math.max(off,Math.min(startCol,off+lastN-rowCount));
+    for(let c=0;c<rowCount;c++){
+      const col=startCol+c;
+      const idx=gr===rows-1?(rows-1)*cols+(col-off):gr*cols+col;
+      out.push(Math.max(0,Math.min(51,idx)));
+    }
+  }
+  return out;
+}
 function tlIndexFor(card){
-  const cols=getComputedStyle(tl).gridTemplateColumns.split(' ').length||1,sp=tlSpiralFor(cols);
+  const cols=getComputedStyle(tl).gridTemplateColumns.split(' ').length||1;
   if(!tlRank.size)tlRankDeck();
+  const cl=tlClusterSlots(cols);
   let k=tlRank.has(card.id)?tlRank.get(card.id):card.n-1;
-  if(k<0||k>=sp.length)k=Math.min(Math.max(card.n-1,0),sp.length-1);
-  return sp[k];
+  if(k<0||k>=cl.length)k=Math.min(Math.max(card.n-1,0),cl.length-1);
+  return cl[k];
 }
 function tlBuild(){if(tlSlots.length)return;for(let n=1;n<=52;n++){const d=document.createElement('div');d.className='tls';d.dataset.n=n;tl.appendChild(d);tlSlots.push(d)}}
 function tlLayout(){
