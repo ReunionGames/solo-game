@@ -25,15 +25,15 @@
               label: 'Reach a streak of 10 on Easy to unlock Hard mode', gapWord: 'more in a row on Easy', cta: 'Try Hard' } },
 
     /* --- Period Catch -> Period Blitz (fixed, deck-size-independent streaks!) --- */
-    { id: 'periodCatch',       game: 'periodCatch',  expansion: 'base', kind: 'game', cards: 9,  slug: 'falling-cards',   title: 'Period Catch',    desc: 'Slow speed is now open!', icon: 'catch', gate: null },
-    { id: 'periodCatchMedium', game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 9,  slug: 'falling-cards',   title: 'Medium', shortLabel: 'Medium',
+    { id: 'periodCatch',       game: 'periodCatch',  expansion: 'base', kind: 'game', cards: 10,  slug: 'falling-cards',   title: 'Period Catch',    desc: 'Slow speed is now open!', icon: 'catch', gate: null },
+    { id: 'periodCatchMedium', game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 10,  slug: 'falling-cards',   title: 'Medium', shortLabel: 'Medium',
       gate: { type: 'fcLevel', diff: 1, target: 15, level: 2, label: 'Hit a streak of 15 on Slow to unlock Medium', gapWord: 'more in a row', cta: 'Play Medium' } },
-    { id: 'periodCatchFast',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 9,  slug: 'falling-cards',   title: 'Fast', shortLabel: 'Fast',
+    { id: 'periodCatchFast',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 10,  slug: 'falling-cards',   title: 'Fast', shortLabel: 'Fast',
       gate: { type: 'fcLevel', diff: 2, target: 20, level: 3, requires: 'periodCatchMedium', label: 'Hit a streak of 20 on Medium to unlock Fast', gapWord: 'more in a row', cta: 'Play Fast' } },
-    { id: 'periodCatchHard',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 9,  slug: 'falling-cards',   title: 'Hard mode', shortLabel: 'Hard',
+    { id: 'periodCatchHard',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 10,  slug: 'falling-cards',   title: 'Hard mode', shortLabel: 'Hard',
       gate: { type: 'streak', target: 10, mapKey: 'ckFallingCardsBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyBestStreak',
               label: 'Hit a streak of 10 on Easy to unlock Hard mode', gapWord: 'more in a row on Easy', cta: 'Try Hard' } },
-    { id: 'periodBlitz',       game: 'periodBlitz',  expansion: 'base', kind: 'game', cards: 9,  slug: 'period-blitz',    title: 'Period Blitz',    desc: 'Three-column falling card blitz!', icon: 'catch',
+    { id: 'periodBlitz',       game: 'periodBlitz',  expansion: 'base', kind: 'game', cards: 10,  slug: 'period-blitz',    title: 'Period Blitz',    desc: 'Three-column falling card blitz!', icon: 'catch',
       gate: { type: 'fcLevel', diff: 3, target: 15, level: 4, requires: 'periodCatchFast', label: 'Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz', gapWord: 'more in a row', cta: 'Play Period Blitz' } },
 
     /* --- Timeline Sort (Tap-in-Order) --- */

@@ -13,6 +13,12 @@
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
   const CARD_BY_ID = new Map(DATA.CARDS.map(c => [c.id, c]));
+  const TERM_BY_ID = new Map((DATA.DISCOVERY_TERMS || []).map(t => [t.id, t]));
+  const DEMO_ORDER = Array.isArray(DATA.DEMO_REVEAL_ORDER) && DATA.DEMO_REVEAL_ORDER.length
+    ? DATA.DEMO_REVEAL_ORDER
+    : DATA.LANDMARK_ORDER;
+  const TIP_X = 0.125;
+  const TIP_Y = 0.867;
   const $ = sel => document.querySelector(sel);
 
   // Representative ancient lettering (Luke t1422u): Hebrew for OT (Periods 1-5), Greek for NT (Periods 6-7)
@@ -97,11 +103,19 @@
         revealedIds: owned.slice(),
         discIntroSeen: owned.length >= 2,
         firstPlaySeen: {},
+        savedTerms: [],
+        journalShown: false,
+        journalTutDone: false,
+        termHandDone: false,
       };
       saveJourneyState(st);
     } else {
       st.revealedIds = (st.revealedIds || []).filter(id => CARD_BY_ID.has(id));
       st.firstPlaySeen = st.firstPlaySeen || {};
+      st.savedTerms = Array.isArray(st.savedTerms) ? st.savedTerms.filter(id => TERM_BY_ID.has(id)) : [];
+      st.journalShown = Boolean(st.journalShown && st.savedTerms.length > 0);
+      st.journalTutDone = Boolean(st.journalTutDone);
+      st.termHandDone = Boolean(st.termHandDone || st.savedTerms.length > 0);
     }
     return st;
   }
@@ -429,7 +443,9 @@
       }
       sec.appendChild(head);
 
-      if (!shownInPeriod.length) {
+      const showGodsPlanTeaser = period.num === 1 && !ownedSet.has('1-1') && !revealedSet.has('1-1');
+
+      if (!shownInPeriod.length && !showGodsPlanTeaser) {
         const ancient = document.createElement('p');
         ancient.className = 'ancient-unlit ' + (period.num <= 5 ? 'hebrew' : 'greek');
         ancient.setAttribute('aria-hidden', 'true');
@@ -445,6 +461,25 @@
         }
         const list = document.createElement('div');
         list.className = 'stretch-cards';
+
+        // Locked God's Plan (1-1) placeholder slot above Card 1 (1-2) — vanishes automatically once 1-1 is unlocked
+        if (showGodsPlanTeaser) {
+          const slot = document.createElement('div');
+          slot.className = 'locked-slot';
+          slot.id = 'locked-slot-1-1';
+          slot.setAttribute('aria-label', "Locked slot: God's Plan");
+          slot.innerHTML =
+            '<div class="locked-slot-card" aria-hidden="true">' +
+              '<span class="locked-slot-sigil">&#10022;</span>' +
+              '<span class="locked-slot-num">1-1</span>' +
+            '</div>' +
+            '<div class="locked-slot-body">' +
+              '<p class="locked-slot-kicker">Locked Event &middot; Before Creation</p>' +
+              '<p class="locked-slot-teaser">' + esc(DATA.GODS_PLAN_TEASER || "What could possibly have come before Yahweh created everything?") + '</p>' +
+            '</div>';
+          list.appendChild(slot);
+        }
+
         for (const card of shownInPeriod) {
           if (!revealedSet.has(card.id)) {
             list.appendChild(buildWaitingEntry(card, period, card.id === focusWaitingId));
@@ -454,6 +489,7 @@
           const entry = document.createElement('div');
           entry.className = 'entry' + (isNew ? ' featured' : '');
           entry.id = 'card-entry-' + card.id;
+          entry.dataset.cardId = card.id;
 
           const flipWrap = document.createElement('div');
           flipWrap.className = 'card-flip-wrap' + (isNew ? ' face-down' : '');
@@ -476,18 +512,34 @@
 
           const body = document.createElement('div');
           body.className = 'entry-body';
-          body.innerHTML =
-            '<p class="entry-verse">' + esc(card.verse) + '</p>' +
-            '<h3 class="entry-title">' + esc(card.title) + '</h3>' +
-            '<p class="entry-unpack">' + esc(card.unpack) + '</p>';
+          const refText = card.bibleRef || card.verse;
+          if (card.opener && card.p1) {
+            let html =
+              '<p class="entry-verse">' + esc(period.name + ' · ' + refText) + '</p>' +
+              '<h3 class="entry-title">' + esc(card.title) + '</h3>' +
+              '<p class="entry-opener">' + formatRichText(card.opener) + '</p>' +
+              '<p class="entry-p">' + formatNarrativeParagraph(card.p1) + '</p>';
+            if (card.p2) {
+              html += '<p class="entry-p">' + formatNarrativeParagraph(card.p2) + '</p>';
+            }
+            if (card.closingBeat) {
+              html +=
+                '<hr class="entry-closing-rule" aria-hidden="true">' +
+                '<p class="entry-closing">' + formatRichText(card.closingBeat) + '</p>';
+            }
+            body.innerHTML = html;
+          } else {
+            body.innerHTML =
+              '<p class="entry-verse">' + esc(refText) + '</p>' +
+              '<h3 class="entry-title">' + esc(card.title) + '</h3>' +
+              '<p class="entry-unpack">' + esc(card.unpack) + '</p>';
+          }
           entry.appendChild(body);
           list.appendChild(entry);
 
           if (isNew) {
             const titleEl = body.querySelector('.entry-title');
-            const unpackEl = body.querySelector('.entry-unpack');
             if (titleEl) titleEl.textContent = toAncientMask(card.title, period.num);
-            if (unpackEl) unpackEl.textContent = toAncientMask(card.unpack, period.num);
             requestAnimationFrame(() => {
               setTimeout(() => {
                 flipWrap.classList.remove('face-down');
@@ -497,7 +549,7 @@
                 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) dropAncient();
                 else setTimeout(dropAncient, 950);
                 morphAncientToEnglish(titleEl, card.title, period.num, 700);
-                morphAncientToEnglish(unpackEl, card.unpack, period.num, 1100);
+                scheduleTermHand();
               }, 140);
             });
           }
@@ -508,6 +560,9 @@
     }
 
     updateContinueDock(ownedSet, revealedSet);
+    updatePreviewBar();
+    renderJournalButton(false);
+    scheduleTermHand();
   }
 
   function updateContinueDock(ownedSet, revealedSet) {
@@ -909,6 +964,506 @@
     return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
 
+
+  // ==========================================================================
+  // v1 14-Card Narrative Formatting, Static-on-Scroll Popovers, Layered Journal,
+  // One-Time Journal Tutorial, Looping Term Hand & Preview Controls
+  // ==========================================================================
+
+  function formatRichText(str) {
+    let s = esc(str || '');
+    // Genuine CSS small-caps wherever the locked text has "the Lᴏʀᴅ"
+    s = s.replace(/the Lᴏʀᴅ/g, 'the <span class="small-caps">Lord</span>');
+    // Inline italics such as *Adonai* / *Kyrios* in popover copy
+    s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    return s;
+  }
+
+  function formatNarrativeParagraph(str) {
+    const saved = new Set(journeyState.savedTerms || []);
+    const parts = String(str || '').split(/(\[\[[^\]]+\]\])/g);
+    return parts.map(part => {
+      const m = part.match(/^\[\[([^|\]]+)\|([^\]]+)\]\]$/);
+      if (!m) return formatRichText(part);
+      const termId = m[1];
+      const label = m[2];
+      const isSaved = saved.has(termId);
+      return (
+        '<button type="button" class="disc-term' + (isSaved ? ' is-saved' : '') + '" data-term="' + esc(termId) + '" aria-expanded="false">' +
+          formatRichText(label) +
+          '<span class="disc-ico" aria-hidden="true">i</span>' +
+        '</button>'
+      );
+    }).join('');
+  }
+
+  // ---- Static-on-scroll Discovery Popover ----
+  const discPopover = $('#discPopover');
+  const discPopThread = $('#discPopThread');
+  const discPopTitle = $('#discPopTitle');
+  const discPopBody = $('#discPopBody');
+  const discPopClose = $('#discPopClose');
+  let activeTermBtn = null;
+  let activeTermId = null;
+
+  function renderQuotesHTML(quotes, cls) {
+    return (quotes || []).map(q =>
+      '<p class="' + cls + '"><em>' + formatRichText(q.text) + '</em> &mdash; <span class="' + cls + '-ref">' + esc(q.ref) + '</span></p>'
+    ).join('');
+  }
+
+  function placePopover(btn) {
+    if (!btn || !discPopover || discPopover.hidden) return;
+    const sheet = $('#scrollSheet');
+    if (!sheet) return;
+    const sr = sheet.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    const pw = discPopover.offsetWidth || Math.min(360, sr.width - 24);
+    const left = Math.max(12, Math.min(sr.width - pw - 12, (br.left - sr.left) + (br.width / 2) - (pw / 2)));
+    const top = (br.bottom - sr.top) + 10;
+    discPopover.style.left = Math.round(left) + 'px';
+    discPopover.style.top = Math.round(top) + 'px';
+  }
+
+  function saveTerm(termId) {
+    if (!TERM_BY_ID.has(termId)) return false;
+    if (!Array.isArray(journeyState.savedTerms)) journeyState.savedTerms = [];
+    let added = false;
+    if (!journeyState.savedTerms.includes(termId)) {
+      journeyState.savedTerms.push(termId);
+      added = true;
+    }
+    journeyState.termHandDone = true;
+    saveJourneyState(journeyState);
+    stopTermHand();
+    document.querySelectorAll('.disc-term[data-term="' + termId + '"]').forEach(b => b.classList.add('is-saved'));
+    renderJournalButton(false);
+    if (!$('#journalDrawer').hidden) renderJournalDrawer();
+    return added;
+  }
+
+  function openPopover(termId, btn) {
+    const term = TERM_BY_ID.get(termId);
+    if (!term) return;
+    if (activeTermBtn && activeTermBtn !== btn) {
+      activeTermBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (activeTermId === termId && !discPopover.hidden) {
+      closePopover();
+      return;
+    }
+    activeTermId = termId;
+    activeTermBtn = btn;
+    btn.setAttribute('aria-expanded', 'true');
+
+    const threadLabel = term.layer && term.totalLayers
+      ? term.threadName + ' · Layer ' + term.layer + ' of ' + term.totalLayers
+      : 'Standalone Discovery';
+    discPopThread.textContent = threadLabel;
+    discPopTitle.textContent = term.label;
+    discPopBody.innerHTML =
+      '<p class="disc-pop-text">' + formatRichText(term.body) + '</p>' +
+      renderQuotesHTML(term.quotes, 'disc-pop-quote').replace(/disc-pop-quote-ref/g, 'disc-pop-ref');
+
+    saveTerm(termId);
+    discPopover.hidden = false;
+    placePopover(btn);
+  }
+
+  function closePopover() {
+    if (!discPopover || discPopover.hidden) return;
+    discPopover.hidden = true;
+    if (activeTermBtn) {
+      activeTermBtn.setAttribute('aria-expanded', 'false');
+      activeTermBtn = null;
+    }
+    activeTermId = null;
+
+    // Luke v7 rule: Journal button stays hidden until the player closes their VERY FIRST ⓘ popover,
+    // then appears with pulse/glint and triggers the one-time static-on-scroll Journal tutorial!
+    if (!journeyState.journalShown && journeyState.savedTerms && journeyState.savedTerms.length > 0) {
+      journeyState.journalShown = true;
+      saveJourneyState(journeyState);
+      renderJournalButton(true);
+      if (!journeyState.journalTutDone) {
+        showJournalTut();
+      }
+    }
+  }
+
+  if (discPopClose) {
+    discPopClose.addEventListener('click', e => {
+      e.stopPropagation();
+      closePopover();
+    });
+  }
+
+  $('#stretches').addEventListener('click', e => {
+    const btn = e.target.closest('.disc-term');
+    if (!btn) return;
+    e.stopPropagation();
+    openPopover(btn.dataset.term, btn);
+  });
+
+  document.addEventListener('click', e => {
+    if (!discPopover.hidden && !discPopover.contains(e.target) && !e.target.closest('.disc-term')) {
+      closePopover();
+    }
+    const drawer = $('#journalDrawer');
+    const jBtn = $('#journalBtn');
+    if (drawer && !drawer.hidden && !drawer.contains(e.target) && !jBtn.contains(e.target)) {
+      closeJournalDrawer();
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closePopover();
+      closeJournalDrawer();
+    }
+  });
+
+  // ---- Layered Discovery Journal Drawer ----
+  const journalBtn = $('#journalBtn');
+  const journalCount = $('#journalCount');
+  const journalDrawer = $('#journalDrawer');
+  const journalList = $('#journalList');
+  const journalClose = $('#journalClose');
+
+  function renderJournalButton(animateUnlock) {
+    if (!journalBtn) return;
+    const count = (journeyState.savedTerms || []).length;
+    const shouldShow = Boolean(journeyState.journalShown && count > 0);
+    journalBtn.hidden = !shouldShow;
+    journalCount.textContent = '(' + count + ')';
+    journalBtn.classList.toggle('has-items', count > 0);
+    if (animateUnlock && shouldShow) {
+      journalBtn.classList.remove('unlock-pulse', 'glint');
+      void journalBtn.offsetWidth;
+      journalBtn.classList.add('unlock-pulse', 'glint');
+    }
+  }
+
+  function renderJournalDrawer() {
+    if (!journalList) return;
+    const savedSet = new Set(journeyState.savedTerms || []);
+    if (!savedSet.size) {
+      journalList.innerHTML = '<p class="journal-empty">Tap any <strong>ⓘ</strong> term inside a revealed card to save it here.</p>';
+      return;
+    }
+
+    const threads = DATA.JOURNAL_THREADS || [];
+    const blocks = [];
+
+    for (const thread of threads) {
+      const items = (DATA.DISCOVERY_TERMS || [])
+        .filter(t => t.threadId === thread.id && savedSet.has(t.id))
+        .sort((a, b) => (a.layer || a.revealNum) - (b.layer || b.revealNum));
+      if (!items.length) continue;
+
+      const progress = thread.totalLayers
+        ? items.length + ' of ' + thread.totalLayers + ' layers'
+        : items.length + (items.length === 1 ? ' note' : ' notes');
+
+      const layersHtml = items.map(t => {
+        const badge = t.layer && t.totalLayers
+          ? 'Layer ' + t.layer + ' of ' + t.totalLayers
+          : 'Reveal #' + t.revealNum;
+        return (
+          '<div class="journal-layer" data-term="' + esc(t.id) + '">' +
+            '<div class="journal-layer-head">' +
+              '<span class="journal-layer-term">' + formatRichText(t.label) + '</span>' +
+              '<span class="journal-layer-badge">' + esc(badge) + '</span>' +
+            '</div>' +
+            '<p class="journal-layer-body">' + formatRichText(t.body) + '</p>' +
+            renderQuotesHTML(t.quotes, 'journal-layer-quote').replace(/journal-layer-quote-ref/g, 'journal-layer-ref') +
+          '</div>'
+        );
+      }).join('');
+
+      blocks.push(
+        '<section class="journal-thread" data-thread="' + esc(thread.id) + '">' +
+          '<div class="journal-thread-head">' +
+            '<h3 class="journal-thread-name">' + esc(thread.name) + '</h3>' +
+            '<span class="journal-thread-progress">' + esc(progress) + '</span>' +
+          '</div>' +
+          '<div class="journal-layers">' + layersHtml + '</div>' +
+        '</section>'
+      );
+    }
+
+    journalList.innerHTML = blocks.join('');
+  }
+
+  function openJournalDrawer() {
+    if (!journalDrawer) return;
+    closePopover();
+    dismissJournalTut();
+    renderJournalDrawer();
+    journalDrawer.hidden = false;
+    journalBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeJournalDrawer() {
+    if (!journalDrawer || journalDrawer.hidden) return;
+    journalDrawer.hidden = true;
+    journalBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (journalBtn) {
+    journalBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (journalDrawer.hidden) openJournalDrawer();
+      else closeJournalDrawer();
+    });
+  }
+  if (journalClose) {
+    journalClose.addEventListener('click', e => {
+      e.stopPropagation();
+      closeJournalDrawer();
+    });
+  }
+
+  // ---- One-Time Journal Tutorial (static-on-scroll inside .topbar-wrap) ----
+  const journalTut = $('#journalTut');
+  const journalTutHand = $('#journalTutHand');
+  const journalTutBubble = $('#journalTutBubble');
+  const journalTutOk = $('#journalTutOk');
+  let jtTimers = [];
+  let jtLooping = false;
+
+  function placeJournalTut() {
+    if (!journalTut || journalTut.hidden || !journalBtn || journalBtn.hidden) return;
+    const wrap = $('#topbarWrap');
+    const wr = wrap.getBoundingClientRect();
+    const br = journalBtn.getBoundingClientRect();
+    const cx = (br.left - wr.left) + br.width / 2;
+    const cy = (br.top - wr.top) + br.height / 2;
+    const hw = journalTutHand.offsetWidth || 58;
+    const hh = journalTutHand.offsetHeight || 58;
+    journalTutHand.style.left = (cx - TIP_X * hw).toFixed(1) + 'px';
+    journalTutHand.style.top = (cy - TIP_Y * hh).toFixed(1) + 'px';
+
+    const bw = journalTutBubble.offsetWidth || 268;
+    const left = Math.max(12, Math.min(wr.width - bw - 12, cx - bw / 2));
+    const top = (br.bottom - wr.top) + 14;
+    journalTutBubble.style.left = Math.round(left) + 'px';
+    journalTutBubble.style.top = Math.round(top) + 'px';
+  }
+
+  function jtLater(fn, ms) { jtTimers.push(setTimeout(fn, ms)); }
+  function jtCycle() {
+    if (!jtLooping) return;
+    journalTutHand.classList.remove('leaving');
+    journalTutHand.style.visibility = 'visible';
+    placeJournalTut();
+    jtLater(() => {
+      journalTutHand.classList.add('leaving');
+      jtLater(() => {
+        journalTutHand.style.visibility = 'hidden';
+        journalTutHand.classList.remove('leaving');
+        jtLater(jtCycle, 1200);
+      }, 260);
+    }, 2000);
+  }
+
+  function showJournalTut() {
+    if (!journalTut) return;
+    journalTut.hidden = false;
+    const tb = document.querySelector('.topbar');
+    if (tb) tb.classList.add('jt-room');
+    placeJournalTut();
+    setTimeout(placeJournalTut, 320);
+    if (!jtLooping) { jtLooping = true; jtCycle(); }
+    const wrap = $('#topbarWrap');
+    if (wrap) {
+      const wr = wrap.getBoundingClientRect();
+      if (wr.top < 0 || wr.bottom > window.innerHeight) {
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  function hideJournalTut() {
+    jtTimers.forEach(clearTimeout);
+    jtTimers = [];
+    jtLooping = false;
+    if (journalTut) journalTut.hidden = true;
+    const tb = document.querySelector('.topbar');
+    if (tb) tb.classList.remove('jt-room');
+    if (journalTutHand) {
+      journalTutHand.classList.remove('leaving');
+      journalTutHand.style.visibility = 'visible';
+    }
+  }
+
+  function dismissJournalTut() {
+    if (!journalTut || journalTut.hidden) return;
+    journeyState.journalTutDone = true;
+    saveJourneyState(journeyState);
+    hideJournalTut();
+  }
+
+  if (journalTutOk) {
+    journalTutOk.addEventListener('click', e => {
+      e.stopPropagation();
+      dismissJournalTut();
+    });
+  }
+
+  // ---- Looping Pointing Hand on First Unclicked ⓘ Badge ----
+  const termTutHand = $('#termTutHand');
+  let thTimers = [];
+  let thLooping = false;
+
+  function placeTermHand() {
+    if (!termTutHand || termTutHand.hidden) return;
+    const target = document.querySelector('.disc-term:not(.is-saved) .disc-ico');
+    const sheet = $('#scrollSheet');
+    if (!target || !sheet) { stopTermHand(); return; }
+    const sr = sheet.getBoundingClientRect();
+    const tr = target.getBoundingClientRect();
+    const cx = (tr.left - sr.left) + tr.width / 2;
+    const cy = (tr.top - sr.top) + tr.height / 2;
+    const hw = termTutHand.offsetWidth || 56;
+    const hh = termTutHand.offsetHeight || 56;
+    termTutHand.style.left = (cx - TIP_X * hw).toFixed(1) + 'px';
+    termTutHand.style.top = (cy - TIP_Y * hh).toFixed(1) + 'px';
+  }
+
+  function thCycle() {
+    if (!thLooping) return;
+    termTutHand.classList.remove('leaving');
+    termTutHand.style.visibility = 'visible';
+    placeTermHand();
+    thTimers.push(setTimeout(() => {
+      termTutHand.classList.add('leaving');
+      thTimers.push(setTimeout(() => {
+        termTutHand.style.visibility = 'hidden';
+        termTutHand.classList.remove('leaving');
+        thTimers.push(setTimeout(thCycle, 1200));
+      }, 260));
+    }, 2000));
+  }
+
+  function stopTermHand() {
+    thTimers.forEach(clearTimeout);
+    thTimers = [];
+    thLooping = false;
+    if (termTutHand) {
+      termTutHand.hidden = true;
+      termTutHand.classList.remove('leaving');
+      termTutHand.style.visibility = 'visible';
+    }
+  }
+
+  function scheduleTermHand() {
+    if (journeyState.termHandDone) { stopTermHand(); return; }
+    const target = document.querySelector('.disc-term:not(.is-saved) .disc-ico');
+    if (!target) { stopTermHand(); return; }
+    termTutHand.hidden = false;
+    if (!thLooping) {
+      thLooping = true;
+      requestAnimationFrame(thCycle);
+    } else {
+      requestAnimationFrame(placeTermHand);
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    if (activeTermBtn && !discPopover.hidden) placePopover(activeTermBtn);
+    if (!journalTut.hidden) placeJournalTut();
+    if (!termTutHand.hidden) placeTermHand();
+  });
+
+  // ---- Unobtrusive Preview Controls Bar (14-Card Exact Demo Order) ----
+  const previewToggle = $('#previewToggle');
+  const previewPanel = $('#previewPanel');
+  const previewSummary = $('#previewSummary');
+  const previewNextBtn = $('#previewNextBtn');
+  const previewAllBtn = $('#previewAllBtn');
+  const previewResetBtn = $('#previewResetBtn');
+
+  function demoRevealedCount() {
+    const rev = new Set(journeyState.revealedIds);
+    return DEMO_ORDER.filter(id => rev.has(id)).length;
+  }
+
+  function nextDemoCardId() {
+    const rev = new Set(journeyState.revealedIds);
+    return DEMO_ORDER.find(id => !rev.has(id)) || null;
+  }
+
+  function updatePreviewBar() {
+    if (!previewSummary || !previewNextBtn) return;
+    const count = demoRevealedCount();
+    previewSummary.textContent = 'Preview · ' + count + ' / ' + DEMO_ORDER.length;
+    const nextId = nextDemoCardId();
+    if (nextId) {
+      const card = CARD_BY_ID.get(nextId);
+      const num = DEMO_ORDER.indexOf(nextId) + 1;
+      previewNextBtn.disabled = false;
+      previewNextBtn.textContent = 'Reveal #' + num + ' · ' + (card ? card.id : nextId);
+    } else {
+      previewNextBtn.disabled = true;
+      previewNextBtn.textContent = 'All 14 revealed';
+    }
+  }
+
+  function revealNextDemoCard() {
+    const nextId = nextDemoCardId();
+    if (!nextId) return null;
+    closePopover();
+    closeJournalDrawer();
+    revealCardOnScroll(nextId);
+    return nextId;
+  }
+
+  function unlockAllDemoCards() {
+    closePopover();
+    closeJournalDrawer();
+    for (const id of DEMO_ORDER) {
+      if (!ownedIds.includes(id)) ownedIds.push(id);
+      if (!journeyState.revealedIds.includes(id)) journeyState.revealedIds.push(id);
+    }
+    ownedIds = saveOwnedIds(ownedIds);
+    journeyState.discIntroSeen = true;
+    saveJourneyState(journeyState);
+    renderScroll(null);
+  }
+
+  function resetDemo() {
+    closePopover();
+    closeJournalDrawer();
+    hideJournalTut();
+    stopTermHand();
+    ownedIds = [];
+    saveOwnedIds([]);
+    journeyState = {
+      v: 1,
+      revealedIds: [],
+      discIntroSeen: false,
+      firstPlaySeen: {},
+      savedTerms: [],
+      journalShown: false,
+      journalTutDone: false,
+      termHandDone: false,
+    };
+    saveJourneyState(journeyState);
+    renderScroll(null);
+  }
+
+  if (previewToggle && previewPanel) {
+    previewToggle.addEventListener('click', () => {
+      const open = previewPanel.hidden;
+      previewPanel.hidden = !open;
+      previewToggle.setAttribute('aria-expanded', String(open));
+    });
+  }
+  if (previewNextBtn) previewNextBtn.addEventListener('click', revealNextDemoCard);
+  if (previewAllBtn) previewAllBtn.addEventListener('click', unlockAllDemoCards);
+  if (previewResetBtn) previewResetBtn.addEventListener('click', resetDemo);
+
   window.__epicJourney = {
     getState: () => ({ ownedIds: ownedIds.slice(), journeyState: journeyState, pendingEarnedCard: pendingEarnedCard, pendingGameMilestone: pendingGameMilestone }),
     openExistingDiscovery: openExistingDiscovery,
@@ -918,6 +1473,13 @@
     launchNewGameFirstPlay: launchNewGameFirstPlay,
     openPadlockUnlock: openPadlockUnlock,
     revealCardOnScroll: revealCardOnScroll,
+    revealNextDemoCard: revealNextDemoCard,
+    unlockAllDemoCards: unlockAllDemoCards,
+    resetDemo: resetDemo,
+    openPopover: openPopover,
+    closePopover: closePopover,
+    openJournalDrawer: openJournalDrawer,
+    closeJournalDrawer: closeJournalDrawer,
   };
 
   // Intro line under the opening explanation: representative Hebrew lettering of the page title (not a real verse)

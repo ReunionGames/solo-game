@@ -4,20 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The Epic Journey — Chronicles of the Kingdom</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23230f08'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%23edb344'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./journey.css">
 </head>
 <body>
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="brand-title">The Epic Journey</div>
-    <div class="topbar-right">
-      <div class="count-pill" id="collectionPill">0 / 52 cards</div>
-      <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle journey music" title="Toggle music">&#9835;</button>
+  <!-- Static-on-scroll Top Bar wrapper (drawer + tutorial sit position:absolute inside so nothing drifts on scroll) -->
+  <div class="topbar-wrap" id="topbarWrap">
+    <header class="topbar">
+      <div class="brand-title">The Epic Journey</div>
+      <div class="topbar-right">
+        <button type="button" class="journal-btn" id="journalBtn" hidden aria-expanded="false" aria-controls="journalDrawer">
+          <span class="journal-ico" aria-hidden="true">&#10022;</span>
+          <span>Journal</span>
+          <span class="journal-count" id="journalCount">(0)</span>
+        </button>
+        <div class="count-pill" id="collectionPill">0 / 52 cards</div>
+        <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle journey music" title="Toggle music">&#9835;</button>
+      </div>
+    </header>
+
+    <!-- Layered Discovery Journal Drawer (static-on-scroll position:absolute) -->
+    <aside class="journal-drawer" id="journalDrawer" hidden aria-label="Discovery Journal">
+      <div class="journal-head">
+        <h2 class="journal-title">Discovery Journal</h2>
+        <button type="button" class="journal-close" id="journalClose" aria-label="Close Journal">&times;</button>
+      </div>
+      <div class="journal-list" id="journalList"></div>
+    </aside>
+
+    <!-- One-time Journal Tutorial (shown after closing the very first ⓘ popover; static-on-scroll) -->
+    <div class="journal-tut" id="journalTut" hidden role="dialog" aria-label="Your Journal">
+      <img class="journal-tut-hand" id="journalTutHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true">
+      <div class="journal-tut-bubble" id="journalTutBubble">
+        <p class="journal-tut-title">Your Journal</p>
+        <p class="journal-tut-copy">Every <strong>ⓘ</strong> discovery you open is saved here in layered threads so you can trace how the Bible's story builds.</p>
+        <button type="button" class="journal-tut-ok" id="journalTutOk">Got it</button>
+      </div>
     </div>
-  </header>
+  </div>
+
+  <!-- Unobtrusive Preview Controls Bar (step through the 14-card demo without playing 14 rounds of Discovery) -->
+  <div class="preview-bar" id="previewBar" aria-label="Preview controls">
+    <button type="button" class="preview-toggle" id="previewToggle" aria-expanded="false" aria-controls="previewPanel">
+      <span class="preview-dot" aria-hidden="true"></span>
+      <span id="previewSummary">Preview · 0 / 14</span>
+      <span class="preview-chev" aria-hidden="true">&#9662;</span>
+    </button>
+    <div class="preview-panel" id="previewPanel" hidden>
+      <button type="button" class="preview-btn primary" id="previewNextBtn">Reveal next (#1)</button>
+      <button type="button" class="preview-btn" id="previewAllBtn">Unlock all 14</button>
+      <button type="button" class="preview-btn subtle" id="previewResetBtn">Reset demo</button>
+    </div>
+  </div>
 
   <!-- Main Dark Ancient Scroll -->
   <main class="scroll-shell" id="scrollShell">
@@ -36,6 +77,21 @@
       </section>
 
       <div class="stretches" id="stretches"></div>
+
+      <!-- Static-on-scroll Discovery Popover (position:absolute inside scrollSheet so it scrolls with the page) -->
+      <div class="disc-popover" id="discPopover" hidden role="dialog" aria-modal="false" aria-labelledby="discPopTitle">
+        <div class="disc-pop-head">
+          <div class="disc-pop-meta">
+            <span class="disc-pop-thread" id="discPopThread"></span>
+            <h3 class="disc-pop-title" id="discPopTitle"></h3>
+          </div>
+          <button type="button" class="disc-pop-close" id="discPopClose" aria-label="Close note">&times;</button>
+        </div>
+        <div class="disc-pop-body" id="discPopBody"></div>
+      </div>
+
+      <!-- Looping pointing hand for the first unclicked ⓘ badge (static-on-scroll position:absolute) -->
+      <img class="term-tut-hand" id="termTutHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true" hidden>
     </article>
   </main>
 
@@ -112,28 +168,29 @@
             <path d="M32 42V49" stroke="#2b1208" stroke-width="3.2" stroke-linecap="round"/>
             <defs>
               <linearGradient id="brassGrad" x1="13" y1="27" x2="51" y2="56" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#f2cc72"/>
-                <stop offset="0.55" stop-color="#c9902b"/>
-                <stop offset="1" stop-color="#7c4f11"/>
+                <stop stop-color="#f3ca6d"/>
+                <stop offset="0.5" stop-color="#c98e2b"/>
+                <stop offset="1" stop-color="#7c4e12"/>
               </linearGradient>
             </defs>
           </svg>
         </div>
       </div>
       <h2 class="panel-title" id="padlockTitle">Before or After</h2>
-      <p class="panel-copy" id="padlockCopy">Now available anytime from the Game Portal.</p>
-      <div class="panel-rule"></div>
-      <button type="button" class="btn-gold" id="padlockContinueBtn" style="width:100%">Continue</button>
+      <p class="panel-copy" id="padlockCopy">Now open in the Game Portal whenever you want to play.</p>
+      <button type="button" class="btn-gold" id="padlockContinueBtn" style="width:100%">Continue Journey</button>
     </div>
   </div>
 
-  <!-- Card Zoom Modal -->
-  <div class="overlay" id="zoomOv" hidden role="dialog" aria-label="Card enlarged">
-    <img class="zoom-img" id="zoomImg" alt="">
-    <p class="panel-copy" style="margin-top:10px">Tap anywhere to close</p>
+  <!-- Enlarge Card Lightbox -->
+  <div class="zoom-overlay" id="zoomOv" hidden role="dialog" aria-modal="true" aria-label="Enlarged event card">
+    <div class="zoom-inner">
+      <button type="button" class="zoom-close" id="zoomClose" aria-label="Close enlarged card">&times;</button>
+      <img id="zoomImg" alt="">
+      <p class="zoom-caption" id="zoomCap"></p>
+    </div>
   </div>
 
-  <script src="../collection.js"></script>
   <script src="./data.js"></script>
   <script src="./journey.js"></script>
 </body>
