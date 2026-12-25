@@ -7,24 +7,42 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23230f08'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%23edb344'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./journey.css">
 </head>
 <body>
-  <!-- Static-on-scroll Top Bar wrapper (drawer + tutorial sit position:absolute inside so nothing drifts on scroll) -->
+  <!-- Static-on-scroll Top Bar wrapper (drawers + tutorial sit position:absolute inside so nothing drifts on scroll) -->
   <div class="topbar-wrap" id="topbarWrap">
     <header class="topbar">
       <div class="brand-title">The Epic Journey</div>
       <div class="topbar-right">
+        <button type="button" class="games-btn" id="gamesBtn" aria-expanded="false" aria-controls="gamesDrawer">
+          <span class="games-ico" aria-hidden="true">&#9876;</span>
+          <span>Games</span>
+          <span class="games-count" id="gamesCount">1/6</span>
+        </button>
         <button type="button" class="journal-btn" id="journalBtn" hidden aria-expanded="false" aria-controls="journalDrawer">
           <span class="journal-ico" aria-hidden="true">&#10022;</span>
           <span>Journal</span>
           <span class="journal-count" id="journalCount">(0)</span>
         </button>
-        <div class="count-pill" id="collectionPill">0 / 52 cards</div>
+        <div class="count-pill" id="collectionPill">0 / 52</div>
         <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle journey music" title="Toggle music">&#9835;</button>
       </div>
     </header>
+
+    <!-- Mini-Games Drawer / Shelf (static-on-scroll position:absolute) -->
+    <aside class="games-drawer" id="gamesDrawer" hidden aria-label="Mini-Games">
+      <div class="games-head">
+        <div>
+          <h2 class="games-title">Mini-Games</h2>
+          <p class="games-sub" id="gamesSub">Unlock cards on the journey to open every game.</p>
+        </div>
+        <button type="button" class="games-close" id="gamesClose" aria-label="Close Mini-Games">&times;</button>
+      </div>
+      <div class="games-list" id="gamesList"></div>
+      <div class="games-lock-tip" id="gamesLockTip" hidden role="status"></div>
+    </aside>
 
     <!-- Layered Discovery Journal Drawer (static-on-scroll position:absolute) -->
     <aside class="journal-drawer" id="journalDrawer" hidden aria-label="Discovery Journal">
@@ -46,24 +64,24 @@
     </div>
   </div>
 
-  <!-- Unobtrusive Preview Controls Bar (step through the 14-card demo without playing 14 rounds of Discovery) -->
+  <!-- Collapsible Preview Controls Bar (play for real OR quick-test any card/game unlock) -->
   <div class="preview-bar" id="previewBar" aria-label="Preview controls">
     <button type="button" class="preview-toggle" id="previewToggle" aria-expanded="false" aria-controls="previewPanel">
       <span class="preview-dot" aria-hidden="true"></span>
-      <span id="previewSummary">Preview · 0 / 14</span>
+      <span id="previewSummary">Preview · 0 / 52</span>
       <span class="preview-chev" aria-hidden="true">&#9662;</span>
     </button>
     <div class="preview-panel" id="previewPanel" hidden>
       <button type="button" class="preview-btn primary" id="previewNextBtn">Reveal next (#1)</button>
-      <button type="button" class="preview-btn" id="previewAllBtn">Unlock all 14</button>
-      <button type="button" class="preview-btn subtle" id="previewResetBtn">Reset demo</button>
+      <button type="button" class="preview-btn" id="preview14Btn">Unlock 14</button>
+      <button type="button" class="preview-btn" id="previewAllBtn">Unlock all 52</button>
+      <button type="button" class="preview-btn subtle" id="previewResetBtn">Reset</button>
     </div>
   </div>
 
   <!-- Main Dark Ancient Scroll -->
   <main class="scroll-shell" id="scrollShell">
     <article class="scroll-sheet" id="scrollSheet">
-      <!-- Genuine Hebrew decorative border (decorative only) -->
       <div class="hebrew-rail left" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦ בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦</div>
       <div class="hebrew-rail right" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦ בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦</div>
 
@@ -71,7 +89,7 @@
         <p class="intro-kicker">Chronicles of the Kingdom</p>
         <h1>The Epic Journey</h1>
         <p class="intro-lead" id="introLead">
-          This ancient scroll guides you through the whole story of the Bible, across seven periods. Unlock cards into your collection and light the story piece by piece.
+          Fifty-two moments across seven periods — the whole story of the Bible on one ancient scroll. Play Discovery to unlock cards, flip them to light the story, and open new mini-games along the way.
         </p>
         <p class="intro-hebrew" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ</p>
       </section>
@@ -107,7 +125,7 @@
       <p class="panel-kicker">Next Step</p>
       <h2 class="panel-title" id="discIntroTitle">Play Discovery</h2>
       <p class="panel-copy">
-        Place each event where it belongs on your timeline, before or after the events already there, then flip it to check. Place every event cleanly to unlock a new card into your collection.
+        Place each event where it belongs on your timeline, before or after the events already there, then flip it to check. Place every event cleanly to unlock your next card into the Epic Journey.
       </p>
       <div class="panel-rule"></div>
       <button type="button" class="btn-gold" id="startDiscBtn" style="width:100%">Start Discovery</button>
@@ -143,7 +161,7 @@
     <iframe class="game-iframe" id="gameIframe" title="Unlocked Chronicles game"></iframe>
   </section>
 
-  <!-- Existing Discovery game, unchanged, opened from the scroll (Luke t1536u, 23 Dec 2026) -->
+  <!-- Existing Discovery game, opened from the scroll (?journey=1) -->
   <section class="game-host disc-host" id="discHost" hidden aria-label="Discovery">
     <div class="game-host-bar">
       <span class="game-host-label"><span class="game-host-name">Discovery</span></span>
@@ -177,7 +195,7 @@
         </div>
       </div>
       <h2 class="panel-title" id="padlockTitle">Before or After</h2>
-      <p class="panel-copy" id="padlockCopy">Now open in the Game Portal whenever you want to play.</p>
+      <p class="panel-copy" id="padlockCopy">Now open in Mini-Games whenever you want to play.</p>
       <button type="button" class="btn-gold" id="padlockContinueBtn" style="width:100%">Continue Journey</button>
     </div>
   </div>
@@ -191,7 +209,9 @@
     </div>
   </div>
 
+  <script src="../collection.js"></script>
   <script src="./data.js"></script>
+  <script src="./reveal-engine.js"></script>
   <script src="./journey.js"></script>
 </body>
 </html>

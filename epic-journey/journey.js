@@ -1,6 +1,10 @@
 /* ==========================================================================
-   Chronicles of the Kingdom — Standalone Epic Journey (journey.js)
-   Implements the settled Workshop 3-6 + Luke t1415u design.
+   Chronicles of the Kingdom — Standalone Epic Journey (v2: Full 52-Card Playable)
+   - 52 chronological slots (1-1 through 7-8), alternating left/right on mobile & desktop
+   - Unrevealed OT = Hebrew (RTL), unrevealed NT = Greek
+   - Card 1 v8 reveal engine (0.325x speed, 0.57 halfway waves, card above all light)
+   - All mini-games wired on same origin with shared localStorage (ckDiscoveryUnlocked)
+   - Layered Discovery Journal (hidden until first ⓘ popover closes) + static-on-scroll UI
    ========================================================================== */
 (function () {
   'use strict';
@@ -13,406 +17,429 @@
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
   const CARD_BY_ID = new Map(DATA.CARDS.map(c => [c.id, c]));
-  const TERM_BY_ID = new Map((DATA.DISCOVERY_TERMS || []).map(t => [t.id, t]));
-  const DEMO_ORDER = Array.isArray(DATA.DEMO_REVEAL_ORDER) && DATA.DEMO_REVEAL_ORDER.length
-    ? DATA.DEMO_REVEAL_ORDER
-    : DATA.LANDMARK_ORDER;
-  const TIP_X = 0.125;
-  const TIP_Y = 0.867;
-  const $ = sel => document.querySelector(sel);
+  const POP_BY_ID = new Map(DATA.POPOVERS.map(p => [p.id, p]));
+  const REVEAL_ORDER = DATA.REVEAL_ORDER || DATA.CARDS.map(c => c.id);
 
-  // Representative ancient lettering (Luke t1422u): Hebrew for OT (Periods 1-5), Greek for NT (Periods 6-7)
-  const HEBREW_CHARS = 'אבגדהוזחטיכלמנסעפצקרשת';
-  const GREEK_CHARS = 'αβγδεζηθικλμνξοπρστυφχψω';
-  // Unlit preview lines are representative lettering masked from that period's own heading and intro (SPI-178),
-  // never real verses borrowed from elsewhere.
-  function ancientPreview(period) {
-    const heading = ROMAN[period.num] + '. ' + period.name;
-    const lead = period.introLead ? ' · ' + period.introLead : '';
-    // Representative lettering only: drop Latin punctuation so no English marks sit among the ancient letters
-    return toAncientMask(heading + lead, period.num).replace(/[.,;:!?'"()]/g, '');
+  // Ezra's authentic Hebrew lines for Card 1 (1-2 Creation of Heavens and Earth)
+  const CARD1_HEBREW = {
+    verse: 'בראשית א',
+    title: 'בריאת השמים והארץ',
+    opener: 'יהוה בורא עולם טוב ויוצר את האדם לחיות ולמשול עמו.',
+    p0: 'הסיפור מתחיל כאשר יהוה בורא את השמים ואת הארץ — הרקיע ממעל והאדמה מתחת. הוא יוצר יצורים רוחניים למשול בשמים מטעמו, ובורא את האדם בצלמו למשול בארץ.',
+    p1: 'בלב הכל נמצא עדן, על הר האלהים במקום שבו שמים וארץ נפגשים — בית פורח שבו יהוה, משפחתו השמימית והאדם מתהלכים יחד לעד.',
+    closing: 'הכל טוב, שלם ושליו — כיצד ימשול האדם בממלכה שיהוה הפקיד בידו?'
+  };
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // ---------- Active reveal engine registry (prevents rAF leaks across re-renders) ----------
+  const activeEngines = new Map();
+  function destroyAllEngines() {
+    for (const eng of activeEngines.values()) {
+      try { if (eng && eng.destroy) eng.destroy(); } catch (e) {}
+    }
+    activeEngines.clear();
   }
 
-  function toAncientMask(text, periodNum) {
-    const pool = periodNum <= 5 ? HEBREW_CHARS : GREEK_CHARS;
-    let out = '';
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (/[A-Za-z0-9]/.test(ch)) out += pool[(i * 7 + ch.charCodeAt(0)) % pool.length];
-      else out += ch;
-    }
-    return out;
-  }
-
-  function morphAncientToEnglish(el, targetText, periodNum, durationMs) {
-    if (!el) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.textContent = targetText;
-      return;
-    }
-    const pool = periodNum <= 5 ? HEBREW_CHARS : GREEK_CHARS;
-    el.classList.add('morphing-ancient');
-    el.textContent = toAncientMask(targetText, periodNum);
-    const start = performance.now();
-    const len = targetText.length;
-    function step(now) {
-      const p = Math.min(1, (now - start) / durationMs);
-      const resolved = Math.floor(p * len);
-      let out = targetText.slice(0, resolved);
-      for (let i = resolved; i < len; i++) {
-        const ch = targetText[i];
-        if (/[A-Za-z0-9]/.test(ch)) out += pool[(i * 5 + Math.floor(now / 90)) % pool.length];
-        else out += ch;
-      }
-      el.textContent = out;
-      if (p < 1) requestAnimationFrame(step);
-      else { el.textContent = targetText; el.classList.remove('morphing-ancient'); }
-    }
-    requestAnimationFrame(step);
-  }
-
-  // ---- Collection & Journey State ----
+  // ---------- Persistence ----------
   function loadOwnedIds() {
+    const set = new Set(DATA.STARTER_IDS || ['1-2', '4-3']);
     try {
       const raw = JSON.parse(localStorage.getItem(UNLOCK_KEY) || 'null');
       if (raw && raw.v === 1 && Array.isArray(raw.ids)) {
-        return raw.ids.filter(id => CARD_BY_ID.has(id));
+        for (const id of raw.ids) if (CARD_BY_ID.has(id)) set.add(id);
       }
-    } catch (_) {}
-    return [];
+    } catch (e) {}
+    return Array.from(set);
   }
 
   function saveOwnedIds(ids) {
     const uniq = Array.from(new Set(ids.filter(id => CARD_BY_ID.has(id))));
     try {
       localStorage.setItem(UNLOCK_KEY, JSON.stringify({ v: 1, ids: uniq }));
-    } catch (_) {}
+    } catch (e) {}
     return uniq;
   }
 
-  function loadJourneyState(owned) {
-    let st = null;
+  function loadJourneyState() {
+    const def = {
+      v: 2,
+      revealedIds: [],
+      journalIds: [],
+      journalShown: false,
+      journalTutSeen: false,
+      termHandDismissed: false,
+      discIntroSeen: false,
+      celebratedMilestones: []
+    };
     try {
       const raw = JSON.parse(localStorage.getItem(JOURNEY_KEY) || 'null');
-      if (raw && raw.v === 1) st = raw;
-    } catch (_) {}
-    if (!st) {
-      // Returning player who already owns cards: show them already face up, skip two-card opening
-      st = {
-        v: 1,
-        revealedIds: owned.slice(),
-        discIntroSeen: owned.length >= 2,
-        firstPlaySeen: {},
-        savedTerms: [],
-        journalShown: false,
-        journalTutDone: false,
-        termHandDone: false,
-      };
-      saveJourneyState(st);
-    } else {
-      st.revealedIds = (st.revealedIds || []).filter(id => CARD_BY_ID.has(id));
-      st.firstPlaySeen = st.firstPlaySeen || {};
-      st.savedTerms = Array.isArray(st.savedTerms) ? st.savedTerms.filter(id => TERM_BY_ID.has(id)) : [];
-      st.journalShown = Boolean(st.journalShown && st.savedTerms.length > 0);
-      st.journalTutDone = Boolean(st.journalTutDone);
-      st.termHandDone = Boolean(st.termHandDone || st.savedTerms.length > 0);
-    }
-    return st;
+      if (raw && typeof raw === 'object') {
+        const st = Object.assign({}, def, raw);
+        st.revealedIds = (st.revealedIds || []).filter(id => CARD_BY_ID.has(id));
+        st.journalIds = (st.journalIds || []).filter(id => POP_BY_ID.has(id));
+        st.celebratedMilestones = Array.isArray(st.celebratedMilestones) ? st.celebratedMilestones : [];
+        return st;
+      }
+    } catch (e) {}
+    return def;
   }
 
   function saveJourneyState(st) {
-    try {
-      localStorage.setItem(JOURNEY_KEY, JSON.stringify(st));
-    } catch (_) {}
+    try { localStorage.setItem(JOURNEY_KEY, JSON.stringify(st)); } catch (e) {}
   }
 
+  let journeyState = loadJourneyState();
   let ownedIds = loadOwnedIds();
-  let journeyState = loadJourneyState(ownedIds);
+  let activePopId = null;
+  let activePopAnchor = null;
 
-  let pendingEarnedCard = null;
-  let pendingGameMilestone = null;
-  let iframeObserver = null;
-  let iframePollTimer = null;
-
-  // ---- Audio (Own ancient scroll atmosphere + gentle SFX) ----
-  let audioCtx = null;
-  let musicOn = false;
-  let musicTimer = null;
-  let droneGain = null;
-  let droneOscs = [];
-
-  function ensureAudio() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
+  // ---------- Typography & inline [term ⓘ] formatting ----------
+  function formatSmallCaps(html) {
+    // Convert "the Lᴏʀᴅ" or "the LORD" into genuine CSS small-caps
+    return html
+      .replace(/Lᴏʀᴅ/g, 'L<span class="lord-sc">ord</span>')
+      .replace(/\bLORD\b/g, 'L<span class="lord-sc">ord</span>');
   }
 
-  const LYRE_NOTES = [293.66, 329.63, 349.23, 440.0, 493.88, 523.25, 587.33];
-
-  function pluckLyre(freq, vol) {
-    const ctx = ensureAudio();
-    if (!ctx || !musicOn) return;
-    try {
-      const now = ctx.currentTime;
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
-      o.connect(g);
-      g.connect(ctx.destination);
-      o.start(now);
-      o.stop(now + 2.3);
-    } catch (_) {}
-  }
-
-  function startAmbientMusic() {
-    if (musicOn) return;
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    musicOn = true;
-    $('#audioBtn').textContent = '♫';
-    $('#audioBtn').setAttribute('aria-pressed', 'true');
-    try {
-      const now = ctx.currentTime;
-      droneGain = ctx.createGain();
-      droneGain.gain.setValueAtTime(0.0001, now);
-      droneGain.gain.linearRampToValueAtTime(0.025, now + 1.4);
-      droneGain.connect(ctx.destination);
-      droneOscs = [146.83, 220.0].map(f => {
-        const o = ctx.createOscillator();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(f, now);
-        o.connect(droneGain);
-        o.start(now);
-        return o;
-      });
-    } catch (_) {}
-    let step = 0;
-    const pattern = [0, 3, 2, 4, 1, 3, 5, 3];
-    musicTimer = setInterval(() => {
-      if (!musicOn) return;
-      const n = LYRE_NOTES[pattern[step % pattern.length]];
-      step++;
-      pluckLyre(n, 0.032);
-    }, 2400);
-  }
-
-  function stopAmbientMusic() {
-    musicOn = false;
-    $('#audioBtn').textContent = '♪';
-    $('#audioBtn').setAttribute('aria-pressed', 'false');
-    clearInterval(musicTimer);
-    musicTimer = null;
-    if (droneGain && audioCtx) {
-      try {
-        droneGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
-      } catch (_) {}
-    }
-    setTimeout(() => {
-      droneOscs.forEach(o => { try { o.stop(); } catch (_) {} });
-      droneOscs = [];
-    }, 450);
-  }
-
-  function playSfx(kind) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      if (kind === 'flip' || kind === 'lamp') {
-        const freqs = kind === 'lamp' ? [293.66, 440.0, 587.33] : [392.0, 523.25];
-        freqs.forEach((f, i) => {
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(f, now + i * 0.07);
-          g.gain.setValueAtTime(0.0001, now + i * 0.07);
-          g.gain.linearRampToValueAtTime(0.08, now + i * 0.07 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.85);
-          o.connect(g);
-          g.connect(ctx.destination);
-          o.start(now + i * 0.07);
-          o.stop(now + i * 0.07 + 0.9);
-        });
-      } else if (kind === 'padlock') {
-        const o0 = ctx.createOscillator();
-        const g0 = ctx.createGain();
-        o0.type = 'triangle';
-        o0.frequency.setValueAtTime(320, now);
-        o0.frequency.exponentialRampToValueAtTime(130, now + 0.07);
-        g0.gain.setValueAtTime(0.14, now);
-        g0.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-        o0.connect(g0);
-        g0.connect(ctx.destination);
-        o0.start(now);
-        o0.stop(now + 0.1);
-        [493.88, 622.25, 739.99, 987.77].forEach((f, i) => {
-          const at = now + 0.1 + i * 0.075;
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(f, at);
-          g.gain.setValueAtTime(0.0001, at);
-          g.gain.linearRampToValueAtTime(0.09, at + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.65);
-          o.connect(g);
-          g.connect(ctx.destination);
-          o.start(at);
-          o.stop(at + 0.7);
-        });
-      } else if (kind === 'miss') {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(190, now);
-        o.frequency.exponentialRampToValueAtTime(125, now + 0.18);
-        g.gain.setValueAtTime(0.09, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.start(now);
-        o.stop(now + 0.24);
-      }
-    } catch (_) {}
-  }
-
-  $('#audioBtn').addEventListener('click', () => {
-    if (musicOn) stopAmbientMusic();
-    else startAmbientMusic();
-  });
-
-  // ---- Unlock Order Helpers ----
-  function nextUnlockCard() {
-    const ownedSet = new Set(ownedIds);
-    for (const id of DATA.LANDMARK_ORDER) {
-      if (!ownedSet.has(id)) return CARD_BY_ID.get(id);
-    }
-    for (const c of DATA.CARDS) {
-      if (!ownedSet.has(c.id)) return c;
-    }
-    return null;
-  }
-
-  function gameMilestoneForCount(prevCount, newCount) {
-    return DATA.GAME_MILESTONES.find(m => prevCount < m.cards && newCount >= m.cards) || null;
-  }
-
-  // A card unlocked in Discovery but not yet flipped on the scroll: face-down in its place, inviting a tap (Luke t1537u)
-  function buildWaitingEntry(card, period, focus) {
-    const entry = document.createElement('div');
-    entry.className = 'entry waiting' + (focus ? ' focus-waiting' : '');
-    entry.id = 'card-entry-' + card.id;
-    entry.dataset.waiting = card.id;
-
-    const flipWrap = document.createElement('div');
-    flipWrap.className = 'card-flip-wrap face-down waiting-card';
-    flipWrap.setAttribute('role', 'button');
-    flipWrap.setAttribute('tabindex', '0');
-    flipWrap.setAttribute('aria-label', 'Tap to flip your new card');
-    flipWrap.innerHTML =
-      '<div class="card-flipper">' +
-        '<div class="card-face front-face"><img src="' + card.front + '" alt=""></div>' +
-        '<div class="card-face back-face"><img src="' + card.back + '" alt="Your new card, face down"></div>' +
-      '</div>';
-    const flip = () => flipWaitingCard(card.id);
-    flipWrap.addEventListener('click', flip);
-    flipWrap.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+  function renderRichParagraph(text, card) {
+    const cardPops = (card.popoverIds || []).map(id => POP_BY_ID.get(id)).filter(Boolean);
+    let out = esc(text);
+    // Replace [term ⓘ] markers with interactive button + unified ⓘ circle badge
+    out = out.replace(/\[([^\]]+?)\s*ⓘ\]/g, (_, rawTerm) => {
+      const term = rawTerm.trim();
+      const pop = cardPops.find(p => p.label.toLowerCase() === term.toLowerCase());
+      if (!pop) return esc(term);
+      return (
+        '<button type="button" class="disc-ref" data-pop="' + esc(pop.id) + '" data-term="' + esc(pop.id) + '" aria-expanded="false" aria-controls="discPopover">' +
+          formatSmallCaps(esc(term)) +
+        '</button>' +
+        '<span class="disc-info no-split" data-pop="' + esc(pop.id) + '" data-term="' + esc(pop.id) + '" role="button" tabindex="0" aria-label="Explain ' + esc(term) + '">&#9432;</span>'
+      );
     });
-    entry.appendChild(flipWrap);
+    // Italic *...* inside text
+    out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    return formatSmallCaps(out);
+  }
 
-    const body = document.createElement('div');
-    body.className = 'entry-body';
-    const hint = document.createElement('p');
-    hint.className = 'waiting-hint';
-    hint.textContent = 'Tap to flip your new card';
-    body.appendChild(hint);
-    const ancient = document.createElement('p');
-    ancient.className = 'ancient-unlit waiting-ancient ' + (period.num <= 5 ? 'hebrew' : 'greek');
-    ancient.setAttribute('aria-hidden', 'true');
-    ancient.textContent = toAncientMask(card.title + ' ' + card.unpack, period.num).replace(/[.,;:!?'"()]/g, '');
-    body.appendChild(ancient);
-    entry.appendChild(body);
+  function translit(text, periodNum) {
+    const script = periodNum <= 5 ? 'hebrew' : 'greek';
+    if (window.CKRevealEngine && window.CKRevealEngine.transliterateText) {
+      return window.CKRevealEngine.transliterateText(text, script);
+    }
+    return text;
+  }
+
+  // ---------- Mini-Games status & brass padlock SVG ----------
+  function padlockSvg() {
+    return '<svg class="padlock-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M7 11V8a5 5 0 0 1 10 0v3" stroke="#edb344" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<rect x="5" y="10.5" width="14" height="10.5" rx="2.5" fill="#c98e2b" stroke="#f6dfa6" stroke-width="1.4"/>' +
+      '<circle cx="12" cy="15.5" r="1.4" fill="#2b1208"/>' +
+      '</svg>';
+  }
+
+  function getGameStatus(game, count) {
+    const unmet = [];
+    if (game.cards > 0 && count < game.cards) {
+      const need = game.cards - count;
+      unmet.push('Unlock ' + game.cards + ' cards (' + need + ' more to go)');
+    }
+    if (game.gate && game.gate.type === 'fcLevel') {
+      let fcMax = 1;
+      try {
+        if (window.ckCollection && window.ckCollection.fallingProgress) {
+          fcMax = window.ckCollection.fallingProgress().maxLevel || 1;
+        }
+      } catch (e) {}
+      if (fcMax < game.gate.level) {
+        unmet.push(game.gate.label);
+      }
+    }
+    return {
+      unlocked: unmet.length === 0,
+      padlocks: unmet.length,
+      reasons: unmet
+    };
+  }
+
+  function renderGamesDrawer() {
+    const list = $('#gamesList');
+    const countEl = $('#gamesCount');
+    const subEl = $('#gamesSub');
+    if (!list) return;
+
+    const count = ownedIds.length;
+    const playableGames = (DATA.MINI_GAMES || []).filter(g => g.id !== 'conquest');
+    let unlockedN = 0;
+
+    list.innerHTML = '';
+    for (const g of DATA.MINI_GAMES || []) {
+      const st = getGameStatus(g, count);
+      if (g.id !== 'conquest' && st.unlocked) unlockedN++;
+
+      const tile = document.createElement(st.unlocked ? (g.framed ? 'button' : 'a') : 'button');
+      tile.className = 'game-tile ' + (st.unlocked ? 'unlocked' : 'locked');
+      if (st.unlocked && !g.framed) {
+        tile.href = g.url;
+      } else {
+        tile.type = 'button';
+      }
+      tile.dataset.gameId = g.id;
+
+      let actionHtml = '';
+      if (st.unlocked) {
+        actionHtml = '<span class="game-play-pill">Play</span>';
+      } else {
+        let locks = '';
+        for (let i = 0; i < st.padlocks; i++) locks += padlockSvg();
+        actionHtml = '<span class="game-padlocks" aria-label="' + st.padlocks + ' unlock requirement' + (st.padlocks > 1 ? 's' : '') + '">' + locks + '</span>';
+      }
+
+      tile.innerHTML =
+        '<div class="game-tile-info">' +
+          '<p class="game-tile-name">' + esc(g.title) + '</p>' +
+          '<p class="game-tile-desc">' + esc(g.howTo) + '</p>' +
+        '</div>' +
+        '<div class="game-tile-action">' + actionHtml + '</div>';
+
+      if (st.unlocked && g.framed) {
+        tile.addEventListener('click', () => {
+          closeGamesDrawer();
+          openDiscoveryFrame();
+        });
+      } else if (!st.unlocked) {
+        tile.addEventListener('click', () => {
+          const tip = $('#gamesLockTip');
+          if (!tip) return;
+          tip.innerHTML = '<strong>How to unlock ' + esc(g.title) + ':</strong><br>' +
+            st.reasons.map(r => '&bull; ' + esc(r)).join('<br>');
+          tip.hidden = false;
+        });
+      }
+      list.appendChild(tile);
+    }
+
+    if (countEl) countEl.textContent = unlockedN + '/' + playableGames.length;
+    if (subEl) subEl.textContent = count + ' of 52 cards collected · ' + unlockedN + ' of ' + playableGames.length + ' mini-games open';
+  }
+
+  function openGamesDrawer() {
+    closeJournalDrawer();
+    renderGamesDrawer();
+    const dr = $('#gamesDrawer');
+    const btn = $('#gamesBtn');
+    const tip = $('#gamesLockTip');
+    if (tip) tip.hidden = true;
+    if (dr) dr.hidden = false;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeGamesDrawer() {
+    const dr = $('#gamesDrawer');
+    const btn = $('#gamesBtn');
+    if (dr) dr.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  // ---------- Build Slot Entries (Locked / Waiting with v8 Reveal / Revealed) ----------
+  function buildSlotEntry(card, period, slotIdx, stateKind) {
+    const sideClass = (slotIdx % 2 === 0) ? 'slot-left' : 'slot-right';
+    const script = period.num <= 5 ? 'hebrew' : 'greek';
+    const entry = document.createElement('div');
+    entry.id = 'slot-' + card.id;
+    entry.dataset.cardId = card.id;
+    entry.dataset.slot = String(slotIdx + 1);
+    entry.dataset.script = script;
+    entry.dataset.speed = '0.325';
+    entry.dataset.glowFloor = '0.57';
+
+    // --- 1. LOCKED SLOT (not yet owned) ---
+    if (stateKind === 'locked') {
+      entry.className = 'entry slot-locked ' + sideClass;
+      const isGodsPlan = card.id === '1-1';
+      const ancientTitle = translit(card.title, period.num);
+      const ancientBody = translit(card.opener, period.num);
+      entry.innerHTML =
+        '<div class="card-slot">' +
+          '<div class="locked-card-shell" aria-hidden="true">' +
+            '<span class="locked-card-sigil">&#10022;</span>' +
+            '<span class="locked-card-num">' + esc(card.id) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="entry-body">' +
+          '<p class="locked-slot-kicker">' + (isGodsPlan ? 'Locked Event &middot; Before Creation' : ('Locked Event &middot; ' + esc(card.id))) + '</p>' +
+          '<h3 class="locked-ancient-title ' + script + '" aria-hidden="true">' + esc(ancientTitle) + '</h3>' +
+          '<p class="locked-ancient-body ' + script + '" aria-hidden="true">' + esc(ancientBody) + '</p>' +
+          (isGodsPlan ? '<p class="locked-gods-plan-teaser">' + esc(DATA.GODS_PLAN_TEASER) + '</p>' : '') +
+        '</div>';
+      return entry;
+    }
+
+    // --- 2. WAITING SLOT (owned, face-down -> Card 1 v8 Reveal Engine!) ---
+    if (stateKind === 'waiting') {
+      entry.className = 'entry waiting ' + sideClass;
+      entry.dataset.mode = 'translit';
+
+      const isC1 = card.id === '1-2';
+      let parasHtml = '';
+      card.paragraphs.forEach((p, idx) => {
+        const hbAttr = isC1 && idx === 0 ? ' data-hebrew="' + esc(CARD1_HEBREW.p0) + '"' :
+                       isC1 && idx === 1 ? ' data-hebrew="' + esc(CARD1_HEBREW.p1) + '"' : '';
+        parasHtml += '<p class="entry-para fuse-line" data-kind="body"' + hbAttr + '>' + renderRichParagraph(p, card) + '</p>';
+      });
+
+      let closingHtml = '';
+      if (card.closingBeat) {
+        const hbClose = isC1 ? ' data-hebrew="' + esc(CARD1_HEBREW.closing) + '"' : '';
+        closingHtml =
+          '<div class="closing-rule" aria-hidden="true"></div>' +
+          '<p class="closing-beat fuse-line" data-kind="body"' + hbClose + '>' + formatSmallCaps(esc(card.closingBeat)) + '</p>';
+      }
+
+      entry.innerHTML =
+        '<canvas class="entry-veil" aria-hidden="true"></canvas>' +
+        '<canvas class="fx" aria-hidden="true"></canvas>' +
+        '<div class="card-slot">' +
+          '<div class="card-frame">' +
+            '<div class="edge-rays" aria-hidden="true"><canvas></canvas></div>' +
+            '<div class="card-lift">' +
+              '<div class="card-flip-wrap" role="button" tabindex="0" aria-label="Tap to flip ' + esc(card.title) + '">' +
+                '<div class="card-flipper">' +
+                  '<div class="card-face face-back"><img src="' + esc(card.back) + '" alt="Face-down card" loading="lazy"></div>' +
+                  '<div class="card-face face-front"><img src="' + esc(card.front) + '" alt="' + esc(card.title) + '" loading="lazy"></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<p class="tap-cue">Tap card to reveal</p>' +
+        '</div>' +
+        '<div class="entry-body">' +
+          '<div class="entry-head">' +
+            '<p class="entry-kicker fuse-line" data-kind="verse"' + (isC1 ? ' data-hebrew="' + esc(CARD1_HEBREW.verse) + '"' : '') + '>' +
+              esc(period.name) + ' &mdash; ' + esc(card.verse) +
+            '</p>' +
+            '<h3 class="entry-title fuse-line" data-kind="title"' + (isC1 ? ' data-hebrew="' + esc(CARD1_HEBREW.title) + '"' : '') + '>' +
+              esc(card.title) +
+            '</h3>' +
+          '</div>' +
+          '<p class="entry-opening fuse-line" data-kind="opening"' + (isC1 ? ' data-hebrew="' + esc(CARD1_HEBREW.opener) + '"' : '') + '>' +
+            formatSmallCaps(esc(card.opener)) +
+          '</p>' +
+          parasHtml +
+          closingHtml +
+        '</div>';
+
+      entry._attachReveal = () => {
+        if (window.CKRevealEngine && window.CKRevealEngine.attach) {
+          const eng = window.CKRevealEngine.attach(entry, {
+            onFlipStart: () => {
+              markCardRevealed(card.id);
+            },
+            onLitDone: () => {
+              entry.classList.add('revealed');
+              updateHeaderAndDock();
+              maybeShowTermHand();
+            }
+          });
+          activeEngines.set(card.id, eng);
+        }
+      };
+
+      // Bind inline ⓘ popovers
+      bindPopoverTriggers(entry);
+      return entry;
+    }
+
+    // --- 3. REVEALED SLOT (already lit) ---
+    entry.className = 'entry revealed lit-done ' + sideClass;
+    let parasHtml = '';
+    for (const p of card.paragraphs) {
+      parasHtml += '<p class="entry-para">' + renderRichParagraph(p, card) + '</p>';
+    }
+    let closingHtml = '';
+    if (card.closingBeat) {
+      closingHtml =
+        '<div class="closing-rule" aria-hidden="true"></div>' +
+        '<p class="closing-beat">' + formatSmallCaps(esc(card.closingBeat)) + '</p>';
+    }
+
+    entry.innerHTML =
+      '<div class="card-slot">' +
+        '<div class="card-frame">' +
+          '<div class="card-flip-wrap" role="button" tabindex="0" aria-label="Enlarge ' + esc(card.title) + '">' +
+            '<div class="card-flipper front">' +
+              '<div class="card-face face-front"><img src="' + esc(card.front) + '" alt="' + esc(card.title) + '" loading="lazy"></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="entry-body">' +
+        '<div class="entry-head">' +
+          '<p class="entry-kicker">' + esc(period.name) + ' &mdash; ' + esc(card.verse) + '</p>' +
+          '<h3 class="entry-title">' + esc(card.title) + '</h3>' +
+        '</div>' +
+        '<p class="entry-opening">' + formatSmallCaps(esc(card.opener)) + '</p>' +
+        parasHtml +
+        closingHtml +
+      '</div>';
+
+    const flipWrap = $('.card-flip-wrap', entry);
+    if (flipWrap) {
+      const zoom = () => openZoom(card.front, card.title + ' — ' + card.verse);
+      flipWrap.addEventListener('click', zoom);
+      flipWrap.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom(); }
+      });
+    }
+    bindPopoverTriggers(entry);
     return entry;
   }
 
-  function scrollToEntry(cardId) {
-    const el = document.getElementById('card-entry-' + cardId);
-    if (!el) return;
-    const shell = document.getElementById('scrollShell');
-    const topbar = document.querySelector('.topbar');
-    const clear = (topbar ? topbar.getBoundingClientRect().bottom : 51) + 14;
-    const stretch = el.closest('.stretch') || el;
-    // If the period heading is lit, bring the heading in; for a waiting card, centre the card itself in view.
-    const anchor = el.classList.contains('waiting') ? el : stretch;
-    let target = anchor.getBoundingClientRect().top - shell.getBoundingClientRect().top + shell.scrollTop - clear;
-    if (el.classList.contains('waiting')) {
-      target -= Math.max(0, (shell.clientHeight - clear - el.getBoundingClientRect().height) / 3);
+  function markCardRevealed(cardId) {
+    if (!journeyState.revealedIds.includes(cardId)) {
+      journeyState.revealedIds.push(cardId);
+      saveJourneyState(journeyState);
     }
-    shell.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+    updateHeaderAndDock();
   }
 
-  function waitingIds() {
-    const revealedSet = new Set(journeyState.revealedIds);
-    return ownedIds.filter(id => !revealedSet.has(id));
-  }
-
-  function showWaitingCard(cardId) {
-    focusWaitingId = cardId || (waitingIds()[0] || null);
-    renderScroll(null);
-    if (focusWaitingId) scrollToEntry(focusWaitingId);
-  }
-
-  function flipWaitingCard(cardId) {
-    if (!waitingIds().includes(cardId)) return;
-    focusWaitingId = null;
-    revealCardOnScroll(cardId);
-    // Milestone game unlocked by this card: show the journey's new-game moment once the flip and light have played.
-    setTimeout(() => {
-      if (discOpen || scrollBusy) return;
-      // Wait until every waiting card has been flipped before the new-game moment.
-      if (waitingIds().length) return;
-      const ms = milestoneQueue.shift();
-      if (ms) {
-        scrollBusy = true;
-        openGameTransition(ms, CARD_BY_ID.get(cardId));
-      }
-    }, 2400);
-  }
-
-  // ---- Render the Dark Ancient Scroll ----
-  let focusWaitingId = null;
-
-  function renderScroll(justLitCardId) {
-    const revealedSet = new Set(journeyState.revealedIds);
+  // ---------- Render Full 52-Slot Chronological Scroll ----------
+  function renderScroll() {
+    destroyAllEngines();
+    ownedIds = loadOwnedIds();
     const ownedSet = new Set(ownedIds);
-
-    $('#collectionPill').textContent = ownedIds.length + ' / 52 cards';
+    const revealedSet = new Set(journeyState.revealedIds);
 
     const wrap = $('#stretches');
     wrap.innerHTML = '';
 
+    let globalSlotIdx = 0;
+
+    // Show inline milestone unlock banner at top of scroll if any mini-games are newly unlocked
+    const unlockedMilestones = (DATA.GAME_MILESTONES || []).filter(m => ownedIds.length >= m.cards);
+    if (unlockedMilestones.length > 0) {
+      const latest = unlockedMilestones[unlockedMilestones.length - 1];
+      const banner = document.createElement('div');
+      banner.className = 'milestone-callout';
+      banner.innerHTML =
+        '<div class="milestone-callout-text">' +
+          '<p class="milestone-callout-kicker">&#10022; Mini-Game Unlocked (' + latest.cards + ' cards)</p>' +
+          '<p class="milestone-callout-title"><strong>' + esc(latest.title) + '</strong> is open to play with your collection.</p>' +
+        '</div>' +
+        '<a class="milestone-callout-cta" href="' + esc(latest.url) + '">Play</a>';
+      wrap.appendChild(banner);
+    }
+
     for (const period of DATA.PERIODS) {
       const periodCards = DATA.CARDS.filter(c => c.period === period.num);
       const revealedInPeriod = periodCards.filter(c => revealedSet.has(c.id));
-      // Owned cards not yet flipped on the scroll wait face-down in their own place (Luke t1537u)
-      const shownInPeriod = periodCards.filter(c => revealedSet.has(c.id) || ownedSet.has(c.id));
       const isLit = revealedInPeriod.length > 0;
 
       const sec = document.createElement('section');
       sec.className = 'stretch' + (isLit ? ' lit' : '');
       sec.dataset.period = String(period.num);
-      if (justLitCardId && revealedInPeriod.some(c => c.id === justLitCardId)) {
-        sec.classList.add('just-lit');
-      }
 
       const node = document.createElement('div');
       node.className = 'stretch-node';
@@ -423,1070 +450,523 @@
       head.className = 'stretch-head';
       const title = document.createElement('h2');
       title.className = 'stretch-title';
-      const headingText = ROMAN[period.num] + '. ' + period.name;
-      const justLitHere = isLit && sec.classList.contains('just-lit');
-      if (!isLit || justLitHere) {
-        // Unlit headings are written in ancient lettering (Hebrew OT, Greek NT) and morph to English when lit (Luke t1422u)
-        title.classList.add('ancient-heading', period.num <= 5 ? 'hebrew' : 'greek');
-        title.textContent = toAncientMask(headingText, period.num);
-        title.setAttribute('aria-label', headingText);
-      } else {
-        title.textContent = headingText;
-      }
+      title.textContent = ROMAN[period.num] + '. ' + period.name;
       head.appendChild(title);
 
-      if (isLit) {
-        const cnt = document.createElement('span');
-        cnt.className = 'stretch-count';
-        cnt.textContent = revealedInPeriod.length + ' of ' + periodCards.length + ' events';
-        head.appendChild(cnt);
-      }
+      const cnt = document.createElement('span');
+      cnt.className = 'stretch-count';
+      cnt.textContent = revealedInPeriod.length + ' of ' + periodCards.length + ' events';
+      head.appendChild(cnt);
       sec.appendChild(head);
 
-      const showGodsPlanTeaser = period.num === 1 && !ownedSet.has('1-1') && !revealedSet.has('1-1');
+      const list = document.createElement('div');
+      list.className = 'stretch-cards';
 
-      if (!shownInPeriod.length && !showGodsPlanTeaser) {
-        const ancient = document.createElement('p');
-        ancient.className = 'ancient-unlit ' + (period.num <= 5 ? 'hebrew' : 'greek');
-        ancient.setAttribute('aria-hidden', 'true');
-        ancient.textContent = ancientPreview(period);
-        sec.appendChild(ancient);
-      } else {
-        if (!isLit) {
-          const ancient = document.createElement('p');
-          ancient.className = 'ancient-unlit ' + (period.num <= 5 ? 'hebrew' : 'greek');
-          ancient.setAttribute('aria-hidden', 'true');
-          ancient.textContent = ancientPreview(period);
-          sec.appendChild(ancient);
-        }
-        const list = document.createElement('div');
-        list.className = 'stretch-cards';
-
-        // Locked God's Plan (1-1) placeholder slot above Card 1 (1-2) — vanishes automatically once 1-1 is unlocked
-        if (showGodsPlanTeaser) {
-          const slot = document.createElement('div');
-          slot.className = 'locked-slot';
-          slot.id = 'locked-slot-1-1';
-          slot.setAttribute('aria-label', "Locked slot: God's Plan");
-          slot.innerHTML =
-            '<div class="locked-slot-card" aria-hidden="true">' +
-              '<span class="locked-slot-sigil">&#10022;</span>' +
-              '<span class="locked-slot-num">1-1</span>' +
-            '</div>' +
-            '<div class="locked-slot-body">' +
-              '<p class="locked-slot-kicker">Locked Event &middot; Before Creation</p>' +
-              '<p class="locked-slot-teaser">' + esc(DATA.GODS_PLAN_TEASER || "What could possibly have come before Yahweh created everything?") + '</p>' +
-            '</div>';
-          list.appendChild(slot);
-        }
-
-        for (const card of shownInPeriod) {
-          if (!revealedSet.has(card.id)) {
-            list.appendChild(buildWaitingEntry(card, period, card.id === focusWaitingId));
-            continue;
-          }
-          const isNew = card.id === justLitCardId;
-          const entry = document.createElement('div');
-          entry.className = 'entry' + (isNew ? ' featured' : '');
-          entry.id = 'card-entry-' + card.id;
-          entry.dataset.cardId = card.id;
-
-          const flipWrap = document.createElement('div');
-          flipWrap.className = 'card-flip-wrap' + (isNew ? ' face-down' : '');
-          flipWrap.setAttribute('role', 'button');
-          flipWrap.setAttribute('tabindex', '0');
-          flipWrap.setAttribute('aria-label', 'Enlarge ' + card.title);
-          flipWrap.innerHTML =
-            '<div class="card-flipper">' +
-              '<div class="card-face front-face"><img src="' + card.front + '" alt="' + esc(card.title) + '"></div>' +
-              '<div class="card-face back-face"><img src="' + card.back + '" alt="' + esc(card.title) + ' card back"></div>' +
-            '</div>';
-          flipWrap.addEventListener('click', () => openZoom(card.front, card.title));
-          flipWrap.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              openZoom(card.front, card.title);
-            }
-          });
-          entry.appendChild(flipWrap);
-
-          const body = document.createElement('div');
-          body.className = 'entry-body';
-          const refText = card.bibleRef || card.verse;
-          if (card.opener && card.p1) {
-            let html =
-              '<p class="entry-verse">' + esc(period.name + ' · ' + refText) + '</p>' +
-              '<h3 class="entry-title">' + esc(card.title) + '</h3>' +
-              '<p class="entry-opener">' + formatRichText(card.opener) + '</p>' +
-              '<p class="entry-p">' + formatNarrativeParagraph(card.p1) + '</p>';
-            if (card.p2) {
-              html += '<p class="entry-p">' + formatNarrativeParagraph(card.p2) + '</p>';
-            }
-            if (card.closingBeat) {
-              html +=
-                '<hr class="entry-closing-rule" aria-hidden="true">' +
-                '<p class="entry-closing">' + formatRichText(card.closingBeat) + '</p>';
-            }
-            body.innerHTML = html;
-          } else {
-            body.innerHTML =
-              '<p class="entry-verse">' + esc(refText) + '</p>' +
-              '<h3 class="entry-title">' + esc(card.title) + '</h3>' +
-              '<p class="entry-unpack">' + esc(card.unpack) + '</p>';
-          }
-          entry.appendChild(body);
-          list.appendChild(entry);
-
-          if (isNew) {
-            const titleEl = body.querySelector('.entry-title');
-            if (titleEl) titleEl.textContent = toAncientMask(card.title, period.num);
-            requestAnimationFrame(() => {
-              setTimeout(() => {
-                flipWrap.classList.remove('face-down');
-                playSfx('lamp');
-                morphAncientToEnglish(title, headingText, period.num, 900);
-                const dropAncient = () => title.classList.remove('ancient-heading', 'hebrew', 'greek');
-                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) dropAncient();
-                else setTimeout(dropAncient, 950);
-                morphAncientToEnglish(titleEl, card.title, period.num, 700);
-                scheduleTermHand();
-              }, 140);
-            });
-          }
-        }
-        sec.appendChild(list);
+      for (const card of periodCards) {
+        const stateKind = revealedSet.has(card.id)
+          ? 'revealed'
+          : (ownedSet.has(card.id) ? 'waiting' : 'locked');
+        const slotEl = buildSlotEntry(card, period, globalSlotIdx, stateKind);
+        list.appendChild(slotEl);
+        globalSlotIdx++;
       }
+
+      sec.appendChild(list);
       wrap.appendChild(sec);
     }
+    wrap.querySelectorAll('.entry.waiting').forEach(el => {
+      if (typeof el._attachReveal === 'function') el._attachReveal();
+    });
 
-    updateContinueDock(ownedSet, revealedSet);
-    updatePreviewBar();
-    renderJournalButton(false);
-    scheduleTermHand();
+    updateHeaderAndDock();
+    updateJournalUI();
+    renderGamesDrawer();
+    maybeShowTermHand();
   }
 
-  function updateContinueDock(ownedSet, revealedSet) {
-    const btn = $('#continueBtn');
+  // ---------- Header, Preview Bar & Continue Dock ----------
+  function nextUnownedCardId() {
+    const ownedSet = new Set(ownedIds);
+    return REVEAL_ORDER.find(id => !ownedSet.has(id)) || null;
+  }
+
+  function firstWaitingCardId() {
+    const revealedSet = new Set(journeyState.revealedIds);
+    return REVEAL_ORDER.find(id => ownedIds.includes(id) && !revealedSet.has(id)) ||
+           ownedIds.find(id => !revealedSet.has(id)) || null;
+  }
+
+  function updateHeaderAndDock() {
+    const revN = journeyState.revealedIds.length;
+    const ownN = ownedIds.length;
+
+    const pill = $('#collectionPill');
+    if (pill) pill.textContent = ownN + ' / 52';
+
+    const sum = $('#previewSummary');
+    if (sum) sum.textContent = 'Preview · ' + ownN + ' / 52';
+
+    const nextBtn = $('#previewNextBtn');
+    const waitingId = firstWaitingCardId();
+    const nextId = nextUnownedCardId();
+    if (nextBtn) {
+      if (waitingId) {
+        const c = CARD_BY_ID.get(waitingId);
+        nextBtn.textContent = 'Flip waiting (#' + (c ? c.revealNum : '') + ')';
+      } else if (nextId) {
+        const c = CARD_BY_ID.get(nextId);
+        nextBtn.textContent = 'Unlock next (#' + (c ? c.revealNum : '') + ')';
+      } else {
+        nextBtn.textContent = 'All 52 unlocked';
+      }
+    }
+
     const hint = $('#dockHint');
-
-    if (!revealedSet.has('1-2') && ownedIds.length < 2) {
-      btn.textContent = 'Continue';
-      hint.textContent = 'Light the first key event on the scroll';
-      return;
+    const btn = $('#continueBtn');
+    if (hint && btn) {
+      if (waitingId) {
+        const c = CARD_BY_ID.get(waitingId);
+        hint.textContent = 'A new card is waiting on the scroll — tap it to reveal the story.';
+        btn.textContent = 'Go to ' + (c ? c.title : 'waiting card');
+      } else if (nextId) {
+        hint.textContent = ownN + ' of 52 cards collected. Play Discovery to unlock your next event.';
+        btn.textContent = 'Play Discovery';
+      } else {
+        hint.textContent = 'All 52 events unlocked! Try Conquest or any mini-game.';
+        btn.textContent = 'Open Mini-Games';
+      }
     }
-    if (!revealedSet.has('4-3') && ownedIds.length < 2) {
-      btn.textContent = 'Continue';
-      hint.textContent = 'Light the second key event on the scroll';
-      return;
-    }
-    const unrevealed = ownedIds.find(id => !revealedSet.has(id));
-    if (unrevealed) {
-      btn.textContent = 'Find Your New Card';
-      hint.textContent = 'Tap your face-down card on the scroll to flip it';
-      return;
-    }
-    if (ownedIds.length >= 52) {
-      btn.textContent = 'All 52 Events Lit';
-      hint.textContent = 'Every card in your collection is illuminated on the scroll';
-      return;
-    }
-    btn.textContent = 'Continue Journey';
-    hint.textContent = 'Play Discovery to unlock the next card into your collection';
+    renderGamesDrawer();
   }
 
-  function revealCardOnScroll(cardId) {
-    if (!ownedIds.includes(cardId)) {
-      ownedIds = saveOwnedIds(ownedIds.concat([cardId]));
-    }
-    if (!journeyState.revealedIds.includes(cardId)) {
-      journeyState.revealedIds.push(cardId);
+  // ---------- Discovery Popovers & Layered Journal (static-on-scroll) ----------
+  function bindPopoverTriggers() { /* handled via delegated listener on #stretches */ }
+
+  function openPopover(popId, anchorEl) {
+    const pop = POP_BY_ID.get(popId);
+    if (!pop) return;
+
+    // Save into Journal immediately (deduped); Journal button itself appears only AFTER first popover closes!
+    if (!journeyState.journalIds.includes(popId)) {
+      journeyState.journalIds.push(popId);
       saveJourneyState(journeyState);
     }
-    renderScroll(cardId);
-    const el = document.getElementById('card-entry-' + cardId);
-    if (el) {
-      // Bring the newly lit period's heading in just under the top bar, so the heading is never
-      // cut off on a phone now that the Continue dock takes its own space at the foot.
-      const shell = document.getElementById('scrollShell');
-      const stretch = el.closest('.stretch') || el;
-      const topbar = document.querySelector('.topbar');
-      const clear = (topbar ? topbar.getBoundingClientRect().bottom : 51) + 14;
-      const target = stretch.getBoundingClientRect().top - shell.getBoundingClientRect().top + shell.scrollTop - clear;
-      shell.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
-    }
-  }
-
-  // ---- Continue Button Flow ----
-  $('#continueBtn').addEventListener('click', () => {
-    if (!musicOn) startAmbientMusic();
-    const revealedSet = new Set(journeyState.revealedIds);
-
-    if (!revealedSet.has('1-2') && ownedIds.length < 2) {
-      revealCardOnScroll('1-2');
-      return;
-    }
-    if (!revealedSet.has('4-3') && ownedIds.length < 2) {
-      revealCardOnScroll('4-3');
-      return;
-    }
-    const unrevealed = ownedIds.find(id => !revealedSet.has(id));
-    if (unrevealed) {
-      showWaitingCard(unrevealed);
-      return;
-    }
-    if (ownedIds.length >= 52) return;
-
-    if (!journeyState.discIntroSeen) {
-      $('#discIntroOv').hidden = false;
-    } else {
-      openExistingDiscovery();
-    }
-  });
-
-  $('#startDiscBtn').addEventListener('click', () => {
-    journeyState.discIntroSeen = true;
-    saveJourneyState(journeyState);
-    $('#discIntroOv').hidden = true;
-    openExistingDiscovery();
-  });
-
-  // ---- Existing Discovery game (Luke t1536u, 23 Dec 2026) ----
-  // The custom Discovery mini-game built inside the journey was scrapped. Whenever the scroll goes to
-  // Discovery gameplay it opens the existing Discovery game (../discovery/) unchanged, in a full-screen
-  // host with a slim "Back to scroll" bar, the same way the milestone games open. Cards unlocked there are
-  // saved by Discovery itself in ckDiscoveryUnlocked; the scroll picks them up when the player returns.
-  const DISCOVERY_URL = '../discovery/?journey=1';
-  let discOpen = false;
-  let scrollBusy = false;          // a journey overlay (new game transition, first play, padlock) is showing
-  let syncQueued = false;
-  let pendingFocusId = null;
-  let milestoneQueue = [];
-
-  // Discovery's own one-time migrations treat a device with saved unlocked cards but no saved difficulty as an
-  // old "Normal" player and add the other 11 promo cards. The journey saves its two starter cards itself, so
-  // before Discovery opens for the first time, mark the device the way Discovery marks a new Easy player.
-  function prepareDiscoveryDevice() {
-    try {
-      if (localStorage.getItem('ckDiscoveryDifficulty') === null) localStorage.setItem('ckDiscoveryDifficulty', 'easy');
-      if (localStorage.getItem('ckDiscoveryStartSaul') === null) localStorage.setItem('ckDiscoveryStartSaul', '1');
-    } catch (_) {}
-  }
-
-  function openExistingDiscovery() {
-    if (musicOn) stopAmbientMusic();
-    prepareDiscoveryDevice();
-    discOpen = true;
-    $('#discIframe').src = DISCOVERY_URL;
-    $('#discHost').hidden = false;
-  }
-
-  function closeExistingDiscovery(focusId) {
-    if (!discOpen) return;
-    discOpen = false;
-    $('#discHost').hidden = true;
-    $('#discIframe').src = 'about:blank';
-    syncFromDiscovery(true, focusId || null);
-  }
-
-  $('#discBackScroll').addEventListener('click', closeExistingDiscovery);
-
-  // Collection count the way Discovery and the Game Portal count it: saved unlocked cards plus the two starters.
-  function collectionCount(ids) {
-    const set = new Set(ids);
-    set.add('1-2');
-    set.add('4-1');
-    return set.size;
-  }
-
-  // Newly unlocked cards are NOT revealed automatically (Luke t1537u): they sit face-down in their place on the
-  // scroll until the player taps them. Milestone game unlocks wait until the new card has been flipped.
-  function syncFromDiscovery(fromClose, focusId) {
-    const stored = loadOwnedIds();
-    const before = ownedIds.slice();
-    const beforeSet = new Set(before);
-    const added = stored.filter(id => !beforeSet.has(id));
-    const revealedSet = new Set(journeyState.revealedIds);
-    const waitingBefore = before.filter(id => !revealedSet.has(id));
-    // Focus / visibility / storage syncs with nothing new must not rebuild the scroll: a rebuild between
-    // pointerdown and pointerup on the face-down card swallows the tap (the click never fires).
-    if (!added.length && !fromClose) return;
-
-    const prevCount = collectionCount(before);
-    ownedIds = Array.from(new Set(before.concat(stored)));
-    const newCount = collectionCount(ownedIds);
-    const crossed = DATA.GAME_MILESTONES.filter(m => prevCount < m.cards && newCount >= m.cards);
-    milestoneQueue = milestoneQueue.concat(crossed.filter(m => !milestoneQueue.includes(m)));
-
-    if (discOpen || scrollBusy) {
-      syncQueued = true;
-      if (focusId) pendingFocusId = focusId;
-      return;
-    }
-    syncQueued = false;
-    const waiting = waitingIds();
-    if (waiting.length) {
-      const focus = (focusId && waiting.includes(focusId)) ? focusId : (pendingFocusId && waiting.includes(pendingFocusId) ? pendingFocusId : (added.length ? added[added.length - 1] : waiting[0]));
-      pendingFocusId = null;
-      showWaitingCard(focus);
-      return;
-    }
-    pendingFocusId = null;
-    if (fromClose || added.length) renderScroll(null);
-    if (milestoneQueue.length) {
-      const ms = milestoneQueue.shift();
-      scrollBusy = true;
-      openGameTransition(ms, ownedIds.length ? CARD_BY_ID.get(ownedIds[ownedIds.length - 1]) : null);
-    }
-  }
-
-  function resumeAfterOverlay() {
-    scrollBusy = false;
-    if (syncQueued) { syncQueued = false; syncFromDiscovery(true); return; }
-    if (!waitingIds().length && milestoneQueue.length) {
-      const ms = milestoneQueue.shift();
-      scrollBusy = true;
-      openGameTransition(ms, ownedIds.length ? CARD_BY_ID.get(ownedIds[ownedIds.length - 1]) : null);
-    }
-  }
-
-  window.addEventListener('message', e => {
-    if (e.origin !== location.origin) return;
-    const iframe = $('#discIframe');
-    if (!iframe || e.source !== iframe.contentWindow) return;
-    const d = e.data;
-    if (!d || d.type !== 'cotk-journey-return') return;
-    closeExistingDiscovery(typeof d.cardId === 'string' ? d.cardId : null);
-  });
-
-  window.addEventListener('storage', e => {
-    if (e.key === UNLOCK_KEY || e.key === null) syncFromDiscovery(false);
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') syncFromDiscovery(false);
-  });
-  window.addEventListener('pageshow', () => syncFromDiscovery(false));
-  window.addEventListener('focus', () => { if (!discOpen) syncFromDiscovery(false); });
-
-  // ---- Transition into Newly Unlocked Game ----
-  function openGameTransition(gameMs, card) {
-    pendingGameMilestone = gameMs;
-    if (card) pendingEarnedCard = card;
-    const ov = $('#gameTransOv');
-    ov.style.backgroundImage = 'url("' + gameMs.bg + '")';
-    $('#gameTransTitle').textContent = gameMs.title;
-    $('#gameTransCopy').textContent = 'Welcome to ' + gameMs.settingName + '. Play one short Free Play now — your newly unlocked card is already in the deck.';
-    if (card) {
-      $('#transEdgeImg').src = card.reveal;
-      $('#transEdgeCard').hidden = false;
-    } else {
-      $('#transEdgeCard').hidden = true;
-    }
-    ov.hidden = false;
-  }
-
-  $('#gameTransGoBtn').addEventListener('click', () => {
-    $('#gameTransOv').hidden = true;
-    if (pendingGameMilestone) launchNewGameFirstPlay(pendingGameMilestone);
-  });
-
-  // ---- Embedded Real Game First-Play Host ----
-  function cleanupGameHost() {
-    if (iframeObserver) {
-      try { iframeObserver.disconnect(); } catch (_) {}
-      iframeObserver = null;
-    }
-    clearInterval(iframePollTimer);
-    iframePollTimer = null;
-    $('#gameIframe').src = 'about:blank';
-    $('#gameHost').hidden = true;
-  }
-
-  function launchNewGameFirstPlay(gameMs) {
-    pendingGameMilestone = gameMs;
-    if (musicOn) stopAmbientMusic();
-
-    $('#gameHostLabel').innerHTML = '<span class="game-host-name">' + esc(gameMs.title) + '</span> <span class="game-host-mode">· First Play (Free Play)</span>';
-    $('#finishFirstPlayBtn').hidden = false;
-    $('#gameHost').hidden = false;
-
-    const hasBuiltInTut = gameMs.id === 'beforeAfter' || gameMs.id === 'timelineSort';
-    const showHowTo = !hasBuiltInTut && !journeyState.firstPlaySeen[gameMs.id];
-    if (showHowTo) {
-      $('#gameHowToText').textContent = gameMs.howTo;
-      $('#gameHowToPill').hidden = false;
-      journeyState.firstPlaySeen[gameMs.id] = true;
+    if (!journeyState.termHandDismissed) {
+      journeyState.termHandDismissed = true;
       saveJourneyState(journeyState);
-    } else {
-      $('#gameHowToPill').hidden = true;
+      const th = $('#termTutHand');
+      if (th) th.hidden = true;
     }
 
-    const iframe = $('#gameIframe');
-    iframe.onload = () => {
-      try {
-        const doc = iframe.contentDocument;
-        if (!doc) return;
+    activePopId = popId;
+    activePopAnchor = anchorEl;
 
-        // Embedded first play only: give the Before or After how-to more room inside its painted frame
-        // so the two diagrams read larger on a phone (Lydia, 23 Dec 2026). The game's own files are unchanged.
-        if (gameMs.id === 'beforeAfter' && !doc.getElementById('ejTutRoom')) {
-          const st = doc.createElement('style');
-          st.id = 'ejTutRoom';
-          st.textContent =
-            '#tutOv{padding:4px}' +
-            '@media (max-width:699px),(orientation:portrait){' +
-            '.tutpanel{gap:6px;padding:clamp(40px,11.5cqw,46px) clamp(24px,7cqw,30px) clamp(40px,11.5cqw,46px)}' +
-            '.tutwin{gap:6px}' +
-            '.tutlab{flex:0 0 62px;font-size:clamp(11px,3.2vw,14px)}' +
-            '.tboard{width:min(58vw,240px)}' +
-            '#tutHead{font-size:clamp(14px,4vw,19px)}' +
-            '#tutGo{margin-bottom:0;min-height:44px}' +
-            '}' +
-            '@media (max-width:359px),(max-height:500px){' +
-            '.tboard{width:min(52vw,200px)}' +
-            '#tutHead{font-size:13.5px;padding-top:2px}' +
-            '.tutlab{flex-basis:56px}' +
-            '}';
-          (doc.head || doc.documentElement).appendChild(st);
-        }
+    const box = $('#discPopover');
+    const threadEl = $('#discPopThread');
+    const titleEl = $('#discPopTitle');
+    const bodyEl = $('#discPopBody');
+    if (!box) return;
 
-        const autoStart = () => {
-          const modeOv = doc.getElementById('modeOv');
-          if (modeOv && !modeOv.hidden) {
-            const freeBtn = doc.getElementById('togFree') || doc.getElementById('pickFree');
-            if (freeBtn) freeBtn.click();
-            const easyBtn = doc.getElementById('pickEasy');
-            if (easyBtn) {
-              easyBtn.click();
-              return true;
-            }
-          }
-          const modePick = doc.getElementById('modePick');
-          if (modePick && !modePick.hidden) {
-            const b13 = modePick.querySelector('button[data-n="13"], button');
-            if (b13) { b13.click(); return true; }
-          }
-          return false;
-        };
-
-        autoStart();
-        setTimeout(autoStart, 220);
-
-        const checkEnded = () => {
-          const endEl = doc.getElementById('end');
-          if (!endEl) return false;
-          const style = iframe.contentWindow.getComputedStyle(endEl);
-          const visible = !endEl.hidden && style.display !== 'none' && style.visibility !== 'hidden';
-          if (visible) {
-            endEl.hidden = true;
-            endEl.style.display = 'none';
-            cleanupGameHost();
-            openPadlockUnlock(gameMs);
-            return true;
-          }
-          return false;
-        };
-
-        iframeObserver = new MutationObserver(() => checkEnded());
-        iframeObserver.observe(doc.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'style', 'class'] });
-        iframePollTimer = setInterval(checkEnded, 350);
-      } catch (_) {}
-    };
-
-    iframe.src = gameMs.url;
-  }
-
-  $('#gameHowToClose').addEventListener('click', () => {
-    $('#gameHowToPill').hidden = true;
-  });
-
-  $('#finishFirstPlayBtn').addEventListener('click', () => {
-    const ms = pendingGameMilestone;
-    cleanupGameHost();
-    if (ms) openPadlockUnlock(ms);
-    else { pendingGameMilestone = null; renderScroll(null); resumeAfterOverlay(); }
-  });
-
-  $('#stopFirstPlayBtn').addEventListener('click', () => {
-    const ms = pendingGameMilestone;
-    cleanupGameHost();
-    pendingGameMilestone = null;
-    renderScroll(null);
-    resumeAfterOverlay();
-  });
-
-  // ---- Shaking Brass Padlock Unlock Animation ----
-  function openPadlockUnlock(gameMs) {
-    pendingGameMilestone = gameMs;
-    const ov = $('#padlockOv');
-    const stage = $('#padlockStage');
-    ov.style.backgroundImage = 'url("' + gameMs.bg + '")';
-    stage.classList.remove('shaking', 'unlocked');
-
-    const emb = $('#padlockEmblem');
-    if (gameMs.emblem) {
-      emb.src = gameMs.emblem;
-      emb.alt = gameMs.title + ' emblem';
-      emb.hidden = false;
-    } else {
-      emb.hidden = true;
+    if (threadEl) {
+      threadEl.textContent = pop.threadName
+        ? (pop.threadName + (pop.layer && pop.totalLayers ? ' · Layer ' + pop.layer + ' of ' + pop.totalLayers : ''))
+        : 'Discovery Note';
     }
+    if (titleEl) titleEl.innerHTML = formatSmallCaps(esc(pop.label));
 
-    $('#padlockTitle').textContent = gameMs.title;
-    $('#padlockCopy').textContent = gameMs.title + ' is now available anytime from the Game Portal.';
-    ov.hidden = false;
+    let html = '<p class="disc-pop-text">' + formatSmallCaps(esc(pop.body)) + '</p>';
+    if (pop.quotes && pop.quotes.length) {
+      html += '<hr class="disc-pop-rule">';
+      for (const q of pop.quotes) {
+        html += '<p class="disc-pop-quote"><em>' + formatSmallCaps(esc(q.text)) + '</em> &mdash; <strong>' + esc(q.ref) + '</strong></p>';
+      }
+    }
+    if (bodyEl) bodyEl.innerHTML = html;
 
-    setTimeout(() => stage.classList.add('shaking'), 160);
-    setTimeout(() => {
-      stage.classList.remove('shaking');
-      stage.classList.add('unlocked');
-      playSfx('padlock');
-    }, 820);
-  }
-
-  $('#padlockContinueBtn').addEventListener('click', () => {
-    const ms = pendingGameMilestone;
-    pendingGameMilestone = null;
-    $('#padlockOv').hidden = true;
-
-    renderScroll(null);
-    resumeAfterOverlay();
-  });
-
-  // ---- Card Zoom ----
-  function openZoom(src, alt) {
-    $('#zoomImg').src = src;
-    $('#zoomImg').alt = alt || '';
-    $('#zoomOv').hidden = false;
-  }
-  $('#zoomOv').addEventListener('click', () => { $('#zoomOv').hidden = true; });
-
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  }
-
-
-  // ==========================================================================
-  // v1 14-Card Narrative Formatting, Static-on-Scroll Popovers, Layered Journal,
-  // One-Time Journal Tutorial, Looping Term Hand & Preview Controls
-  // ==========================================================================
-
-  function formatRichText(str) {
-    let s = esc(str || '');
-    // Genuine CSS small-caps wherever the locked text has "the Lᴏʀᴅ"
-    s = s.replace(/the Lᴏʀᴅ/g, 'the <span class="small-caps">Lord</span>');
-    // Inline italics such as *Adonai* / *Kyrios* in popover copy
-    s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-    return s;
-  }
-
-  function formatNarrativeParagraph(str) {
-    const saved = new Set(journeyState.savedTerms || []);
-    const parts = String(str || '').split(/(\[\[[^\]]+\]\])/g);
-    return parts.map(part => {
-      const m = part.match(/^\[\[([^|\]]+)\|([^\]]+)\]\]$/);
-      if (!m) return formatRichText(part);
-      const termId = m[1];
-      const label = m[2];
-      const isSaved = saved.has(termId);
-      return (
-        '<button type="button" class="disc-term' + (isSaved ? ' is-saved' : '') + '" data-term="' + esc(termId) + '" aria-expanded="false">' +
-          formatRichText(label) +
-          '<span class="disc-ico" aria-hidden="true">i</span>' +
-        '</button>'
-      );
-    }).join('');
-  }
-
-  // ---- Static-on-scroll Discovery Popover ----
-  const discPopover = $('#discPopover');
-  const discPopThread = $('#discPopThread');
-  const discPopTitle = $('#discPopTitle');
-  const discPopBody = $('#discPopBody');
-  const discPopClose = $('#discPopClose');
-  let activeTermBtn = null;
-  let activeTermId = null;
-
-  function renderQuotesHTML(quotes, cls) {
-    return (quotes || []).map(q =>
-      '<p class="' + cls + '"><em>' + formatRichText(q.text) + '</em> &mdash; <span class="' + cls + '-ref">' + esc(q.ref) + '</span></p>'
-    ).join('');
-  }
-
-  function placePopover(btn) {
-    if (!btn || !discPopover || discPopover.hidden) return;
+    // Position static-on-scroll (position:absolute inside #scrollSheet)
     const sheet = $('#scrollSheet');
-    if (!sheet) return;
     const sr = sheet.getBoundingClientRect();
-    const br = btn.getBoundingClientRect();
-    const pw = discPopover.offsetWidth || Math.min(360, sr.width - 24);
-    const left = Math.max(12, Math.min(sr.width - pw - 12, (br.left - sr.left) + (br.width / 2) - (pw / 2)));
-    const top = (br.bottom - sr.top) + 10;
-    discPopover.style.left = Math.round(left) + 'px';
-    discPopover.style.top = Math.round(top) + 'px';
-  }
-
-  function saveTerm(termId) {
-    if (!TERM_BY_ID.has(termId)) return false;
-    if (!Array.isArray(journeyState.savedTerms)) journeyState.savedTerms = [];
-    let added = false;
-    if (!journeyState.savedTerms.includes(termId)) {
-      journeyState.savedTerms.push(termId);
-      added = true;
-    }
-    journeyState.termHandDone = true;
-    saveJourneyState(journeyState);
-    stopTermHand();
-    document.querySelectorAll('.disc-term[data-term="' + termId + '"]').forEach(b => b.classList.add('is-saved'));
-    renderJournalButton(false);
-    if (!$('#journalDrawer').hidden) renderJournalDrawer();
-    return added;
-  }
-
-  function openPopover(termId, btn) {
-    const term = TERM_BY_ID.get(termId);
-    if (!term) return;
-    if (activeTermBtn && activeTermBtn !== btn) {
-      activeTermBtn.setAttribute('aria-expanded', 'false');
-    }
-    if (activeTermId === termId && !discPopover.hidden) {
-      closePopover();
-      return;
-    }
-    activeTermId = termId;
-    activeTermBtn = btn;
-    btn.setAttribute('aria-expanded', 'true');
-
-    const threadLabel = term.layer && term.totalLayers
-      ? term.threadName + ' · Layer ' + term.layer + ' of ' + term.totalLayers
-      : 'Standalone Discovery';
-    discPopThread.textContent = threadLabel;
-    discPopTitle.textContent = term.label;
-    discPopBody.innerHTML =
-      '<p class="disc-pop-text">' + formatRichText(term.body) + '</p>' +
-      renderQuotesHTML(term.quotes, 'disc-pop-quote').replace(/disc-pop-quote-ref/g, 'disc-pop-ref');
-
-    saveTerm(termId);
-    discPopover.hidden = false;
-    placePopover(btn);
+    const ar = anchorEl.getBoundingClientRect();
+    box.hidden = false;
+    const top = Math.max(12, ar.bottom - sr.top + 8);
+    const maxLeft = Math.max(12, sr.width - box.offsetWidth - 12);
+    const left = Math.min(maxLeft, Math.max(12, ar.left - sr.left - 24));
+    box.style.top = top + 'px';
+    box.style.left = left + 'px';
   }
 
   function closePopover() {
-    if (!discPopover || discPopover.hidden) return;
-    discPopover.hidden = true;
-    if (activeTermBtn) {
-      activeTermBtn.setAttribute('aria-expanded', 'false');
-      activeTermBtn = null;
-    }
-    activeTermId = null;
+    const box = $('#discPopover');
+    if (!box || box.hidden) return;
+    box.hidden = true;
+    activePopId = null;
+    activePopAnchor = null;
 
-    // Luke v7 rule: Journal button stays hidden until the player closes their VERY FIRST ⓘ popover,
-    // then appears with pulse/glint and triggers the one-time static-on-scroll Journal tutorial!
-    if (!journeyState.journalShown && journeyState.savedTerms && journeyState.savedTerms.length > 0) {
+    // Reveal Journal button on first popover close + show one-time static-on-scroll tutorial
+    if (!journeyState.journalShown && journeyState.journalIds.length > 0) {
       journeyState.journalShown = true;
       saveJourneyState(journeyState);
-      renderJournalButton(true);
-      if (!journeyState.journalTutDone) {
-        showJournalTut();
+      updateJournalUI();
+      if (!journeyState.journalTutSeen) {
+        showJournalTutorial();
       }
+    } else {
+      updateJournalUI();
     }
   }
 
-  if (discPopClose) {
-    discPopClose.addEventListener('click', e => {
-      e.stopPropagation();
-      closePopover();
-    });
-  }
-
-  $('#stretches').addEventListener('click', e => {
-    const btn = e.target.closest('.disc-term');
+  function updateJournalUI() {
+    const btn = $('#journalBtn');
+    const cnt = $('#journalCount');
     if (!btn) return;
-    e.stopPropagation();
-    openPopover(btn.dataset.term, btn);
-  });
-
-  document.addEventListener('click', e => {
-    if (!discPopover.hidden && !discPopover.contains(e.target) && !e.target.closest('.disc-term')) {
-      closePopover();
-    }
-    const drawer = $('#journalDrawer');
-    const jBtn = $('#journalBtn');
-    if (drawer && !drawer.hidden && !drawer.contains(e.target) && !jBtn.contains(e.target)) {
-      closeJournalDrawer();
-    }
-  });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      closePopover();
-      closeJournalDrawer();
-    }
-  });
-
-  // ---- Layered Discovery Journal Drawer ----
-  const journalBtn = $('#journalBtn');
-  const journalCount = $('#journalCount');
-  const journalDrawer = $('#journalDrawer');
-  const journalList = $('#journalList');
-  const journalClose = $('#journalClose');
-
-  function renderJournalButton(animateUnlock) {
-    if (!journalBtn) return;
-    const count = (journeyState.savedTerms || []).length;
-    const shouldShow = Boolean(journeyState.journalShown && count > 0);
-    journalBtn.hidden = !shouldShow;
-    journalCount.textContent = '(' + count + ')';
-    journalBtn.classList.toggle('has-items', count > 0);
-    if (animateUnlock && shouldShow) {
-      journalBtn.classList.remove('unlock-pulse', 'glint');
-      void journalBtn.offsetWidth;
-      journalBtn.classList.add('unlock-pulse', 'glint');
+    if (journeyState.journalShown && journeyState.journalIds.length > 0) {
+      btn.hidden = false;
+      if (cnt) cnt.textContent = '(' + journeyState.journalIds.length + ')';
+    } else {
+      btn.hidden = true;
     }
   }
 
   function renderJournalDrawer() {
-    if (!journalList) return;
-    const savedSet = new Set(journeyState.savedTerms || []);
-    if (!savedSet.size) {
-      journalList.innerHTML = '<p class="journal-empty">Tap any <strong>ⓘ</strong> term inside a revealed card to save it here.</p>';
+    const list = $('#journalList');
+    if (!list) return;
+    const saved = journeyState.journalIds.map(id => POP_BY_ID.get(id)).filter(Boolean);
+    if (!saved.length) {
+      list.innerHTML = '<p class="journal-empty">Tap any <strong>&#9432;</strong> note on a revealed card to save it here.</p>';
       return;
     }
 
-    const threads = DATA.JOURNAL_THREADS || [];
-    const blocks = [];
-
-    for (const thread of threads) {
-      const items = (DATA.DISCOVERY_TERMS || [])
-        .filter(t => t.threadId === thread.id && savedSet.has(t.id))
-        .sort((a, b) => (a.layer || a.revealNum) - (b.layer || b.revealNum));
-      if (!items.length) continue;
-
-      const progress = thread.totalLayers
-        ? items.length + ' of ' + thread.totalLayers + ' layers'
-        : items.length + (items.length === 1 ? ' note' : ' notes');
-
-      const layersHtml = items.map(t => {
-        const badge = t.layer && t.totalLayers
-          ? 'Layer ' + t.layer + ' of ' + t.totalLayers
-          : 'Reveal #' + t.revealNum;
-        return (
-          '<div class="journal-layer" data-term="' + esc(t.id) + '">' +
-            '<div class="journal-layer-head">' +
-              '<span class="journal-layer-term">' + formatRichText(t.label) + '</span>' +
-              '<span class="journal-layer-badge">' + esc(badge) + '</span>' +
-            '</div>' +
-            '<p class="journal-layer-body">' + formatRichText(t.body) + '</p>' +
-            renderQuotesHTML(t.quotes, 'journal-layer-quote').replace(/journal-layer-quote-ref/g, 'journal-layer-ref') +
-          '</div>'
-        );
-      }).join('');
-
-      blocks.push(
-        '<section class="journal-thread" data-thread="' + esc(thread.id) + '">' +
-          '<div class="journal-thread-head">' +
-            '<h3 class="journal-thread-name">' + esc(thread.name) + '</h3>' +
-            '<span class="journal-thread-progress">' + esc(progress) + '</span>' +
-          '</div>' +
-          '<div class="journal-layers">' + layersHtml + '</div>' +
-        '</section>'
-      );
+    // Group into layered threads + standalone
+    const groups = new Map();
+    for (const p of saved) {
+      const key = p.threadId || '_standalone';
+      if (!groups.has(key)) {
+        groups.set(key, {
+          name: p.threadName || 'Standalone Notes',
+          total: p.totalLayers || null,
+          items: []
+        });
+      }
+      groups.get(key).items.push(p);
     }
 
-    journalList.innerHTML = blocks.join('');
+    let html = '';
+    for (const [, grp] of groups) {
+      grp.items.sort((a, b) => (a.layer || a.revealNum) - (b.layer || b.revealNum));
+      html += '<section class="journal-thread">';
+      html += '<h3 class="journal-thread-title">' + esc(grp.name) +
+        (grp.total ? ' <span class="journal-thread-meta">(' + grp.items.length + '/' + grp.total + ' layers)</span>' : '') +
+        '</h3>';
+      for (const p of grp.items) {
+        html += '<div class="journal-entry">' +
+          '<p class="journal-entry-label">' +
+            (p.layer ? '<span class="journal-layer-badge">Layer ' + p.layer + '</span> ' : '') +
+            formatSmallCaps(esc(p.label)) +
+          '</p>' +
+          '<p class="journal-entry-body">' + formatSmallCaps(esc(p.body)) + '</p>';
+        if (p.quotes && p.quotes.length) {
+          html += '<p class="journal-entry-quote"><em>' + formatSmallCaps(esc(p.quotes[0].text)) + '</em> &mdash; <strong>' + esc(p.quotes[0].ref) + '</strong></p>';
+        }
+        html += '</div>';
+      }
+      html += '</section>';
+    }
+    list.innerHTML = html;
   }
 
   function openJournalDrawer() {
-    if (!journalDrawer) return;
-    closePopover();
-    dismissJournalTut();
+    closeGamesDrawer();
+    dismissJournalTutorial();
     renderJournalDrawer();
-    journalDrawer.hidden = false;
-    journalBtn.setAttribute('aria-expanded', 'true');
+    const dr = $('#journalDrawer');
+    const btn = $('#journalBtn');
+    if (dr) dr.hidden = false;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
   }
 
   function closeJournalDrawer() {
-    if (!journalDrawer || journalDrawer.hidden) return;
-    journalDrawer.hidden = true;
-    journalBtn.setAttribute('aria-expanded', 'false');
+    const dr = $('#journalDrawer');
+    const btn = $('#journalBtn');
+    if (dr) dr.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
   }
 
-  if (journalBtn) {
-    journalBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      if (journalDrawer.hidden) openJournalDrawer();
-      else closeJournalDrawer();
-    });
-  }
-  if (journalClose) {
-    journalClose.addEventListener('click', e => {
-      e.stopPropagation();
-      closeJournalDrawer();
-    });
-  }
-
-  // ---- One-Time Journal Tutorial (static-on-scroll inside .topbar-wrap) ----
-  const journalTut = $('#journalTut');
-  const journalTutHand = $('#journalTutHand');
-  const journalTutBubble = $('#journalTutBubble');
-  const journalTutOk = $('#journalTutOk');
-  let jtTimers = [];
-  let jtLooping = false;
-
-  function placeJournalTut() {
-    if (!journalTut || journalTut.hidden || !journalBtn || journalBtn.hidden) return;
+  function showJournalTutorial() {
+    const tut = $('#journalTut');
+    const btn = $('#journalBtn');
+    const hand = $('#journalTutHand');
     const wrap = $('#topbarWrap');
+    if (!tut || !btn || !wrap) return;
+    tut.hidden = false;
     const wr = wrap.getBoundingClientRect();
-    const br = journalBtn.getBoundingClientRect();
-    const cx = (br.left - wr.left) + br.width / 2;
-    const cy = (br.top - wr.top) + br.height / 2;
-    const hw = journalTutHand.offsetWidth || 58;
-    const hh = journalTutHand.offsetHeight || 58;
-    journalTutHand.style.left = (cx - TIP_X * hw).toFixed(1) + 'px';
-    journalTutHand.style.top = (cy - TIP_Y * hh).toFixed(1) + 'px';
-
-    const bw = journalTutBubble.offsetWidth || 268;
-    const left = Math.max(12, Math.min(wr.width - bw - 12, cx - bw / 2));
-    const top = (br.bottom - wr.top) + 14;
-    journalTutBubble.style.left = Math.round(left) + 'px';
-    journalTutBubble.style.top = Math.round(top) + 'px';
-  }
-
-  function jtLater(fn, ms) { jtTimers.push(setTimeout(fn, ms)); }
-  function jtCycle() {
-    if (!jtLooping) return;
-    journalTutHand.classList.remove('leaving');
-    journalTutHand.style.visibility = 'visible';
-    placeJournalTut();
-    jtLater(() => {
-      journalTutHand.classList.add('leaving');
-      jtLater(() => {
-        journalTutHand.style.visibility = 'hidden';
-        journalTutHand.classList.remove('leaving');
-        jtLater(jtCycle, 1200);
-      }, 260);
-    }, 2000);
-  }
-
-  function showJournalTut() {
-    if (!journalTut) return;
-    journalTut.hidden = false;
-    const tb = document.querySelector('.topbar');
-    if (tb) tb.classList.add('jt-room');
-    placeJournalTut();
-    setTimeout(placeJournalTut, 320);
-    if (!jtLooping) { jtLooping = true; jtCycle(); }
-    const wrap = $('#topbarWrap');
-    if (wrap) {
-      const wr = wrap.getBoundingClientRect();
-      if (wr.top < 0 || wr.bottom > window.innerHeight) {
-        wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+    const br = btn.getBoundingClientRect();
+    if (hand) {
+      // Point at the centre of the Journal button (Luke t1432u)
+      hand.style.left = Math.max(8, br.left - wr.left + br.width / 2 - 12) + 'px';
+      hand.style.top = (br.bottom - wr.top + 4) + 'px';
     }
   }
 
-  function hideJournalTut() {
-    jtTimers.forEach(clearTimeout);
-    jtTimers = [];
-    jtLooping = false;
-    if (journalTut) journalTut.hidden = true;
-    const tb = document.querySelector('.topbar');
-    if (tb) tb.classList.remove('jt-room');
-    if (journalTutHand) {
-      journalTutHand.classList.remove('leaving');
-      journalTutHand.style.visibility = 'visible';
+  function dismissJournalTutorial() {
+    const tut = $('#journalTut');
+    if (tut) tut.hidden = true;
+    if (!journeyState.journalTutSeen) {
+      journeyState.journalTutSeen = true;
+      saveJourneyState(journeyState);
     }
   }
 
-  function dismissJournalTut() {
-    if (!journalTut || journalTut.hidden) return;
-    journeyState.journalTutDone = true;
-    saveJourneyState(journeyState);
-    hideJournalTut();
-  }
-
-  if (journalTutOk) {
-    journalTutOk.addEventListener('click', e => {
-      e.stopPropagation();
-      dismissJournalTut();
-    });
-  }
-
-  // ---- Looping Pointing Hand on First Unclicked ⓘ Badge ----
-  const termTutHand = $('#termTutHand');
-  let thTimers = [];
-  let thLooping = false;
-
-  function placeTermHand() {
-    if (!termTutHand || termTutHand.hidden) return;
-    const target = document.querySelector('.disc-term:not(.is-saved) .disc-ico');
+  function maybeShowTermHand() {
+    const hand = $('#termTutHand');
+    if (!hand || journeyState.termHandDismissed) return;
+    const firstBadge = $('#stretches .entry.revealed .disc-info');
+    if (!firstBadge) { hand.hidden = true; return; }
     const sheet = $('#scrollSheet');
-    if (!target || !sheet) { stopTermHand(); return; }
     const sr = sheet.getBoundingClientRect();
-    const tr = target.getBoundingClientRect();
-    const cx = (tr.left - sr.left) + tr.width / 2;
-    const cy = (tr.top - sr.top) + tr.height / 2;
-    const hw = termTutHand.offsetWidth || 56;
-    const hh = termTutHand.offsetHeight || 56;
-    termTutHand.style.left = (cx - TIP_X * hw).toFixed(1) + 'px';
-    termTutHand.style.top = (cy - TIP_Y * hh).toFixed(1) + 'px';
+    const br = firstBadge.getBoundingClientRect();
+    hand.style.left = (br.left - sr.left + br.width / 2 - 10) + 'px';
+    hand.style.top = (br.top - sr.top + br.height / 2 + 4) + 'px';
+    hand.hidden = false;
   }
 
-  function thCycle() {
-    if (!thLooping) return;
-    termTutHand.classList.remove('leaving');
-    termTutHand.style.visibility = 'visible';
-    placeTermHand();
-    thTimers.push(setTimeout(() => {
-      termTutHand.classList.add('leaving');
-      thTimers.push(setTimeout(() => {
-        termTutHand.style.visibility = 'hidden';
-        termTutHand.classList.remove('leaving');
-        thTimers.push(setTimeout(thCycle, 1200));
-      }, 260));
-    }, 2000));
+  // ---------- Discovery Frame & Lightbox ----------
+  function openDiscoveryFrame() {
+    const host = $('#discHost');
+    const iframe = $('#discIframe');
+    if (!host || !iframe) return;
+    iframe.src = '../discovery/?journey=1&t=' + Date.now();
+    host.hidden = false;
+    document.body.style.overflow = 'hidden';
   }
 
-  function stopTermHand() {
-    thTimers.forEach(clearTimeout);
-    thTimers = [];
-    thLooping = false;
-    if (termTutHand) {
-      termTutHand.hidden = true;
-      termTutHand.classList.remove('leaving');
-      termTutHand.style.visibility = 'visible';
+  function closeDiscoveryFrame() {
+    const host = $('#discHost');
+    const iframe = $('#discIframe');
+    if (host) host.hidden = true;
+    if (iframe) iframe.src = 'about:blank';
+    document.body.style.overflow = '';
+
+    const prevCount = ownedIds.length;
+    ownedIds = loadOwnedIds();
+    const newCount = ownedIds.length;
+    renderScroll();
+
+    // Scroll to newly unlocked waiting card if any
+    const waitingId = firstWaitingCardId();
+    if (waitingId) {
+      const el = $('#slot-' + waitingId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Celebrate milestone game unlock if crossed
+    const crossed = (DATA.GAME_MILESTONES || []).find(m => prevCount < m.cards && newCount >= m.cards && !journeyState.celebratedMilestones.includes(m.id));
+    if (crossed) {
+      journeyState.celebratedMilestones.push(crossed.id);
+      saveJourneyState(journeyState);
+      showPadlockCelebration(crossed);
     }
   }
 
-  function scheduleTermHand() {
-    if (journeyState.termHandDone) { stopTermHand(); return; }
-    const target = document.querySelector('.disc-term:not(.is-saved) .disc-ico');
-    if (!target) { stopTermHand(); return; }
-    termTutHand.hidden = false;
-    if (!thLooping) {
-      thLooping = true;
-      requestAnimationFrame(thCycle);
-    } else {
-      requestAnimationFrame(placeTermHand);
+  function showPadlockCelebration(milestone) {
+    const ov = $('#padlockOv');
+    const title = $('#padlockTitle');
+    const copy = $('#padlockCopy');
+    const emb = $('#padlockEmblem');
+    if (!ov) return;
+    if (title) title.textContent = milestone.title;
+    if (copy) copy.textContent = milestone.title + ' is now open in Mini-Games whenever you want to play.';
+    if (emb) {
+      if (milestone.emblem) { emb.src = milestone.emblem; emb.hidden = false; }
+      else { emb.hidden = true; }
     }
+    ov.hidden = false;
   }
 
-  window.addEventListener('resize', () => {
-    if (activeTermBtn && !discPopover.hidden) placePopover(activeTermBtn);
-    if (!journalTut.hidden) placeJournalTut();
-    if (!termTutHand.hidden) placeTermHand();
-  });
-
-  // ---- Unobtrusive Preview Controls Bar (14-Card Exact Demo Order) ----
-  const previewToggle = $('#previewToggle');
-  const previewPanel = $('#previewPanel');
-  const previewSummary = $('#previewSummary');
-  const previewNextBtn = $('#previewNextBtn');
-  const previewAllBtn = $('#previewAllBtn');
-  const previewResetBtn = $('#previewResetBtn');
-
-  function demoRevealedCount() {
-    const rev = new Set(journeyState.revealedIds);
-    return DEMO_ORDER.filter(id => rev.has(id)).length;
+  function openZoom(src, caption) {
+    const ov = $('#zoomOv');
+    const img = $('#zoomImg');
+    const cap = $('#zoomCap');
+    if (!ov || !img) return;
+    img.src = src;
+    if (cap) cap.textContent = caption || '';
+    ov.hidden = false;
   }
 
-  function nextDemoCardId() {
-    const rev = new Set(journeyState.revealedIds);
-    return DEMO_ORDER.find(id => !rev.has(id)) || null;
+  function closeZoom() {
+    const ov = $('#zoomOv');
+    if (ov) ov.hidden = true;
   }
 
-  function updatePreviewBar() {
-    if (!previewSummary || !previewNextBtn) return;
-    const count = demoRevealedCount();
-    previewSummary.textContent = 'Preview · ' + count + ' / ' + DEMO_ORDER.length;
-    const nextId = nextDemoCardId();
-    if (nextId) {
-      const card = CARD_BY_ID.get(nextId);
-      const num = DEMO_ORDER.indexOf(nextId) + 1;
-      previewNextBtn.disabled = false;
-      previewNextBtn.textContent = 'Reveal #' + num + ' · ' + (card ? card.id : nextId);
-    } else {
-      previewNextBtn.disabled = true;
-      previewNextBtn.textContent = 'All 14 revealed';
-    }
-  }
+  // ---------- Preview Controls & Event Listeners ----------
+  function bindEvents() {
+    $('#gamesBtn')?.addEventListener('click', () => {
+      const dr = $('#gamesDrawer');
+      if (dr && !dr.hidden) closeGamesDrawer();
+      else openGamesDrawer();
+    });
+    $('#gamesClose')?.addEventListener('click', closeGamesDrawer);
 
-  function revealNextDemoCard() {
-    const nextId = nextDemoCardId();
-    if (!nextId) return null;
-    closePopover();
-    closeJournalDrawer();
-    revealCardOnScroll(nextId);
-    return nextId;
-  }
+    $('#journalBtn')?.addEventListener('click', () => {
+      const dr = $('#journalDrawer');
+      if (dr && !dr.hidden) closeJournalDrawer();
+      else openJournalDrawer();
+    });
+    $('#journalClose')?.addEventListener('click', closeJournalDrawer);
+    $('#journalTutOk')?.addEventListener('click', dismissJournalTutorial);
+    $('#discPopClose')?.addEventListener('click', closePopover);
 
-  function unlockAllDemoCards() {
-    closePopover();
-    closeJournalDrawer();
-    for (const id of DEMO_ORDER) {
-      if (!ownedIds.includes(id)) ownedIds.push(id);
-      if (!journeyState.revealedIds.includes(id)) journeyState.revealedIds.push(id);
-    }
-    ownedIds = saveOwnedIds(ownedIds);
-    journeyState.discIntroSeen = true;
-    saveJourneyState(journeyState);
-    renderScroll(null);
-  }
+    // Delegated listener for inline [term ⓘ] badges (survives reveal-engine splitLine DOM rebuilds)
+    $('#stretches')?.addEventListener('click', e => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-pop]') : null;
+      if (!el) return;
+      e.stopPropagation();
+      const popId = el.dataset.pop;
+      if (popId) openPopover(popId, el);
+    });
+    $('#stretches')?.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const el = e.target && e.target.closest ? e.target.closest('[data-pop]') : null;
+      if (!el) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const popId = el.dataset.pop;
+      if (popId) openPopover(popId, el);
+    });
 
-  function resetDemo() {
-    closePopover();
-    closeJournalDrawer();
-    hideJournalTut();
-    stopTermHand();
-    ownedIds = [];
-    saveOwnedIds([]);
-    journeyState = {
-      v: 1,
-      revealedIds: [],
-      discIntroSeen: false,
-      firstPlaySeen: {},
-      savedTerms: [],
-      journalShown: false,
-      journalTutDone: false,
-      termHandDone: false,
-    };
-    saveJourneyState(journeyState);
-    renderScroll(null);
-  }
+    // Close popover/drawers on outside click or Escape
+    document.addEventListener('click', e => {
+      const t = e.target;
+      if (activePopId && !$('#discPopover')?.contains(t) && !t.closest('[data-pop]')) {
+        closePopover();
+      }
+      if (!$('#gamesDrawer')?.hidden && !$('#gamesDrawer')?.contains(t) && !$('#gamesBtn')?.contains(t)) {
+        closeGamesDrawer();
+      }
+      if (!$('#journalDrawer')?.hidden && !$('#journalDrawer')?.contains(t) && !$('#journalBtn')?.contains(t)) {
+        closeJournalDrawer();
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closePopover();
+        closeGamesDrawer();
+        closeJournalDrawer();
+        closeZoom();
+      }
+    });
 
-  if (previewToggle && previewPanel) {
-    previewToggle.addEventListener('click', () => {
-      const open = previewPanel.hidden;
-      previewPanel.hidden = !open;
-      previewToggle.setAttribute('aria-expanded', String(open));
+    // Continue Dock
+    $('#continueBtn')?.addEventListener('click', () => {
+      const waitingId = firstWaitingCardId();
+      if (waitingId) {
+        const el = $('#slot-' + waitingId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const nextId = nextUnownedCardId();
+      if (nextId) {
+        if (!journeyState.discIntroSeen) {
+          journeyState.discIntroSeen = true;
+          saveJourneyState(journeyState);
+          const ov = $('#discIntroOv');
+          if (ov) { ov.hidden = false; return; }
+        }
+        openDiscoveryFrame();
+      } else {
+        openGamesDrawer();
+      }
+    });
+
+    $('#startDiscBtn')?.addEventListener('click', () => {
+      const ov = $('#discIntroOv');
+      if (ov) ov.hidden = true;
+      openDiscoveryFrame();
+    });
+
+    $('#discBackScroll')?.addEventListener('click', closeDiscoveryFrame);
+    $('#padlockContinueBtn')?.addEventListener('click', () => {
+      const ov = $('#padlockOv');
+      if (ov) ov.hidden = true;
+    });
+    $('#zoomClose')?.addEventListener('click', closeZoom);
+    $('#zoomOv')?.addEventListener('click', e => {
+      if (e.target === $('#zoomOv')) closeZoom();
+    });
+
+    // Listen for postMessage from Discovery journey-mode.js when a card is unlocked
+    window.addEventListener('message', e => {
+      if (e.data && (e.data.type === 'ck-journey-done' || e.data.type === 'ck-discovery-return')) {
+        closeDiscoveryFrame();
+      }
+    });
+
+    // Preview Bar
+    $('#previewToggle')?.addEventListener('click', () => {
+      const panel = $('#previewPanel');
+      const btn = $('#previewToggle');
+      if (!panel) return;
+      const open = panel.hidden;
+      panel.hidden = !open;
+      if (btn) btn.setAttribute('aria-expanded', String(open));
+    });
+
+    $('#previewNextBtn')?.addEventListener('click', () => {
+      const waitingId = firstWaitingCardId();
+      if (waitingId) {
+        const el = $('#slot-' + waitingId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const eng = activeEngines.get(waitingId);
+        if (eng && eng.startFlip) { eng.startFlip(); return; }
+        markCardRevealed(waitingId);
+        renderScroll();
+        return;
+      }
+      const nextId = nextUnownedCardId();
+      if (!nextId) return;
+      ownedIds = saveOwnedIds(ownedIds.concat([nextId]));
+      renderScroll();
+      const el = $('#slot-' + nextId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    $('#preview14Btn')?.addEventListener('click', () => {
+      const ids14 = REVEAL_ORDER.slice(0, 14);
+      ownedIds = saveOwnedIds(ownedIds.concat(ids14));
+      journeyState.revealedIds = Array.from(new Set(journeyState.revealedIds.concat(ids14)));
+      saveJourneyState(journeyState);
+      renderScroll();
+    });
+
+    $('#previewAllBtn')?.addEventListener('click', () => {
+      ownedIds = saveOwnedIds(REVEAL_ORDER.slice());
+      journeyState.revealedIds = REVEAL_ORDER.slice();
+      saveJourneyState(journeyState);
+      renderScroll();
+    });
+
+    $('#previewResetBtn')?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(UNLOCK_KEY);
+        localStorage.removeItem(JOURNEY_KEY);
+      } catch (e) {}
+      journeyState = loadJourneyState();
+      ownedIds = loadOwnedIds();
+      closePopover();
+      closeJournalDrawer();
+      closeGamesDrawer();
+      renderScroll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
-  if (previewNextBtn) previewNextBtn.addEventListener('click', revealNextDemoCard);
-  if (previewAllBtn) previewAllBtn.addEventListener('click', unlockAllDemoCards);
-  if (previewResetBtn) previewResetBtn.addEventListener('click', resetDemo);
 
+  // Expose debug handle for verification
   window.__epicJourney = {
-    getState: () => ({ ownedIds: ownedIds.slice(), journeyState: journeyState, pendingEarnedCard: pendingEarnedCard, pendingGameMilestone: pendingGameMilestone }),
-    openExistingDiscovery: openExistingDiscovery,
-    closeExistingDiscovery: closeExistingDiscovery,
-    syncFromDiscovery: syncFromDiscovery,
-    openGameTransition: openGameTransition,
-    launchNewGameFirstPlay: launchNewGameFirstPlay,
-    openPadlockUnlock: openPadlockUnlock,
-    revealCardOnScroll: revealCardOnScroll,
-    revealNextDemoCard: revealNextDemoCard,
-    unlockAllDemoCards: unlockAllDemoCards,
-    resetDemo: resetDemo,
-    openPopover: openPopover,
-    closePopover: closePopover,
-    openJournalDrawer: openJournalDrawer,
-    closeJournalDrawer: closeJournalDrawer,
+    get state() { return journeyState; },
+    get ownedIds() { return ownedIds; },
+    get activeEngines() { return activeEngines; },
+    renderScroll
   };
 
-  // Intro line under the opening explanation: representative Hebrew lettering of the page title (not a real verse)
-  const introHeb = $('#scrollIntro .intro-hebrew');
-  if (introHeb) introHeb.textContent = toAncientMask('Chronicles of the Kingdom · The Epic Journey · Seven Periods', 1);
-
-  renderScroll(null);
-  // Cards unlocked in Discovery while the scroll was closed or reloaded: light them on arrival.
-  syncFromDiscovery(false);
+  bindEvents();
+  renderScroll();
 })();
