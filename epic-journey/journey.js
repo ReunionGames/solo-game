@@ -968,6 +968,7 @@
 
   /* ---------------- Drop, ~280ms Settle & Auto-Flip (Q7) ---------------- */
   function handleCardDrop(cardId) {
+    hidePlaceTutorial();
     // Re-check set union in case another tab already placed this card mid-drag (Q30)
     var placedSet = getPlacedSet();
     if (placedSet[cardId]) {
@@ -1085,6 +1086,7 @@
       var dist = Math.hypot(e.clientX - downState.startX, e.clientY - downState.startY);
       if (!downState.dragging && dist >= 10) {
         downState.dragging = true;
+        hidePlaceTutorial();
         cancelCard2Callback();
         if (window.ckEpicAudio) window.ckEpicAudio.play('pickup');
         document.body.classList.add('is-dragging');
@@ -1527,7 +1529,7 @@
 
   function runOpeningFlyover(targetId) {
     document.body.setAttribute('data-ej-opening', 'flying');
-    if (handTray) handTray.classList.add('is-opening-wait');
+    if (handTray) handTray.classList.remove('is-opening-wait');
     var finalTop = scrollPosFor(targetId, OPENING_ANCHOR);
     var done = false;
     var raf = 0;
@@ -1541,7 +1543,10 @@
       glideToSlot(targetId, { anchorRatio: OPENING_ANCHOR, instant: true });
       // Fade the hand in only after the settled frame has painted
       requestAnimationFrame(function () {
-        requestAnimationFrame(revealHandAfterOpening);
+        requestAnimationFrame(function () {
+          revealHandAfterOpening();
+          showPlaceTutorial();
+        });
       });
     }
 
@@ -1585,6 +1590,147 @@
     raf = requestAnimationFrame(step);
   }
 
+
+  /* Luke t1788u: show how to navigate to, then place, the first card. Hand stays visible throughout. */
+  var navCue = document.getElementById('ejNavCue');
+  var placeCue = document.getElementById('ejPlaceCue');
+  var guideHand = document.getElementById('ejGuideHand');
+  var guideStep = null; // 'nav' | 'place' | null
+  var guideRaf = 0;
+  var TIP_X = 16 / 128;
+  var TIP_Y = 114 / 128;
+
+  function sheetPoint(clientX, clientY) {
+    return { x: clientX, y: clientY };
+  }
+
+  function placeGuideHandAt(clientX, clientY) {
+    if (!guideHand) return;
+    var p = sheetPoint(clientX, clientY);
+    var w = guideHand.offsetWidth || 54;
+    var h = guideHand.offsetHeight || 54;
+    guideHand.style.left = (p.x - TIP_X * w) + 'px';
+    guideHand.style.top = (p.y - TIP_Y * h) + 'px';
+  }
+
+  function pulseMinimapForFirstSlot(on) {
+    if (!minimapEl) return;
+    Array.prototype.forEach.call(minimapEl.children, function (dot) {
+      dot.classList.toggle('is-nav-pulse', !!on && dot.dataset.mmCard === '1-2');
+    });
+  }
+
+  function positionNavHand() {
+    if (guideStep !== 'nav' || !introBeginBtn || introBeginBtn.hidden) return;
+    var br = introBeginBtn.getBoundingClientRect();
+    if (!br.width) return;
+    guideHand.hidden = false;
+    guideHand.classList.remove('is-tap');
+    guideHand.classList.remove('is-drag-demo');
+    placeGuideHandAt(br.left + br.width / 2, br.top + br.height / 2 + 8);
+  }
+
+  function slotElFor(id) {
+    return stretchesEl && stretchesEl.querySelector('[data-card-id="' + id + '"] .card-slot, [data-card-id="' + id + '"]');
+  }
+
+  function positionPlaceCue() {
+    if (guideStep !== 'place' || !placeCue) return;
+    var slot = stretchesEl.querySelector('[data-card-id="1-2"]');
+    if (!slot) return;
+    var sheet = document.getElementById('scrollSheet');
+    var sr = sheet.getBoundingClientRect();
+    var card = slot.querySelector('.card-slot') || slot;
+    var r = slot.getBoundingClientRect();
+    var cr = card.getBoundingClientRect();
+    placeCue.hidden = false;
+    var left = (cr.right - sr.left) + 8;
+    var top = (r.top - sr.top) + Math.max(8, (r.height - placeCue.offsetHeight) / 2);
+    var maxLeft = (sr.width - placeCue.offsetWidth - 36);
+    if (left > maxLeft) left = Math.max(12, maxLeft);
+    placeCue.style.left = left + 'px';
+    placeCue.style.top = top + 'px';
+  }
+
+  function animatePlaceHand(now) {
+    if (guideStep !== 'place' || !guideHand) return;
+    var card = handCard || handStack;
+    var slot = stretchesEl.querySelector('[data-card-id="1-2"] .card-slot') || stretchesEl.querySelector('[data-card-id="1-2"]');
+    if (!card || !slot || card.hidden) {
+      guideRaf = requestAnimationFrame(animatePlaceHand);
+      return;
+    }
+    var cr = card.getBoundingClientRect();
+    var sr = slot.getBoundingClientRect();
+    var from = { x: cr.left + cr.width / 2, y: cr.top + cr.height / 2 };
+    var to = { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 };
+    guideHand.hidden = false;
+    if (reduceMotion()) {
+      guideHand.classList.remove('is-tap');
+      placeGuideHandAt(from.x, from.y);
+      return;
+    }
+    guideHand.classList.remove('is-tap');
+    var cycle = 2800;
+    var t = (now % cycle) / cycle;
+    var k;
+    if (t < 0.18) k = 0;
+    else if (t < 0.72) {
+      var u = (t - 0.18) / 0.54;
+      k = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    } else if (t < 0.86) k = 1;
+    else k = 1 - (t - 0.86) / 0.14;
+    placeGuideHandAt(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k);
+    guideRaf = requestAnimationFrame(animatePlaceHand);
+  }
+
+  function showNavTutorial() {
+    if (state.placedIds.length >= 1) return;
+    guideStep = 'nav';
+    if (navCue) navCue.hidden = false;
+    document.body.classList.add('ej-guide-active');
+    if (placeCue) placeCue.hidden = true;
+    pulseMinimapForFirstSlot(true);
+    positionNavHand();
+    requestAnimationFrame(positionNavHand);
+  }
+
+  function hideNavTutorial() {
+    if (navCue) navCue.hidden = true;
+    pulseMinimapForFirstSlot(false);
+    if (guideStep === 'nav') {
+      guideStep = null;
+      if (guideHand) guideHand.hidden = true;
+    }
+  }
+
+  function showPlaceTutorial() {
+    if (state.placedIds.length >= 1) return;
+    hideNavTutorial();
+    guideStep = 'place';
+    if (placeCue) placeCue.hidden = false;
+    document.body.classList.add('ej-guide-active');
+    positionPlaceCue();
+    if (guideRaf) cancelAnimationFrame(guideRaf);
+    guideRaf = requestAnimationFrame(animatePlaceHand);
+  }
+
+  function hidePlaceTutorial() {
+    if (guideStep === 'place') guideStep = null;
+    document.body.classList.remove('ej-guide-active');
+    if (placeCue) placeCue.hidden = true;
+    if (guideHand && guideStep !== 'nav') guideHand.hidden = true;
+    if (guideRaf) { cancelAnimationFrame(guideRaf); guideRaf = 0; }
+  }
+
+  function syncGuideOnScroll() {
+    if (guideStep === 'nav') positionNavHand();
+    if (guideStep === 'place') positionPlaceCue();
+  }
+  var guideScroller = getScroller();
+  if (guideScroller) guideScroller.addEventListener('scroll', syncGuideOnScroll, { passive: true });
+  window.addEventListener('resize', syncGuideOnScroll);
+
   // Returning-player resume vs fresh player landing
   var introBeginBtn = document.getElementById('introBeginBtn');
   var introBeginWrap = document.getElementById('introBeginWrap');
@@ -1601,9 +1747,11 @@
     if (resumeId) setTimeout(function () { glideToSlot(resumeId, { anchorRatio: 0.42, instant: true }); }, 40);
   } else if (bootHand.length) {
     // Hold cleanly on the opening parchment welcome hero until the player taps Begin (or scrolls manually).
+    // Luke t1788u: the hand stays visible from this first screen.
     document.body.setAttribute('data-ej-opening', 'waiting');
-    if (handTray) handTray.classList.add('is-opening-wait');
+    if (handTray) handTray.classList.remove('is-opening-wait');
     setScrollPos(0);
+    showNavTutorial();
     var introStarted = false;
     var scrollerEl = document.scrollingElement || document.documentElement;
     function onManualScrollWait() {
@@ -1613,7 +1761,9 @@
         introStarted = true;
         window.removeEventListener('scroll', onManualScrollWait);
         hideIntroBegin();
+        hideNavTutorial();
         revealHandAfterOpening();
+        showPlaceTutorial();
       }
     }
     window.addEventListener('scroll', onManualScrollWait, { passive: true });
@@ -1623,6 +1773,7 @@
         introStarted = true;
         window.removeEventListener('scroll', onManualScrollWait);
         hideIntroBegin();
+        hideNavTutorial();
         if (window.ckEpicAudio && window.ckEpicAudio.playTap) window.ckEpicAudio.playTap();
         runOpeningFlyover(bootHand[0]);
       });

@@ -3308,3 +3308,67 @@ body.is-dragging .ej-minimap {
   text-transform: uppercase;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(238, 214, 155, 0.45);
 }
+
+/* ===== 26 Dec 2026 (Luke t1788u): hand visible from the welcome screen + navigate/place tutorial ===== */
+.ej-hand-tray.is-opening-wait {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.ej-nav-cue {
+  margin: 14px auto 0;
+  max-width: min(34ch, calc(100% - 8px));
+  padding: 8px 12px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 180, 82, 0.55);
+  background: rgba(24, 13, 6, 0.92);
+  color: #f6e6c4;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.32;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.ej-nav-cue[hidden],
+.ej-place-cue[hidden],
+.ej-guide-hand[hidden] { display: none !important; }
+.ej-place-cue {
+  position: absolute;
+  z-index: 33;
+  width: min(250px, calc(100% - 120px));
+  padding: 8px 11px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 180, 82, 0.62);
+  background: linear-gradient(180deg, rgba(44, 24, 11, 0.98) 0%, rgba(24, 13, 6, 0.98) 100%);
+  color: #f6e6c4;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.32;
+  text-align: left;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+}
+.ej-guide-hand {
+  position: absolute;
+  z-index: 36;
+  width: 54px;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+}
+.ej-guide-hand.is-tap {
+  animation: ejHandTap 1.6s ease-in-out infinite;
+}
+.ej-mm-dot.is-nav-pulse {
+  background: #fff2c6;
+  animation: ejNavPulse 1.35s ease-in-out infinite;
+}
+@keyframes ejNavPulse {
+  0%, 100% { transform: scale(1.35); box-shadow: 0 0 0 2px rgba(242, 210, 122, 0.55), 0 0 8px #edb344; }
+  50% { transform: scale(1.95); box-shadow: 0 0 0 6px rgba(242, 210, 122, 0.18), 0 0 16px #f6dfa6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ej-guide-hand.is-tap,
+  .ej-mm-dot.is-nav-pulse { animation: none; }
+}
+
+body.ej-guide-active .ej-hand-whisper { visibility: hidden; }

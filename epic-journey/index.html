@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./journey.css">
+  <link rel="stylesheet" href="./journey.css?v=10">
 </head>
 <body>
   <div class="topbar-wrap" id="topbarWrap">
@@ -84,6 +84,7 @@
         </p>
         <p class="intro-hebrew" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ</p>
         <div class="ej-intro-cta-wrap" id="introBeginWrap"><button type="button" class="btn-gold ej-intro-begin" id="introBeginBtn">Begin</button></div>
+        <p class="ej-nav-cue" id="ejNavCue" hidden>Tap Begin to glide straight to your first pulsing slot — or scroll down and tap any glowing dot on the mini-map on the right.</p>
       </section>
 
       <div class="stretches" id="stretches"></div>
@@ -101,11 +102,12 @@
       </div>
 
       <img class="term-tut-hand" id="termTutHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true" hidden>
+      <div class="ej-place-cue" id="ejPlaceCue" hidden>Tap a card in your hand to read it, then drag it onto the pulsing gold slot to reveal its story.</div>
     </article>
   </main>
 
   <!-- Floating Red-Back Side Hand Tray -->
-  <div class="ej-hand-tray is-opening-wait" id="ejHandTray" aria-label="Cards in hand">
+  <div class="ej-hand-tray" id="ejHandTray" aria-label="Cards in hand">
     <p class="ej-hand-whisper" id="ejHandWhisper" hidden></p>
     <div class="ej-hand-dock" id="ejHandDock">
       <img class="ej-standin-tray" id="ejHandTrayRail" src="./assets/tray-rail.webp" width="280" height="140" decoding="async" alt="" aria-hidden="true" hidden>
@@ -194,12 +196,13 @@
     </div>
   </div>
 
+  <img class="ej-guide-hand" id="ejGuideHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true" hidden>
   <script src="../collection.js?v=2"></script>
   <script src="./storage.js"></script>
   <script src="./data.js"></script>
   <script src="./reveal-engine.js"></script>
   <script src="./audio.js"></script>
   <script src="./telemetry.js"></script>
-  <script src="./journey.js"></script>
+  <script src="./journey.js?v=10"></script>
 </body>
 </html>
