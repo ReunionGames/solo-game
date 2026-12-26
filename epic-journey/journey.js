@@ -446,6 +446,94 @@
     });
   }
 
+
+  /* ---------------- Card 1 Lab v8 reveal compartments (SPI-214) ----------------
+     Placed slots (and the slot while its dropped card reveals) are mounted as Lab v8 compartments:
+     .fx golden glow canvas behind the card, the 3D flip card, and fuse-line text that the light wave
+     translates from Hebrew / Greek (Aramaic passages use Hebrew letters) into English at 0.325x with the
+     0.57 glow floor. Mounted compartments are kept across renderAll() so the living settled glow and an
+     active reveal are never torn down. */
+  var revealCompartments = {};
+
+  function scriptKind(card) {
+    var lang = card && card.script && card.script.lang;
+    return lang === 'grc' || lang === 'el' ? 'greek' : 'hebrew';
+  }
+
+  function destroyCompartment(cardId) {
+    var c = revealCompartments[cardId];
+    if (c && typeof c.destroy === 'function') { try { c.destroy(); } catch (e) {} }
+    delete revealCompartments[cardId];
+  }
+
+  function compartmentHtml(card, settled) {
+    var parasHtml = (card.paragraphs || []).map(function (p) {
+      return '<p class="entry-para fuse-line" data-kind="body">' + formatParagraphWithPopovers(p, card) + '</p>';
+    }).join('');
+    var closingHtml = card.closingBeat
+      ? '<hr class="ej-closing-rule"><p class="ej-closing-beat fuse-line" data-kind="body">' + card.closingBeat + '</p>'
+      : '';
+    var zoomAttr = settled ? ' data-zoom-card="' + escHtml(card.id) + '"' : '';
+    return '<canvas class="entry-veil" aria-hidden="true"></canvas>' +
+      '<canvas class="fx" aria-hidden="true"></canvas>' +
+      '<div class="entry-inner ej-slot-inner is-placed-inner ej-reveal-inner">' +
+        '<div class="card-slot">' +
+          '<div class="card-frame">' +
+            '<div class="under-glow" aria-hidden="true"></div>' +
+            '<div class="edge-rays" aria-hidden="true"><canvas></canvas></div>' +
+            '<div class="edge-bead" aria-hidden="true"></div>' +
+            '<div class="card-flip-wrap' + (settled ? ' ej-settled-card' : ' face-down') + '" role="button" tabindex="0"' + zoomAttr +
+              ' aria-label="' + (settled ? 'Enlarge ' + escHtml(card.title) : escHtml(card.title) + ', red description side') + '">' +
+              '<div class="card-lift">' +
+                '<div class="card-flipper' + (settled ? ' front' : '') + '">' +
+                  '<div class="card-face front-face face-front"><div class="rim-flash" aria-hidden="true"></div><img src="' + escHtml(card.front) + '" alt="' + escHtml(card.title) + '" decoding="async">' + '</div>' +
+                  '<div class="card-face back-face face-back"><div class="rim-flash" aria-hidden="true"></div><img src="' + escHtml(card.back || card.reveal) + '" alt="' + escHtml(card.title) + ', red description side" decoding="async">' + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="entry-head">' +
+          '<p class="entry-kicker fuse-line" data-kind="verse">Event #' + card.slotNum + '</p>' +
+          '<h3 class="entry-title fuse-line" data-kind="title">' + escHtml(card.title) + '</h3>' +
+          '<span class="entry-verse fuse-line" data-kind="verse">' + escHtml(card.verse) + '</span>' +
+        '</div>' +
+        '<div class="entry-copy entry-body">' +
+          '<p class="entry-opener entry-opening fuse-line" data-kind="opening">' + card.opener + '</p>' +
+          parasHtml +
+          closingHtml +
+          '<div class="ej-caption-row" data-caption-for="' + escHtml(card.id) + '"></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function mountCompartment(el, card, settled) {
+    destroyCompartment(card.id);
+    el.dataset.revealMounted = settled ? 'settled' : 'revealing';
+    el.dataset.mode = 'translit';
+    el.dataset.speed = '0.325';
+    el.dataset.glowFloor = '0.57';
+    el.dataset.script = scriptKind(card);
+    el.classList.add('ej-reveal-slot');
+    el.classList.toggle('revealed', !!settled);
+    el.innerHTML = compartmentHtml(card, settled);
+    if (!window.CKRevealEngine || typeof window.CKRevealEngine.attach !== 'function') return null;
+    var comp = null;
+    try {
+      comp = window.CKRevealEngine.attach(el, {
+        onLitDone: function () {
+          if (typeof el.__ejLitDone === 'function') el.__ejLitDone();
+        }
+      });
+    } catch (e) {
+      comp = null;
+      if (window.console && console.warn) console.warn('Epic Journey reveal could not start', e);
+    }
+    if (comp) revealCompartments[card.id] = comp;
+    if (settled && comp && typeof comp.settle === 'function') comp.settle();
+    return comp;
+  }
+
   function renderSlot(card, placedSet, targetId) {
     var el = stretchesEl.querySelector('[data-card-id="' + card.id + '"]');
     if (!el) return;
@@ -456,6 +544,24 @@
     el.classList.toggle('is-placed', isPlaced);
     el.classList.toggle('is-lit', isPlaced);
     el.classList.toggle('is-target-slot', isTarget);
+
+    // Keep a mounted Lab v8 compartment (settled placed card, or a reveal in progress) instead of rebuilding it.
+    if (el.dataset.revealMounted && (isPlaced || activeReveal === card.id) && el.querySelector('canvas.fx')) {
+      if (isPlaced && el.dataset.revealMounted === 'settled') {
+        var wrap = el.querySelector('.card-flip-wrap');
+        if (wrap && !wrap.hasAttribute('data-zoom-card')) {
+          wrap.setAttribute('data-zoom-card', card.id);
+          wrap.classList.add('ej-settled-card');
+          wrap.setAttribute('aria-label', 'Enlarge ' + card.title);
+        }
+      }
+      return;
+    }
+    if (el.dataset.revealMounted) {
+      destroyCompartment(card.id);
+      delete el.dataset.revealMounted;
+      el.classList.remove('ej-reveal-slot', 'revealed', 'flipping', 'flipped', 'lit-done');
+    }
 
     if (!isPlaced) {
       var teaserHtml = card.id === '1-1'
@@ -475,31 +581,7 @@
           '</div>' +
         '</div>';
     } else {
-      var parasHtml = (card.paragraphs || []).map(function (p) {
-        return '<p class="entry-para">' + formatParagraphWithPopovers(p, card) + '</p>';
-      }).join('');
-      var closingHtml = card.closingBeat
-        ? '<hr class="ej-closing-rule"><p class="ej-closing-beat">' + card.closingBeat + '</p>'
-        : '';
-      el.innerHTML =
-        '<div class="entry-inner ej-slot-inner is-placed-inner">' +
-          '<div class="card-slot">' +
-            '<button type="button" class="card-front-btn" data-zoom-card="' + escHtml(card.id) + '" aria-label="Enlarge ' + escHtml(card.title) + '">' +
-              '<img class="card-front-img" src="' + escHtml(card.front) + '" alt="' + escHtml(card.title) + '" loading="lazy">' +
-            '</button>' +
-          '</div>' +
-          '<div class="entry-head">' +
-            '<p class="entry-kicker">Event #' + card.slotNum + '</p>' +
-            '<h3 class="entry-title">' + escHtml(card.title) + '</h3>' +
-            '<span class="entry-verse">' + escHtml(card.verse) + '</span>' +
-          '</div>' +
-          '<div class="entry-copy">' +
-            '<p class="entry-opener">' + card.opener + '</p>' +
-            parasHtml +
-            closingHtml +
-            '<div class="ej-caption-row" data-caption-for="' + escHtml(card.id) + '"></div>' +
-          '</div>' +
-        '</div>';
+      mountCompartment(el, card, true);
     }
   }
 
@@ -1077,28 +1159,46 @@
     if (!slotEl) return;
     var card = CARD_BY_ID[cardId];
 
-    // Snap red-side-up into slot
+    // Snap red-side-up into slot: mount the Lab v8 compartment face down, with its waiting golden glow.
     slotEl.dataset.dropPhase = 'settling';
     slotEl.dataset.dropAt = String(Date.now());
-    var dropBox = slotEl.querySelector('[data-drop-slot="' + cardId + '"]');
-    if (dropBox) {
-      dropBox.innerHTML = '<img class="ej-settled-redback" src="' + escHtml(card.back || card.reveal) + '" alt="Settling card">';
-    }
+    activeReveal = cardId;
+    slotEl.classList.remove('is-locked', 'is-target-slot');
+    slotEl.classList.add('is-placed', 'is-lit');
+    var comp = mountCompartment(slotEl, card, false);
     if (window.ckEpicAudio) window.ckEpicAudio.play('settle');
 
-    activeReveal = cardId;
     var holdMs = reduceMotion() ? 0 : 280;
+    var finished = false;
 
     setTimeout(function () {
       slotEl.dataset.dropPhase = 'flipping';
       slotEl.dataset.flipStartAt = String(Date.now());
       if (window.ckEpicAudio) window.ckEpicAudio.play('flip');
 
-      var playPromise = window.CKRevealEngine
-        ? window.CKRevealEngine.playReveal(slotEl, { durationMs: reduceMotion() ? 180 : 620 })
-        : Promise.resolve();
+      var done = function () {
+        if (finished) return;
+        finished = true;
+        slotEl.__ejLitDone = null;
+        slotEl.dataset.revealMounted = 'settled';
+        slotEl.classList.add('revealed');
+        onRevealFinished();
+      };
 
-      playPromise.then(function () {
+      if (reduceMotion() || !comp || typeof comp.startFlip !== 'function') {
+        if (comp && typeof comp.settle === 'function') comp.settle();
+        setTimeout(done, reduceMotion() ? 180 : 620);
+      } else {
+        // Finish only when the slow 0.325x light wave has fully translated the text (lit-done).
+        slotEl.__ejLitDone = done;
+        try { comp.startFlip(); } catch (e) { done(); }
+        // Safety net only (full wave is ~11.6s): never leave the Journey locked if the engine stalls.
+        setTimeout(done, 20000);
+      }
+    }, holdMs);
+
+    function onRevealFinished() {
+      (function () {
         if (state.placedIds.indexOf(cardId) < 0) {
           state.placedIds.push(cardId);
         }
@@ -1133,8 +1233,8 @@
         }
 
         flushPendingSyncIfIdle();
-      });
-    }, holdMs);
+      })();
+    }
   }
 
   /* ---------------- Pointer Drag & pointercancel Recovery (Q5, Q6, Q31) ---------------- */

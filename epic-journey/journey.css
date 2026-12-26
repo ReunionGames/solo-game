@@ -3379,3 +3379,120 @@ body.is-dragging .ej-minimap {
 }
 
 body.ej-guide-active .ej-hand-whisper { visibility: hidden; }
+
+/* ==========================================================================
+   SPI-214: Card 1 Lab v8 reveal wired into Epic Journey slots
+   Glyph, veil and card-layer rules copied from the approved Lab v8 (space-mockup mockup.css).
+   ========================================================================== */
+.ej-reveal-slot > canvas.entry-veil {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border-radius: 5px; overflow: hidden;
+  pointer-events: none; z-index: 1;
+  opacity: 1 !important; display: block; background: none;
+  -webkit-mask-image: none; mask-image: none;
+}
+.ej-reveal-slot.lit-done > canvas.entry-veil { opacity: 0 !important; transition: opacity 1.4s ease; }
+.ej-reveal-slot > canvas.fx {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 2;
+}
+.ej-reveal-slot > .ej-reveal-inner { position: relative; z-index: 3; }
+.ej-reveal-slot .ej-reveal-inner .card-slot {
+  z-index: 6; /* card strictly in front of all light */
+  aspect-ratio: auto;
+  overflow: visible;
+}
+.ej-reveal-slot .card-frame { position: relative; width: 100%; aspect-ratio: 63 / 88; border-radius: 7px; overflow: visible; }
+.ej-reveal-slot .under-glow, .ej-reveal-slot .edge-bead { display: none; }
+.ej-reveal-slot .edge-rays { position: absolute; inset: -44px -38px; pointer-events: none; visibility: hidden; }
+.ej-reveal-slot .edge-rays canvas { display: block; width: 100%; height: 100%; }
+.ej-reveal-slot .card-flip-wrap {
+  position: relative; z-index: 3;
+  display: block; width: 100%; height: 100%;
+  border-radius: 7px; outline: none; cursor: default;
+  background: transparent; box-shadow: none !important;
+  perspective: 1100px;
+}
+.ej-reveal-slot .card-flip-wrap.ej-settled-card { cursor: pointer; }
+.ej-reveal-slot .card-flip-wrap::before { content: none !important; display: none !important; }
+.ej-reveal-slot .card-lift {
+  position: relative; width: 100%; height: 100%;
+  will-change: transform; transform-style: preserve-3d;
+  transition: transform .22s cubic-bezier(.3,.7,.4,1);
+}
+.ej-reveal-slot .card-lift.lift { animation: cotkLiftArc 1.05s cubic-bezier(.4, .05, .25, 1) both; }
+@keyframes cotkLiftArc {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-8px) scale(1.04); }
+  72% { transform: translateY(-7px) scale(1.035); }
+  100% { transform: translateY(0) scale(1); }
+}
+.ej-reveal-slot .card-flipper {
+  position: relative; width: 100%; height: 100%;
+  will-change: transform; transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  transition: transform 1.05s cubic-bezier(.45, .05, .2, 1);
+}
+.ej-reveal-slot .card-flipper.front { transform: rotateY(360deg); }
+.ej-reveal-slot .card-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 7px; overflow: hidden;
+  background: transparent !important;
+  box-shadow: none !important; filter: none;
+}
+.ej-reveal-slot .card-face img {
+  display: block; width: 100%; height: 100%; object-fit: cover !important;
+  border-radius: 7px; box-shadow: none !important;
+}
+.ej-reveal-slot .card-face.back-face { transform: rotateY(180deg); }
+.ej-reveal-slot .card-face.back-face img { filter: brightness(.92) saturate(.95) contrast(1.02); transition: filter 1s ease; }
+.ej-reveal-slot.flipped .card-face.back-face img { filter: none; }
+.ej-reveal-slot .card-face.back-face::after {
+  content: ""; position: absolute; inset: 0; border-radius: 7px; pointer-events: none;
+  background:
+    radial-gradient(ellipse 78% 70% at 50% 48%, rgba(10, 3, 2, 0.34) 0%, rgba(10, 3, 2, 0.27) 40%, rgba(10, 3, 2, 0.12) 70%, rgba(10, 3, 2, 0) 92%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, rgba(255, 200, 120, 0) 56%, rgba(255, 200, 120, 0.10) 82%, rgba(255, 216, 150, 0.30) 100%);
+  box-shadow: inset 0 0 12px 2px rgba(255, 206, 130, 0.26), inset 0 0 3px rgba(255, 228, 175, 0.36);
+  transition: opacity .6s ease;
+}
+.ej-reveal-slot.flipping .card-face.back-face::after, .ej-reveal-slot.flipped .card-face.back-face::after { opacity: 0; }
+.ej-reveal-slot .rim-flash { display: none; }
+.ej-reveal-slot.revealed .card-frame::before { content: none; }
+
+/* Burning-fuse Hebrew/Greek -> English glyphs (Lab v8 translit mode) */
+.ej-reveal-slot .wd { display: inline-block; white-space: nowrap; vertical-align: baseline; }
+.ej-reveal-slot .ch { position: relative; display: inline-block; }
+.ej-reveal-slot .ch .en { display: inline-block; }
+.ej-reveal-slot .ch .hb {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Frank Ruhl Libre', 'Times New Roman', serif;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ej-reveal-slot[data-script="greek"] .ch .hb { font-family: 'EB Garamond', 'Times New Roman', serif; }
+.ej-reveal-slot .ch.s-unlit .en { opacity: 0; }
+.ej-reveal-slot .ch.s-unlit .hb { opacity: 1; color: rgba(206, 168, 106, 0.62); text-shadow: none; }
+.ej-reveal-slot .ch.s-burn .hb { opacity: 0; }
+.ej-reveal-slot .ch.s-burn .en {
+  opacity: 1; color: #fff7d6;
+  text-shadow: 0 0 2px #fffbe8, 0 0 6px #ffd98a, 0 0 14px rgba(255, 170, 60, .95), 0 0 26px rgba(255, 130, 30, .6);
+}
+.ej-reveal-slot .ch.s-hot .hb { opacity: 0; }
+.ej-reveal-slot .ch.s-hot .en {
+  opacity: 1; color: #ffe6a6;
+  text-shadow: 0 0 5px rgba(255, 190, 90, .75), 0 0 12px rgba(255, 150, 40, .4);
+}
+.ej-reveal-slot .ch.s-lit .hb { opacity: 0; }
+.ej-reveal-slot .ch.s-lit .en { opacity: 1; }
+.ej-reveal-slot .ch .en, .ej-reveal-slot .ch .hb { transition: none; }
+.ej-reveal-slot .fuse-line .wd { vertical-align: baseline; }
+.ej-reveal-slot .term-btn .wd { white-space: nowrap; }
+/* popover buttons stay inert until the light wave has finished translating the text */
+.ej-reveal-slot:not(.lit-done) .term-btn { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ej-reveal-slot .card-lift.lift { animation: none; }
+  .ej-reveal-slot .card-flipper { transition: none; }
+}

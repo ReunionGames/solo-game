@@ -1218,6 +1218,7 @@
       sizeCanvas();
       try { await document.fonts.ready; } catch (e) {}
       buildText();
+      if (settledWanted) applySettled();
       measure();
       if (!destroyed && (inView || state === 'flipping' || state === 'sweeping')) { rafId = requestAnimationFrame(frame); } else { rafId = 0; }
       // re-measure once images are in
@@ -1233,12 +1234,35 @@
       }, { rootMargin: '240px 0px' });
       io.observe(entry);
     }
+    // SPI-214: show an already-placed card in its settled state (face up, English lit, living settled glow)
+    // without replaying the flip and light wave, e.g. when the Journey loads with cards already placed.
+    let settledWanted = false;
+    function applySettled() {
+      runId++;
+      state = 'lit';
+      entry.classList.remove('waiting', 'flipping');
+      entry.classList.add('flipped', 'lit-done');
+      litDone = true;
+      flipper.classList.add('front');
+      flipFrom = 360; flipTo = 360; flipStart = 0; liftStart = -1;
+      lift.classList.remove('lift');
+      settledGlow = 1;
+      settleMix = 1;
+      poolA = 0;
+      lightOn = true;
+      for (const c of chars.concat(hchars)) { setChar(c, 'lit'); c.ignited = true; }
+      if (!destroyed && inView && !rafId) rafId = requestAnimationFrame(frame);
+    }
+    function settle() {
+      settledWanted = true;
+      applySettled();
+    }
     function destroy() {
       destroyed = true;
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       if (io) { io.disconnect(); io = null; }
     }
-    return { entry, reset, startFlip, destroy, measure: () => { sizeCanvas(); measure(); }, get state() { return state; }, mode: entry.dataset.mode || 'translit',
+    return { entry, reset, startFlip, settle, destroy, measure: () => { sizeCanvas(); measure(); }, get state() { return state; }, mode: entry.dataset.mode || 'translit',
       info: () => ({ origin, maxR, textStart, textEnd, chars: chars.length, hchars: (typeof hchars !== 'undefined' ? hchars.length : 0), states: chars.reduce((a,c)=>{a[c.state]=(a[c.state]||0)+1;return a;},{}) }) };
   }
 
