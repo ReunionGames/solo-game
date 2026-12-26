@@ -3496,3 +3496,35 @@ body.ej-guide-active .ej-hand-whisper { visibility: hidden; }
   .ej-reveal-slot .card-lift.lift { animation: none; }
   .ej-reveal-slot .card-flipper { transition: none; }
 }
+
+/* Lab Panel 2 translation reveal (SPI-215): real Hebrew (RTL) / Koine Greek (LTR) lines overlaid on the English */
+.ej-reveal-slot .tl { position: relative; z-index: 3; min-width: 0; }
+.ej-reveal-slot .tl > .hb-line {
+  position: absolute; left: 0; right: 0; top: 0; margin: 0;
+  pointer-events: none;
+  unicode-bidi: isolate;
+}
+.ej-reveal-slot .tl > .hb-line[dir="rtl"] {
+  direction: rtl; text-align: right;
+  font-family: 'Frank Ruhl Libre', 'Times New Roman', serif;
+}
+.ej-reveal-slot .tl > .hb-line[dir="ltr"] {
+  direction: ltr; text-align: left;
+  font-family: 'EB Garamond', 'Times New Roman', serif;
+}
+.ej-reveal-slot .tl > .hb-line.entry-title { font-weight: 700; letter-spacing: 0; text-transform: none; }
+.ej-reveal-slot .tl > .hb-line.entry-opening { font-weight: 600; }
+.ej-reveal-slot .tl > .hb-line.entry-para { font-weight: 400; }
+.ej-reveal-slot .tl > .hb-line.ej-closing-beat { font-style: italic; }
+.ej-reveal-slot .hc { display: inline-block; white-space: pre; }
+.ej-reveal-slot .hc.s-unlit { opacity: 1; color: rgba(206, 168, 106, 0.62); text-shadow: none; }
+.ej-reveal-slot .hc.s-burn {
+  opacity: 1; color: #fff7d6;
+  text-shadow: 0 0 2px #fffbe8, 0 0 6px #ffd98a, 0 0 14px rgba(255, 170, 60, .95), 0 0 26px rgba(255, 130, 30, .6);
+}
+.ej-reveal-slot .hc.s-hot {
+  opacity: .55; color: #ffcf7a;
+  text-shadow: 0 0 6px rgba(255, 190, 90, .8), 0 0 14px rgba(255, 150, 40, .45);
+}
+.ej-reveal-slot .hc.s-lit { opacity: 0; }
+.ej-reveal-slot[data-mode="translation"] .entry-body { direction: ltr; }

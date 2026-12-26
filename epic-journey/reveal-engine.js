@@ -109,7 +109,10 @@
     el.appendChild(sr);
     const units = [];
     for (const r of runs) for (const part of r.text.split(/(\s+)/)) if (part) units.push({ part, chain: r.chain });
-    const heb = mode !== 'translation';
+    // translation mode: lines paired with a real .hb-line translation are not transliterated;
+    // unpaired lines (the Event # kicker and verse reference) keep their letter-for-letter ancient letters.
+    const pairedTl = mode === 'translation' && el.closest ? el.closest('.tl') : null;
+    const heb = mode !== 'translation' || !(pairedTl && pairedTl.querySelector('.hb-line'));
     let idx = 0;
     const clones = new Map();
     function hostFor(chain) {

@@ -466,12 +466,31 @@
     delete revealCompartments[cardId];
   }
 
+  function translationFor(card) {
+    var T = window.CK_EPIC_TRANSLATIONS;
+    var t = T && T[card.id];
+    return t && t.title && t.headline && Array.isArray(t.paragraphs) ? t : null;
+  }
+
+  // Lab Panel 2 layout: each English line sits in a .tl box with its real Hebrew/Greek translation
+  // overlaid as an .hb-line (RTL for Hebrew, LTR for Greek); the light wave swaps one for the other.
+  function tlPair(englishHtml, tag, cls, ancient, tr) {
+    if (!tr || !ancient) return englishHtml;
+    var greek = tr.script === 'greek';
+    return '<div class="tl">' + englishHtml +
+      '<' + tag + ' class="hb-line ' + cls + '" dir="' + (greek ? 'ltr' : 'rtl') + '" lang="' + (greek ? 'grc' : 'he') + '" aria-hidden="true">' + escHtml(ancient) + '</' + tag + '>' +
+      '</div>';
+  }
+
   function compartmentHtml(card, settled) {
-    var parasHtml = (card.paragraphs || []).map(function (p) {
-      return '<p class="entry-para fuse-line" data-kind="body">' + formatParagraphWithPopovers(p, card) + '</p>';
+    var tr = translationFor(card);
+    var paras = card.paragraphs || [];
+    var parasHtml = paras.map(function (p, i) {
+      var line = '<p class="entry-para fuse-line" data-kind="body">' + formatParagraphWithPopovers(p, card) + '</p>';
+      return tlPair(line, 'p', 'entry-para', tr && tr.paragraphs[i], tr);
     }).join('');
     var closingHtml = card.closingBeat
-      ? '<hr class="ej-closing-rule"><p class="ej-closing-beat fuse-line" data-kind="body">' + card.closingBeat + '</p>'
+      ? '<hr class="ej-closing-rule">' + tlPair('<p class="ej-closing-beat fuse-line" data-kind="body">' + card.closingBeat + '</p>', 'p', 'ej-closing-beat', tr && tr.closingBeat, tr)
       : '';
     var zoomAttr = settled ? ' data-zoom-card="' + escHtml(card.id) + '"' : '';
     return '<canvas class="entry-veil" aria-hidden="true"></canvas>' +
@@ -495,11 +514,11 @@
         '</div>' +
         '<div class="entry-head">' +
           '<p class="entry-kicker fuse-line" data-kind="verse">Event #' + card.slotNum + '</p>' +
-          '<h3 class="entry-title fuse-line" data-kind="title">' + escHtml(card.title) + '</h3>' +
+          tlPair('<h3 class="entry-title fuse-line" data-kind="title">' + escHtml(card.title) + '</h3>', 'h3', 'entry-title', tr && tr.title, tr) +
           '<span class="entry-verse fuse-line" data-kind="verse">' + escHtml(card.verse) + '</span>' +
         '</div>' +
         '<div class="entry-copy entry-body">' +
-          '<p class="entry-opener entry-opening fuse-line" data-kind="opening">' + card.opener + '</p>' +
+          tlPair('<p class="entry-opener entry-opening fuse-line" data-kind="opening">' + card.opener + '</p>', 'p', 'entry-opener entry-opening', tr && tr.headline, tr) +
           parasHtml +
           closingHtml +
           '<div class="ej-caption-row" data-caption-for="' + escHtml(card.id) + '"></div>' +
@@ -510,10 +529,11 @@
   function mountCompartment(el, card, settled) {
     destroyCompartment(card.id);
     el.dataset.revealMounted = settled ? 'settled' : 'revealing';
-    el.dataset.mode = 'translit';
+    var tr = translationFor(card);
+    el.dataset.mode = tr ? 'translation' : 'translit';
     el.dataset.speed = '0.325';
     el.dataset.glowFloor = '0.57';
-    el.dataset.script = scriptKind(card);
+    el.dataset.script = tr ? (tr.script === 'greek' ? 'greek' : 'hebrew') : scriptKind(card);
     el.classList.add('ej-reveal-slot');
     el.classList.toggle('revealed', !!settled);
     el.innerHTML = compartmentHtml(card, settled);
