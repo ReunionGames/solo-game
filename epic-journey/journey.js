@@ -1664,6 +1664,10 @@
     var sr = slot.getBoundingClientRect();
     var from = { x: cr.left + cr.width / 2, y: cr.top + cr.height / 2 };
     var to = { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 };
+    // If the player scrolls slot #2 off screen, keep the guide hand resting on the card
+    // in hand instead of letting it follow the slot off the top or bottom of the screen.
+    var slotOnScreen = sr.bottom > 60 && sr.top < (window.innerHeight || document.documentElement.clientHeight) - 20;
+    if (!slotOnScreen) to = from;
     guideHand.hidden = false;
     if (reduceMotion()) {
       guideHand.classList.remove('is-tap');
@@ -1753,13 +1757,16 @@
     setScrollPos(0);
     showNavTutorial();
     var introStarted = false;
-    var scrollerEl = document.scrollingElement || document.documentElement;
+    // The timeline scrolls inside #scrollShell (body itself never scrolls), so watch that
+    // scroller as well as the window; otherwise a manual scroll never ends the Begin step.
+    var waitShell = document.getElementById('scrollShell');
     function onManualScrollWait() {
       if (introStarted) return;
-      var sy = scrollerEl ? scrollerEl.scrollTop : window.scrollY;
+      var sy = getScrollPos();
       if (sy > 80) {
         introStarted = true;
         window.removeEventListener('scroll', onManualScrollWait);
+        if (waitShell) waitShell.removeEventListener('scroll', onManualScrollWait);
         hideIntroBegin();
         hideNavTutorial();
         revealHandAfterOpening();
@@ -1767,11 +1774,13 @@
       }
     }
     window.addEventListener('scroll', onManualScrollWait, { passive: true });
+    if (waitShell) waitShell.addEventListener('scroll', onManualScrollWait, { passive: true });
     if (introBeginBtn) {
       introBeginBtn.addEventListener('click', function () {
         if (introStarted) return;
         introStarted = true;
         window.removeEventListener('scroll', onManualScrollWait);
+        if (waitShell) waitShell.removeEventListener('scroll', onManualScrollWait);
         hideIntroBegin();
         hideNavTutorial();
         if (window.ckEpicAudio && window.ckEpicAudio.playTap) window.ckEpicAudio.playTap();
