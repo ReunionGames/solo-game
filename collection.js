@@ -25,40 +25,40 @@
               label: 'Reach a streak of 10 on Easy to unlock Hard mode', gapWord: 'more in a row on Easy', cta: 'Try Hard' } },
 
     /* --- Period Catch -> Period Blitz (fixed, deck-size-independent streaks!) --- */
-    { id: 'periodCatch',       game: 'periodCatch',  expansion: 'base', kind: 'game', cards: 9,  slug: 'falling-cards',   title: 'Period Catch',    desc: 'Slow speed is now open!', icon: 'catch', gate: null },
-    { id: 'periodCatchMedium', game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 9,  slug: 'falling-cards',   title: 'Medium', shortLabel: 'Medium',
+    { id: 'periodCatch',       game: 'periodCatch',  expansion: 'base', kind: 'game', cards: 10,  slug: 'falling-cards',   title: 'Period Catch',    desc: 'Slow speed is now open!', icon: 'catch', gate: null },
+    { id: 'periodCatchMedium', game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 10,  slug: 'falling-cards',   title: 'Medium', shortLabel: 'Medium',
       gate: { type: 'fcLevel', diff: 1, target: 15, level: 2, label: 'Hit a streak of 15 on Slow to unlock Medium', gapWord: 'more in a row', cta: 'Play Medium' } },
-    { id: 'periodCatchFast',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 9,  slug: 'falling-cards',   title: 'Fast', shortLabel: 'Fast',
+    { id: 'periodCatchFast',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 10,  slug: 'falling-cards',   title: 'Fast', shortLabel: 'Fast',
       gate: { type: 'fcLevel', diff: 2, target: 20, level: 3, requires: 'periodCatchMedium', label: 'Hit a streak of 20 on Medium to unlock Fast', gapWord: 'more in a row', cta: 'Play Fast' } },
-    { id: 'periodCatchHard',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 9,  slug: 'falling-cards',   title: 'Hard mode', shortLabel: 'Hard',
+    { id: 'periodCatchHard',   game: 'periodCatch',  expansion: 'base', kind: 'mode', cards: 10,  slug: 'falling-cards',   title: 'Hard mode', shortLabel: 'Hard',
       gate: { type: 'streak', target: 10, mapKey: 'ckFallingCardsBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyBestStreak',
               label: 'Hit a streak of 10 on Easy to unlock Hard mode', gapWord: 'more in a row on Easy', cta: 'Try Hard' } },
-    { id: 'periodBlitz',       game: 'periodBlitz',  expansion: 'base', kind: 'game', cards: 9,  slug: 'period-blitz',    title: 'Period Blitz',    desc: 'Three-column falling card blitz!', icon: 'catch',
+    { id: 'periodBlitz',       game: 'periodBlitz',  expansion: 'base', kind: 'game', cards: 10,  slug: 'period-blitz',    title: 'Period Blitz',    desc: 'Three-column falling card blitz!', icon: 'catch',
       gate: { type: 'fcLevel', diff: 3, target: 15, level: 4, requires: 'periodCatchFast', label: 'Hit a streak of 15 on Fast in Period Catch to unlock Period Blitz', gapWord: 'more in a row', cta: 'Play Period Blitz' } },
 
     /* --- Timeline Sort (Tap-in-Order) --- */
-    { id: 'timelineSort',      game: 'timelineSort', expansion: 'base', kind: 'game', cards: 11, slug: 'tap-in-order',    title: 'Timeline Sort',   desc: '3-card hand is now open!', emblem: '../assets/emblems/timeline-sort.png', icon: 'sort', gate: null },
-    { id: 'timelineSort4',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 15, slug: 'tap-in-order',    title: '4-card hands', shortLabel: '4 cards', desc: '4-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
-    { id: 'timelineSort6',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 20, slug: 'tap-in-order',    title: '6-card hands', shortLabel: '6 cards', desc: '6-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
-    { id: 'timelineSort8',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 32, slug: 'tap-in-order',    title: '8-card hands', shortLabel: '8 cards', desc: '8-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
-    { id: 'timelineSortTimed', game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 11, slug: 'tap-in-order',    title: 'Timed mode', shortLabel: 'Timed',
+    { id: 'timelineSort',      game: 'timelineSort', expansion: 'base', kind: 'game', cards: 18, slug: 'tap-in-order',    title: 'Timeline Sort',   desc: '3-card hand is now open!', emblem: '../assets/emblems/timeline-sort.png', icon: 'sort', gate: null },
+    { id: 'timelineSort4',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 22, slug: 'tap-in-order',    title: '4-card hands', shortLabel: '4 cards', desc: '4-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
+    { id: 'timelineSort6',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 26, slug: 'tap-in-order',    title: '6-card hands', shortLabel: '6 cards', desc: '6-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
+    { id: 'timelineSort8',     game: 'timelineSort', expansion: 'base', kind: 'tier', cards: 36, slug: 'tap-in-order',    title: '8-card hands', shortLabel: '8 cards', desc: '8-card hand unlocked in Timeline Sort!', icon: 'sort', gate: null },
+    { id: 'timelineSortTimed', game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 18, slug: 'tap-in-order',    title: 'Timed mode', shortLabel: 'Timed',
       gate: { type: 'streak', target: 3, key: 'ckTioTimedUnlocked', mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_freeBestStreak',   /* 23 Dec 2026: real consecutive streak (best clean hands in a row in Free Play), not the clean-hands total */
               label: 'Hit a streak of 3 in Free Play to unlock Timed', gapWord: 'more in a row', pluralWord: 'more in a row', cta: 'Try Timed' } },
-    { id: 'timelineSortHard',  game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 11, slug: 'tap-in-order',    title: 'Hard mode', shortLabel: 'Hard',
+    { id: 'timelineSortHard',  game: 'timelineSort', expansion: 'base', kind: 'mode', cards: 18, slug: 'tap-in-order',    title: 'Hard mode', shortLabel: 'Hard',
       gate: { type: 'streak', target: 5, mapKey: 'ckTapInOrderBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyBestStreak',   /* 23 Dec 2026: real consecutive streak (best clean hands in a row on Easy) */
               label: 'Hit a streak of 5 on Easy to unlock Hard mode', gapWord: 'more in a row on Easy', pluralWord: 'more in a row on Easy', cta: 'Try Hard' } },
 
     /* --- Timeline Rush --- */
-    { id: 'timelineRush',      game: 'timelineRush', expansion: 'base', kind: 'game', cards: 13, slug: 'timeline-rush',   title: 'Timeline Rush',   desc: '13-card Timeline Rush is now open!', icon: 'rush', gate: null },
-    { id: 'timelineRush26',    game: 'timelineRush', expansion: 'base', kind: 'tier', cards: 26, slug: 'timeline-rush',   title: '26-card Rush', shortLabel: '26 cards', desc: '26-card Timeline Rush is now open!', icon: 'rush', gate: null },
+    { id: 'timelineRush',      game: 'timelineRush', expansion: 'base', kind: 'game', cards: 30, slug: 'timeline-rush',   title: 'Timeline Rush',   desc: '13-card Timeline Rush is now open!', icon: 'rush', gate: null },
+    { id: 'timelineRush26',    game: 'timelineRush', expansion: 'base', kind: 'tier', cards: 40, slug: 'timeline-rush',   title: '26-card Rush', shortLabel: '26 cards', desc: '26-card Timeline Rush is now open!', icon: 'rush', gate: null },
     { id: 'timelineRush52',    game: 'timelineRush', expansion: 'base', kind: 'tier', cards: 52, slug: 'timeline-rush',   title: '52-card Rush', shortLabel: '52 cards', desc: '52-card Timeline Rush is now open!', icon: 'rush', gate: null },
-    { id: 'timelineRushTimed', game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 13, slug: 'timeline-rush',   title: 'Timed mode', shortLabel: 'Timed',
+    { id: 'timelineRushTimed', game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 30, slug: 'timeline-rush',   title: 'Timed mode', shortLabel: 'Timed',
       gate: { type: 'count', target: 1, key: 'ckTrTimedUnlocked', countKey: 'ckTrFreeClears', mapKey: 'ckTimelineRushBestStreakByMode', mapFlag: '_timedUnlocked', mapProgress: '_freeClears',
               label: 'Finish 1 Free Play run to unlock Timed', gapWord: 'Free Play run', pluralWord: 'Free Play runs', cta: 'Try Timed' } },
-    { id: 'timelineRushTrial', game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 13, slug: 'timeline-rush',   title: 'Time Trial', shortLabel: 'Time Trial',
+    { id: 'timelineRushTrial', game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 30, slug: 'timeline-rush',   title: 'Time Trial', shortLabel: 'Time Trial',
       gate: { type: 'count', target: 1, key: 'ckTrTimeTrialUnlocked', countKey: 'ckTrTimedClears', mapKey: 'ckTimelineRushBestStreakByMode', mapFlag: '_trialUnlocked', mapProgress: '_timedClears',
               requires: 'timelineRushTimed', label: 'Finish 1 Timed run to unlock Time Trial', gapWord: 'Timed run', pluralWord: 'Timed runs', cta: 'Try Time Trial' } },
-    { id: 'timelineRushHard',  game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 13, slug: 'timeline-rush',   title: 'Hard mode', shortLabel: 'Hard',
+    { id: 'timelineRushHard',  game: 'timelineRush', expansion: 'base', kind: 'mode', cards: 30, slug: 'timeline-rush',   title: 'Hard mode', shortLabel: 'Hard',
       gate: { type: 'streak', target: 10, mapKey: 'ckTimelineRushBestStreakByMode', mapFlag: '_hardUnlocked', mapProgress: '_easyBestPlaced',
               label: 'Place 10 events right in one Easy run to unlock Hard mode', gapWord: 'more right in one Easy run', cta: 'Try Hard' } },
 
@@ -80,7 +80,7 @@
 
   /* Discovery card milestones derived automatically from UNLOCK_TREE (no duplicate list!) */
   var MILESTONES = UNLOCK_TREE.filter(function (n) { return n.cards > 0 && !n.gate; })
-    .slice().sort(function (a, b) { return a.cards - b.cards; });
+    .slice().sort(function (a, b) { return (a.cards - b.cards) || ((a.kind === 'game' ? 0 : 1) - (b.kind === 'game' ? 0 : 1)); });
 
   var WIX_BASE = 'https://www.chroniclesofthekingdom.co.uk/';
   var WIX_SLUGS = {

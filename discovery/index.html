@@ -884,7 +884,11 @@ const DIFFKEY='ckDiscoveryDifficulty';
 const OLDDIFF=(()=>{try{return localStorage.getItem(DIFFKEY)}catch(e){return null}})();
 let diffMode='easy';
 function isEasy(){return true}
-function starterIds(){return isEasy()?EASY_STARTERS.slice():STARTER_ALL.slice()}
+const JOURNEY_MODE_FLAG=/[?&]journey=1(?:&|$)/.test(location.search);
+const JOURNEY_STARTERS=['1-2','4-3'];
+const JOURNEY_TARGET=(()=>{const m=location.search.match(/[?&]target=([^&]+)/);return m?decodeURIComponent(m[1]):null})();
+const ORDER_52=["1-2","4-3","2-1","4-4","1-3","6-1","5-2","6-7","3-4","7-4","1-7","5-5","2-3","7-7","2-2","1-4","4-5","1-5","6-8","4-7","1-6","7-1","2-4","1-8","5-1","2-5","1-9","4-1","2-6","1-10","6-2","3-1","6-3","3-2","5-3","3-3","5-4","3-5","7-2","4-2","7-3","4-6","6-4","5-6","6-5","5-7","7-5","5-8","7-6","6-6","1-1","7-8"];
+function starterIds(){if(JOURNEY_MODE_FLAG)return JOURNEY_STARTERS.slice();return isEasy()?EASY_STARTERS.slice():STARTER_ALL.slice()}
 function playableDeck(){return DECK_ALL.filter(c=>c&&c.id&&c.playable&&c.front&&c.back)}
 const PLACED=(()=>{const m=location.search.match(/[?&]placed=(\d+)/);return m?+m[1]:0})();
 let placedSession=false,placedPending=!!PLACED;
@@ -911,7 +915,7 @@ function grantUnlock(c){if(!c||!c.id||starterIds().indexOf(c.id)>=0)return false
 const SAULSTARTKEY='ckDiscoveryStartSaul';
 (function(){try{if(localStorage.getItem(SAULSTARTKEY))return;const played=(()=>{try{if(+localStorage.getItem('ckDiscoveryGames')>0)return true;if(+localStorage.getItem('ckDiscoveryBestSkill')>0)return true;if(loadUnlockState().ids.length)return true;if(seenSet().size)return true}catch(e){}return false})();if(played){const st=loadUnlockState();if(st.ids.indexOf('4-6')<0){st.ids.push('4-6');saveUnlockState(st)}}localStorage.setItem(SAULSTARTKEY,'1')}catch(e){}})();
 function pickUnlockFrom(left){if(!left||!left.length)return null;const have=ownedIds(),tot={},own={};playableDeck().forEach(c=>{const p=c.period;tot[p]=(tot[p]||0)+1;if(have.has(c.id))own[p]=(own[p]||0)+1});const open={};left.forEach(c=>open[c.period]=1);let bestO=0,bestT=1,cands=[];Object.keys(open).forEach(k=>{const p=+k,o=own[p]||0,n=tot[p]||0;if(!n)return;if(!cands.length||o*bestT<bestO*n){bestO=o;bestT=n;cands=[p]}else if(o*bestT===bestO*n)cands.push(p)});const period=cands[Math.floor(Math.random()*cands.length)],pool=left.filter(c=>c.period===period);return pool[Math.floor(Math.random()*pool.length)]||null} /* unlock the period with the lowest owned/total ratio among those still incomplete; ties at random, then a random locked card in that period (Luke t298u/t299u) */
-function pickUnlock(){const left=lockedPlayable();if(!left.length)return null;if(isEasy()){const promoLeft=left.filter(c=>STARTER_ALL.indexOf(c.id)>=0);if(promoLeft.length)return pickUnlockFrom(promoLeft)}return pickUnlockFrom(left)}
+function pickUnlock(){const left=lockedPlayable();if(!left.length)return null;if(JOURNEY_MODE_FLAG){const byId={};left.forEach(c=>byId[c.id]=c);if(JOURNEY_TARGET&&byId[JOURNEY_TARGET])return byId[JOURNEY_TARGET];for(let i=0;i<ORDER_52.length;i++){const id=ORDER_52[i];if(byId[id])return byId[id]}};if(isEasy()){const promoLeft=left.filter(c=>STARTER_ALL.indexOf(c.id)>=0);if(promoLeft.length)return pickUnlockFrom(promoLeft)}return pickUnlockFrom(left)}
 /* TEST ONLY (Luke t247u/t263u/t264u/t287u/t296u/t301u/t304u/t306u/t307u): bump BUILD on every Discovery commit so testers get a fresh high score (and a fresh best streak on reload; best streak is session-only, no storage key) and cleared card unlocks. Struggle flags are also cleared so a previous build's auto-marked hard card does not linger; new builds no longer mark a random hard card (Luke t296u). ?hard=N still marks N owned cards, then strips the flag and plays a normal game. ?test=1&unlock=1 jumps a run to a perfect end so the unlock reveal can be checked quickly. ?placed=N is a session-only mid-game test: it plays the full 52-card set in memory with N cards already placed correctly, then deals the rest as a live game, and writes nothing to localStorage (no unlocks, high score or struggle flags). Try again returns to the saved pool. The flag is then stripped. Leave BUILD unchanged when shipping only this test-state so testers' saved data is not reset. Remove this auto-reset, the unlock clear, ?hard=, ?placed= and ?test=1&unlock=1 before Discovery goes on the Wix site. */
 const BUILD='2026-12-06-1026',BUILDKEY='ckDiscoveryBuild';
 function seedHardCards(n){n=+n;if(!(n>0)||!DECK_ALL||!DECK_ALL.length)return;try{const raw=JSON.parse(localStorage.getItem(STRUGKEY)||'{}'),m=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};const pool=ownedDeck(),ids=(pool.length?pool:DECK_ALL).map(c=>c.id);const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a};const pick=sh(ids.filter(id=>!m[id])).concat(sh(ids.filter(id=>m[id]&&!m[id].flagged)));pick.slice(0,Math.min(n,pick.length)).forEach(id=>{m[id]={miss:3,flagged:true,viaMiss:true}});localStorage.setItem(STRUGKEY,JSON.stringify(m))}catch(e){}}
@@ -2099,4 +2103,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
 })();
 </script>
+<script src="./journey-mode.js?v=1"></script>
 </body></html>

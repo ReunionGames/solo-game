@@ -254,6 +254,7 @@ body.calmfree #prog{visibility:hidden}
 @keyframes calmIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#calmToast{animation:none}}
 </style>
+<script src="../journey-milestone.js"></script>
 </head>
 <body>
 <div id="vs"></div>
@@ -413,7 +414,7 @@ const T_START=25,T_CAP=30,REFILL={2:3,3:4,4:5,6:7,8:9,52:4},SWEEP={2:5,3:7,4:10,
 const ULT_START=60,ULT_CAP=60,ULT_PENALTY=5;
 const SIZEK=TEST?'ckTimelineRushSizeTest':'ckTimelineRushSize';
 function sizeUnlocked(sz){if(!window.ckCollection)return true;if(sz===13)return window.ckCollection.isUnlocked('timelineRush13');if(sz===26)return window.ckCollection.isUnlocked('timelineRush26');return window.ckCollection.isUnlocked('timelineRush52')}
-let N=(()=>{const s=+(lsGet(SIZEK)||0);if((s===13||s===26||s===52)&&sizeUnlocked(s))return s;return sizeUnlocked(52)?52:(sizeUnlocked(26)?26:13)})();
+let N=(()=>{if(window.__ckJourneyMilestone&&window.__ckJourneyMilestone.id==='timelineRush')return 13;const s=+(lsGet(SIZEK)||0);if((s===13||s===26||s===52)&&sizeUnlocked(s))return s;return sizeUnlocked(52)?52:(sizeUnlocked(26)?26:13)})();
 let pickSize=N;
 const isUlt=()=>true;
 const tStart=()=>N===13?30:(N===26?45:ULT_START),tCap=()=>N===13?35:(N===26?50:ULT_CAP);   /* Timeline Rush is always the 52-card race (Luke t1050u, t1058u, 21 Dec 2026) */   /* 3 cards added back as an extra option (Luke t1039u/t1040u, 21 Dec 2026) */
@@ -819,7 +820,7 @@ $('#calmToastGo').onclick=()=>{hideCalmToast();$('#end').hidden=true;if(calmToas
 /* Inline NEW BEST badges: mark the end-screen row whose record was just beaten (Luke t1068u-t1071u, 21 Dec 2026) */
 function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
 function nbClear(){nbRow('eHigh',false);nbRow('eBest',false)}
-function finish(deckCleared){setTimeout(diffLockUI,0);if(phase==='over')return;phase='over';gen++;
+function finish(deckCleared){setTimeout(diffLockUI,0);if(phase==='over')return;phase='over';gen++;if(window.ckJourneyMilestone&&window.ckJourneyMilestone.onTimelineRushFinish(deckCleared))return;
  let bonusMsg='';
  const free=isFree();
  if(deckCleared){if(free){bonusMsg='You worked through all '+N+' cards at your own pace.'}else{const tb=5*Math.floor(timeLeft)+100;score+=tb;bonusMsg='Deck cleared! +'+tb+' bonus ('+Math.floor(timeLeft)+'s left).'}}

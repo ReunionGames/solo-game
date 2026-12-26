@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Epic Journey — Chronicles of the Kingdom</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23230f08'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%23edb344'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+  <script src="../progress-store.js?v=9"></script>
+  <script src="../gate.js?v=7"></script>
+  <script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./journey.css">
+</head>
+<body>
+  <div class="topbar-wrap" id="topbarWrap">
+    <header class="topbar">
+      <div class="brand-title"><span class="brand-the">The </span><span class="brand-epic">Epic </span>Journey</div>
+      <div class="topbar-right">
+        <button type="button" class="games-btn" id="gamesBtn" aria-expanded="false" aria-controls="gamesDrawer">
+          <span class="games-ico" aria-hidden="true">&#9876;</span>
+          <span>Games</span>
+          <span class="games-count" id="gamesCount">1/6</span>
+        </button>
+        <button type="button" class="journal-btn" id="journalBtn" hidden aria-expanded="false" aria-controls="journalDrawer">
+          <span class="journal-ico" aria-hidden="true">&#10022;</span>
+          <span>Journal</span>
+          <span class="journal-count" id="journalCount">(0)</span>
+        </button>
+        <div class="count-pill" id="collectionPill">0 / 52</div>
+        <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle sound" title="Toggle sound" aria-pressed="false">&#9835;</button>
+      </div>
+    </header>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+    <aside class="games-drawer" id="gamesDrawer" hidden aria-label="Mini-Games">
+      <div class="games-head">
+        <div>
+          <h2 class="games-title">Mini-Games</h2>
+          <p class="games-sub" id="gamesSub">Unlock cards on the journey to open every game.</p>
+        </div>
+        <button type="button" class="games-close" id="gamesClose" aria-label="Close Mini-Games">&times;</button>
+      </div>
+      <div class="games-list" id="gamesList"></div>
+      <div class="games-lock-tip" id="gamesLockTip" hidden role="status"></div>
+    </aside>
+
+    <aside class="journal-drawer" id="journalDrawer" hidden aria-label="Discovery Journal">
+      <div class="journal-head">
+        <img class="ej-standin-journal" src="./assets/journal-scroll.webp" width="52" height="52" decoding="async" alt="" aria-hidden="true">
+        <h2 class="journal-title">Discovery Journal</h2>
+        <button type="button" class="journal-close" id="journalClose" aria-label="Close Journal">&times;</button>
+      </div>
+      <div class="journal-list" id="journalList"></div>
+    </aside>
+
+    <div class="journal-tut" id="journalTut" hidden role="dialog" aria-label="Your Journal">
+      <img class="journal-tut-hand" id="journalTutHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true">
+      <div class="journal-tut-bubble" id="journalTutBubble">
+        <p class="journal-tut-title">Your Journal</p>
+        <p class="journal-tut-copy">Every <strong>ⓘ</strong> discovery and thread you uncover gathers here so you can trace the whole story of the Bible.</p>
+        <button type="button" class="journal-tut-ok" id="journalTutOk">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right-Edge Mini-Map Rail (32px gutter) -->
+  <nav class="ej-minimap" id="ejMinimap" aria-label="Timeline mini-map"></nav>
+
+  <!-- Main Dark Ancient Scroll -->
+  <main class="scroll-shell" id="scrollShell">
+    <article class="scroll-sheet" id="scrollSheet">
+      <div class="hebrew-rail left" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦</div>
+      <div class="hebrew-rail right" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦</div>
+
+      <section class="scroll-intro" id="scrollIntro">
+        <img class="ej-standin-bookend" src="./assets/bookend-trim.webp" width="640" height="40" decoding="async" alt="" aria-hidden="true">
+        <p class="intro-kicker">Chronicles of the Kingdom</p>
+        <h1>The Epic Journey</h1>
+        <p class="intro-lead" id="introLead">
+          Fifty-two events across seven periods on one scroll. Drag each card from your hand onto its pulsing slot to reveal its story.
+        </p>
+        <p class="intro-hebrew" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ</p>
+        <div class="ej-intro-cta-wrap" id="introBeginWrap"><button type="button" class="btn-gold ej-intro-begin" id="introBeginBtn">Begin</button></div>
+      </section>
+
+      <div class="stretches" id="stretches"></div>
+      <img class="ej-standin-bookend ej-bookend-bottom" src="./assets/bookend-trim.webp" width="640" height="40" decoding="async" alt="" aria-hidden="true">
+
+      <div class="disc-popover" id="discPopover" hidden role="dialog" aria-modal="false" aria-labelledby="discPopTitle">
+        <div class="disc-pop-head">
+          <div class="disc-pop-meta">
+            <span class="disc-pop-thread" id="discPopThread"></span>
+            <h3 class="disc-pop-title" id="discPopTitle"></h3>
+          </div>
+          <button type="button" class="disc-pop-close" id="discPopClose" aria-label="Close note">&times;</button>
+        </div>
+        <div class="disc-pop-body" id="discPopBody"></div>
+      </div>
+
+      <img class="term-tut-hand" id="termTutHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true" hidden>
+    </article>
+  </main>
+
+  <!-- Floating Red-Back Side Hand Tray -->
+  <div class="ej-hand-tray is-opening-wait" id="ejHandTray" aria-label="Cards in hand">
+    <p class="ej-hand-whisper" id="ejHandWhisper" hidden></p>
+    <div class="ej-hand-dock" id="ejHandDock">
+      <img class="ej-standin-tray" id="ejHandTrayRail" src="./assets/tray-rail.webp" width="280" height="140" decoding="async" alt="" aria-hidden="true" hidden>
+      <div class="ej-hand-stack" id="ejHandStack" hidden role="button" tabindex="0" aria-label="Card in hand — tap to inspect or drag to place">
+      <div class="ej-hand-peek peek-2" id="ejHandPeek2" hidden aria-hidden="true"></div>
+      <div class="ej-hand-peek peek-1" id="ejHandPeek1" hidden aria-hidden="true"></div>
+        <div class="ej-hand-card" id="ejHandCard">
+          <img id="ejHandImg" alt="Event card back">
+          <span class="ej-hand-count" id="ejHandCount" hidden></span>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="ej-unlock-next-btn" id="ejUnlockNextBtn" hidden>Unlock next card</button>
+  </div>
+
+  <!-- Discovery Explanation Modal -->
+  <div class="overlay" id="discIntroOv" hidden role="dialog" aria-modal="true" aria-labelledby="discIntroTitle">
+    <div class="frame-panel">
+      <p class="panel-kicker">Next Step</p>
+      <h2 class="panel-title" id="discIntroTitle">Play Discovery</h2>
+      <p class="panel-copy">
+        Place each event where it belongs on your timeline, before or after the events already there, then flip it to check. Place every event cleanly to unlock your next card into the Epic Journey.
+      </p>
+      <div class="panel-rule"></div>
+      <button type="button" class="btn-gold" id="startDiscBtn" style="width:100%">Start Discovery</button>
+    </div>
+  </div>
+
+  <!-- Transition into Newly Unlocked Milestone Game -->
+  <div class="game-transition" id="gameTransOv" hidden role="dialog" aria-modal="true" aria-labelledby="gameTransTitle">
+    <div class="frame-panel">
+      <p class="panel-kicker">New Game Opened</p>
+      <h2 class="panel-title" id="gameTransTitle">Before or After</h2>
+      <p class="panel-copy" id="gameTransCopy"></p>
+      <button type="button" class="btn-gold" id="gameTransGoBtn" style="width:100%">Enter Game</button>
+    </div>
+    <div class="trans-edge-card" id="transEdgeCard" hidden>
+      <img id="transEdgeImg" alt="Unlocked mystery card waiting">
+    </div>
+  </div>
+
+  <!-- Embedded Milestone Game Host -->
+  <section class="game-host" id="gameHost" hidden aria-label="New game first play">
+    <div class="game-host-bar">
+      <span class="game-host-label" id="gameHostLabel">First Play · Free Play</span>
+      <div class="game-host-actions">
+        <button type="button" class="btn-mini" id="stopFirstPlayBtn" hidden>Skip for now</button>
+      </div>
+    </div>
+    <iframe class="game-iframe" id="gameIframe" title="Unlocked Chronicles game"></iframe>
+  </section>
+
+  <!-- Embedded Discovery Game Host -->
+  <section class="game-host disc-host" id="discHost" hidden aria-label="Discovery">
+    <div class="game-host-bar">
+      <span class="game-host-label"><span class="game-host-name">Discovery</span></span>
+      <div class="game-host-actions">
+        <button type="button" class="btn-mini" id="discBackScroll">Back to the Journey</button>
+      </div>
+    </div>
+    <iframe class="game-iframe" id="discIframe" title="Discovery"></iframe>
+  </section>
+
+  <!-- #52 Completion Finale Modal -->
+  <div class="overlay" id="completion52Ov" hidden role="dialog" aria-modal="true" aria-labelledby="completion52Title">
+    <div class="frame-panel">
+      <p class="panel-kicker">&#10022; 52 / 52 Complete &#10022;</p>
+      <h2 class="panel-title" id="completion52Title">The Epic Journey Is Complete</h2>
+      <p class="panel-copy" id="completion52Sub">Every event from God's plan before creation to the New Jerusalem is now lit on your timeline — and every mini-game in your collection is unlocked.</p>
+      <div class="completion52-actions">
+        <button type="button" class="btn-gold" id="compPlayConquestBtn" style="width:100%">Play Conquest</button>
+        <button type="button" class="completion52-secondary-pill" id="compRush52Btn">52-card Timeline Rush</button>
+        <button type="button" class="completion52-link-btn" id="compReadBeginningBtn">Read from the beginning</button>
+        <button type="button" class="completion52-link-btn" id="compReplayBtn">Replay Journey</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zoomed Red-Back / Enlarged Card Overlay -->
+  <div class="zoom-overlay" id="zoomOv" hidden role="dialog" aria-modal="true" aria-label="Enlarged event card">
+    <button type="button" class="zoom-close" id="zoomClose" aria-label="Close">&times;</button>
+    <div class="zoom-inner">
+      <img id="zoomImg" alt="">
+      <button type="button" class="zoom-go-slot-btn" id="zoomGoToSlotBtn" hidden>Go to slot</button>
+      <p class="zoom-caption" id="zoomCap" hidden></p>
+    </div>
+  </div>
+
+  <script src="../collection.js?v=2"></script>
+  <script src="./storage.js"></script>
+  <script src="./data.js"></script>
+  <script src="./reveal-engine.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./telemetry.js"></script>
+  <script src="./journey.js"></script>
+</body>
+</html>

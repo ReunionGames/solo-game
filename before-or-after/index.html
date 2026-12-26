@@ -405,6 +405,7 @@ body.calmfree #scoreBox,body.calmfree #livesBox{display:none}
 .ov.ov-short#end .pbtn.pri{margin-top:6px}
 .ov.ov-short#settings .srow{padding:3px 0}
 </style>
+<script src="../journey-milestone.js"></script>
 </head>
 <body>
 <div id="sundial" aria-hidden="true"></div>
@@ -878,7 +879,7 @@ function revealedCardEl(){return swapped?$('#cMov'):$('#cMov')}
 function verdict(txt,cls){const v=$('#verdict');v.textContent=txt;v.className='show '+cls}
 
 function nudgePx(saidBefore){const c=$('#challenger .card').getBoundingClientRect(),t=$('#table').getBoundingClientRect();const want=Math.max(6,Math.min(14,c.width*.06));if(saidBefore)return -want;const room=Math.max(0,t.right-6-c.right);return Math.min(want,room)}
-function answer(dir){ if(phase!=='ready'||settingsOpen||chooserOpen||tutOpen||!$('#zoom').hidden)return;phase='judging';buttons(false);unlockAudio();   /* 22 Dec 2026 (Luke t1210u): Timed clock keeps rolling while the answered card slides and reveals */
+function answer(dir){ if(window.ckJourneyMilestone&&window.ckJourneyMilestone.onBeforeAfterAnswer()){return;} if(phase!=='ready'||settingsOpen||chooserOpen||tutOpen||!$('#zoom').hidden)return;phase='judging';buttons(false);unlockAudio();   /* 22 Dec 2026 (Luke t1210u): Timed clock keeps rolling while the answered card slides and reveals */
  const think=Math.max(0,performance.now()-landedAt-pausedMs);
  const saidBefore=dir==='before';const isBefore=chall.n<anchor.n;const ok=saidBefore===isBefore;
  const m=$('#cMov'),f=$('#cFlip');

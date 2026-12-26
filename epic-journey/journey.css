@@ -1,0 +1,3310 @@
+/* ==========================================================================
+   Chronicles of the Kingdom — Standalone Epic Journey (Dark Ancient Scroll)
+   Updated with Oholiab & Lydia skin reviews + Luke (t1422u) ancient lettering.
+   ========================================================================== */
+:root {
+  --leather: #140807;
+  --leather-deep: #0b0404;
+  --burg: #4a120d;
+  --burg-dark: #2a0a08;
+  --gold: #c69134;
+  --gold-bright: #e0aa45;
+  --gold-pale: #f2d9a2;
+  --parchment: #f6efe2;
+  --parchment-dim: #d2c09e;
+  --ink: #24130b;
+  --rule: rgba(198, 145, 52, 0.28);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--leather-deep);
+  color: var(--parchment);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Even, glow-free dark leather ground — only lamplight comes from placed cards */
+body {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-image: url('./assets/scroll-bg.webp');
+  background-size: cover;
+  background-attachment: fixed;
+  background-position: center;
+}
+
+button, a {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] { display: none !important; }
+
+/* ---- Top Bar ---- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+  background: #0b0404;
+  border-bottom: 1px solid rgba(198, 145, 52, 0.22);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.topbar > * { pointer-events: auto; }
+
+.brand-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(12px, 3.2vw, 15px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-pale);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.count-pill {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(10.5px, 2.8vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gold-pale);
+  background: rgba(26, 9, 8, 0.84);
+  border: 1px solid rgba(198, 145, 52, 0.42);
+  border-radius: 3px;
+  padding: 5px 9px;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 3px;
+  border: 1px solid rgba(198, 145, 52, 0.45);
+  background: rgba(26, 9, 8, 0.84);
+  color: var(--gold-pale);
+  cursor: pointer;
+  font-size: 15px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.icon-btn:hover, .icon-btn:focus-visible {
+  border-color: var(--gold-bright);
+  background: rgba(58, 17, 13, 0.92);
+  outline: none;
+}
+
+/* ---- Painted Antique Gold Button (9-slice, transparent corners, NO outer rectangle border) ---- */
+.btn-gold {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 18px;
+  background: transparent;
+  border-style: solid;
+  border-width: 12px 24px;
+  border-image-source: url('./assets/btn-gold.webp');
+  border-image-slice: 22 42 fill;
+  border-image-repeat: stretch;
+  color: #210e05;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(13px, 3.5vw, 15px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 238, 195, 0.45);
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.6));
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.18s ease;
+}
+
+.btn-gold:hover, .btn-gold:focus-visible {
+  filter: brightness(1.07) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.65));
+  outline: none;
+}
+
+.btn-gold:active {
+  transform: translateY(1px) scale(0.985);
+  filter: brightness(0.94) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
+}
+
+.btn-burg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(198, 145, 52, 0.5);
+  background: linear-gradient(180deg, #3a120f 0%, #240907 100%);
+  color: var(--gold-pale);
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(12px, 3.3vw, 14px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: border-color 0.2s, filter 0.2s, transform 0.14s;
+}
+
+.btn-burg:hover, .btn-burg:focus-visible {
+  border-color: var(--gold-bright);
+  filter: brightness(1.12);
+  outline: none;
+}
+
+.btn-burg:active { transform: translateY(1px); }
+
+/* ---- Scroll Container (Aged Dark Parchment Sheet on Dark Leather Ground) ---- */
+.scroll-shell {
+  position: relative;
+  width: min(860px, 100%);
+  margin: 0 auto;
+  padding: 58px 10px 20px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  /* Soft fade where the scroll passes under the top bar and meets the Continue dock, so no line is sliced */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 44px, #000 60px, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, transparent 44px, #000 60px, #000 calc(100% - 22px), transparent 100%);
+}
+
+.scroll-sheet {
+  position: relative;
+  background-color: #21150e;
+  background-image:
+    linear-gradient(90deg, rgba(12, 6, 4, 0.45) 0%, rgba(12, 6, 4, 0.06) 8%, rgba(12, 6, 4, 0.06) 92%, rgba(12, 6, 4, 0.45) 100%),
+    url('./assets/parchment-dark.webp');
+  background-size: 100% 100%, 100% auto;
+  background-repeat: no-repeat, repeat-y;
+  background-position: center, center top;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  box-shadow: 0 0 48px rgba(0, 0, 0, 0.85), inset 0 0 32px rgba(0, 0, 0, 0.5);
+  padding: 26px clamp(26px, 5vw, 48px) 44px;
+  min-height: calc(100dvh - 150px);
+}
+
+/* Faint continuous ruled border along the whole scroll */
+.scroll-sheet::before,
+.scroll-sheet::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  pointer-events: none;
+  border-left: 1px solid rgba(198, 145, 52, 0.24);
+  border-right: 1px solid rgba(198, 145, 52, 0.14);
+}
+.scroll-sheet::before { left: 5px; }
+.scroll-sheet::after { right: 5px; }
+
+/* Genuine Hebrew decorative border along BOTH edges, kept slim on narrow phones too (Oholiab #4) */
+.hebrew-rail {
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  width: 14px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: 'Frank Ruhl Libre', 'SBL Hebrew', Georgia, serif;
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  color: rgba(206, 158, 72, 0.28);
+  line-height: 14px;
+  white-space: nowrap;
+}
+.hebrew-rail.left { left: 11px; }
+.hebrew-rail.right { right: 11px; transform: rotate(180deg); }
+
+@media (max-width: 480px) {
+  .hebrew-rail {
+    width: 11px;
+    font-size: 8.5px;
+    line-height: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(206, 158, 72, 0.26);
+  }
+  .hebrew-rail.left { left: 8px; }
+  .hebrew-rail.right { right: 8px; }
+  .scroll-sheet { padding: 20px 22px 36px; }
+}
+
+/* ---- Opening Header on the Dark Scroll ---- */
+.scroll-intro {
+  position: relative;
+  text-align: center;
+  padding: clamp(16px, 3.8vw, 30px) 6px clamp(18px, 3.8vw, 26px);
+  border-bottom: 1px solid rgba(198, 145, 52, 0.26);
+  margin-bottom: 16px;
+}
+
+.intro-kicker {
+  margin: 0 0 8px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(10px, 2.7vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.scroll-intro h1 {
+  margin: 0 0 12px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(22px, 6vw, 34px);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  color: var(--parchment);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+.intro-lead {
+  margin: 0 auto;
+  max-width: 52ch;
+  font-size: clamp(16px, 4.1vw, 19px);
+  line-height: 1.5;
+  color: #eadcc0;
+  text-wrap: balance;
+}
+
+.intro-hebrew {
+  margin: 12px auto 0;
+  font-family: 'Frank Ruhl Libre', 'SBL Hebrew', Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: rgba(206, 158, 72, 0.42);
+  direction: rtl;
+}
+
+/* ---- Seven Period Stretches ---- */
+.stretches {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.stretches::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(198, 145, 52, 0.22), rgba(198, 145, 52, 0.34), rgba(198, 145, 52, 0.2));
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .stretches::before { left: 22px; }
+}
+
+.stretch {
+  position: relative;
+  padding: 18px 8px 22px 32px;
+  border-bottom: 1px solid rgba(198, 145, 52, 0.16);
+  transition: background 1.1s ease, border-color 0.9s ease;
+  background: transparent;
+}
+
+@media (min-width: 640px) {
+  .stretch { padding: 22px 16px 26px 46px; }
+}
+
+/* Clearly warmer amber-parchment lamplight on lit stretches (Lydia #2) */
+.stretch.lit {
+  background:
+    radial-gradient(ellipse 92% 84% at 30% 48%, rgba(224, 154, 52, 0.28) 0%, rgba(164, 94, 24, 0.16) 52%, rgba(33, 21, 14, 0.04) 90%);
+  border-bottom-color: rgba(224, 170, 69, 0.44);
+}
+
+.stretch.just-lit {
+  animation: lampSpread 1.35s ease-out;
+}
+
+@keyframes lampSpread {
+  0% { background: radial-gradient(ellipse 26% 26% at 24% 48%, rgba(237, 179, 68, 0.44), transparent 70%); }
+  100% { background: radial-gradient(ellipse 92% 84% at 30% 48%, rgba(224, 154, 52, 0.28) 0%, rgba(164, 94, 24, 0.16) 52%, rgba(33, 21, 14, 0.04) 90%); }
+}
+
+.stretch-node {
+  position: absolute;
+  left: 9px;
+  top: 24px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #2b1a11;
+  border: 1px solid rgba(198, 145, 52, 0.52);
+  transition: background 0.7s, box-shadow 0.7s, border-color 0.7s;
+}
+
+@media (min-width: 640px) {
+  .stretch-node { left: 17px; top: 28px; }
+}
+
+.stretch.lit .stretch-node {
+  background: var(--gold-bright);
+  border-color: #fff3d1;
+  box-shadow: 0 0 14px rgba(237, 179, 68, 0.85);
+}
+
+.stretch-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* Unlit period headings clearly readable on dark scroll (Lydia #1) */
+.stretch-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(13px, 3.5vw, 16px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(226, 206, 170, 0.76);
+  transition: color 0.7s ease;
+}
+
+.stretch.lit .stretch-title {
+  color: #f7e1ad;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+.stretch-count {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 13.5px;
+  color: rgba(242, 217, 162, 0.86);
+  white-space: nowrap;
+}
+
+/* Unlit ancient lettering on dark scroll (Luke t1422u: Hebrew for OT, Greek for NT, dark but visible) */
+.ancient-unlit {
+  margin: 2px 0 0;
+  padding: 6px 2px 2px;
+  color: rgba(206, 168, 102, 0.44);
+  font-size: clamp(13.5px, 3.5vw, 15.5px);
+  line-height: 1.55;
+  letter-spacing: 0.08em;
+  user-select: none;
+}
+
+.ancient-unlit.hebrew {
+  font-family: 'Frank Ruhl Libre', 'SBL Hebrew', Georgia, serif;
+  direction: rtl;
+  text-align: left;
+}
+
+.ancient-unlit.greek {
+  font-family: 'EB Garamond', 'Palatino Linotype', Georgia, serif;
+  direction: ltr;
+  text-align: left;
+  font-style: normal;
+}
+
+.stretch-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---- Illuminated Card Entry (Larger card + one short upright unpacking — Lydia #2) ---- */
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 5px;
+  background: rgba(28, 15, 9, 0.56);
+  border: 1px solid rgba(212, 160, 66, 0.36);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 560px) {
+  .entry {
+    grid-template-columns: 168px 1fr;
+    gap: 22px;
+    padding: 16px 18px;
+  }
+}
+
+@media (max-width: 359px) {
+  .entry {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+.entry.featured {
+  border-color: rgba(237, 179, 68, 0.72);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.58), 0 0 28px rgba(237, 179, 68, 0.22);
+}
+
+/* Real card container — isolated so lamplight never washes over the real card art */
+.card-flip-wrap {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 168px;
+  aspect-ratio: 1512 / 2112;
+  perspective: 900px;
+  cursor: pointer;
+}
+
+.card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
+.card-flip-wrap.face-down .card-flipper {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
+  background: #140807;
+}
+
+.card-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+
+.card-face.back-face {
+  transform: rotateY(180deg);
+}
+
+.entry-body {
+  min-width: 0;
+}
+
+.entry-verse {
+  margin: 0 0 4px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.entry-title {
+  margin: 0 0 10px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(15.5px, 4.1vw, 20px);
+  line-height: 1.22;
+  color: var(--parchment);
+}
+
+/* One short upright unpacking (Lydia #2) */
+.entry-unpack {
+  margin: 0;
+  font-size: clamp(15.5px, 3.9vw, 18px);
+  font-style: normal;
+  line-height: 1.5;
+  color: #f3e6cc;
+}
+
+/* Unlit period heading in ancient lettering */
+.stretch-title.ancient-heading {
+  text-transform: none;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+.stretch-title.ancient-heading.hebrew {
+  font-family: 'Frank Ruhl Libre', 'SBL Hebrew', Georgia, serif;
+  direction: rtl;
+  text-align: left;
+  font-size: clamp(15px, 4vw, 18px);
+}
+.stretch-title.ancient-heading.greek {
+  font-family: 'EB Garamond', 'Palatino Linotype', Georgia, serif;
+  direction: ltr;
+  text-align: left;
+  font-size: clamp(15px, 4vw, 18px);
+}
+
+.morphing-ancient {
+  color: #e4be74;
+  transition: color 0.6s ease;
+}
+
+/* ---- Sticky Bottom Continue Dock ---- */
+.continue-dock {
+  position: relative;
+  z-index: 35;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, rgba(11, 4, 4, 0.96) 0%, rgba(11, 4, 4, 0.84) 72%, rgba(11, 4, 4, 0) 100%);
+  pointer-events: none;
+}
+
+.continue-dock > * { pointer-events: auto; }
+
+.dock-hint {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--parchment-dim);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  text-align: center;
+}
+
+.continue-dock .btn-gold {
+  width: min(320px, 90vw);
+  filter: brightness(0.66) saturate(0.82) drop-shadow(0 5px 12px rgba(0, 0, 0, 0.6));
+  color: #2a1206;
+}
+
+.continue-dock .btn-gold:hover, .continue-dock .btn-gold:focus-visible {
+  filter: brightness(0.74) saturate(0.86) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.65));
+}
+
+.continue-dock .btn-gold:active {
+  filter: brightness(0.6) saturate(0.82) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
+}
+
+/* ---- Overlays (Quiet Scroll-Edge Panel Frame, non-stretching corners — Oholiab #3) ---- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(10, 4, 4, 0.92);
+  overflow-y: auto;
+}
+
+.frame-panel {
+  position: relative;
+  width: min(410px, 94vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: transparent;
+  border-style: solid;
+  border-width: 26px;
+  border-image-source: url('./assets/panel-frame.webp');
+  border-image-slice: 44 fill;
+  border-image-repeat: stretch;
+  padding: 8px 10px;
+  text-align: center;
+  filter: drop-shadow(0 18px 44px rgba(0, 0, 0, 0.85));
+}
+
+@media (max-width: 380px) {
+  .frame-panel {
+    border-width: 22px;
+    padding: 6px 6px;
+  }
+}
+
+.panel-kicker {
+  margin: 0 0 6px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.panel-title {
+  margin: 0 0 10px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(18px, 5vw, 24px);
+  letter-spacing: 0.05em;
+  color: var(--parchment);
+}
+
+.panel-copy {
+  margin: 0 auto 14px;
+  max-width: 36ch;
+  font-size: clamp(15.5px, 4vw, 17.5px);
+  line-height: 1.46;
+  color: #f0e3ca;
+}
+
+.panel-rule {
+  height: 1px;
+  margin: 12px 0;
+  background: linear-gradient(90deg, transparent, rgba(198, 145, 52, 0.52), transparent);
+}
+
+/* ---- New-Game Transition & Iframe Host ---- */
+.game-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background-size: cover;
+  background-position: center;
+}
+
+.game-transition::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(20, 7, 6, 0.62), rgba(10, 4, 4, 0.9));
+}
+
+.game-transition > * { position: relative; z-index: 1; }
+
+.trans-edge-card {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 58px;
+  aspect-ratio: 1512 / 2112;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1.5px solid rgba(224, 170, 69, 0.7);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+  opacity: 0.92;
+  z-index: 2;
+}
+
+.trans-edge-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.game-host {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  background: #120605;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-host-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(6px, env(safe-area-inset-top)) 10px 6px;
+  background: rgba(16, 5, 5, 0.94);
+  border-bottom: 1px solid rgba(198, 145, 52, 0.4);
+  z-index: 3;
+  flex-shrink: 0;
+}
+
+.game-host-label {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gold-pale);
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.game-host-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-mini {
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(198, 145, 52, 0.55);
+  background: rgba(58, 17, 13, 0.9);
+  color: var(--gold-pale);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.btn-mini:hover { border-color: var(--gold-bright); }
+
+.game-howto-pill {
+  position: absolute;
+  top: calc(max(6px, env(safe-area-inset-top)) + 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: min(420px, 92vw);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: rgba(24, 9, 8, 0.94);
+  border: 1px solid var(--gold);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--parchment);
+}
+
+.game-iframe {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #140807;
+}
+
+/* ---- Shaking Brass Padlock Unlock Animation ---- */
+.padlock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-size: cover;
+  background-position: center;
+}
+
+.padlock-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(22, 8, 6, 0.68), rgba(9, 3, 3, 0.92));
+}
+
+.padlock-overlay > * { position: relative; z-index: 1; }
+
+.padlock-stage {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  margin: 6px auto 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(224, 170, 69, 0.22) 0%, rgba(20, 7, 6, 0.5) 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.padlock-emblem {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: grayscale(0.65) brightness(0.65);
+  transform: scale(0.92);
+  transition: filter 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.padlock-stage.unlocked .padlock-emblem {
+  filter: grayscale(0) brightness(1.04);
+  transform: scale(1);
+}
+
+.padlock-svg-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.padlock-svg-wrap svg {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+}
+
+.padlock-stage.shaking .padlock-svg-wrap svg {
+  animation: padlockShake 0.65s ease-in-out;
+}
+
+.padlock-stage.unlocked .padlock-svg-wrap svg {
+  animation: padlockBreak 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+@keyframes padlockShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  15% { transform: rotate(-14deg) scale(1.05); }
+  30% { transform: rotate(14deg) scale(1.08); }
+  45% { transform: rotate(-12deg) scale(1.08); }
+  60% { transform: rotate(11deg) scale(1.1); }
+  75% { transform: rotate(-8deg) scale(1.06); }
+}
+
+@keyframes padlockBreak {
+  0% { transform: translateY(0) scale(1.08) rotate(0deg); opacity: 1; }
+  45% { transform: translateY(-16px) scale(1.18) rotate(16deg); opacity: 0.95; }
+  100% { transform: translateY(34px) scale(0.7) rotate(34deg); opacity: 0; }
+}
+
+.zoom-img {
+  width: min(320px, 84vw);
+  aspect-ratio: 1512 / 2112;
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-flipper, .stretch, .padlock-svg-wrap svg {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Embedded game bar: the full game name always stays on one line (SPI-178) */
+.game-host-name { white-space: nowrap; }
+.game-host-mode { white-space: nowrap; opacity: 0.82; }
+@media (max-width: 420px) {
+  .game-host-label { display: flex; flex-direction: column; align-items: flex-start; }
+  .game-host-mode { font-size: 0.86em; letter-spacing: 0.06em; }
+}
+/* Very narrow phones: buttons drop to their own row so the full game name is never covered */
+@media (max-width: 400px) {
+  .game-host-bar { flex-wrap: wrap; }
+  .game-host-label { flex: 1 1 100%; }
+  .game-host-actions { margin-left: auto; }
+}
+
+/* Existing Discovery host (Luke t1536u): Discovery fills the screen under one slim bar with Back to scroll */
+.disc-host { z-index: 64; }
+.disc-host .game-host-bar { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 4px; }
+
+/* Face-down new card waiting on the scroll to be tapped (Luke t1537u, 23 Dec 2026) */
+/* Luke t1556u (24 Dec 2026): no dark drop-shadow on the face-down card; the light comes from underneath it.
+   Only a warm golden under-glow seeps out past the card edges, on a layer behind the card so it never washes over the red text. */
+.entry.waiting .waiting-card { cursor: pointer; }
+.entry.waiting .waiting-card .card-face { box-shadow: none; }
+.entry.waiting .waiting-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 7px;
+  pointer-events: none;
+  box-shadow: 0 0 10px 2px rgba(255, 206, 110, 0.55), 0 0 26px 8px rgba(240, 180, 70, 0.38), 0 0 52px 18px rgba(237, 170, 60, 0.2);
+  animation: waitingPulse 2.2s ease-in-out infinite;
+}
+.entry.waiting .waiting-hint {
+  margin: 0 0 6px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(12px, 3.2vw, 14px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+.entry.waiting .waiting-ancient { margin: 0; }
+@keyframes waitingPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .entry.waiting .waiting-card::before { animation: none; } }
+
+
+/* ==========================================================================
+   v1 14-Card Epic Journey Polish (25 Dec 2026)
+   - Static-on-scroll topbar-wrap, Journal drawer, Journal tutorial, popovers
+   - Card 1 v8 card-in-front-of-all-light & zero dark shadow / black edges
+   - Locked God's Plan (1-1) teaser slot above Card 1 (1-2)
+   - Upright narrative + genuine small-caps + gold hairline + italic closing beat
+   - Layered Discovery Journal threads + looping pointing hand
+   - Unobtrusive Preview Controls bar
+   ========================================================================== */
+
+.topbar-wrap {
+  position: relative;
+  z-index: 30;
+}
+
+.topbar {
+  position: relative !important;
+  top: auto !important;
+  transition: padding-bottom 0.3s ease;
+}
+
+.topbar.jt-room {
+  padding-bottom: 138px;
+}
+
+/* ---- Journal Button (hidden until first ⓘ popover closes — Luke v7 rule) ---- */
+.journal-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 160, 66, 0.5);
+  background: rgba(30, 17, 8, 0.85);
+  color: var(--gold-pale);
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.journal-btn[hidden] { display: none !important; }
+.journal-btn:hover, .journal-btn:focus-visible, .journal-btn[aria-expanded="true"] {
+  border-color: var(--gold-bright);
+  outline: none;
+}
+.journal-ico { color: var(--gold-bright); font-size: 11px; }
+.journal-count { color: rgba(242, 217, 162, 0.82); font-variant-numeric: tabular-nums; }
+.journal-btn.has-items .journal-count { color: #ffe6a8; }
+.journal-btn.unlock-pulse { animation: ejJournalUnlock 1.1s ease-out 1; }
+@keyframes ejJournalUnlock {
+  0% { box-shadow: 0 0 0 0 rgba(240, 190, 100, 0); }
+  30% { box-shadow: 0 0 0 3px rgba(240, 190, 100, 0.28), 0 0 18px 4px rgba(240, 180, 80, 0.55); border-color: #f2c46a; }
+  100% { box-shadow: 0 0 0 0 rgba(240, 190, 100, 0); }
+}
+.journal-btn.glint::after {
+  content: "";
+  position: absolute;
+  top: -40%; bottom: -40%; left: -60%; width: 45%;
+  background: linear-gradient(105deg, rgba(255,240,200,0) 0%, rgba(255,240,200,0.55) 50%, rgba(255,240,200,0) 100%);
+  transform: skewX(-18deg);
+  animation: ejJournalGlint 0.9s ease-out 1;
+  pointer-events: none;
+}
+@keyframes ejJournalGlint { from { left: -60%; } to { left: 130%; } }
+
+/* ---- Static-on-scroll Layered Discovery Journal Drawer ---- */
+.journal-drawer {
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  z-index: 40;
+  width: min(460px, calc(100% - 20px));
+  max-height: min(76vh, 660px);
+  overflow-y: auto;
+  margin-top: 6px;
+  padding: 14px 16px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(226, 176, 84, 0.58);
+  background: linear-gradient(180deg, rgba(38, 22, 11, 0.985) 0%, rgba(22, 12, 6, 0.99) 100%);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.78), 0 0 22px rgba(232, 160, 66, 0.14);
+  color: #ecdcbd;
+}
+.journal-drawer[hidden] { display: none; }
+.journal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(198, 145, 52, 0.3);
+}
+.journal-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-pale);
+}
+.journal-close {
+  width: 28px; height: 28px; padding: 0; flex: none;
+  border: 1px solid rgba(212, 160, 66, 0.42);
+  border-radius: 50%;
+  background: rgba(20, 10, 5, 0.7);
+  color: var(--gold-pale);
+  font-size: 19px; line-height: 1;
+  cursor: pointer;
+}
+.journal-close:hover, .journal-close:focus-visible { border-color: var(--gold-bright); color: #fff3d2; outline: none; }
+
+.journal-empty {
+  margin: 8px 0 4px;
+  font-size: 15.5px;
+  line-height: 1.48;
+  color: rgba(236, 220, 189, 0.8);
+}
+
+.journal-thread {
+  padding: 10px 0 12px;
+}
+.journal-thread + .journal-thread {
+  border-top: 1px solid rgba(198, 145, 52, 0.28);
+}
+.journal-thread-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.journal-thread-name {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f3cd78;
+}
+.journal-thread-progress {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(242, 217, 162, 0.68);
+  white-space: nowrap;
+}
+.journal-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(212, 160, 66, 0.34);
+}
+.journal-layer {
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: rgba(255, 224, 160, 0.045);
+  border: 1px solid rgba(212, 160, 66, 0.16);
+}
+.journal-layer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.journal-layer-term {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: #fce7b8;
+}
+.journal-layer-badge {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(237, 179, 68, 0.78);
+  white-space: nowrap;
+}
+.journal-layer-body {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #ecdcbd;
+}
+.journal-layer-quote {
+  margin: 5px 0 0;
+  padding-top: 5px;
+  border-top: 1px solid rgba(212, 160, 66, 0.16);
+  font-size: 14px;
+  line-height: 1.45;
+  color: #e6d1a4;
+}
+.journal-layer-quote em { font-style: italic; }
+.journal-layer-ref {
+  font-style: normal;
+  font-weight: 700;
+  color: #f3cf80;
+}
+
+/* ---- One-time Journal Tutorial (static-on-scroll inside .topbar-wrap) ---- */
+.journal-tut {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 36;
+}
+.journal-tut[hidden] { display: none; }
+.journal-tut-hand {
+  position: absolute;
+  width: 58px;
+  height: auto;
+  pointer-events: none;
+  z-index: 38;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+  transition: opacity 0.25s ease;
+  animation: ejHandTap 1.6s ease-in-out infinite;
+}
+.journal-tut-hand.leaving { opacity: 0; }
+.journal-tut-bubble {
+  position: absolute;
+  z-index: 37;
+  width: min(272px, calc(100vw - 24px));
+  padding: 11px 13px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 180, 82, 0.68);
+  background: linear-gradient(180deg, rgba(44, 24, 11, 0.98) 0%, rgba(24, 13, 6, 0.98) 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72), 0 0 16px rgba(237, 179, 68, 0.2);
+  pointer-events: auto;
+}
+.journal-tut-title {
+  margin: 0 0 4px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f6d58b;
+}
+.journal-tut-copy {
+  margin: 0 0 9px;
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: #ecdcbd;
+}
+.journal-tut-ok {
+  padding: 5px 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(237, 179, 68, 0.65);
+  background: rgba(212, 160, 66, 0.18);
+  color: #fce8ba;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.journal-tut-ok:hover, .journal-tut-ok:focus-visible {
+  background: rgba(212, 160, 66, 0.32);
+  outline: none;
+}
+
+/* ---- Unobtrusive Preview Controls Bar ---- */
+.preview-bar {
+  max-width: 780px;
+  margin: 8px auto 0;
+  padding: 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 160, 66, 0.36);
+  background: rgba(22, 11, 7, 0.82);
+  color: rgba(242, 217, 162, 0.88);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.preview-toggle:hover, .preview-toggle:focus-visible {
+  border-color: var(--gold-bright);
+  color: #fff0cc;
+  outline: none;
+}
+.preview-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #e6b24c;
+  box-shadow: 0 0 6px rgba(230, 178, 76, 0.8);
+}
+.preview-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.preview-panel[hidden] { display: none; }
+.preview-btn {
+  padding: 5px 11px;
+  border-radius: 4px;
+  border: 1px solid rgba(212, 160, 66, 0.45);
+  background: rgba(34, 17, 9, 0.9);
+  color: var(--gold-pale);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.preview-btn.primary {
+  border-color: rgba(237, 179, 68, 0.82);
+  background: rgba(212, 154, 48, 0.24);
+  color: #fff0c8;
+}
+.preview-btn.subtle {
+  border-color: rgba(212, 160, 66, 0.25);
+  color: rgba(242, 217, 162, 0.72);
+}
+.preview-btn:hover, .preview-btn:focus-visible {
+  border-color: var(--gold-bright);
+  background: rgba(212, 154, 48, 0.34);
+  outline: none;
+}
+.preview-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---- Scroll Sheet relative anchor for static-on-scroll popovers & hand ---- */
+.scroll-sheet {
+  position: relative;
+}
+
+/* ---- Locked God's Plan (1-1) Placeholder Slot above Card 1 (1-2) ---- */
+.locked-slot {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(22, 12, 8, 0.56) 0%, rgba(16, 9, 6, 0.66) 100%);
+  border: 1px dashed rgba(212, 160, 66, 0.34);
+}
+@media (min-width: 560px) {
+  .locked-slot {
+    grid-template-columns: 96px 1fr;
+    gap: 18px;
+    padding: 14px 18px;
+  }
+}
+.locked-slot-card {
+  width: 100%;
+  aspect-ratio: 1512 / 2112;
+  border-radius: 6px;
+  border: 1px dashed rgba(212, 160, 66, 0.42);
+  background: radial-gradient(ellipse at 50% 45%, rgba(212, 160, 66, 0.1) 0%, rgba(12, 6, 4, 0.72) 78%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: rgba(237, 179, 68, 0.62);
+}
+.locked-slot-sigil {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 20px;
+  line-height: 1;
+}
+.locked-slot-num {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+.locked-slot-kicker {
+  margin: 0 0 4px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(212, 160, 66, 0.72);
+}
+.locked-slot-teaser {
+  margin: 0;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(15.5px, 3.9vw, 17.5px);
+  line-height: 1.48;
+  color: rgba(238, 217, 175, 0.88);
+}
+
+/* ---- Card 1 v8 Polish: Card Strictly In Front of ALL Light, Zero Black Edges/Dark Shadows ---- */
+.entry {
+  align-items: start;
+}
+.card-flip-wrap {
+  z-index: 3;
+  isolation: auto;
+}
+.card-flip-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  z-index: -1;
+  border-radius: 16px;
+  pointer-events: none;
+  background: radial-gradient(ellipse 68% 64% at 50% 50%,
+    rgba(248, 198, 92, 0.36) 0%,
+    rgba(226, 152, 48, 0.18) 48%,
+    rgba(198, 118, 28, 0) 78%);
+  filter: blur(8px);
+  opacity: 0.88;
+  transition: opacity 0.6s ease;
+}
+.card-flip-wrap.face-down::before {
+  animation: ejSlowGlow 5.6s ease-in-out infinite;
+}
+@keyframes ejSlowGlow {
+  0%, 100% { opacity: 0.62; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+.card-face {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.waiting-card {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* ---- Upright Verbatim Narrative + Hairline + Standalone Closing Beat ---- */
+.entry-body {
+  min-width: 0;
+}
+.entry-opener {
+  margin: 0 0 10px;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: clamp(16.5px, 4.1vw, 18.5px);
+  line-height: 1.42;
+  color: #fff2d4;
+}
+.entry-p {
+  margin: 0 0 10px;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-weight: 500;
+  font-style: normal;
+  font-size: clamp(15.5px, 3.85vw, 17px);
+  line-height: 1.56;
+  color: #eadcc1;
+}
+.entry-p:last-child {
+  margin-bottom: 0;
+}
+.entry-closing-rule {
+  width: 48px;
+  height: 1px;
+  border: 0;
+  margin: 18px 0 10px;
+  background: rgba(212, 160, 66, 0.30);
+}
+.entry-closing {
+  margin: 0;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(15.5px, 3.85vw, 17px);
+  line-height: 1.5;
+  color: #e6cca0;
+}
+
+/* Genuine CSS small-caps for "the Lord" */
+.small-caps {
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: oldstyle-nums;
+  letter-spacing: 0.04em;
+}
+
+/* ---- Inline [term ⓘ] Discovery Trigger ---- */
+.disc-term {
+  display: inline;
+  padding: 0 2px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px dotted rgba(237, 179, 68, 0.72);
+  background: transparent;
+  color: #f8dfa2;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+.disc-term:hover, .disc-term:focus-visible, .disc-term[aria-expanded="true"] {
+  color: #fff3d0;
+  border-bottom-color: #ffd57a;
+  outline: none;
+}
+.disc-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 3px;
+  vertical-align: 1px;
+  border-radius: 50%;
+  border: 1px solid rgba(237, 179, 68, 0.78);
+  background: rgba(237, 179, 68, 0.14);
+  color: #f7d688;
+  font-family: Georgia, serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1;
+}
+.disc-term.is-saved .disc-ico {
+  background: rgba(237, 179, 68, 0.28);
+  border-color: #f5cd74;
+}
+
+/* ---- Static-on-scroll Discovery Popover ---- */
+.disc-popover {
+  position: absolute;
+  z-index: 35;
+  width: min(360px, calc(100% - 24px));
+  padding: 13px 15px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(226, 176, 84, 0.62);
+  background: linear-gradient(180deg, rgba(42, 24, 12, 0.985) 0%, rgba(23, 12, 6, 0.99) 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78), 0 0 18px rgba(237, 179, 68, 0.16);
+  color: #ecdcbd;
+}
+.disc-popover[hidden] { display: none; }
+.disc-pop-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(212, 160, 66, 0.26);
+}
+.disc-pop-meta { min-width: 0; }
+.disc-pop-thread {
+  display: block;
+  margin-bottom: 3px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e6b85c;
+}
+.disc-pop-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  color: #fff0cc;
+}
+.disc-pop-close {
+  width: 26px; height: 26px; padding: 0; flex: none;
+  border: 1px solid rgba(212, 160, 66, 0.42);
+  border-radius: 50%;
+  background: rgba(20, 10, 5, 0.72);
+  color: var(--gold-pale);
+  font-size: 18px; line-height: 1;
+  cursor: pointer;
+}
+.disc-pop-close:hover, .disc-pop-close:focus-visible { border-color: var(--gold-bright); color: #fff3d2; outline: none; }
+.disc-pop-text {
+  margin: 0 0 8px;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #ecdcbd;
+}
+.disc-pop-quote {
+  margin: 7px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid rgba(212, 160, 66, 0.2);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 14.5px;
+  line-height: 1.46;
+  color: #e7d2a8;
+}
+.disc-pop-quote em { font-style: italic; }
+.disc-pop-ref {
+  font-style: normal;
+  font-weight: 700;
+  color: #f4cf7e;
+}
+
+/* ---- Looping Pointing Hand on First Unclicked ⓘ ---- */
+.term-tut-hand {
+  position: absolute;
+  z-index: 34;
+  width: 56px;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+  transition: opacity 0.25s ease;
+  animation: ejHandTap 1.6s ease-in-out infinite;
+}
+.term-tut-hand[hidden] { display: none; }
+.term-tut-hand.leaving { opacity: 0; }
+@keyframes ejHandTap {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(-2px, -4px) scale(0.96); }
+}
+
+@media (max-width: 559px) {
+  .entry {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 12px;
+  }
+  .entry .card-flip-wrap {
+    max-width: 148px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 430px) {
+  .topbar { padding: 8px 10px; gap: 6px; }
+  .brand-title { font-size: 11px; letter-spacing: 0.06em; }
+  .topbar-right { gap: 5px; }
+  .journal-btn { padding: 4px 8px; font-size: 10px; gap: 4px; min-height: 30px; }
+  .count-pill { padding: 4px 7px; font-size: 10px; letter-spacing: 0.04em; }
+  .icon-btn { width: 30px; height: 30px; font-size: 13px; }
+}
+
+/* === V52 PLAYABLE 52-SLOT ALTERNATING + V8 REVEAL + MINI-GAMES === */
+
+/* Top bar compact fit for Games + Journal + Count on 390px mobile */
+.topbar { gap: 6px; padding: 8px 10px; }
+.brand-title { font-size: clamp(13px, 3.6vw, 18px); white-space: nowrap; }
+.topbar-right { gap: 6px; flex-wrap: nowrap; }
+.count-pill { font-size: 11.5px; padding: 4px 8px; white-space: nowrap; }
+
+.games-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 34px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(237, 179, 68, 0.55);
+  background: rgba(45, 22, 10, 0.88);
+  color: #f6dfa6; font-family: 'Cinzel', Georgia, serif;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em;
+  cursor: pointer; white-space: nowrap; touch-action: manipulation;
+  transition: border-color .18s, background .18s;
+}
+.games-btn:hover, .games-btn[aria-expanded="true"] {
+  border-color: #f5cd74; background: rgba(74, 38, 16, 0.96);
+}
+.games-ico { font-size: 12px; color: #edb344; }
+.games-count { color: #edb344; font-family: 'EB Garamond', Georgia, serif; font-size: 12.5px; }
+
+/* Static-on-scroll Mini-Games Drawer (position:absolute inside topbar-wrap, NEVER fixed) */
+.games-drawer {
+  position: absolute; top: calc(100% + 6px); right: 10px; left: 10px;
+  max-width: 440px; margin-left: auto; z-index: 65;
+  background: linear-gradient(180deg, #271309 0%, #1a0c05 100%);
+  border: 1.5px solid rgba(237, 179, 68, 0.55);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  padding: 14px 14px 12px;
+  color: #f4e6c8;
+}
+.games-drawer[hidden] { display: none; }
+.games-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding-bottom: 10px; margin-bottom: 10px;
+  border-bottom: 1px solid rgba(237, 179, 68, 0.24);
+}
+.games-title {
+  margin: 0; font-family: 'Cinzel', Georgia, serif;
+  font-size: 16px; color: #f6dfa6; letter-spacing: 0.04em;
+}
+.games-sub {
+  margin: 2px 0 0; font-size: 13.5px; color: rgba(244, 230, 200, 0.72);
+}
+.games-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(237, 179, 68, 0.35);
+  background: rgba(20, 9, 4, 0.6); color: #f6dfa6;
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.games-list { display: flex; flex-direction: column; gap: 8px; }
+
+.game-tile {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 11px; border-radius: 9px;
+  border: 1px solid rgba(237, 179, 68, 0.25);
+  background: rgba(42, 21, 10, 0.65);
+  text-decoration: none; color: inherit;
+  transition: border-color .18s, background .18s;
+}
+.game-tile.unlocked {
+  border-color: rgba(237, 179, 68, 0.55);
+  background: linear-gradient(90deg, rgba(64, 34, 15, 0.85), rgba(38, 19, 9, 0.82));
+  cursor: pointer;
+}
+.game-tile.unlocked:hover { border-color: #f7d586; background: rgba(78, 42, 18, 0.92); }
+.game-tile.locked {
+  opacity: 0.78; cursor: pointer;
+  border-style: dashed; border-color: rgba(212, 160, 66, 0.32);
+}
+.game-tile-info { min-width: 0; flex: 1; }
+.game-tile-name {
+  margin: 0; font-family: 'Cinzel', Georgia, serif;
+  font-size: 13.5px; font-weight: 700; color: #f7e4b6;
+  display: flex; align-items: center; gap: 6px;
+}
+.game-tile-desc {
+  margin: 2px 0 0; font-size: 13px; line-height: 1.32;
+  color: rgba(244, 230, 200, 0.78);
+}
+.game-tile-action {
+  flex: none; display: inline-flex; align-items: center; gap: 4px;
+}
+.game-play-pill {
+  padding: 5px 11px; border-radius: 999px;
+  background: linear-gradient(180deg, #f0c05a, #b87c1e);
+  color: #241006; font-family: 'Cinzel', Georgia, serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.game-padlocks {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 4px 8px; border-radius: 999px;
+  background: rgba(20, 9, 4, 0.72);
+  border: 1px solid rgba(237, 179, 68, 0.35);
+}
+.padlock-ico { width: 15px; height: 15px; display: block; }
+
+.games-lock-tip {
+  margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+  background: rgba(58, 30, 12, 0.94);
+  border: 1px solid rgba(237, 179, 68, 0.65);
+  color: #fbe9bd; font-size: 13.5px; line-height: 1.38;
+}
+.games-lock-tip[hidden] { display: none; }
+
+/* Inline milestone unlock banner on the scroll */
+.milestone-callout {
+  margin: 8px 0 14px; padding: 11px 13px; border-radius: 10px;
+  border: 1px solid rgba(237, 179, 68, 0.52);
+  background: linear-gradient(90deg, rgba(66, 36, 15, 0.78), rgba(32, 16, 7, 0.75));
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.milestone-callout-text { min-width: 0; }
+.milestone-callout-kicker {
+  margin: 0; font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #edb344;
+}
+.milestone-callout-title {
+  margin: 2px 0 0; font-size: 14.5px; color: #f8e8c2; line-height: 1.3;
+}
+.milestone-callout-cta {
+  flex: none; padding: 6px 12px; border-radius: 999px;
+  background: linear-gradient(180deg, #f0c05a, #b87c1e);
+  color: #241006; font-family: 'Cinzel', Georgia, serif;
+  font-size: 11px; font-weight: 700; text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   52-SLOT ALTERNATING SIDE-BY-SIDE LAYOUT (MOBILE 390px + DESKTOP 1280px)
+   Odd slots (.slot-left): card on left, text on right.
+   Even slots (.slot-right): text on left, card on right.
+   ========================================================================== */
+.stretch-cards {
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-areas: "card body";
+  column-gap: 22px; row-gap: 0;
+  align-items: start;
+  padding: 18px 18px 16px;
+  border-radius: 8px;
+  overflow: visible;
+  isolation: isolate;
+}
+.entry.slot-right {
+  grid-template-columns: minmax(0, 1fr) 168px;
+  grid-template-areas: "body card";
+}
+.entry .card-slot {
+  grid-area: card;
+  position: relative;
+  width: 168px; max-width: 168px;
+  z-index: 6; /* Card strictly in front of ALL light — zero black edges or shadows over light */
+}
+.entry .entry-body {
+  grid-area: body;
+  min-width: 0;
+  position: relative;
+  z-index: 4;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Compact alternating side-by-side on mobile (390px) — zero horizontal overflow */
+@media (max-width: 640px) {
+  .scroll-sheet { padding-left: 12px !important; padding-right: 12px !important; }
+  .stretches { padding-left: 0 !important; padding-right: 0 !important; }
+  .stretch { padding-left: 0 !important; padding-right: 0 !important; }
+  .entry {
+    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-areas: "card body";
+    column-gap: 12px;
+    padding: 13px 10px 12px;
+  }
+  .entry.slot-right {
+    grid-template-columns: minmax(0, 1fr) 116px;
+    grid-template-areas: "body card";
+  }
+  .entry .card-slot {
+    width: 116px; max-width: 116px;
+  }
+  .entry .entry-title { font-size: 16.5px; line-height: 1.22; }
+  .entry .entry-opening { font-size: 14.5px; line-height: 1.38; }
+  .entry .entry-para { font-size: 14px; line-height: 1.46; }
+  .entry .closing-beat { font-size: 13.8px; line-height: 1.42; }
+}
+
+/* ==========================================================================
+   CARD 1 V8 REVEAL ENGINE LAYERING (strictly no black edges, card above light)
+   ========================================================================== */
+.entry .fx {
+  position: absolute;
+  inset: -44px -26px;
+  width: calc(100% + 52px);
+  height: calc(100% + 88px);
+  pointer-events: none;
+  z-index: 5; /* Behind card-slot (z-index:6), above background & text veil */
+}
+.entry .entry-veil {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+.entry .card-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 7px;
+  overflow: visible;
+}
+.entry .card-rays, .entry .edge-rays {
+  position: absolute;
+  inset: -44px -38px;
+  pointer-events: none;
+  z-index: 1;
+}
+.entry .card-lift {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  perspective: 900px;
+  z-index: 3;
+}
+.entry .card-flip-wrap {
+  position: relative;
+  width: 100%; height: 100%;
+  border-radius: 7px;
+  cursor: pointer;
+  outline: none;
+  box-shadow: none !important; /* Zero dark shadow / black edges */
+  background: transparent;
+  transform-style: preserve-3d;
+}
+.entry .card-flipper {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1.05s cubic-bezier(.22, .85, .3, 1);
+  transform: rotateY(180deg);
+}
+.entry .card-flipper.front {
+  transform: rotateY(360deg);
+}
+.entry .card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: none !important;
+}
+.entry .card-face img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  border-radius: 7px;
+}
+.entry .card-face.face-back {
+  transform: rotateY(180deg);
+}
+.entry .card-face.face-front {
+  transform: rotateY(0deg);
+}
+
+/* Settled revealed card subtle warm golden aura (zero dark edge) */
+.entry.revealed .card-frame::before {
+  content: "";
+  position: absolute; inset: -6px; border-radius: 12px;
+  background: radial-gradient(ellipse at center, rgba(246, 198, 102, 0.28) 0%, rgba(226, 152, 54, 0.11) 52%, transparent 78%);
+  pointer-events: none; z-index: 0;
+}
+
+/* Waiting (owned, ready to flip) tap cue */
+.entry .tap-cue {
+  margin: 8px 0 0; text-align: center;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(246, 214, 138, 0.85);
+}
+.entry.flipping .tap-cue,
+.entry.flipped .tap-cue,
+.entry.revealed .tap-cue { opacity: 0; pointer-events: none; }
+
+/* Locked slot (not yet owned) — quiet unrevealed Hebrew (OT) or Greek (NT) */
+.entry.slot-locked {
+  background: rgba(16, 8, 4, 0.34);
+  border: 1px solid rgba(212, 160, 66, 0.14);
+}
+.locked-card-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 7px;
+  background: radial-gradient(circle at 50% 42%, rgba(62, 34, 16, 0.72), rgba(22, 11, 5, 0.88));
+  border: 1px solid rgba(212, 160, 66, 0.28);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  color: rgba(237, 179, 68, 0.52);
+}
+.locked-card-sigil { font-size: 20px; line-height: 1; }
+.locked-card-num {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10.5px; letter-spacing: 0.14em; color: rgba(237, 179, 68, 0.58);
+}
+.locked-slot-kicker {
+  margin: 0 0 4px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase;
+  color: rgba(237, 179, 68, 0.52);
+}
+.locked-ancient-title {
+  margin: 0 0 6px;
+  font-size: 16.5px; font-weight: 600; line-height: 1.3;
+  color: rgba(235, 206, 152, 0.42);
+}
+.locked-ancient-title.hebrew, .locked-ancient-body.hebrew {
+  font-family: 'Frank Ruhl Libre', 'SBL Hebrew', Georgia, serif;
+  direction: rtl; text-align: right; unicode-bidi: isolate;
+}
+.locked-ancient-title.greek, .locked-ancient-body.greek {
+  font-family: 'EB Garamond', Georgia, serif;
+  direction: ltr; text-align: left;
+}
+.locked-ancient-body {
+  margin: 0;
+  font-size: 14px; line-height: 1.48;
+  color: rgba(226, 196, 144, 0.32);
+}
+.locked-gods-plan-teaser {
+  margin: 8px 0 0;
+  font-style: italic;
+  font-size: 14.5px; line-height: 1.42;
+  color: rgba(246, 220, 162, 0.84);
+}
+
+/* Reveal engine glyph states (burning-fuse Hebrew/Greek -> English) */
+.fuse-line { position: relative; }
+.fuse-line .g { display: inline; transition: color .14s ease, text-shadow .14s ease; }
+.fuse-line .g.hebrew, .fuse-line .g.greek {
+  color: rgba(228, 196, 138, 0.45);
+}
+.fuse-line .g.hot {
+  color: #fff6d4;
+  text-shadow: 0 0 8px rgba(255, 214, 120, 0.95), 0 0 18px rgba(245, 168, 56, 0.65);
+}
+.fuse-line .g.lit {
+  color: inherit;
+  text-shadow: none;
+}
+.hebrew-line {
+  position: absolute; inset: 0;
+  font-family: 'Frank Ruhl Libre', 'SBL Hebrew', Georgia, serif;
+  direction: rtl; text-align: right;
+  pointer-events: none;
+  color: rgba(228, 196, 138, 0.48);
+}
+.hebrew-line .hg { display: inline; }
+.hebrew-line .hg.hot {
+  color: #fff2c4;
+  text-shadow: 0 0 8px rgba(255, 206, 110, 0.85);
+}
+.hebrew-line .hg.gone { opacity: 0; }
+.fuse-line .g.wait { opacity: 0; }
+
+/* Genuine CSS small-caps for "the Lord" */
+.lord-sc {
+  font-variant-caps: all-small-caps;
+  font-feature-settings: "c2sc" 1, "smcp" 1;
+  letter-spacing: 0.02em;
+}
+
+.entry .edge-rays canvas { width: 100%; height: 100%; display: block; }
+
+
+/* ==========================================================================
+   Build Plan v5 — Visual, Layout, Mobile Fold & Accessibility Locks
+   ========================================================================== */
+:root {
+  --mm-gutter: 32px;
+  --ej-gold: #dab876;
+  --ej-gold-bright: #f2d27a;
+}
+
+*:focus-visible {
+  outline: 2px solid #edb344;
+  outline-offset: 2px;
+}
+
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Genuine CSS small-caps for 'the Lord' */
+.lord-sc {
+  font-variant-caps: small-caps;
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+}
+
+/* Antique-gold hairline (36px x 1px, ~30% opacity) & standalone closing beat */
+.ej-closing-rule {
+  width: 36px;
+  height: 1px;
+  margin: 12px 0 8px 0;
+  background: rgba(218, 184, 118, 0.30);
+  border: 0;
+}
+.ej-closing-beat {
+  margin: 0;
+  font-style: italic;
+  color: rgba(244, 232, 206, 0.88);
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+/* Period header: height auto in normal flow, padding-bottom >= 14px, seal in flow */
+.stretch-head,
+.period-header {
+  height: auto !important;
+  min-height: 0;
+  padding-bottom: 16px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+.period-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.period-title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.period-seal-wrap {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.28;
+  transform: scale(1);
+  will-change: transform, opacity;
+}
+.period-seal-wrap img {
+  width: 72px;
+  height: 72px;
+  display: block;
+}
+.period-seal-wrap.is-sealed {
+  opacity: 1;
+}
+.period-seal-wrap.is-blooming {
+  animation: ejSealBloom 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ejSealBloom {
+  0%   { opacity: 0.35; transform: scale(0.92); }
+  55%  { opacity: 1;    transform: scale(1.03); }
+  100% { opacity: 1;    transform: scale(1); }
+}
+.period-seal-line {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: #f2d27a;
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+/* Stand-in SVG fixed CSS dimensions */
+.ej-standin-divider { width: min(100%, 640px); height: 48px; display: block; margin: 4px auto; }
+.ej-standin-bookend { width: min(100%, 640px); height: 40px; display: block; margin: 8px auto; }
+.ej-standin-journal { width: 64px; height: 64px; display: block; flex: 0 0 64px; }
+.ej-standin-tray    { width: 280px; height: 140px; display: block; pointer-events: none; }
+
+/* Locked-card fills: uniformly dark L <= 12% across all 7 periods, subtle 8-12% Period tint edge wash/border */
+.entry.is-locked,
+.ej-slot.is-locked {
+  background-color: #170f0d !important;
+  border: 1px solid rgba(218, 184, 118, 0.18);
+}
+.entry.is-locked[data-period="1"], .ej-slot.is-locked[data-period="1"] { background-color: #170f0d !important; border-color: rgba(1, 58, 143, 0.36); box-shadow: inset 0 0 22px rgba(1, 58, 143, 0.10); }
+.entry.is-locked[data-period="2"], .ej-slot.is-locked[data-period="2"] { background-color: #170f0d !important; border-color: rgba(79, 36, 110, 0.36); box-shadow: inset 0 0 22px rgba(79, 36, 110, 0.10); }
+.entry.is-locked[data-period="3"], .ej-slot.is-locked[data-period="3"] { background-color: #170f0d !important; border-color: rgba(31, 107, 68, 0.36); box-shadow: inset 0 0 22px rgba(31, 107, 68, 0.10); }
+.entry.is-locked[data-period="4"], .ej-slot.is-locked[data-period="4"] { background-color: #170f0d !important; border-color: rgba(168, 108, 30, 0.36); box-shadow: inset 0 0 22px rgba(168, 108, 30, 0.10); }
+.entry.is-locked[data-period="5"], .ej-slot.is-locked[data-period="5"] { background-color: #170f0d !important; border-color: rgba(154, 62, 40, 0.36); box-shadow: inset 0 0 22px rgba(154, 62, 40, 0.10); }
+.entry.is-locked[data-period="6"], .ej-slot.is-locked[data-period="6"] { background-color: #170f0d !important; border-color: rgba(145, 34, 52, 0.36); box-shadow: inset 0 0 22px rgba(145, 34, 52, 0.10); }
+.entry.is-locked[data-period="7"], .ej-slot.is-locked[data-period="7"] { background-color: #170f0d !important; border-color: rgba(32, 112, 138, 0.36); box-shadow: inset 0 0 22px rgba(32, 112, 138, 0.10); }
+
+/* Locked-card ancient scripture engraving */
+.ej-locked-script {
+  color: rgba(218, 184, 118, 0.24);
+  margin: 6px 0 0;
+  user-select: none;
+  font-family: 'Frank Ruhl Libre', 'EB Garamond', Georgia, serif;
+}
+.ej-locked-script[lang="he"],
+.ej-locked-script[lang="arc"] {
+  font-size: 1.08em;
+  line-height: 1.65;
+  font-family: 'Frank Ruhl Libre', Georgia, serif;
+}
+.ej-locked-script[lang="grc"] {
+  line-height: 1.62;
+  padding-block: 2px;
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+/* Slot 1 (1-1) Day-1 spoiler-free teaser */
+.ej-slot-teaser {
+  margin: 6px 0 0;
+  font-style: italic;
+  color: rgba(242, 210, 122, 0.85);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.95rem;
+}
+
+/* Target pulsing slot & drag hover highlight */
+.entry.is-target-slot .card-slot,
+.ej-slot.is-target-slot .card-slot {
+  box-shadow: 0 0 0 2px rgba(242, 210, 122, 0.72), 0 0 18px rgba(237, 179, 68, 0.38);
+  animation: ejSlotPulse 2s ease-in-out infinite;
+}
+.entry.is-drop-hover .card-slot,
+.ej-slot.is-drop-hover .card-slot {
+  box-shadow: 0 0 0 3px #f6dfa6, 0 0 28px rgba(242, 210, 122, 0.72);
+  transform: scale(1.03);
+}
+@keyframes ejSlotPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(242, 210, 122, 0.55), 0 0 14px rgba(237, 179, 68, 0.28); }
+  50%      { box-shadow: 0 0 0 3px rgba(246, 223, 166, 0.92), 0 0 24px rgba(237, 179, 68, 0.6); }
+}
+
+/* Scroll shell right gutter so content never collides with 32px mini-map */
+.scroll-shell {
+  padding-right: calc(var(--mm-gutter) + 4px);
+}
+
+/* Right-edge 32px Mini-Map Rail */
+.ej-minimap {
+  position: fixed;
+  top: 60px;
+  right: 0;
+  bottom: 12px;
+  width: var(--mm-gutter);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  background: linear-gradient(90deg, rgba(18, 9, 5, 0), rgba(18, 9, 5, 0.72) 45%);
+  pointer-events: auto;
+}
+body.is-dragging .ej-minimap {
+  pointer-events: none !important;
+}
+.ej-mm-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(218, 184, 118, 0.22);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.ej-mm-dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px -10px;
+}
+.ej-mm-dot.is-placed {
+  background: rgba(237, 179, 68, 0.78);
+}
+.ej-mm-dot.is-period-sealed {
+  background: #f6dfa6;
+}
+.ej-mm-dot.is-target {
+  background: #fff2c6;
+  transform: scale(1.55);
+  box-shadow: 0 0 0 3px rgba(242, 210, 122, 0.55), 0 0 10px #edb344;
+}
+.ej-mm-dot.is-rippling,
+.ej-mm-dot.is-thread-lit {
+  background: #f2d27a;
+  transform: scale(1.8);
+  box-shadow: 0 0 0 2px #f2d27a, 0 0 12px rgba(242, 210, 122, 0.9);
+}
+
+/* Floating red-back side hand tray (ONLY position:fixed game element besides minimap) */
+.ej-hand-tray {
+  position: fixed;
+  right: 40px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+  touch-action: none;
+}
+.ej-hand-whisper {
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(24, 12, 7, 0.92);
+  border: 1px solid rgba(218, 184, 118, 0.45);
+  color: #f6dfa6;
+  font-size: 0.78rem;
+  font-family: 'EB Garamond', Georgia, serif;
+  max-width: 220px;
+  text-align: right;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.ej-hand-stack {
+  position: relative;
+  width: 78px;
+  aspect-ratio: 63 / 88;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.ej-hand-stack:active { cursor: grabbing; }
+.ej-hand-peek {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: #5b1818;
+  border: 1px solid rgba(218, 184, 118, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.ej-hand-peek.peek-1 { transform: translate(-3px, -3px); z-index: 1; }
+.ej-hand-peek.peek-2 { transform: translate(-6px, -6px); z-index: 0; }
+.ej-hand-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid rgba(242, 210, 122, 0.75);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 14px rgba(237, 179, 68, 0.25);
+  background: #4e1414;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.ej-hand-card.is-shimmer {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), 0 0 22px rgba(242, 210, 122, 0.75);
+}
+.ej-hand-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.ej-hand-count {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 4;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3ca6d, #b57a1e);
+  color: #1f0e06;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.ej-unlock-next-btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #f2d27a;
+  background: linear-gradient(180deg, #e5b34f, #9c6618);
+  color: #1b0d06;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+/* Drag ghost */
+.drag-ghost {
+  position: fixed;
+  z-index: 55;
+  width: 84px;
+  aspect-ratio: 63 / 88;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #f6dfa6;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), 0 0 20px rgba(242, 210, 122, 0.45);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.06);
+  will-change: left, top, transform;
+}
+.drag-ghost.is-spring-back {
+  transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), top 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms ease;
+}
+.drag-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Caption row beside ⓘ (0.000 CLS, min-height 28px, 44px tap hit target, 3.2s hold + 400ms fade) */
+.ej-caption-row {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ej-thread-caption {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -8px 0;
+  padding: 0 6px;
+  background: transparent;
+  border: 0;
+  color: #f2d27a;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.9rem;
+  font-style: italic;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 400ms ease;
+}
+.ej-thread-caption.is-fading {
+  opacity: 0;
+  pointer-events: none !important;
+}
+
+/* Header Journal first-ripple gold halo (1.5s once) */
+.journal-btn.is-halo {
+  animation: ejJournalHalo 1.5s ease-out forwards;
+}
+@keyframes ejJournalHalo {
+  0%   { box-shadow: 0 0 0 0 rgba(242, 210, 122, 0.85); }
+  50%  { box-shadow: 0 0 0 8px rgba(242, 210, 122, 0.45), 0 0 18px rgba(237, 179, 68, 0.7); }
+  100% { box-shadow: 0 0 0 0 rgba(242, 210, 122, 0); }
+}
+
+/* Zoomed Red-Back Overlay (Build Plan v5 §1.B.6 — iPhone 15 Safari chrome safety) */
+.zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow-y: auto;
+  background: rgba(12, 6, 4, 0.88);
+  padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.zoom-overlay[hidden] { display: none !important; }
+.zoom-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin: auto 0;
+}
+.zoom-close {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(242, 210, 122, 0.65);
+  background: rgba(24, 12, 7, 0.92);
+  color: #f6dfa6;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 62;
+}
+#zoomImg {
+  max-height: min(62svh, 440px);
+  width: auto;
+  max-width: min(86vw, 315px);
+  aspect-ratio: 63 / 88;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1.5px solid rgba(242, 210, 122, 0.6);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
+  display: block;
+}
+.zoom-go-slot-btn {
+  margin-top: 16px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1.5px solid #f2d27a;
+  background: linear-gradient(180deg, #e5b34f, #9c6618);
+  color: #1b0d06;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.zoom-go-slot-btn[hidden] { display: none !important; }
+
+/* Spoiler-free Journal Drawer Threads */
+.ej-thread-card {
+  border: 1px solid rgba(218, 184, 118, 0.24);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: rgba(24, 12, 7, 0.75);
+}
+.ej-thread-card.is-focused {
+  border-color: #f2d27a;
+  box-shadow: 0 0 0 1px rgba(242, 210, 122, 0.55);
+}
+.ej-thread-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: #f6dfa6;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+  text-align: left;
+}
+.ej-thread-count {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(242, 210, 122, 0.78);
+}
+.ej-thread-rows {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ej-thread-row-placed {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(218, 184, 118, 0.08);
+  cursor: pointer;
+}
+.ej-thread-row-title {
+  display: block;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.8rem;
+  color: #f6dfa6;
+}
+.ej-thread-row-line {
+  display: block;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.9rem;
+  color: rgba(244, 232, 206, 0.88);
+}
+.ej-thread-row-unlit {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  color: rgba(218, 184, 118, 0.45);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.ej-thread-map-btn {
+  margin-top: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(218, 184, 118, 0.45);
+  background: rgba(34, 18, 10, 0.9);
+  color: #f2d27a;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.ej-thread-reflection {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(218, 184, 118, 0.30);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: #f6dfa6;
+}
+
+/* #52 Completion Modal */
+.completion52-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+.completion52-secondary-pill {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(218, 184, 118, 0.55);
+  background: rgba(34, 18, 10, 0.88);
+  color: #f6dfa6;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.completion52-link-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(218, 184, 118, 0.25);
+  background: transparent;
+  color: rgba(244, 232, 206, 0.9);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+/* Reduced motion rules (Build Plan v5 Q23) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+  .period-seal-wrap.is-blooming {
+    animation: ejSealBloomReduced 0.6s ease forwards;
+  }
+  @keyframes ejSealBloomReduced {
+    0%   { opacity: 0.35; }
+    100% { opacity: 1; }
+  }
+  .ej-mm-dot.is-rippling,
+  .ej-mm-dot.is-thread-lit {
+    transform: none !important;
+    box-shadow: 0 0 0 2px #f2d27a !important;
+  }
+  .entry.is-target-slot .card-slot,
+  .ej-slot.is-target-slot .card-slot {
+    animation: none !important;
+  }
+  .ej-hand-card,
+  .drag-ghost,
+  .ej-thread-caption {
+    transition: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Post-Build Review Round 1 Fixes (P0 Layout, Popover, Header, Z-Index, Journal)
+   ========================================================================== */
+
+/* Box-sizing & gutter safety */
+.scroll-shell,
+.scroll-sheet,
+.stretches,
+.stretch,
+.stretch-cards,
+.entry,
+.ej-slot {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Fix 1: Revealed card overflow & responsive <640px layout (Oholiab's [Card | Kicker+Title] + full-width prose) */
+.entry,
+.ej-slot {
+  display: block !important;
+  padding: 16px 16px 15px;
+  border-radius: 10px;
+}
+
+.entry-inner.is-locked-inner {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  grid-template-areas: "card copy";
+  column-gap: 18px;
+  align-items: center;
+  min-width: 0;
+}
+.entry-inner.is-locked-inner .card-slot { grid-area: card; width: 100%; }
+.entry-inner.is-locked-inner .entry-copy { grid-area: copy; min-width: 0; }
+
+.entry-inner.is-placed-inner {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "card head"
+    "card copy";
+  column-gap: 20px;
+  row-gap: 8px;
+  align-items: start;
+  min-width: 0;
+}
+
+.entry-inner.is-placed-inner .card-slot { grid-area: card; }
+.entry-inner.is-placed-inner .entry-head { grid-area: head; min-width: 0; }
+.entry-inner.is-placed-inner .entry-copy { grid-area: copy; min-width: 0; }
+
+.entry .card-slot {
+  width: 100%;
+  max-width: 168px;
+  min-width: 0;
+  aspect-ratio: 63 / 88;
+  border-radius: 8px;
+  position: relative;
+  z-index: 6;
+}
+
+.entry-inner.is-locked-inner .card-slot {
+  max-width: 140px;
+}
+
+.card-front-btn {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.card-front-img,
+.ej-settled-redback,
+.entry .card-slot img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+}
+
+/* Full 63:88 locked slot frame & full-frame antique-gold pulse on target #2 */
+.ej-slot-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 63 / 88;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1.5px dashed rgba(218, 184, 118, 0.30);
+  background: rgba(14, 7, 5, 0.52);
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ej-slot-num {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(242, 210, 122, 0.72);
+}
+
+.entry.is-target-slot .card-slot,
+.ej-slot.is-target-slot .card-slot {
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px rgba(242, 210, 122, 0.85), 0 0 22px rgba(237, 179, 68, 0.45);
+  animation: ejSlotPulse 2s ease-in-out infinite;
+}
+
+.entry.is-target-slot .ej-slot-frame,
+.ej-slot.is-target-slot .ej-slot-frame {
+  border: 2px solid rgba(246, 223, 166, 0.92);
+  background: radial-gradient(circle at center, rgba(237, 179, 68, 0.16) 0%, rgba(20, 10, 6, 0.65) 75%);
+}
+
+.entry.is-target-slot .ej-slot-num,
+.ej-slot.is-target-slot .ej-slot-num {
+  color: #fff2c6;
+  font-size: 1.05rem;
+}
+
+.entry-kicker {
+  margin: 0 0 3px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #edb344;
+}
+
+.entry-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.entry-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: #f8e8c2;
+  overflow-wrap: break-word;
+}
+
+.entry-verse {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: rgba(242, 210, 122, 0.82);
+}
+
+.entry-copy {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.entry-opener {
+  margin: 0 0 10px;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #f6e6c4;
+}
+
+.entry-para {
+  margin: 0 0 10px;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.98rem;
+  line-height: 1.54;
+  color: rgba(244, 232, 206, 0.92);
+}
+
+@media (max-width: 639px) {
+  .scroll-shell {
+    padding-left: 6px;
+    padding-right: calc(var(--mm-gutter) + 6px);
+  }
+  .scroll-sheet {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .entry,
+  .ej-slot {
+    padding: 13px 11px 12px;
+  }
+  .entry-inner.is-placed-inner {
+    grid-template-columns: 118px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "card head"
+      "copy copy";
+    column-gap: 12px;
+    row-gap: 12px;
+    align-items: center;
+  }
+  .entry-inner.is-placed-inner .card-slot {
+    max-width: 118px;
+  }
+  .scroll-intro { padding-top: 18px; padding-bottom: 18px; }
+  .entry-inner.is-locked-inner {
+    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-areas: "card copy";
+    column-gap: 12px;
+  }
+  .entry-inner.is-locked-inner .card-slot {
+    max-width: 92px;
+  }
+  .entry-title {
+    font-size: 1.02rem;
+    line-height: 1.24;
+  }
+  .entry-opener {
+    font-size: 0.98rem;
+    line-height: 1.44;
+  }
+  .entry-para {
+    font-size: 0.95rem;
+    line-height: 1.52;
+  }
+}
+
+/* Fix 2: Understated antique-gold inline popover trigger (zero default browser button chrome) */
+.term-btn,
+.ej-term-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: #f2d27a;
+  cursor: pointer;
+  display: inline;
+  text-align: inherit;
+  text-decoration: underline dotted rgba(218, 184, 118, 0.72);
+  text-underline-offset: 3px;
+  box-shadow: none;
+  border-radius: 0;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.term-btn:hover,
+.ej-term-btn:hover,
+.term-btn:focus-visible,
+.ej-term-btn:focus-visible {
+  color: #fff2c6;
+  text-decoration-color: #f2d27a;
+}
+.term-btn .term-ico,
+.ej-term-btn .term-ico {
+  display: inline;
+  font-size: 0.76em;
+  vertical-align: super;
+  line-height: 1;
+  color: #edb344;
+  margin-left: 1px;
+}
+
+/* Fix 5: Topbar compact layout on <420px — zero "THE E..." truncation, >=44px tap targets */
+.games-btn,
+.journal-btn,
+.icon-btn {
+  min-height: 40px;
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    padding: max(6px, env(safe-area-inset-top)) 8px 6px;
+    gap: 6px;
+  }
+  .brand-title {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .brand-the {
+    display: none;
+  }
+  .topbar-right {
+    gap: 4px;
+  }
+  .games-btn,
+  .journal-btn {
+    min-height: 44px;
+    padding: 0 7px;
+    font-size: 10.5px;
+    gap: 3px;
+  }
+  .games-ico,
+  .journal-ico {
+    display: none;
+  }
+  .count-pill {
+    font-size: 10px;
+    padding: 4px 6px;
+    letter-spacing: 0.04em;
+  }
+  .icon-btn {
+    width: 38px;
+    min-width: 38px;
+    min-height: 44px;
+    height: 44px;
+  }
+}
+
+/* Fix 6: Strict z-index ladder (scroll 1 < minimap 20 < hand 30 < topbar 40 < backdrop 48 < popovers/drawers 50 < modals 60) */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  background: rgba(8, 3, 2, 0.74);
+  backdrop-filter: blur(2px);
+}
+
+.disc-popover {
+  z-index: 50 !important;
+  left: 8px !important;
+  right: 8px !important;
+  width: auto !important;
+  max-width: 360px !important;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.journal-drawer,
+.games-drawer {
+  position: fixed !important;
+  top: 62px !important;
+  left: 10px !important;
+  right: 10px !important;
+  max-width: 440px !important;
+  max-height: calc(100dvh - 76px) !important;
+  margin-left: auto !important;
+  overflow-y: auto;
+  z-index: 50 !important;
+  box-sizing: border-box;
+}
+
+.journal-tut {
+  z-index: 52 !important;
+}
+
+.overlay,
+.game-transition,
+.game-host,
+.disc-host {
+  z-index: 60 !important;
+}
+
+/* Journal drawer compact horizontal unlit dot row & empty state */
+.ej-thread-unlit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 2px;
+}
+.ej-thread-unlit-row .ej-thread-row-unlit {
+  padding: 0 2px;
+  line-height: 1;
+}
+.ej-journal-empty {
+  margin: 8px 4px;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.96rem;
+  font-style: italic;
+  color: rgba(244, 232, 206, 0.8);
+}
+
+
+/* ==========================================================================
+   POST-BUILD REVIEW ROUND 2 POLISH + FINAL @2x WEBP ART WIRING
+   ========================================================================== */
+
+/* 1. Final @2x transparent WebP art assets (zero extra CSS border boxes) */
+.ej-standin-divider {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  aspect-ratio: 1280 / 96;
+  display: block;
+  margin: 20px auto 12px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ej-standin-bookend {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  aspect-ratio: 1280 / 80;
+  display: block;
+  margin: 8px auto 16px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ej-bookend-bottom {
+  transform: scaleY(-1);
+  margin: 24px auto 8px;
+}
+.ej-standin-journal {
+  width: 52px !important;
+  height: 52px !important;
+  flex: 0 0 52px !important;
+  aspect-ratio: 1 / 1;
+  display: block;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.period-seal-wrap {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.period-seal-wrap img {
+  width: 72px;
+  height: 72px;
+  aspect-ratio: 1 / 1;
+  display: block;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ej-hand-dock {
+  position: relative;
+  width: 116px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+.ej-standin-tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ej-standin-tray[hidden] {
+  display: none !important;
+}
+.ej-hand-stack {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 639px) {
+  .ej-hand-dock {
+    width: 104px;
+    padding-bottom: 5px;
+  }
+}
+
+/* 2. Unclipped real card art (aspect-ratio 63/88, object-fit: contain, >=16px top padding) */
+.entry.is-placed,
+.ej-slot.is-placed {
+  padding-top: 16px !important;
+}
+.card-front-btn {
+  overflow: visible !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.card-front-img,
+.ej-settled-redback,
+.entry .card-slot img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+  object-fit: contain !important;
+  display: block;
+  border-radius: 8px;
+}
+
+/* 3. Warm antique bronze locked-row borders (L <= 12% #170F0D, faint 6-8% Period inner wash) */
+.entry.is-locked,
+.ej-slot.is-locked {
+  background-color: #170f0d !important;
+  border: 1px solid rgba(218, 184, 118, 0.14) !important;
+}
+.entry.is-locked[data-period="1"], .ej-slot.is-locked[data-period="1"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(1, 58, 143, 0.07) !important; }
+.entry.is-locked[data-period="2"], .ej-slot.is-locked[data-period="2"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(79, 36, 110, 0.07) !important; }
+.entry.is-locked[data-period="3"], .ej-slot.is-locked[data-period="3"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(31, 107, 68, 0.07) !important; }
+.entry.is-locked[data-period="4"], .ej-slot.is-locked[data-period="4"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(168, 108, 30, 0.07) !important; }
+.entry.is-locked[data-period="5"], .ej-slot.is-locked[data-period="5"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(154, 62, 40, 0.07) !important; }
+.entry.is-locked[data-period="6"], .ej-slot.is-locked[data-period="6"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(145, 34, 52, 0.07) !important; }
+.entry.is-locked[data-period="7"], .ej-slot.is-locked[data-period="7"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(32, 112, 138, 0.07) !important; }
+
+/* 4. Period header inset inside double scroll rules + top clearance below sticky topbar/vignette */
+.scroll-shell {
+  padding-top: 20px !important;
+  padding-bottom: 164px !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%) !important;
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%) !important;
+}
+.ej-slot {
+  scroll-margin-top: 24px;
+}
+.scroll-intro {
+  padding-top: 16px !important;
+  padding-bottom: 20px !important;
+}
+.stretch {
+  scroll-margin-top: 20px;
+}
+.stretch-head,
+.period-header {
+  scroll-margin-top: 20px;
+  padding: 20px 16px 16px !important;
+  box-sizing: border-box;
+}
+@media (max-width: 639px) {
+  .stretch-head,
+  .period-header {
+    padding: 18px 11px 14px !important;
+  }
+}
+
+/* 5. Popover opacity (0.96 dark umber so prose never ghosts through) */
+.disc-popover {
+  background: rgba(23, 15, 13, 0.96) !important;
+  border: 1px solid rgba(226, 176, 84, 0.65) !important;
+}
+
+/* 6. Journal unlit thread pips: intentional 7x7px hollow antique-gold rings */
+.ej-thread-unlit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 4px;
+}
+.ej-thread-unlit-row .ej-thread-row-unlit {
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(218, 184, 118, 0.45);
+  background: transparent;
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  line-height: 0;
+}
+
+/* 7. Unified top-bar 6px manuscript bevel radii, >=6px mobile spacing, & unified 8px finale buttons */
+.games-btn,
+.journal-btn,
+.count-pill,
+.icon-btn {
+  border-radius: 6px !important;
+}
+@media (max-width: 420px) {
+  .topbar {
+    gap: 6px;
+  }
+  .topbar-right {
+    gap: 6px !important;
+  }
+  .topbar-wrap.has-journal .brand-epic {
+    display: none;
+  }
+  .games-btn,
+  .journal-btn {
+    padding: 0 6px;
+    font-size: 10px;
+  }
+  .count-pill {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+}
+.completion52-secondary-pill {
+  border-radius: 8px !important;
+  border: 1px solid rgba(237, 179, 68, 0.72) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+
+/* ===== Post-Build Review Round 3 micro-polishes ===== */
+/* 1. Opening hero/flyover: floating hand + "Drag to place" stay faded out until the scroll settles on #2 */
+.ej-hand-tray {
+  transition: opacity 420ms ease;
+}
+.ej-hand-tray.is-opening-wait {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ej-hand-tray { transition: none; }
+}
+
+/* 2. Mobile Period header left inset: sit inside the left double-line scroll rule */
+@media (max-width: 639px) {
+  .stretch-head,
+  .period-header {
+    padding-left: 16px !important;
+  }
+}
+
+/* 3. tray-rail seating: lift the red-back card 3px and drop/widen the brass cradle so the card rests inside the lip */
+.ej-hand-dock {
+  padding-bottom: 9px;
+}
+@media (max-width: 639px) {
+  .ej-hand-dock {
+    padding-bottom: 8px;
+  }
+}
+.ej-hand-dock .ej-standin-tray {
+  left: -6px;
+  right: -6px;
+  width: calc(100% + 12px);
+  max-width: none;
+  bottom: -3px;
+}
+
+/* 4. Solid popover surface: zero underlying prose ghosting */
+.disc-popover {
+  background: #170F0D !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 5. Journal "See on mini-map" matches the unified 8px manuscript radius */
+.ej-thread-map-btn {
+  border-radius: 8px !important;
+}
+
+/* ===== Prod Launch: Ceremonial Opening Hero Begin CTA ===== */
+.ej-intro-cta-wrap {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+.ej-intro-cta-wrap[hidden] { display: none !important; }
+.ej-intro-begin {
+  min-width: 176px;
+  min-height: 46px;
+  padding: 10px 28px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(238, 214, 155, 0.45);
+}
