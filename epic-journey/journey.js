@@ -302,6 +302,7 @@
   var zoomClose = document.getElementById('zoomClose');
   var zoomImg = document.getElementById('zoomImg');
   var zoomGoToSlotBtn = document.getElementById('zoomGoToSlotBtn');
+  var zoomOpenedAt = 0;
   var zoomCap = document.getElementById('zoomCap');
 
   var discIntroOv = document.getElementById('discIntroOv');
@@ -529,6 +530,102 @@
       dot.classList.toggle('is-target', id === targetId);
       dot.classList.toggle('is-period-sealed', !!sealedPeriods[p]);
     });
+  }
+
+  /* ---------------- Mini-map rail finger-drag scrubbing (Luke t1798u) ----------------
+     Drag a finger (or mouse) down the dots rail to scroll the timeline with it. The finger's
+     height between the first and last dot is mapped onto the dots, and the scroll position is
+     interpolated between the neighbouring dots' own slot scroll offsets, so the dot under the
+     finger lines up with its card even across period headers. A plain tap still glides. */
+  function setupMinimapScrub() {
+    if (!minimapEl) return;
+    var SCRUB_THRESHOLD = 6;
+    var st = null;
+    var suppressClick = false;
+
+    function dotCenterY(d) {
+      var r = d.getBoundingClientRect();
+      return r.top + r.height / 2;
+    }
+
+    function scrubTo(clientY) {
+      var dots = minimapEl.children;
+      var n = dots.length;
+      if (n < 2) return;
+      var topC = dotCenterY(dots[0]);
+      var botC = dotCenterY(dots[n - 1]);
+      var t = botC > topC ? (clientY - topC) / (botC - topC) : 0;
+      t = Math.max(0, Math.min(1, t));
+      var pos = t * (n - 1);
+      var i = Math.min(n - 2, Math.floor(pos));
+      var f = pos - i;
+      var a = scrollPosFor(dots[i].dataset.mmCard, 0.36);
+      var b = scrollPosFor(dots[i + 1].dataset.mmCard, 0.36);
+      var y = a + (b - a) * f;
+      var scroller = getScroller();
+      if (scroller) {
+        var max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        scroller.scrollTop = Math.max(0, Math.min(max, y));
+      } else {
+        window.scrollTo(0, Math.max(0, y));
+      }
+    }
+
+    function endScrub(e, cancelled) {
+      if (!st || (e && e.pointerId !== st.pointerId)) return;
+      var was = st;
+      st = null;
+      if (was.touchMoveHandler) window.removeEventListener('touchmove', was.touchMoveHandler, { passive: false });
+      try { if (minimapEl.hasPointerCapture && minimapEl.hasPointerCapture(was.pointerId)) minimapEl.releasePointerCapture(was.pointerId); } catch (err) {}
+      if (was.scrubbing) {
+        // Swallow the click that follows a drag so the lifted-on dot does not glide away.
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 400);
+        if (!cancelled) scrubTo(was.lastY);
+      }
+    }
+
+    minimapEl.addEventListener('pointerdown', function (e) {
+      suppressClick = false;
+      if (st) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (activeDrag || document.body.classList.contains('is-dragging')) return;
+      // Capture only once a drag starts: capturing on pointerdown makes WebKit retarget the
+      // click to the rail, which would stop a plain tap on a dot from jumping to its card.
+      st = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, lastY: e.clientY, scrubbing: false, touchMoveHandler: null };
+    });
+
+    minimapEl.addEventListener('pointermove', function (e) {
+      if (!st || e.pointerId !== st.pointerId) return;
+      st.lastY = e.clientY;
+      if (!st.scrubbing) {
+        var dist = Math.hypot(e.clientX - st.startX, e.clientY - st.startY);
+        if (dist < SCRUB_THRESHOLD) return;
+        st.scrubbing = true;
+        try { minimapEl.setPointerCapture(e.pointerId); } catch (err) {}
+        cancelCard2Callback();
+        st.touchMoveHandler = function (te) { if (te.cancelable) te.preventDefault(); };
+        window.addEventListener('touchmove', st.touchMoveHandler, { passive: false });
+      }
+      if (e.cancelable) e.preventDefault();
+      scrubTo(e.clientY);
+    });
+
+    // On window too, so a mouse released off the rail before capture starts cannot leave a stuck state.
+    minimapEl.addEventListener('pointerup', function (e) { endScrub(e, false); });
+    minimapEl.addEventListener('pointercancel', function (e) { endScrub(e, true); });
+    window.addEventListener('pointerup', function (e) { endScrub(e, false); });
+    window.addEventListener('pointercancel', function (e) { endScrub(e, true); });
+
+    minimapEl.addEventListener('click', function (e) {
+      if (!suppressClick) return;
+      suppressClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    // Older iOS WebKit: stop the page treating a vertical drag on the rail as a scroll gesture.
+    minimapEl.addEventListener('touchmove', function (e) { if (st && e.cancelable) e.preventDefault(); }, { passive: false });
   }
 
   function renderPeriodSeals() {
@@ -1189,6 +1286,7 @@
       zoomCap.hidden = !!opts.isRedBack;
     }
     zoomOv.hidden = false;
+    zoomOpenedAt = performance.now();
     syncOverlayChrome();
   }
 
@@ -1456,7 +1554,15 @@
     });
 
     if (zoomClose) zoomClose.addEventListener('click', closeZoom);
-    if (zoomOv) zoomOv.addEventListener('click', function (e) { if (e.target === zoomOv) closeZoom(); });
+    // Luke t1799u: tap anywhere (the zoomed card, the dark backdrop or the x) closes the preview.
+    // The "Go to slot" button keeps its own action.
+    if (zoomOv) zoomOv.addEventListener('click', function (e) {
+      // The tap that opened the preview also sends a click, which can land on the overlay
+      // once it appears under the finger; ignore clicks in the first moments after opening.
+      if (performance.now() - zoomOpenedAt < 350) return;
+      if (zoomGoToSlotBtn && !zoomGoToSlotBtn.hidden && (e.target === zoomGoToSlotBtn || zoomGoToSlotBtn.contains(e.target))) return;
+      closeZoom();
+    });
     if (zoomGoToSlotBtn) zoomGoToSlotBtn.addEventListener('click', function () {
       var cid = currentZoomCardId;
       closeZoom();
@@ -1492,6 +1598,7 @@
   buildScrollDom();
   wireEvents();
   setupHandDrag();
+  setupMinimapScrub();
   processPendingReturnRecord();
   renderAll();
 
