@@ -253,7 +253,7 @@
     var DEVX = ['ckConquestModeBestStreaks', 'ckConquestModeBests', 'ckConquestModeBestTimes',
       'ckEnduranceMute', 'ckConquestMuteAll', 'ckDiscoveryMuteAll', 'ckConquestVolume', 'ckDiscoveryVolume', 'ckConquestMusic', 'ckDiscoveryMusic', 'ckConquestMusicVol', 'ckDiscoveryMusicVol', 'ckConquestStreakPops', 'ckDiscoveryStreakPops', 'ckConquestLongFlips', 'ckDiscoveryLongFlips', 'ckConquestPointPops', 'ckDiscoveryPointPops',
       'ckConqOneTapV1', 'ckConqSbStyle', 'ckDiscSbStyle', 'ckDiscoveryDifficulty', 'ckDiscoveryStartSaul',
-      'ckPortalLbWelcome'];   /* 23 Dec 2026 (Luke t1329u): Game Dashboard leaderboard welcome state, saved to the account (newest change wins); needs the worker STATE_KEYS update */
+      'ckPortalLbWelcome', 'ckEpicJourneyState'];   /* 23 Dec 2026 (Luke t1329u): Game Dashboard leaderboard welcome state, saved to the account (newest change wins); needs the worker STATE_KEYS update */
     /* 20 Dec 2026: Before or After high score, best streak and games played, saved to the account (higher wins). localStorage stays the local cache. */
     var BOAX = ['ckBeforeAfterHighScore', 'ckBeforeAfterBestStreak', 'ckBeforeAfterGames'];
     /* 20 Dec 2026: Tap in Order high score, best streak and games played, saved to the account (higher wins). */
@@ -284,10 +284,73 @@
       if (SEEN[k]) { var sx = pj(lv) || {}, sy = pj(a.v) || {}, ids = []; (Array.isArray(sx.ids) ? sx.ids : []).concat(Array.isArray(sy.ids) ? sy.ids : []).forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); return JSON.stringify({ v: 1, ids: ids }); }
       if (STRUG[k]) { var gx = pj(lv) || {}, gy = pj(a.v) || {}, m = {}; Object.keys(gy).forEach(function (f) { m[f] = gy[f]; }); Object.keys(gx).forEach(function (f) { var p = gx[f] || {}, q = m[f] || {}; var e = {}; for (var z in q) e[z] = q[z]; for (var w in p) e[w] = p[w]; e.miss = Math.max(pn(p.miss), pn(q.miss)); if (p.flagged || q.flagged) e.flagged = true; m[f] = e; }); return JSON.stringify(m); }
       if (HARDK[k]) return JSON.stringify(mergeHard(pj(lv), pj(a.v)));   /* 21 Dec 2026 (Luke t1079u): Falling Cards hard cards, per card the newest change wins, so a cleared card stays cleared */
+      if (k === 'ckEpicJourneyState') { return JSON.stringify(mergeJourney(pj(lv), pj(a.v))); }
       if (k === 'ckFallingCardsProgress') { var fx = pj(lv) || {}, fy = pj(a.v) || {}, ml = Math.max(1, pn(fx.maxLevel), pn(fy.maxLevel), (fx.perfectFast === true || fy.perfectFast === true) ? 4 : 1); return JSON.stringify({ maxLevel: Math.min(4, ml), perfectFast: ml >= 4 }); }
       return (a.t || 0) > (lt || 0) || !(lt > 0) ? a.v : null;   /* settings, mode times: newest change wins; a local value never changed on this device yields to the account */
     }
     var HARDK = { ckFallingCardsHard: 1 };
+
+    function uniqArr(a, b) {
+      var out = [], seen = {};
+      (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []).forEach(function (v) {
+        var s = String(v);
+        if (!seen[s]) { seen[s] = 1; out.push(v); }
+      });
+      return out;
+    }
+    function sanitizeJourney(o) {
+      o = (o && typeof o === 'object') ? o : {};
+      var placed = Array.isArray(o.placedIds) ? o.placedIds.slice() : (Array.isArray(o.revealedIds) ? o.revealedIds.slice() : []);
+      var pm = (o.pendingMilestone && typeof o.pendingMilestone === 'object' && o.pendingMilestone.id) ? {
+        id: String(o.pendingMilestone.id),
+        cardId: o.pendingMilestone.cardId ? String(o.pendingMilestone.cardId) : null,
+        completed: !!o.pendingMilestone.completed
+      } : null;
+      return {
+        v: 3,
+        replayEpoch: Math.max(0, Math.floor(+o.replayEpoch || 0)),
+        placedIds: uniqArr(placed, []),
+        lastPlacedId: o.lastPlacedId ? String(o.lastPlacedId) : null,
+        journalIds: uniqArr(o.journalIds, []),
+        journalShown: !!o.journalShown,
+        journalTutSeen: !!o.journalTutSeen,
+        termHandDismissed: !!o.termHandDismissed,
+        discIntroSeen: !!o.discIntroSeen,
+        celebratedMilestones: uniqArr(o.celebratedMilestones, []),
+        celebratedSeals: uniqArr(o.celebratedSeals, []),
+        seenConstellations: uniqArr(o.seenConstellations, []),
+        pendingMilestone: pm
+      };
+    }
+    function mergeJourney(local, remote) {
+      var l = typeof local === 'string' ? pj(local) : local;
+      var r = typeof remote === 'string' ? pj(remote) : remote;
+      if (!l && !r) return sanitizeJourney({});
+      if (!l) return sanitizeJourney(r);
+      if (!r) return sanitizeJourney(l);
+      var sl = sanitizeJourney(l), sr = sanitizeJourney(r);
+      if (sr.replayEpoch > sl.replayEpoch) return sr;
+      if (sl.replayEpoch > sr.replayEpoch) return sl;
+      var celM = uniqArr(sl.celebratedMilestones, sr.celebratedMilestones);
+      var pm = sl.pendingMilestone || sr.pendingMilestone || null;
+      if (pm && celM.indexOf(pm.id) >= 0) pm = null;
+      return {
+        v: 3,
+        replayEpoch: sl.replayEpoch,
+        placedIds: uniqArr(sl.placedIds, sr.placedIds),
+        lastPlacedId: sl.lastPlacedId || sr.lastPlacedId || null,
+        journalIds: uniqArr(sl.journalIds, sr.journalIds),
+        journalShown: !!(sl.journalShown || sr.journalShown),
+        journalTutSeen: !!(sl.journalTutSeen || sr.journalTutSeen),
+        termHandDismissed: !!(sl.termHandDismissed || sr.termHandDismissed),
+        discIntroSeen: !!(sl.discIntroSeen || sr.discIntroSeen),
+        celebratedMilestones: celM,
+        celebratedSeals: uniqArr(sl.celebratedSeals, sr.celebratedSeals),
+        seenConstellations: uniqArr(sl.seenConstellations, sr.seenConstellations),
+        pendingMilestone: pm
+      };
+    }
+
     function mergeHard(x, y) { x = x || {}; y = y || {}; var o = {}, f; function e(v) { return Array.isArray(v) ? [v[0] ? 1 : 0, +v[1] || 0] : [v ? 1 : 0, 0]; } for (f in y) if (f.length < 40) o[f] = e(y[f]); for (f in x) { if (f.length >= 40) continue; var p = e(x[f]); if (!o[f] || p[1] >= o[f][1]) o[f] = p; } return o; }
     var pulled = false, sDirty = false, sT = 0, applying = false, pushed = '';
     /* 22 Dec 2026 (Luke t1279u-t1282u: clean start as a new player, without clearing the phone's browser data).
@@ -343,5 +406,6 @@
     var late0 = window.ckStore.late;
     window.ckStore.late = function (p) { var r = late0(p); try { if (p && !pulled) { applyAccount(p.state); pulled = true; } } catch (e) {} return r; };
     window.ckStore.stateReady = function () { return pulled; };
+    window.ckStore.mergeJourney = mergeJourney;
   })();
 })();

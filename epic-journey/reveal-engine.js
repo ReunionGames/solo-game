@@ -1245,6 +1245,20 @@
 
 
   // Public Epic Journey Reveal Engine API (Card 1 v8: 0.325x speed, 0.57 halfway glow, Hebrew OT / Greek NT)
+  
+  // Shared IntersectionObserver (rootMargin: 250px 0px) and 1-active-reveal cap (Build Plan v5)
+  const __ejIOHandlers = new WeakMap();
+  const __ejSharedIO = window.IntersectionObserver
+    ? new IntersectionObserver(entries => {
+        for (const en of entries) {
+          const fn = __ejIOHandlers.get(en.target);
+          if (fn) fn(en.isIntersecting);
+        }
+      }, { rootMargin: '250px 0px' })
+    : null;
+  let __ejActiveRevealEl = null;
+  const __ejCompartments = new WeakMap();
+
   const TR_PUB = { a:'א', b:'ב', c:'כ', d:'ד', e:'ע', f:'פ', g:'ג', h:'ה', i:'י', j:'ג', k:'ק', l:'ל', m:'מ', n:'נ',
     o:'ו', p:'פ', q:'ק', r:'ר', s:'ס', t:'ט', u:'ו', v:'ב', w:'ו', x:'כ', y:'י', z:'ז', '1':'א' };
   const FINAL_PUB = { 'כ':'ך', 'מ':'ם', 'נ':'ן', 'פ':'ף', 'צ':'ץ' };
@@ -1271,10 +1285,70 @@
     });
   }
 
+  function playReveal(slotEl, opts) {
+    opts = opts || {};
+    if (!slotEl) return Promise.resolve();
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (__ejActiveRevealEl && __ejActiveRevealEl !== slotEl) {
+      __ejActiveRevealEl.classList.remove('is-revealing');
+      __ejActiveRevealEl.classList.add('is-lit');
+      __ejActiveRevealEl = null;
+    }
+    __ejActiveRevealEl = slotEl;
+    slotEl.classList.add('is-revealing');
+    slotEl.dataset.revealSpeed = '0.325';
+    slotEl.dataset.glowFloor = '0.57';
+    try { window.dispatchEvent(new CustomEvent('ej-reveal-start', { detail: { slotEl } })); } catch (e) {}
+    if (typeof opts.onStart === 'function') opts.onStart(slotEl);
+
+    const finish = () => {
+      if (__ejActiveRevealEl === slotEl) __ejActiveRevealEl = null;
+      slotEl.classList.remove('is-revealing');
+      slotEl.classList.add('is-lit');
+      try { window.dispatchEvent(new CustomEvent('ej-reveal-settle', { detail: { slotEl } })); } catch (e) {}
+      if (typeof opts.onSettle === 'function') opts.onSettle(slotEl);
+    };
+
+    if (reduceMotion) {
+      return new Promise(resolve => {
+        setTimeout(() => { finish(); resolve(); }, 180);
+      });
+    }
+
+    // If a full canvas compartment is attached, trigger its startFlip; otherwise run the timed CSS/card reveal at 0.325x
+    const comp = __ejCompartments.get(slotEl);
+    if (comp && typeof comp.startFlip === 'function') {
+      try { comp.startFlip(); } catch (e) {}
+    }
+    return new Promise(resolve => {
+      setTimeout(() => { finish(); resolve(); }, opts.durationMs || 680);
+    });
+  }
+
+  function observeSlot(el, cb) {
+    if (!__ejSharedIO || !el) return;
+    __ejIOHandlers.set(el, cb);
+    __ejSharedIO.observe(el);
+  }
+
+  function unobserveSlot(el) {
+    if (!__ejSharedIO || !el) return;
+    __ejIOHandlers.delete(el);
+    __ejSharedIO.unobserve(el);
+  }
+
   window.CKRevealEngine = {
     SPEED_DEFAULT: 0.325,
     GLOW_FLOOR_DEFAULT: 0.57,
-    attach: createCompartment,
+    attach: function (el, opts) {
+      const c = createCompartment(el, opts);
+      if (el && c) __ejCompartments.set(el, c);
+      return c;
+    },
+    playReveal,
+    observeSlot,
+    unobserveSlot,
+    getActiveRevealCount: () => (__ejActiveRevealEl ? 1 : 0),
     transliterateText
   };
 })();

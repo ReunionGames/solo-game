@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The Epic Journey — Chronicles of the Kingdom</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23230f08'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%23edb344'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+  <script src="../progress-store.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./journey.css">
 </head>
 <body>
-  <!-- Static-on-scroll Top Bar wrapper (drawers + tutorial sit position:absolute inside so nothing drifts on scroll) -->
   <div class="topbar-wrap" id="topbarWrap">
     <header class="topbar">
       <div class="brand-title">The Epic Journey</div>
@@ -21,17 +21,16 @@
           <span>Games</span>
           <span class="games-count" id="gamesCount">1/6</span>
         </button>
-        <button type="button" class="journal-btn" id="journalBtn" hidden aria-expanded="false" aria-controls="journalDrawer">
+        <button type="button" class="journal-btn" id="journalBtn" aria-expanded="false" aria-controls="journalDrawer">
           <span class="journal-ico" aria-hidden="true">&#10022;</span>
           <span>Journal</span>
           <span class="journal-count" id="journalCount">(0)</span>
         </button>
         <div class="count-pill" id="collectionPill">0 / 52</div>
-        <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle journey music" title="Toggle music">&#9835;</button>
+        <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle sound" title="Toggle sound" aria-pressed="false">&#9835;</button>
       </div>
     </header>
 
-    <!-- Mini-Games Drawer / Shelf (static-on-scroll position:absolute) -->
     <aside class="games-drawer" id="gamesDrawer" hidden aria-label="Mini-Games">
       <div class="games-head">
         <div>
@@ -44,59 +43,46 @@
       <div class="games-lock-tip" id="gamesLockTip" hidden role="status"></div>
     </aside>
 
-    <!-- Layered Discovery Journal Drawer (static-on-scroll position:absolute) -->
     <aside class="journal-drawer" id="journalDrawer" hidden aria-label="Discovery Journal">
       <div class="journal-head">
+        <img class="ej-standin-journal" src="./assets/standin-journal-scroll.svg" width="64" height="64" alt="" aria-hidden="true">
         <h2 class="journal-title">Discovery Journal</h2>
         <button type="button" class="journal-close" id="journalClose" aria-label="Close Journal">&times;</button>
       </div>
       <div class="journal-list" id="journalList"></div>
     </aside>
 
-    <!-- One-time Journal Tutorial (shown after closing the very first ⓘ popover; static-on-scroll) -->
     <div class="journal-tut" id="journalTut" hidden role="dialog" aria-label="Your Journal">
       <img class="journal-tut-hand" id="journalTutHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true">
       <div class="journal-tut-bubble" id="journalTutBubble">
         <p class="journal-tut-title">Your Journal</p>
-        <p class="journal-tut-copy">Every <strong>ⓘ</strong> discovery you open is saved here in layered threads so you can trace how the Bible's story builds.</p>
+        <p class="journal-tut-copy">Every <strong>ⓘ</strong> discovery and thread you uncover gathers here so you can trace the whole story of the Bible.</p>
         <button type="button" class="journal-tut-ok" id="journalTutOk">Got it</button>
       </div>
     </div>
   </div>
 
-  <!-- Collapsible Preview Controls Bar (play for real OR quick-test any card/game unlock) -->
-  <div class="preview-bar" id="previewBar" aria-label="Preview controls">
-    <button type="button" class="preview-toggle" id="previewToggle" aria-expanded="false" aria-controls="previewPanel">
-      <span class="preview-dot" aria-hidden="true"></span>
-      <span id="previewSummary">Preview · 0 / 52</span>
-      <span class="preview-chev" aria-hidden="true">&#9662;</span>
-    </button>
-    <div class="preview-panel" id="previewPanel" hidden>
-      <button type="button" class="preview-btn primary" id="previewNextBtn">Reveal next (#1)</button>
-      <button type="button" class="preview-btn" id="preview14Btn">Unlock 14</button>
-      <button type="button" class="preview-btn" id="previewAllBtn">Unlock all 52</button>
-      <button type="button" class="preview-btn subtle" id="previewResetBtn">Reset</button>
-    </div>
-  </div>
+  <!-- Right-Edge Mini-Map Rail (32px gutter) -->
+  <nav class="ej-minimap" id="ejMinimap" aria-label="Timeline mini-map"></nav>
 
   <!-- Main Dark Ancient Scroll -->
   <main class="scroll-shell" id="scrollShell">
     <article class="scroll-sheet" id="scrollSheet">
-      <div class="hebrew-rail left" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦ בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦</div>
-      <div class="hebrew-rail right" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦ בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦</div>
+      <div class="hebrew-rail left" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦</div>
+      <div class="hebrew-rail right" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦</div>
 
       <section class="scroll-intro" id="scrollIntro">
+        <img class="ej-standin-bookend" src="./assets/standin-bookend-trim.svg" width="640" height="40" alt="" aria-hidden="true">
         <p class="intro-kicker">Chronicles of the Kingdom</p>
         <h1>The Epic Journey</h1>
         <p class="intro-lead" id="introLead">
-          Fifty-two moments across seven periods — the whole story of the Bible on one ancient scroll. Play Discovery to unlock cards, flip them to light the story, and open new mini-games along the way.
+          Fifty-two moments across seven periods — the whole story of the Bible on one ancient scroll. Drag each unlocked card onto its pulsing slot to light the story.
         </p>
         <p class="intro-hebrew" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ</p>
       </section>
 
       <div class="stretches" id="stretches"></div>
 
-      <!-- Static-on-scroll Discovery Popover (position:absolute inside scrollSheet so it scrolls with the page) -->
       <div class="disc-popover" id="discPopover" hidden role="dialog" aria-modal="false" aria-labelledby="discPopTitle">
         <div class="disc-pop-head">
           <div class="disc-pop-meta">
@@ -108,18 +94,25 @@
         <div class="disc-pop-body" id="discPopBody"></div>
       </div>
 
-      <!-- Looping pointing hand for the first unclicked ⓘ badge (static-on-scroll position:absolute) -->
       <img class="term-tut-hand" id="termTutHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true" hidden>
     </article>
   </main>
 
-  <!-- Clearly lit Continue dock -->
-  <div class="continue-dock" id="continueDock">
-    <p class="dock-hint" id="dockHint">Begin with the first key event on the scroll</p>
-    <button type="button" class="btn-gold" id="continueBtn">Continue</button>
+  <!-- Floating Red-Back Side Hand Tray -->
+  <div class="ej-hand-tray" id="ejHandTray" aria-label="Cards in hand">
+    <p class="ej-hand-whisper" id="ejHandWhisper" hidden></p>
+    <div class="ej-hand-stack" id="ejHandStack" hidden role="button" tabindex="0" aria-label="Card in hand — tap to inspect or drag to place">
+      <div class="ej-hand-peek peek-2" id="ejHandPeek2" hidden aria-hidden="true"></div>
+      <div class="ej-hand-peek peek-1" id="ejHandPeek1" hidden aria-hidden="true"></div>
+      <div class="ej-hand-card" id="ejHandCard">
+        <img id="ejHandImg" alt="Event card back">
+        <span class="ej-hand-count" id="ejHandCount" hidden></span>
+      </div>
+    </div>
+    <button type="button" class="ej-unlock-next-btn" id="ejUnlockNextBtn" hidden>Unlock next card</button>
   </div>
 
-  <!-- Discovery Explanation Modal (shown once after the two starters) -->
+  <!-- Discovery Explanation Modal -->
   <div class="overlay" id="discIntroOv" hidden role="dialog" aria-modal="true" aria-labelledby="discIntroTitle">
     <div class="frame-panel">
       <p class="panel-kicker">Next Step</p>
@@ -132,12 +125,12 @@
     </div>
   </div>
 
-  <!-- Transition into Newly Unlocked Game -->
+  <!-- Transition into Newly Unlocked Milestone Game -->
   <div class="game-transition" id="gameTransOv" hidden role="dialog" aria-modal="true" aria-labelledby="gameTransTitle">
     <div class="frame-panel">
       <p class="panel-kicker">New Game Opened</p>
       <h2 class="panel-title" id="gameTransTitle">Before or After</h2>
-      <p class="panel-copy" id="gameTransCopy">Your collection has opened a new game. Try one short Free Play now.</p>
+      <p class="panel-copy" id="gameTransCopy"></p>
       <button type="button" class="btn-gold" id="gameTransGoBtn" style="width:100%">Enter Game</button>
     </div>
     <div class="trans-edge-card" id="transEdgeCard" hidden>
@@ -145,73 +138,59 @@
     </div>
   </div>
 
-  <!-- Embedded Real Game First-Play Host -->
+  <!-- Embedded Milestone Game Host -->
   <section class="game-host" id="gameHost" hidden aria-label="New game first play">
     <div class="game-host-bar">
       <span class="game-host-label" id="gameHostLabel">First Play · Free Play</span>
       <div class="game-host-actions">
-        <button type="button" class="btn-mini" id="finishFirstPlayBtn" hidden>Finish first play</button>
-        <button type="button" class="btn-mini" id="stopFirstPlayBtn">Back to scroll</button>
+        <button type="button" class="btn-mini" id="stopFirstPlayBtn" hidden>Skip for now</button>
       </div>
-    </div>
-    <div class="game-howto-pill" id="gameHowToPill" hidden>
-      <span id="gameHowToText"></span>
-      <button type="button" class="btn-mini" id="gameHowToClose">Got it</button>
     </div>
     <iframe class="game-iframe" id="gameIframe" title="Unlocked Chronicles game"></iframe>
   </section>
 
-  <!-- Existing Discovery game, opened from the scroll (?journey=1) -->
+  <!-- Embedded Discovery Game Host -->
   <section class="game-host disc-host" id="discHost" hidden aria-label="Discovery">
     <div class="game-host-bar">
       <span class="game-host-label"><span class="game-host-name">Discovery</span></span>
       <div class="game-host-actions">
-        <button type="button" class="btn-mini" id="discBackScroll">Back to journey</button>
+        <button type="button" class="btn-mini" id="discBackScroll">Back to the Journey</button>
       </div>
     </div>
     <iframe class="game-iframe" id="discIframe" title="Discovery"></iframe>
   </section>
 
-  <!-- Shaking Brass Padlock Unlock Animation -->
-  <div class="padlock-overlay" id="padlockOv" hidden role="dialog" aria-modal="true" aria-labelledby="padlockTitle">
+  <!-- #52 Completion Finale Modal -->
+  <div class="overlay" id="completion52Ov" hidden role="dialog" aria-modal="true" aria-labelledby="completion52Title">
     <div class="frame-panel">
-      <p class="panel-kicker">&#10022; New Game Unlocked &#10022;</p>
-      <div class="padlock-stage" id="padlockStage">
-        <img class="padlock-emblem" id="padlockEmblem" alt="">
-        <div class="padlock-svg-wrap" aria-hidden="true">
-          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 28V20C20 13.4 25.4 8 32 8C38.6 8 44 13.4 44 20V28" stroke="#edb344" stroke-width="5.5" stroke-linecap="round"/>
-            <rect x="13" y="27" width="38" height="29" rx="6" fill="url(#brassGrad)" stroke="#f6dfa6" stroke-width="2.2"/>
-            <circle cx="32" cy="40" r="4" fill="#2b1208"/>
-            <path d="M32 42V49" stroke="#2b1208" stroke-width="3.2" stroke-linecap="round"/>
-            <defs>
-              <linearGradient id="brassGrad" x1="13" y1="27" x2="51" y2="56" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#f3ca6d"/>
-                <stop offset="0.5" stop-color="#c98e2b"/>
-                <stop offset="1" stop-color="#7c4e12"/>
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
+      <p class="panel-kicker">&#10022; 52 / 52 Complete &#10022;</p>
+      <h2 class="panel-title" id="completion52Title">The Epic Journey Is Complete</h2>
+      <p class="panel-copy" id="completion52Sub">Every event from God's plan before creation to the New Jerusalem is now lit on your timeline — and every mini-game in your collection is unlocked.</p>
+      <div class="completion52-actions">
+        <button type="button" class="btn-gold" id="compPlayConquestBtn" style="width:100%">Play Conquest</button>
+        <button type="button" class="completion52-secondary-pill" id="compRush52Btn">52-card Timeline Rush</button>
+        <button type="button" class="completion52-link-btn" id="compReadBeginningBtn">Read from the beginning</button>
+        <button type="button" class="completion52-link-btn" id="compReplayBtn">Replay Journey</button>
       </div>
-      <h2 class="panel-title" id="padlockTitle">Before or After</h2>
-      <p class="panel-copy" id="padlockCopy">Now open in Mini-Games whenever you want to play.</p>
-      <button type="button" class="btn-gold" id="padlockContinueBtn" style="width:100%">Continue Journey</button>
     </div>
   </div>
 
-  <!-- Enlarge Card Lightbox -->
+  <!-- Zoomed Red-Back / Enlarged Card Overlay -->
   <div class="zoom-overlay" id="zoomOv" hidden role="dialog" aria-modal="true" aria-label="Enlarged event card">
+    <button type="button" class="zoom-close" id="zoomClose" aria-label="Close">&times;</button>
     <div class="zoom-inner">
-      <button type="button" class="zoom-close" id="zoomClose" aria-label="Close enlarged card">&times;</button>
       <img id="zoomImg" alt="">
-      <p class="zoom-caption" id="zoomCap"></p>
+      <button type="button" class="zoom-go-slot-btn" id="zoomGoToSlotBtn" hidden>Go to slot</button>
+      <p class="zoom-caption" id="zoomCap" hidden></p>
     </div>
   </div>
 
   <script src="../collection.js"></script>
+  <script src="./storage.js"></script>
   <script src="./data.js"></script>
   <script src="./reveal-engine.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./telemetry.js"></script>
   <script src="./journey.js"></script>
 </body>
 </html>
