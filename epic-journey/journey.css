@@ -3012,3 +3012,228 @@ body.is-dragging .ej-minimap {
   font-style: italic;
   color: rgba(244, 232, 206, 0.8);
 }
+
+
+/* ==========================================================================
+   POST-BUILD REVIEW ROUND 2 POLISH + FINAL @2x WEBP ART WIRING
+   ========================================================================== */
+
+/* 1. Final @2x transparent WebP art assets (zero extra CSS border boxes) */
+.ej-standin-divider {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  aspect-ratio: 1280 / 96;
+  display: block;
+  margin: 20px auto 12px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ej-standin-bookend {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  aspect-ratio: 1280 / 80;
+  display: block;
+  margin: 8px auto 16px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ej-bookend-bottom {
+  transform: scaleY(-1);
+  margin: 24px auto 8px;
+}
+.ej-standin-journal {
+  width: 52px !important;
+  height: 52px !important;
+  flex: 0 0 52px !important;
+  aspect-ratio: 1 / 1;
+  display: block;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.period-seal-wrap {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.period-seal-wrap img {
+  width: 72px;
+  height: 72px;
+  aspect-ratio: 1 / 1;
+  display: block;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ej-hand-dock {
+  position: relative;
+  width: 116px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+.ej-standin-tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ej-standin-tray[hidden] {
+  display: none !important;
+}
+.ej-hand-stack {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 639px) {
+  .ej-hand-dock {
+    width: 104px;
+    padding-bottom: 5px;
+  }
+}
+
+/* 2. Unclipped real card art (aspect-ratio 63/88, object-fit: contain, >=16px top padding) */
+.entry.is-placed,
+.ej-slot.is-placed {
+  padding-top: 16px !important;
+}
+.card-front-btn {
+  overflow: visible !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.card-front-img,
+.ej-settled-redback,
+.entry .card-slot img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+  object-fit: contain !important;
+  display: block;
+  border-radius: 8px;
+}
+
+/* 3. Warm antique bronze locked-row borders (L <= 12% #170F0D, faint 6-8% Period inner wash) */
+.entry.is-locked,
+.ej-slot.is-locked {
+  background-color: #170f0d !important;
+  border: 1px solid rgba(218, 184, 118, 0.14) !important;
+}
+.entry.is-locked[data-period="1"], .ej-slot.is-locked[data-period="1"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(1, 58, 143, 0.07) !important; }
+.entry.is-locked[data-period="2"], .ej-slot.is-locked[data-period="2"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(79, 36, 110, 0.07) !important; }
+.entry.is-locked[data-period="3"], .ej-slot.is-locked[data-period="3"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(31, 107, 68, 0.07) !important; }
+.entry.is-locked[data-period="4"], .ej-slot.is-locked[data-period="4"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(168, 108, 30, 0.07) !important; }
+.entry.is-locked[data-period="5"], .ej-slot.is-locked[data-period="5"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(154, 62, 40, 0.07) !important; }
+.entry.is-locked[data-period="6"], .ej-slot.is-locked[data-period="6"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(145, 34, 52, 0.07) !important; }
+.entry.is-locked[data-period="7"], .ej-slot.is-locked[data-period="7"] { background-color: #170f0d !important; border-color: rgba(218, 184, 118, 0.14) !important; box-shadow: inset 0 0 18px rgba(32, 112, 138, 0.07) !important; }
+
+/* 4. Period header inset inside double scroll rules + top clearance below sticky topbar/vignette */
+.scroll-shell {
+  padding-top: 20px !important;
+  padding-bottom: 164px !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%) !important;
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%) !important;
+}
+.ej-slot {
+  scroll-margin-top: 24px;
+}
+.scroll-intro {
+  padding-top: 16px !important;
+  padding-bottom: 20px !important;
+}
+.stretch {
+  scroll-margin-top: 20px;
+}
+.stretch-head,
+.period-header {
+  scroll-margin-top: 20px;
+  padding: 20px 16px 16px !important;
+  box-sizing: border-box;
+}
+@media (max-width: 639px) {
+  .stretch-head,
+  .period-header {
+    padding: 18px 11px 14px !important;
+  }
+}
+
+/* 5. Popover opacity (0.96 dark umber so prose never ghosts through) */
+.disc-popover {
+  background: rgba(23, 15, 13, 0.96) !important;
+  border: 1px solid rgba(226, 176, 84, 0.65) !important;
+}
+
+/* 6. Journal unlit thread pips: intentional 7x7px hollow antique-gold rings */
+.ej-thread-unlit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 4px;
+}
+.ej-thread-unlit-row .ej-thread-row-unlit {
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(218, 184, 118, 0.45);
+  background: transparent;
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  line-height: 0;
+}
+
+/* 7. Unified top-bar 6px manuscript bevel radii, >=6px mobile spacing, & unified 8px finale buttons */
+.games-btn,
+.journal-btn,
+.count-pill,
+.icon-btn {
+  border-radius: 6px !important;
+}
+@media (max-width: 420px) {
+  .topbar {
+    gap: 6px;
+  }
+  .topbar-right {
+    gap: 6px !important;
+  }
+  .topbar-wrap.has-journal .brand-epic {
+    display: none;
+  }
+  .games-btn,
+  .journal-btn {
+    padding: 0 6px;
+    font-size: 10px;
+  }
+  .count-pill {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+}
+.completion52-secondary-pill {
+  border-radius: 8px !important;
+  border: 1px solid rgba(237, 179, 68, 0.72) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

@@ -519,11 +519,10 @@ const OUTPUT = {
   GAME_MILESTONES,
   MINI_GAMES,
   JOURNAL_THREADS,
-  PERIODS: existingJson.PERIODS.map(p => p.num === 1 ? {
-    ...p,
-    introLead: "Creation, rebellion, and the beginnings of God's rescue — from Eden to Egypt.",
-    intro: "Creation, rebellion, and the beginnings of God's rescue — from Eden to Egypt."
-  } : p),
+  PERIODS: existingJson.PERIODS.map(p => {
+    const spoilerFree = ({"1":"Creation, rebellion, and the beginnings of God's rescue — from Eden to Egypt.","2":"Slavery in Egypt, rescue by God's mighty hand, and the journey towards a promised home.","3":"Life in the promised land — cycles of drift, unexpected rescuers, and quiet faithfulness.","4":"Crowns, covenants, and a divided kingdom — searching for a king after God's own heart.","5":"Far from home under foreign empires, yet never beyond God's care or his promises.","6":"The promised King steps into the world to confront darkness and rescue humanity.","7":"The good news spreads to the nations as heaven and earth move towards their reunion."})[p.num];
+    return spoilerFree ? { ...p, introLead: spoilerFree, intro: spoilerFree } : p;
+  }),
   CARDS,
   POPOVERS: ALL_POPOVERS
 };

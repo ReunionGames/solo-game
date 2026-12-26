@@ -234,6 +234,8 @@
   var collectionPill = document.getElementById('collectionPill');
   var handTray = document.getElementById('ejHandTray');
   var handWhisper = document.getElementById('ejHandWhisper');
+  var topbarWrap = document.getElementById('topbarWrap');
+  var handTrayRail = document.getElementById('ejHandTrayRail');
   var handStack = document.getElementById('ejHandStack');
   var handPeek1 = document.getElementById('ejHandPeek1');
   var handPeek2 = document.getElementById('ejHandPeek2');
@@ -364,9 +366,10 @@
       if (pIdx > 0) {
         var divImg = document.createElement('img');
         divImg.className = 'ej-standin-divider';
-        divImg.src = './assets/standin-period-divider.svg';
+        divImg.src = './assets/period-divider.webp';
         divImg.width = 640;
         divImg.height = 48;
+        divImg.decoding = 'async';
         divImg.alt = '';
         divImg.setAttribute('aria-hidden', 'true');
         stretchesEl.appendChild(divImg);
@@ -387,7 +390,7 @@
             '<h2 class="stretch-title">' + escHtml(period.name) + '</h2>' +
           '</div>' +
           '<div class="period-seal-wrap" data-seal-period="' + period.num + '">' +
-            '<img src="./assets/standin-period-seal.svg" width="72" height="72" alt="" aria-hidden="true">' +
+            '<img src="./assets/period-seal.webp" width="72" height="72" decoding="async" alt="" aria-hidden="true">' +
           '</div>' +
         '</div>' +
         '<p class="stretch-intro">' + escHtml(period.introLead || period.intro) + '</p>' +
@@ -512,6 +515,7 @@
     if (!handTray) return;
     if (inHand.length === 0) {
       handStack.hidden = true;
+      if (handTrayRail) handTrayRail.hidden = true;
       handWhisper.hidden = true;
       if (ownedIds.length < 52 && state.placedIds.length < 52 && !isOverlayOpen()) {
         unlockNextBtn.hidden = false;
@@ -525,6 +529,7 @@
 
     unlockNextBtn.hidden = true;
     handStack.hidden = false;
+    if (handTrayRail) handTrayRail.hidden = false;
     var topId = inHand[0];
     var topCard = CARD_BY_ID[topId];
     handImg.src = topCard.back || topCard.reveal;
@@ -559,6 +564,7 @@
   function renderTopbar() {
     if (collectionPill) collectionPill.textContent = state.placedIds.length + ' / 52';
     if (journalBtn) journalBtn.hidden = !state.journalShown;
+    if (topbarWrap) topbarWrap.classList.toggle('has-journal', !!state.journalShown);
     if (journalCount) {
       var placedSet = getPlacedSet();
       var activeThreads = D.JOURNAL_THREADS.filter(function (t) {
@@ -669,8 +675,8 @@
         for (var u = 0; u < unplacedCount; u++) {
           var dotSpan = document.createElement('span');
           dotSpan.className = 'ej-thread-row-unlit';
-          dotSpan.setAttribute('aria-label', 'Unplaced event');
-          dotSpan.textContent = '·';
+          dotSpan.setAttribute('aria-hidden', 'true');
+          dotSpan.textContent = '';
           dotRow.appendChild(dotSpan);
         }
         body.appendChild(dotRow);

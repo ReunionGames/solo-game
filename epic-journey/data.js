@@ -863,43 +863,43 @@ window.CK_EPIC_JOURNEY_DATA = {
       "num": 2,
       "name": "The Exodus",
       "color": "#4f246e",
-      "intro": "Abraham's descendants end up as slaves in Egypt, so God rescues them through the Passover lamb and leads them through the sea into freedom. At Mount Sinai he gives Israel his law and has them build the tabernacle so he can live among his people again, as he did in Eden. Fear keeps the first generation out of the promised land, yet God brings the next generation across the Jordan under Joshua and sets the pattern for the greater rescue Jesus will bring.",
-      "introLead": "Abraham's descendants end up as slaves in Egypt, so God rescues them through the Passover lamb and leads them through the sea into freedom."
+      "intro": "Slavery in Egypt, rescue by God's mighty hand, and the journey towards a promised home.",
+      "introLead": "Slavery in Egypt, rescue by God's mighty hand, and the journey towards a promised home."
     },
     {
       "num": 3,
       "name": "The Judges",
       "color": "#7b1c17",
-      "intro": "Now in the promised land, Israel keeps drifting away from God, yet God still raises up leaders to rescue them whenever they cry out. The stories of Jericho and Gideon show that victory belongs to God, while Samson shows how badly even Israel's rescuers need saving themselves. In the middle of all that failure, God welcomes outsiders like Rahab and Ruth into his family and calls young Samuel to prepare the way for the kings to come.",
-      "introLead": "Now in the promised land, Israel keeps drifting away from God, yet God still raises up leaders to rescue them whenever they cry out."
+      "intro": "Life in the promised land — cycles of drift, unexpected rescuers, and quiet faithfulness.",
+      "introLead": "Life in the promised land — cycles of drift, unexpected rescuers, and quiet faithfulness."
     },
     {
       "num": 4,
       "name": "The Kings",
       "color": "#c65503",
-      "intro": "Israel asks for a king like the nations around them, so God gives them Saul and later raises up David to defeat Goliath. God promises David an everlasting kingdom through a chosen descendant, and David's son Solomon builds a permanent temple for God's presence. When Solomon and later kings turn to other gods, the kingdom splits, and though God shows mercy to Nineveh through Jonah, the northern kingdom eventually falls to Assyria.",
-      "introLead": "Israel asks for a king like the nations around them, so God gives them Saul and later raises up David to defeat Goliath."
+      "intro": "Crowns, covenants, and a divided kingdom — searching for a king after God's own heart.",
+      "introLead": "Crowns, covenants, and a divided kingdom — searching for a king after God's own heart."
     },
     {
       "num": 5,
       "name": "The Exile",
       "color": "#6b4500",
-      "intro": "Because the southern kingdom of Judah also turns away from God, Babylon conquers Jerusalem, burns the temple, and carries the people into exile. Even in a foreign empire, God stays king over every nation and protects faithful people like Daniel, his friends, and Queen Esther. In time, God moves the kings of Persia to send the Jews home to rebuild the temple and Jerusalem's walls, so his people and his promises are still standing when the Messiah arrives.",
-      "introLead": "Because the southern kingdom of Judah also turns away from God, Babylon conquers Jerusalem, burns the temple, and carries the people into exile."
+      "intro": "Far from home under foreign empires, yet never beyond God's care or his promises.",
+      "introLead": "Far from home under foreign empires, yet never beyond God's care or his promises."
     },
     {
       "num": 6,
       "name": "The Messiah",
       "color": "#105310",
-      "intro": "Everything the Old Testament promised comes together in Jesus, the Son of God born in Bethlehem in the line of David. He passes the wilderness tests that Adam and Israel failed, chooses twelve disciples, and confronts sickness and the powers of darkness with the arrival of God's kingdom. At the cross he gives his life as the Passover Lamb, rises from the dead to conquer darkness and death, and sends his disciples out to welcome everyone into God's family.",
-      "introLead": "Everything the Old Testament promised comes together in Jesus, the Son of God born in Bethlehem in the line of David."
+      "intro": "The promised King steps into the world to confront darkness and rescue humanity.",
+      "introLead": "The promised King steps into the world to confront darkness and rescue humanity."
     },
     {
       "num": 7,
       "name": "The Church",
       "color": "#017083",
-      "intro": "At Pentecost God pours out his Holy Spirit on the disciples and reverses the division of Babel as the good news of Jesus is heard in many languages. Even when persecution scatters the early believers, the message spreads further, Paul is converted, and Gentiles like Cornelius are welcomed into God's family. Jesus returns to raise the dead and judge the world and the story finishes where God's plan began: heaven and earth are reunited, and God's redeemed family lives and rules with him forever in the New Jerusalem.",
-      "introLead": "At Pentecost God pours out his Holy Spirit on the disciples and reverses the division of Babel as the good news of Jesus is heard in many languages."
+      "intro": "The good news spreads to the nations as heaven and earth move towards their reunion.",
+      "introLead": "The good news spreads to the nations as heaven and earth move towards their reunion."
     }
   ],
   "CARDS": [
@@ -3403,14 +3403,14 @@ window.CK_EPIC_JOURNEY_DATA = {
       "locked14": false,
       "opener": "Heaven and earth reunite forever as Yahweh's redeemed family lives as his image and rules with him in the New Jerusalem.",
       "paragraphs": [
-        "The whole story of the Bible arrives home in glory: heaven and earth are reunited at last, never to be torn apart again. Descending from heaven is the [New Jerusalem ⓘ] — not merely a gleaming city, but Yahweh's redeemed, resurrected family from every tribe and tongue, clothed in glory as the place where God dwells forever. Inside flows the river of the water of life beside the tree of life, healing the nations and wiping every tear from every eye.",
+        "The whole story of the Bible arrives home in glory: heaven and earth are reunited at last, never to be torn apart again. Descending from heaven is the [New Jerusalem ⓘ] — more than a gleaming city — Yahweh's redeemed, resurrected family from every tribe and tongue, clothed in glory as the place where God dwells forever. Inside flows the river of the water of life beside the tree of life, healing the nations and wiping every tear from every eye.",
         "Eden is more than restored; it has grown into a garden-city filling a renewed creation, with no serpent, no exile, no Temple walls, and no death ever again. Yahweh, his spiritual family, and his human children live face to face in the same space, bearing his image and spreading his good kingdom throughout all creation forever."
       ],
       "closingBeat": "The chronicle of rebellion is over — the eternal kingdom has begun.",
       "copy": {
         "opener": "Heaven and earth reunite forever as Yahweh's redeemed family lives as his image and rules with him in the New Jerusalem.",
         "paragraphs": [
-          "The whole story of the Bible arrives home in glory: heaven and earth are reunited at last, never to be torn apart again. Descending from heaven is the [New Jerusalem ⓘ] — not merely a gleaming city, but Yahweh's redeemed, resurrected family from every tribe and tongue, clothed in glory as the place where God dwells forever. Inside flows the river of the water of life beside the tree of life, healing the nations and wiping every tear from every eye.",
+          "The whole story of the Bible arrives home in glory: heaven and earth are reunited at last, never to be torn apart again. Descending from heaven is the [New Jerusalem ⓘ] — more than a gleaming city — Yahweh's redeemed, resurrected family from every tribe and tongue, clothed in glory as the place where God dwells forever. Inside flows the river of the water of life beside the tree of life, healing the nations and wiping every tear from every eye.",
           "Eden is more than restored; it has grown into a garden-city filling a renewed creation, with no serpent, no exile, no Temple walls, and no death ever again. Yahweh, his spiritual family, and his human children live face to face in the same space, bearing his image and spreading his good kingdom throughout all creation forever."
         ],
         "closingBeat": "The chronicle of rebellion is over — the eternal kingdom has begun."
