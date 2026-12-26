@@ -87,7 +87,38 @@
     };
   }
 
+  function maybeResetForPreviewOrQuery() {
+    var qs = '';
+    try { qs = window.location.search || ''; } catch (e) {}
+    var hasResetParam = /[?&](fresh|reset)=1(?:&|$)/i.test(qs);
+    var isPreviewHost = false;
+    try { isPreviewHost = window.location.hostname.indexOf('cotk-epic-preview') >= 0; } catch (e) {}
+    var PREVIEW_RESET_TAG = 'v5-clean-start-20261226';
+    var needsOneTimePreviewReset = false;
+    if (isPreviewHost) {
+      try { needsOneTimePreviewReset = window.localStorage.getItem('ckEpicPreviewReset') !== PREVIEW_RESET_TAG; } catch (e) {}
+    }
+    if (!hasResetParam && !needsOneTimePreviewReset) return false;
+    var prev = S.getJSON(STATE_KEY, null);
+    var prevEpoch = (prev && typeof prev === 'object') ? Math.max(0, Math.floor(+prev.replayEpoch || 0)) : 0;
+    var fresh = defaultState();
+    fresh.replayEpoch = prevEpoch + 1;
+    S.setJSON(STATE_KEY, fresh);
+    writeOwnedIds(D.STARTER_IDS.slice());
+    if (isPreviewHost) {
+      try { window.localStorage.setItem('ckEpicPreviewReset', PREVIEW_RESET_TAG); } catch (e) {}
+    }
+    if (hasResetParam && window.history && window.history.replaceState) {
+      try {
+        var cleanUrl = window.location.pathname + qs.replace(/[?&](fresh|reset)=1/gi, '').replace(/^&/, '?') + (window.location.hash || '');
+        window.history.replaceState(null, '', cleanUrl || window.location.pathname);
+      } catch (e) {}
+    }
+    return true;
+  }
+
   function loadAndMigrateState() {
+    maybeResetForPreviewOrQuery();
     var owned = readOwnedIds();
     var raw = S.getJSON(STATE_KEY, null);
     var st = defaultState();
