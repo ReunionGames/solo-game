@@ -14,14 +14,14 @@
 <body>
   <div class="topbar-wrap" id="topbarWrap">
     <header class="topbar">
-      <div class="brand-title">The Epic Journey</div>
+      <div class="brand-title"><span class="brand-the">The </span>Epic Journey</div>
       <div class="topbar-right">
         <button type="button" class="games-btn" id="gamesBtn" aria-expanded="false" aria-controls="gamesDrawer">
           <span class="games-ico" aria-hidden="true">&#9876;</span>
           <span>Games</span>
           <span class="games-count" id="gamesCount">1/6</span>
         </button>
-        <button type="button" class="journal-btn" id="journalBtn" aria-expanded="false" aria-controls="journalDrawer">
+        <button type="button" class="journal-btn" id="journalBtn" hidden aria-expanded="false" aria-controls="journalDrawer">
           <span class="journal-ico" aria-hidden="true">&#10022;</span>
           <span>Journal</span>
           <span class="journal-count" id="journalCount">(0)</span>
@@ -30,6 +30,8 @@
         <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle sound" title="Toggle sound" aria-pressed="false">&#9835;</button>
       </div>
     </header>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
 
     <aside class="games-drawer" id="gamesDrawer" hidden aria-label="Mini-Games">
       <div class="games-head">

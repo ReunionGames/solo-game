@@ -134,6 +134,7 @@
     // Never store muted inside ckEpicJourneyState
     delete st.muted;
     saveState(st);
+    if (st.journalIds && st.journalIds.length > 0) st.journalShown = true;
     return st;
   }
 
@@ -184,6 +185,28 @@
   var activeMilestoneHost = null;
   var currentZoomCardId = null;
 
+
+  function isOverlayOpen() {
+    var els = [discPopover, journalDrawer, gamesDrawer, discIntroOv, gameTransOv, gameHost, discHost, completion52Ov, zoomOv];
+    for (var i = 0; i < els.length; i++) {
+      if (els[i] && !els[i].hidden) return true;
+    }
+    return false;
+  }
+
+  function syncOverlayChrome() {
+    var drawerOpen = (journalDrawer && !journalDrawer.hidden) || (gamesDrawer && !gamesDrawer.hidden);
+    if (drawerBackdrop) drawerBackdrop.hidden = !drawerOpen;
+    var overlayOpen = isOverlayOpen();
+    var allPlaced = state.placedIds.length >= 52;
+    if (handTray) {
+      handTray.hidden = overlayOpen || allPlaced;
+    }
+    if (unlockNextBtn && (overlayOpen || allPlaced || ownedIds.length >= 52)) {
+      unlockNextBtn.hidden = true;
+    }
+  }
+
   function flushPendingSyncIfIdle() {
     if (activeDrag === null && activeReveal === null && pendingSyncRender) {
       pendingSyncRender = false;
@@ -223,6 +246,7 @@
   var journalCount = document.getElementById('journalCount');
   var journalDrawer = document.getElementById('journalDrawer');
   var journalList = document.getElementById('journalList');
+  var drawerBackdrop = document.getElementById('drawerBackdrop');
   var journalClose = document.getElementById('journalClose');
   var journalTut = document.getElementById('journalTut');
   var journalTutHand = document.getElementById('journalTutHand');
@@ -284,14 +308,32 @@
     return r.top < vh * 0.92 && r.bottom > vh * 0.08;
   }
 
+  function getScroller() {
+    var sh = document.getElementById('scrollShell');
+    if (sh && sh.scrollHeight > sh.clientHeight + 2) return sh;
+    return null;
+  }
+
   function glideToSlot(cardId, opts) {
     opts = opts || {};
     var el = stretchesEl && stretchesEl.querySelector('[data-card-id="' + cardId + '"]');
     if (!el) return;
+    var scroller = getScroller();
+    var instant = reduceMotion() || opts.instant;
+    if (scroller) {
+      var sRect = scroller.getBoundingClientRect();
+      var eRect = el.getBoundingClientRect();
+      var targetTop = Math.max(0, scroller.scrollTop + (eRect.top - sRect.top) - scroller.clientHeight * (opts.anchorRatio || 0.36));
+      try {
+        scroller.scrollTo({ top: targetTop, behavior: instant ? 'auto' : 'smooth' });
+      } catch (e) {
+        scroller.scrollTop = targetTop;
+      }
+      return;
+    }
     var rect = el.getBoundingClientRect();
     var vh = window.innerHeight || document.documentElement.clientHeight;
     var targetY = Math.max(0, window.scrollY + rect.top - vh * (opts.anchorRatio || 0.36));
-    var instant = reduceMotion() || opts.instant;
     try {
       window.scrollTo({ top: targetY, behavior: instant ? 'auto' : 'smooth' });
     } catch (e) {
@@ -386,7 +428,7 @@
         : '';
       var s = card.script;
       el.innerHTML =
-        '<div class="entry-inner ej-slot-inner">' +
+        '<div class="entry-inner ej-slot-inner is-locked-inner">' +
           '<div class="card-slot" data-drop-slot="' + escHtml(card.id) + '">' +
             '<div class="ej-slot-frame" aria-hidden="true">' +
               '<span class="ej-slot-num">#' + card.slotNum + '</span>' +
@@ -405,17 +447,18 @@
         ? '<hr class="ej-closing-rule"><p class="ej-closing-beat">' + card.closingBeat + '</p>'
         : '';
       el.innerHTML =
-        '<div class="entry-inner ej-slot-inner">' +
+        '<div class="entry-inner ej-slot-inner is-placed-inner">' +
           '<div class="card-slot">' +
             '<button type="button" class="card-front-btn" data-zoom-card="' + escHtml(card.id) + '" aria-label="Enlarge ' + escHtml(card.title) + '">' +
               '<img class="card-front-img" src="' + escHtml(card.front) + '" alt="' + escHtml(card.title) + '" loading="lazy">' +
             '</button>' +
           '</div>' +
+          '<div class="entry-head">' +
+            '<p class="entry-kicker">Event #' + card.slotNum + '</p>' +
+            '<h3 class="entry-title">' + escHtml(card.title) + '</h3>' +
+            '<span class="entry-verse">' + escHtml(card.verse) + '</span>' +
+          '</div>' +
           '<div class="entry-copy">' +
-            '<div class="entry-head">' +
-              '<h3 class="entry-title">' + escHtml(card.title) + '</h3>' +
-              '<span class="entry-verse">' + escHtml(card.verse) + '</span>' +
-            '</div>' +
             '<p class="entry-opener">' + card.opener + '</p>' +
             parasHtml +
             closingHtml +
@@ -470,12 +513,13 @@
     if (inHand.length === 0) {
       handStack.hidden = true;
       handWhisper.hidden = true;
-      if (ownedIds.length < 52) {
+      if (ownedIds.length < 52 && state.placedIds.length < 52 && !isOverlayOpen()) {
         unlockNextBtn.hidden = false;
         unlockNextBtn.textContent = D.UI_COPY.unlockNextCardCta;
       } else {
         unlockNextBtn.hidden = true;
       }
+      syncOverlayChrome();
       return;
     }
 
@@ -509,11 +553,19 @@
     } else {
       handWhisper.hidden = true;
     }
+    syncOverlayChrome();
   }
 
   function renderTopbar() {
     if (collectionPill) collectionPill.textContent = state.placedIds.length + ' / 52';
-    if (journalCount) journalCount.textContent = '(' + state.journalIds.length + ')';
+    if (journalBtn) journalBtn.hidden = !state.journalShown;
+    if (journalCount) {
+      var placedSet = getPlacedSet();
+      var activeThreads = D.JOURNAL_THREADS.filter(function (t) {
+        return (t.allThreadCards || []).some(function (id) { return !!placedSet[id]; });
+      }).length;
+      journalCount.textContent = activeThreads > 0 ? '(' + activeThreads + ')' : '';
+    }
     var unlockedGames = D.MINI_GAMES.filter(function (g) { return ownedIds.length >= g.cards; }).length;
     if (gamesCount) gamesCount.textContent = unlockedGames + '/' + D.MINI_GAMES.length;
   }
@@ -551,7 +603,20 @@
     journalList.innerHTML = '';
     var focusEl = null;
 
-    D.JOURNAL_THREADS.forEach(function (thread) {
+    var activeList = D.JOURNAL_THREADS.filter(function (thread) {
+      var cards = thread.allThreadCards || [];
+      return cards.some(function (id) { return !!placedSet[id]; });
+    });
+
+    if (activeList.length === 0) {
+      var emptyMsg = document.createElement('p');
+      emptyMsg.className = 'ej-journal-empty';
+      emptyMsg.textContent = 'Place cards and open ⓘ notes to trace recurring threads through the story.';
+      journalList.appendChild(emptyMsg);
+      return;
+    }
+
+    activeList.forEach(function (thread) {
       var cards = thread.allThreadCards || [];
       var placedCount = cards.filter(function (id) { return !!placedSet[id]; }).length;
       var isComplete = placedCount === cards.length && cards.length > 0;
@@ -576,9 +641,10 @@
       var ul = document.createElement('ul');
       ul.className = 'ej-thread-rows';
 
+      var unplacedCount = 0;
       cards.forEach(function (cid) {
-        var li = document.createElement('li');
         if (placedSet[cid]) {
+          var li = document.createElement('li');
           var c = CARD_BY_ID[cid];
           li.className = 'ej-thread-row-placed';
           li.dataset.threadCardId = cid;
@@ -589,15 +655,26 @@
             closeJournalDrawer(false);
             glideToSlot(cid);
           });
+          ul.appendChild(li);
         } else {
-          // Spoiler-free unlit dot ONLY — zero title, zero connecting text!
-          li.className = 'ej-thread-row-unlit';
-          li.setAttribute('aria-label', 'Unplaced event');
-          li.textContent = '·';
+          unplacedCount++;
         }
-        ul.appendChild(li);
       });
       body.appendChild(ul);
+
+      if (unplacedCount > 0) {
+        var dotRow = document.createElement('div');
+        dotRow.className = 'ej-thread-unlit-row';
+        dotRow.setAttribute('aria-label', unplacedCount + ' unplaced events in this thread');
+        for (var u = 0; u < unplacedCount; u++) {
+          var dotSpan = document.createElement('span');
+          dotSpan.className = 'ej-thread-row-unlit';
+          dotSpan.setAttribute('aria-label', 'Unplaced event');
+          dotSpan.textContent = '·';
+          dotRow.appendChild(dotSpan);
+        }
+        body.appendChild(dotRow);
+      }
 
       if (placedCount > 0) {
         var mapBtn = document.createElement('button');
@@ -658,9 +735,7 @@
     if (!pop || !discPopover) return;
     if (state.journalIds.indexOf(popId) < 0) {
       state.journalIds.push(popId);
-      state.journalShown = true;
       saveState(state);
-      renderTopbar();
     }
     discPopThread.textContent = pop.threadName || 'Discovery Note';
     discPopTitle.textContent = pop.term;
@@ -669,6 +744,7 @@
     }).join('');
     discPopBody.innerHTML = '<p>' + pop.body + '</p>' + quotesHtml;
     discPopover.hidden = false;
+    syncOverlayChrome();
 
     if (anchorEl) {
       var sheet = document.getElementById('scrollSheet');
@@ -698,22 +774,31 @@
   function closePopover() {
     if (!discPopover || discPopover.hidden) return;
     discPopover.hidden = true;
+    if (!state.journalShown) {
+      state.journalShown = true;
+      saveState(state);
+      renderTopbar();
+    }
+    syncOverlayChrome();
     maybeShowJournalIntroOnce();
   }
 
   function openJournalDrawer(focusThreadId) {
-    savedScrollBeforeJournal = window.scrollY;
+    var _sc = getScroller(); savedScrollBeforeJournal = _sc ? _sc.scrollTop : window.scrollY;
     renderJournalDrawer(focusThreadId || null);
+    if (gamesDrawer) { gamesDrawer.hidden = true; if (gamesBtn) gamesBtn.setAttribute('aria-expanded', 'false'); }
     journalDrawer.hidden = false;
     if (journalBtn) journalBtn.setAttribute('aria-expanded', 'true');
+    syncOverlayChrome();
   }
 
   function closeJournalDrawer(restoreScroll) {
     if (!journalDrawer) return;
     journalDrawer.hidden = true;
     if (journalBtn) journalBtn.setAttribute('aria-expanded', 'false');
+    syncOverlayChrome();
     if (restoreScroll !== false && savedScrollBeforeJournal !== null) {
-      window.scrollTo(0, savedScrollBeforeJournal);
+      var _sc = getScroller(); if (_sc) _sc.scrollTop = savedScrollBeforeJournal; else window.scrollTo(0, savedScrollBeforeJournal);
       savedScrollBeforeJournal = null;
     }
   }
@@ -757,6 +842,11 @@
       .sort(function (a, b) { return (CARD_BY_ID[a].slotNum || 0) - (CARD_BY_ID[b].slotNum || 0); })
       .slice(0, 4);
     if (placedPulse.length < 2) return;
+    if (!state.journalShown) {
+      state.journalShown = true;
+      saveState(state);
+      renderTopbar();
+    }
 
     var isFirstEver = state.seenConstellations.length === 0;
     if (state.seenConstellations.indexOf(con.id) < 0) {
@@ -897,7 +987,7 @@
           setTimeout(function () { glideToSlot(nextInHand[0]); }, reduceMotion() ? 0 : 250);
         }
         if (state.placedIds.length === 52 && completion52Ov) {
-          setTimeout(function () { completion52Ov.hidden = false; }, reduceMotion() ? 80 : 900);
+          setTimeout(function () { completion52Ov.hidden = false; syncOverlayChrome(); }, reduceMotion() ? 80 : 900);
         }
 
         // Card 2 callback auto-glide ONLY if player hasn't scrolled or dragged
@@ -1060,12 +1150,14 @@
       zoomCap.hidden = !!opts.isRedBack;
     }
     zoomOv.hidden = false;
+    syncOverlayChrome();
   }
 
   function closeZoom() {
     if (!zoomOv) return;
     zoomOv.hidden = true;
     currentZoomCardId = null;
+    syncOverlayChrome();
   }
 
   /* ---------------- Discovery & Milestone Launches + Returns (Q11–Q20) ---------------- */
@@ -1251,7 +1343,7 @@
     saveState(state);
     if (completion52Ov) completion52Ov.hidden = true;
     renderAll();
-    window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+    var _sc = getScroller(); if (_sc) _sc.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); else window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
   }
 
   /* ---------------- Wire UI Events ---------------- */
@@ -1279,13 +1371,24 @@
     if (journalClose) journalClose.addEventListener('click', function () { closeJournalDrawer(true); });
 
     if (gamesBtn) gamesBtn.addEventListener('click', function () {
+      if (journalDrawer && !journalDrawer.hidden) closeJournalDrawer(false);
       gamesDrawer.hidden = !gamesDrawer.hidden;
       gamesBtn.setAttribute('aria-expanded', gamesDrawer.hidden ? 'false' : 'true');
       if (gamesLockTip) gamesLockTip.hidden = true;
+      syncOverlayChrome();
     });
     if (gamesClose) gamesClose.addEventListener('click', function () {
       gamesDrawer.hidden = true;
       gamesBtn.setAttribute('aria-expanded', 'false');
+      syncOverlayChrome();
+    });
+    if (drawerBackdrop) drawerBackdrop.addEventListener('click', function () {
+      if (journalDrawer && !journalDrawer.hidden) closeJournalDrawer(true);
+      if (gamesDrawer && !gamesDrawer.hidden) {
+        gamesDrawer.hidden = true;
+        if (gamesBtn) gamesBtn.setAttribute('aria-expanded', 'false');
+      }
+      syncOverlayChrome();
     });
 
     if (unlockNextBtn) unlockNextBtn.addEventListener('click', openDiscovery);
@@ -1359,7 +1462,15 @@
     var resumeId = bootHand.length ? bootHand[0] : state.lastPlacedId;
     if (resumeId) setTimeout(function () { glideToSlot(resumeId, { anchorRatio: 0.42, instant: true }); }, 40);
   } else if (bootHand.length) {
-    setTimeout(function () { glideToSlot(bootHand[0], { anchorRatio: 0.42 }); }, reduceMotion() ? 0 : 120);
+    setTimeout(function () { glideToSlot(bootHand[0], { anchorRatio: 0.54, instant: true }); }, 40);
+  }
+
+
+  if (typeof MutationObserver !== 'undefined') {
+    var ovObs = new MutationObserver(syncOverlayChrome);
+    [discPopover, journalDrawer, gamesDrawer, discIntroOv, gameTransOv, gameHost, discHost, completion52Ov, zoomOv].forEach(function (el) {
+      if (el) ovObs.observe(el, { attributes: true, attributeFilter: ['hidden'] });
+    });
   }
 
   // Expose API for QA & debugging

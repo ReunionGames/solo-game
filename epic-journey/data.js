@@ -856,8 +856,8 @@ window.CK_EPIC_JOURNEY_DATA = {
       "num": 1,
       "name": "The Beginning",
       "color": "#013a8f",
-      "intro": "The Bible opens with God's plan to make a holy family who will live with him and share in ruling his creation. Humans and rebellious spiritual beings turn against God, which brings death, violence, and division into the world. Even so, God promises a rescuing son to crush the serpent, and he calls Abraham to begin the family that will bring his blessing to every nation.",
-      "introLead": "The Bible opens with God's plan to make a holy family who will live with him and share in ruling his creation."
+      "intro": "Creation, rebellion, and the beginnings of God's rescue — from Eden to Egypt.",
+      "introLead": "Creation, rebellion, and the beginnings of God's rescue — from Eden to Egypt."
     },
     {
       "num": 2,
@@ -1006,7 +1006,7 @@ window.CK_EPIC_JOURNEY_DATA = {
           "label": "Yahweh",
           "threadId": "gods-name",
           "threadName": "God's Name",
-          "body": "Yahweh is God's personal name in the Bible. Most English translations hide it behind small-caps \"the <span class=\"lord-sc\">Lord</span>\" out of ancient Jewish reverence for speaking the name aloud, so we use Yahweh to keep his personal name clear.",
+          "body": "Yahweh (<bdi lang=\"he\" dir=\"rtl\" aria-hidden=\"true\">יהוה</bdi>) is God's own personal name in the Bible, not just a job title. He gives this name to his people so they can know him personally from generation to generation.",
           "quote": "So you must say to the Israelites, ‘Yahweh, the God of your ancestors, the God of Abraham, the God of Isaac, and the God of Jacob, has sent me to you. This is my name forever, and this is my remembrance from generation to generation.’",
           "quoteRef": "Exodus 3:15 (LEB)",
           "quotes": [
@@ -3474,7 +3474,7 @@ window.CK_EPIC_JOURNEY_DATA = {
       "label": "Yahweh",
       "threadId": "gods-name",
       "threadName": "God's Name",
-      "body": "Yahweh is God's personal name in the Bible. Most English translations hide it behind small-caps \"the <span class=\"lord-sc\">Lord</span>\" out of ancient Jewish reverence for speaking the name aloud, so we use Yahweh to keep his personal name clear.",
+      "body": "Yahweh (<bdi lang=\"he\" dir=\"rtl\" aria-hidden=\"true\">יהוה</bdi>) is God's own personal name in the Bible, not just a job title. He gives this name to his people so they can know him personally from generation to generation.",
       "quote": "So you must say to the Israelites, ‘Yahweh, the God of your ancestors, the God of Abraham, the God of Isaac, and the God of Jacob, has sent me to you. This is my name forever, and this is my remembrance from generation to generation.’",
       "quoteRef": "Exodus 3:15 (LEB)",
       "quotes": [

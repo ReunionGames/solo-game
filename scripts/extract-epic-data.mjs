@@ -386,6 +386,14 @@ for (const cardId of canonicalIds) {
     }
   }
 
+  // Round 1 Theology Lock (Qohelet): Card 1 (1-2) Yahweh Step 1 introduces Yahweh only (small-caps 'the Lord' waits for 2-1)
+  if (cardId === '1-2') {
+    const yahPop = popovers.find(p => p.term === 'Yahweh');
+    if (yahPop) {
+      yahPop.body = 'Yahweh (<bdi lang="he" dir="rtl" aria-hidden="true">יהוה</bdi>) is God\'s own personal name in the Bible, not just a job title. He gives this name to his people so they can know him personally from generation to generation.';
+    }
+  }
+
   if (cardId === '6-7') {
     closingBeat = null;
   } else if (closingBeat === null) {
@@ -511,7 +519,11 @@ const OUTPUT = {
   GAME_MILESTONES,
   MINI_GAMES,
   JOURNAL_THREADS,
-  PERIODS: existingJson.PERIODS,
+  PERIODS: existingJson.PERIODS.map(p => p.num === 1 ? {
+    ...p,
+    introLead: "Creation, rebellion, and the beginnings of God's rescue — from Eden to Egypt.",
+    intro: "Creation, rebellion, and the beginnings of God's rescue — from Eden to Egypt."
+  } : p),
   CARDS,
   POPOVERS: ALL_POPOVERS
 };
