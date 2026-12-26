@@ -1462,13 +1462,109 @@
   processPendingReturnRecord();
   renderAll();
 
+  /* Opening hero + ~3.5s flyover (fresh players only): hand stays faded out until the
+     scroll has settled with pulsing #2 (1-2) at ~svh*0.42 and #1's teaser clear above. */
+  // 0.54 keeps the whole Period 1 header below the top bar (0.42 slices 'THE BEGINNING' under it on 390x844)
+  var OPENING_ANCHOR = 0.54;
+  function revealHandAfterOpening() {
+    if (handTray) handTray.classList.remove('is-opening-wait');
+    document.body.setAttribute('data-ej-opening', 'settled');
+  }
+
+  function scrollPosFor(cardId, anchorRatio) {
+    var el = stretchesEl && stretchesEl.querySelector('[data-card-id="' + cardId + '"]');
+    if (!el) return 0;
+    var scroller = getScroller();
+    if (scroller) {
+      var sRect = scroller.getBoundingClientRect();
+      var eRect = el.getBoundingClientRect();
+      return Math.max(0, scroller.scrollTop + (eRect.top - sRect.top) - scroller.clientHeight * anchorRatio);
+    }
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    return Math.max(0, window.scrollY + el.getBoundingClientRect().top - vh * anchorRatio);
+  }
+
+  function getScrollPos() {
+    var scroller = getScroller();
+    return scroller ? scroller.scrollTop : window.scrollY;
+  }
+
+  function setScrollPos(y) {
+    var scroller = getScroller();
+    if (scroller) scroller.scrollTop = y; else window.scrollTo(0, y);
+  }
+
+  function runOpeningFlyover(targetId) {
+    document.body.setAttribute('data-ej-opening', 'flying');
+    if (handTray) handTray.classList.add('is-opening-wait');
+    var finalTop = scrollPosFor(targetId, OPENING_ANCHOR);
+    var done = false;
+    var raf = 0;
+    var interruptEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+
+    function finish() {
+      if (done) return;
+      done = true;
+      if (raf) cancelAnimationFrame(raf);
+      interruptEvents.forEach(function (t) { window.removeEventListener(t, onInterrupt, true); });
+      glideToSlot(targetId, { anchorRatio: OPENING_ANCHOR, instant: true });
+      // Fade the hand in only after the settled frame has painted
+      requestAnimationFrame(function () {
+        requestAnimationFrame(revealHandAfterOpening);
+      });
+    }
+
+    function onInterrupt() { finish(); }
+
+    if (reduceMotion()) {
+      setScrollPos(finalTop);
+      finish();
+      return;
+    }
+
+    setScrollPos(0);
+    interruptEvents.forEach(function (t) { window.addEventListener(t, onInterrupt, { capture: true, passive: true }); });
+
+    // Keyframes: hold on the welcome hero, fly down past the periods (scale of the scroll),
+    // brief deceleration beat near 4-3, then glide back up and settle on #2.
+    var farTop = scrollPosFor('4-3', 0.42);
+    var frames = [
+      { t: 0,    y: 0 },
+      { t: 700,  y: 0 },
+      { t: 2200, y: Math.max(farTop, finalTop) },
+      { t: 2600, y: Math.max(farTop, finalTop) },
+      { t: 3500, y: finalTop }
+    ];
+    function ease(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+    var start = performance.now();
+    function step(now) {
+      if (done) return;
+      var el = now - start;
+      if (el >= 3500) { finish(); return; }
+      for (var i = 0; i < frames.length - 1; i++) {
+        var a = frames[i], b = frames[i + 1];
+        if (el >= a.t && el <= b.t) {
+          var k = b.t === a.t ? 1 : (el - a.t) / (b.t - a.t);
+          setScrollPos(a.y + (b.y - a.y) * ease(k));
+          break;
+        }
+      }
+      raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+  }
+
   // Returning-player resume vs fresh player landing
   var bootHand = getInHandIds();
   if (state.placedIds.length >= 1) {
+    revealHandAfterOpening();
+
     var resumeId = bootHand.length ? bootHand[0] : state.lastPlacedId;
     if (resumeId) setTimeout(function () { glideToSlot(resumeId, { anchorRatio: 0.42, instant: true }); }, 40);
   } else if (bootHand.length) {
-    setTimeout(function () { glideToSlot(bootHand[0], { anchorRatio: 0.54, instant: true }); }, 40);
+    runOpeningFlyover(bootHand[0]);
+  } else {
+    revealHandAfterOpening();
   }
 
 

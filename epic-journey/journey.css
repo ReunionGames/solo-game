@@ -3237,3 +3237,55 @@ body.is-dragging .ej-minimap {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+
+/* ===== Post-Build Review Round 3 micro-polishes ===== */
+/* 1. Opening hero/flyover: floating hand + "Drag to place" stay faded out until the scroll settles on #2 */
+.ej-hand-tray {
+  transition: opacity 420ms ease;
+}
+.ej-hand-tray.is-opening-wait {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ej-hand-tray { transition: none; }
+}
+
+/* 2. Mobile Period header left inset: sit inside the left double-line scroll rule */
+@media (max-width: 639px) {
+  .stretch-head,
+  .period-header {
+    padding-left: 16px !important;
+  }
+}
+
+/* 3. tray-rail seating: lift the red-back card 3px and drop/widen the brass cradle so the card rests inside the lip */
+.ej-hand-dock {
+  padding-bottom: 9px;
+}
+@media (max-width: 639px) {
+  .ej-hand-dock {
+    padding-bottom: 8px;
+  }
+}
+.ej-hand-dock .ej-standin-tray {
+  left: -6px;
+  right: -6px;
+  width: calc(100% + 12px);
+  max-width: none;
+  bottom: -3px;
+}
+
+/* 4. Solid popover surface: zero underlying prose ghosting */
+.disc-popover {
+  background: #170F0D !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 5. Journal "See on mini-map" matches the unified 8px manuscript radius */
+.ej-thread-map-btn {
+  border-radius: 8px !important;
+}
