@@ -367,8 +367,16 @@
         var r = Number(st._resetAt); if (!(r > 0)) return false;
         var lr = Number(g0.call(ls, RKEY) || 0) || 0; if (!(r > lr)) return false;
         clearTimeout(sT); clearTimeout(pushT);   /* drop any upload already scheduled */
-        var del = ALLX.filter(function (k) { return !KEEPSET[k]; });
-        try { for (var i = 0; i < ls.length; i++) { var k = k0.call(ls, i); if (k && RX.test(k) && del.indexOf(k) < 0) del.push(k); } } catch (e) {}
+        var PRESERVE = { ckAcctV1: 1, ckAccessV1: 1, ckPlayerName: 1, ckResetAt: 1, ckAcctStateT: 1, ckEpicJourneyMuted: 1 };
+        var WIPE_RX = /^ck.*(Tut|Intro|Onboard|Guide|Welcome|Hint|Tour|Step0|_fc_seen|PendingMs|PreviewReset|JourneyReturn|Unlocked|HighScore|BestSkill|BestPoints|Games|RowBests|Struggle|TimingLog|Seen|Streak|Cleared|Progress|Hard|TimeTrial|Timed|FreeClears|CleanFree)/i;
+        var del = ALLX.filter(function (k) { return !KEEPSET[k] && !PRESERVE[k]; });
+        try {
+          for (var i = 0; i < ls.length; i++) {
+            var k = k0.call(ls, i);
+            if (!k || KEEPSET[k] || PRESERVE[k]) continue;
+            if ((RX.test(k) || WIPE_RX.test(k)) && del.indexOf(k) < 0) del.push(k);
+          }
+        } catch (e) {}
         /* device copies only: the memory-only Discovery/Conquest keys were already filled from THIS server answer (fresh) just before, so memory is left alone */
       del.forEach(function (k) { try { r0.call(ls, k); } catch (e) {} });
         try { var tm = times(), nt = {}; Object.keys(tm).forEach(function (k) { if (KEEPSET[k]) nt[k] = tm[k]; }); s0.call(ls, TKEY, JSON.stringify(nt)); } catch (e) {}

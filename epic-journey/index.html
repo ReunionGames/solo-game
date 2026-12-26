@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The Epic Journey — Chronicles of the Kingdom</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23230f08'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%23edb344'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
-  <script src="../progress-store.js"></script>
+  <script src="../progress-store.js?v=9"></script>
+  <script src="../gate.js?v=7"></script>
+  <script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
@@ -78,9 +80,10 @@
         <p class="intro-kicker">Chronicles of the Kingdom</p>
         <h1>The Epic Journey</h1>
         <p class="intro-lead" id="introLead">
-          Fifty-two moments across seven periods — the whole story of the Bible on one ancient scroll. Drag each unlocked card onto its pulsing slot to light the story.
+          Fifty-two events across seven periods on one scroll. Drag each card from your hand onto its pulsing slot to reveal its story.
         </p>
         <p class="intro-hebrew" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ</p>
+        <div class="ej-intro-cta-wrap" id="introBeginWrap"><button type="button" class="btn-gold ej-intro-begin" id="introBeginBtn">Begin</button></div>
       </section>
 
       <div class="stretches" id="stretches"></div>
@@ -191,7 +194,7 @@
     </div>
   </div>
 
-  <script src="../collection.js"></script>
+  <script src="../collection.js?v=2"></script>
   <script src="./storage.js"></script>
   <script src="./data.js"></script>
   <script src="./reveal-engine.js"></script>

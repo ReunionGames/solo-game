@@ -3289,3 +3289,22 @@ body.is-dragging .ej-minimap {
 .ej-thread-map-btn {
   border-radius: 8px !important;
 }
+
+/* ===== Prod Launch: Ceremonial Opening Hero Begin CTA ===== */
+.ej-intro-cta-wrap {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+.ej-intro-cta-wrap[hidden] { display: none !important; }
+.ej-intro-begin {
+  min-width: 176px;
+  min-height: 46px;
+  padding: 10px 28px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(238, 214, 155, 0.45);
+}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=8"></script><script src="../collection.js?v=1"></script><script src="/solo-game/gate.js?v=7"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
+<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=9"></script><script src="../collection.js?v=2"></script><script src="/solo-game/gate.js?v=7"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Chronicles of the Kingdom: Game Dashboard</title>
@@ -255,6 +255,28 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 @media (max-width:480px){.lbt-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 12px 8px 14px}.lbt-k,.lbt-h{grid-column:1/-1}.lbt-h{margin-bottom:4px}.lbt-p{grid-column:1;margin:0;text-align:left}.lbt-foot{grid-column:2;grid-row:3/span 2;flex-direction:column-reverse;gap:6px}.lbt-go{min-width:104px;padding:5px 16px 6px;font-size:19px}.lbt-dots{padding-left:0}}
 /* Oholiab optional polish (23 Dec 2026): on phones give the welcome heading a little more room on the right, clear of the close x */
 @media (max-width:480px){.lbt-h{margin-left:8px;margin-right:44px}}
+
+/* 26 Dec 2026 (SPI-178): Dark illuminated-manuscript Epic Journey hero at top of dashboard (Oholiab + Lydia + Qohelet) */
+.ej-hero{position:relative;margin:12px 0 16px;padding:15px 15px 16px;border-radius:14px;background:linear-gradient(180deg,#1B120E 0%,#130D0B 100%);color:#F4E8CB;border:2px solid var(--burg);box-shadow:inset 0 0 0 1px rgba(218,184,118,.45),0 8px 24px rgba(43,26,16,.22)}
+.ej-crest{display:block;max-width:320px;width:100%;height:auto;margin:0 auto 8px;opacity:.78;pointer-events:none}
+@media (max-width:420px){.ej-crest{display:none}}
+.ej-head{display:flex;align-items:center;gap:12px}
+.ej-seal{width:56px;height:56px;flex:0 0 56px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
+@media (min-width:560px){.ej-seal{width:68px;height:68px;flex-basis:68px}}
+.ej-copy{min-width:0;flex:1}
+.ej-hero h2{margin:0;font-size:23px;line-height:1.12;font-variant:small-caps;letter-spacing:.03em;color:#E9D29E;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+@media (min-width:560px){.ej-hero h2{font-size:27px}}
+.ej-blurb{margin:4px 0 0;font-size:14.5px;line-height:1.32;color:#E8DBC1}
+.ej-prog-wrap{margin-top:11px}
+.ej-bar-track{height:6px;border-radius:999px;background:rgba(233,210,158,.18);overflow:hidden}
+.ej-bar-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#C89E4F,#EED69B);transition:width .3s ease}
+.ej-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:14px;color:#E9D29E}
+.ej-ready-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:rgba(238,214,155,.16);border:1px solid rgba(238,214,155,.45);color:#F7E6BC;font-size:12.5px;font-weight:600;line-height:1.2}
+.ej-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;padding:10px 16px;border-radius:8px;border:1px solid #F2DFA9;background:linear-gradient(180deg,#EED69B 0%,#C89E4F 100%);color:#1A100C;font-weight:700;font-size:18px;letter-spacing:.02em;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.38);transition:filter .15s ease,transform .12s ease}
+.ej-cta:hover,.ej-cta:focus-visible{filter:brightness(1.06);outline:none}
+.ej-cta:active{transform:translateY(1px)}
+.ej-divider{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;letter-spacing:.14em;font-variant:small-caps;text-transform:uppercase;color:var(--soft)}
+.ej-divider::before,.ej-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(127,92,79,.38),transparent)}
 </style></head><body>
 <div class="wrap">
  <header class="top">
@@ -277,7 +299,27 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
  </div>
  <div id="nostore" role="alert">Your browser is not sharing saved game progress with this page, so the numbers below show as zero. Your progress is still safe in the games themselves.</div>
 
-  <section class="panel" aria-labelledby="hD" id="panelD">
+  <section id="panelEJ" class="ej-hero" aria-labelledby="hEJ">
+  <img class="ej-crest" src="../epic-journey/assets/bookend-trim.webp" width="320" height="20" decoding="async" alt="" aria-hidden="true">
+  <div class="ej-head">
+    <img class="ej-seal" src="../epic-journey/assets/period-seal.webp" width="68" height="68" decoding="async" alt="" aria-hidden="true">
+    <div class="ej-copy">
+      <h2 id="hEJ">The Epic Journey</h2>
+      <p class="ej-blurb" id="ejBlurb">Follow the whole story of the Bible across 52 events and seven periods. Unlock cards into your collection, place them on the timeline, and open new games as the story unfolds.</p>
+    </div>
+  </div>
+  <div class="ej-prog-wrap" id="ejProgWrap" hidden>
+    <div class="ej-bar-track" aria-hidden="true"><div class="ej-bar-fill" id="ejBarFill"></div></div>
+    <div class="ej-meta">
+      <span id="ejProgText">0 of 52 events placed</span>
+      <span class="ej-ready-pill" id="ejReadyPill" hidden></span>
+    </div>
+  </div>
+  <a class="ej-cta" id="playEJ" href="../epic-journey/">Begin the Epic Journey</a>
+</section>
+<div class="ej-divider" aria-hidden="true"><span>Individual Games</span></div>
+
+<section class="panel" aria-labelledby="hD" id="panelD">
   <h2 id="hD">Discovery</h2><div class="rule"></div>
   <div class="game">
    <div class="art"><img src="../discovery/cards/front/1-2-creation-of-heavens-and-earth.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Creation of Heavens and Earth"></div>
@@ -322,7 +364,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/discovery" target="_top" id="discBA" hidden>Play Discovery &rarr;</a>
  </section>
 
- <section class="panel" style="margin-top:12px" aria-labelledby="hFC" id="panelFC" data-gate="periodCatch" data-need="9">
+ <section class="panel" style="margin-top:12px" aria-labelledby="hFC" id="panelFC" data-gate="periodCatch" data-need="10">
   <h2 id="hFC">Period Catch</h2><div class="rule"></div>
   <div class="game">
    <div class="art"><img src="../discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Daniel in the Lions&#x27; Den"><span class="art-lock" aria-hidden="true"></span></div>
@@ -341,7 +383,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/discovery" target="_top" id="discFC" hidden>Play Discovery &rarr;</a>
  </section>
 
- <section class="panel locked" style="margin-top:12px" aria-labelledby="hPB" id="panelPB" data-gate="periodBlitz" data-need="9">
+ <section class="panel locked" style="margin-top:12px" aria-labelledby="hPB" id="panelPB" data-gate="periodBlitz" data-need="10">
   <h2 id="hPB">Period Blitz</h2><div class="rule"></div>
   <div class="game">
    <div class="art"><img src="../discovery/cards/front/5-4-daniel-in-the-lions-den.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Daniel in the Lions&#x27; Den"><span class="art-lock" aria-hidden="true"></span></div>
@@ -361,7 +403,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/period-blitz" target="_top" id="playPB" hidden>Play Period Blitz</a>
  </section>
 
- <section class="panel" style="margin-top:12px" aria-labelledby="hTIO" id="panelTIO" data-gate="timelineSort" data-need="11">
+ <section class="panel" style="margin-top:12px" aria-labelledby="hTIO" id="panelTIO" data-gate="timelineSort" data-need="18">
   <h2 id="hTIO">Timeline Sort</h2><div class="rule"></div>
   <div class="game">
    <div class="art emblem-art"><img src="../assets/emblems/timeline-sort.png" width="256" height="256" loading="lazy" alt="Timeline Sort courtyard arch emblem"><span class="art-lock" aria-hidden="true"></span></div>
@@ -380,7 +422,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/discovery" target="_top" id="discTIO" hidden>Play Discovery &rarr;</a>
  </section>
 
- <section class="panel" style="margin-top:12px" aria-labelledby="hTR" id="panelTR" data-gate="timelineRush" data-need="13">
+ <section class="panel" style="margin-top:12px" aria-labelledby="hTR" id="panelTR" data-gate="timelineRush" data-need="30">
   <h2 id="hTR">Timeline Rush</h2><div class="rule"></div>
   <div class="game">
    <div class="art"><img src="../discovery/cards/front/7-1-holy-spirit-given-at-pentecost.webp" width="600" height="838" loading="lazy" alt="Bible Event Card: Holy Spirit Given at Pentecost"><span class="art-lock" aria-hidden="true"></span></div>
@@ -426,16 +468,6 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <button type="button" class="btn locked" id="playC" aria-disabled="true">Locked</button>
  </section>
 
-<section class="panel" style="margin-top:12px" aria-labelledby="hNar">
-  <h2 id="hNar">The Epic Narrative of Scripture</h2><div class="rule"></div>
-  <div class="nar-row">
-   <p class="desc">Want a helping hand? Discover the big picture of the Bible across all seven periods, with the story from the back of every Bible Event Card in order.</p>
-   <a class="btn" href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top" id="openNar">Discover the story</a>
-  </div>
-  <div class="nar-strip" aria-label="Key event artwork from each of the seven periods">
-   <a href="https://www.chroniclesofthekingdom.co.uk/epic-narrative-of-scripture" target="_top" tabindex="-1"><img src="assets/narrative-7-periods-strip.webp" width="2100" height="215" loading="lazy" alt="Key event artwork from each of the seven periods: The Flood and Noah&#x27;s Ark, Moses Parts the Sea, The Fall of Jericho, David Defeats Goliath, Daniel in the Lions&#x27; Den, Jesus Crucifixion and Resurrection, and Holy Spirit Given at Pentecost."></a>
-  </div>
- </section>
 
 </div>
 <script>
@@ -1143,6 +1175,79 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
 })();
 </script>
 <script>
+/* 26 Dec 2026 (SPI-178): Read-only hydration for #panelEJ (never writes to localStorage). */
+(function(){
+ 'use strict';
+ function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function readIds(raw){
+  if(!raw)return [];
+  try{
+   var o=JSON.parse(raw);
+   if(Array.isArray(o))return o.filter(function(x){return typeof x==='string'&&x});
+   if(o&&Array.isArray(o.ids))return o.ids.filter(function(x){return typeof x==='string'&&x});
+  }catch(e){}
+  return [];
+ }
+ function paintEJ(){
+  var blurb=document.getElementById('ejBlurb');
+  var progWrap=document.getElementById('ejProgWrap');
+  var barFill=document.getElementById('ejBarFill');
+  var progText=document.getElementById('ejProgText');
+  var readyPill=document.getElementById('ejReadyPill');
+  var cta=document.getElementById('playEJ');
+  if(!blurb||!cta)return;
+  var placed=[];
+  try{
+   var raw=ls('ckEpicJourneyState');
+   if(raw){
+    var st=JSON.parse(raw);
+    if(st&&Array.isArray(st.placedIds))placed=st.placedIds.filter(function(x){return typeof x==='string'&&x});
+   }
+  }catch(e){}
+  var placedSet={};
+  var uniqPlaced=[];
+  placed.forEach(function(id){if(!placedSet[id]){placedSet[id]=1;uniqPlaced.push(id)}});
+  var n=Math.min(52,uniqPlaced.length);
+  var owned=readIds(ls('ckDiscoveryUnlocked'));
+  var ready=0;
+  var seenOwned={};
+  owned.forEach(function(id){if(!seenOwned[id]&&!placedSet[id]){seenOwned[id]=1;ready++}});
+  if(n<=0){
+   if(progWrap)progWrap.hidden=true;
+   blurb.textContent='Follow the whole story of the Bible across 52 events and seven periods. Unlock cards into your collection, place them on the timeline, and open new games as the story unfolds.';
+   cta.textContent='Begin the Epic Journey';
+  }else if(n<52){
+   if(progWrap)progWrap.hidden=false;
+   if(barFill)barFill.style.width=Math.round((n/52)*100)+'%';
+   if(progText)progText.textContent=n+' of 52 events placed';
+   if(readyPill){
+    if(ready>0){
+     readyPill.hidden=false;
+     readyPill.textContent=ready===1?'1 card ready to place':ready+' cards ready to place';
+    }else{
+     readyPill.hidden=true;
+    }
+   }
+   blurb.textContent='Keep lighting up the timeline as you unlock more events into your collection across all seven periods.';
+   cta.textContent='Continue the Epic Journey';
+  }else{
+   if(progWrap)progWrap.hidden=false;
+   if(barFill)barFill.style.width='100%';
+   if(progText)progText.textContent='52 of 52 events placed · Complete';
+   if(readyPill)readyPill.hidden=true;
+   blurb.textContent="Every event from God's plan before creation to the New Jerusalem is lit on your timeline — revisit the full story or jump into any game.";
+   cta.textContent='Revisit the Epic Journey';
+  }
+ }
+ paintEJ();
+ window.addEventListener('pageshow',paintEJ);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)paintEJ()});
+ window.addEventListener('storage',paintEJ);
+ setTimeout(paintEJ,800);
+ setTimeout(paintEJ,2000);
+})();
+</script>
+<script>
 /* 23 Dec 2026 (SPI-163 / TB-057, Luke-approved t1253u): soft, zero-download Web Audio SFX for the Game Portal.
    SFX only, no background music. Shares the games' settings: silent when ckEnduranceMute === '1' or ckConquestVolume is 0,
    gain scaled by ckConquestVolume (0-100, 100 when unset, like Before or After / Timeline Sort). */
@@ -1193,7 +1298,7 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
    voice(c,'sine',369.99,p+0.012,0.035*v,0.008,0.30,1700,0);
   }catch(e){}
  }
- var LAUNCH=/^(playD|playBA|playFC|playPB|playTIO|playTR|playC|discBA|discFC|discTIO|discTR)$/;
+ var LAUNCH=/^(playEJ|playD|playBA|playFC|playPB|playTIO|playTR|playC|discBA|discFC|discTIO|discTR)$/;
  var HUB='a[href],button,[role="button"],.tag,.art-lock,.lbdots button,.who,.name-tap,.edit-link,.coll-link,.viewc-link';
  var lastAt=0;
  function onDown(ev){

@@ -1561,10 +1561,10 @@
     var farTop = scrollPosFor('4-3', 0.42);
     var frames = [
       { t: 0,    y: 0 },
-      { t: 700,  y: 0 },
-      { t: 2200, y: Math.max(farTop, finalTop) },
-      { t: 2600, y: Math.max(farTop, finalTop) },
-      { t: 3500, y: finalTop }
+      { t: 200,  y: 0 },
+      { t: 2000, y: Math.max(farTop, finalTop) },
+      { t: 2450, y: Math.max(farTop, finalTop) },
+      { t: 3450, y: finalTop }
     ];
     function ease(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
     var start = performance.now();
@@ -1586,15 +1586,51 @@
   }
 
   // Returning-player resume vs fresh player landing
+  var introBeginBtn = document.getElementById('introBeginBtn');
+  var introBeginWrap = document.getElementById('introBeginWrap');
+  function hideIntroBegin() {
+    if (introBeginWrap) introBeginWrap.hidden = true;
+    if (introBeginBtn) introBeginBtn.hidden = true;
+  }
   var bootHand = getInHandIds();
   if (state.placedIds.length >= 1) {
+    hideIntroBegin();
     revealHandAfterOpening();
 
     var resumeId = bootHand.length ? bootHand[0] : state.lastPlacedId;
     if (resumeId) setTimeout(function () { glideToSlot(resumeId, { anchorRatio: 0.42, instant: true }); }, 40);
   } else if (bootHand.length) {
-    runOpeningFlyover(bootHand[0]);
+    // Hold cleanly on the opening parchment welcome hero until the player taps Begin (or scrolls manually).
+    document.body.setAttribute('data-ej-opening', 'waiting');
+    if (handTray) handTray.classList.add('is-opening-wait');
+    setScrollPos(0);
+    var introStarted = false;
+    var scrollerEl = document.scrollingElement || document.documentElement;
+    function onManualScrollWait() {
+      if (introStarted) return;
+      var sy = scrollerEl ? scrollerEl.scrollTop : window.scrollY;
+      if (sy > 80) {
+        introStarted = true;
+        window.removeEventListener('scroll', onManualScrollWait);
+        hideIntroBegin();
+        revealHandAfterOpening();
+      }
+    }
+    window.addEventListener('scroll', onManualScrollWait, { passive: true });
+    if (introBeginBtn) {
+      introBeginBtn.addEventListener('click', function () {
+        if (introStarted) return;
+        introStarted = true;
+        window.removeEventListener('scroll', onManualScrollWait);
+        hideIntroBegin();
+        if (window.ckEpicAudio && window.ckEpicAudio.playTap) window.ckEpicAudio.playTap();
+        runOpeningFlyover(bootHand[0]);
+      });
+    } else {
+      runOpeningFlyover(bootHand[0]);
+    }
   } else {
+    hideIntroBegin();
     revealHandAfterOpening();
   }
 
