@@ -1,8 +1,14 @@
 <!doctype html>
-<html lang="en-GB"><head><script src="/solo-game/progress-store.js?v=9"></script><script src="../collection.js?v=2"></script><script src="/solo-game/gate.js?v=7"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
+<html lang="en-GB"><head><script src="../progress-store.js?v=10"></script><script src="../collection.js?v=2"></script><script src="../gate.js?v=8"></script><script>window.__ckGate||document.write("<style>body{display:none}</style>")</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Chronicles of the Kingdom: Game Dashboard</title>
+<link rel="icon" href="https://static.wixstatic.com/media/551332_47d0597742ce4453b861f25777d8a4d3%7Emv2.png/v1/fill/w_32%2Ch_32%2Clg_1%2Cusm_0.66_1.00_0.01/551332_47d0597742ce4453b861f25777d8a4d3%7Emv2.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chronicles of the Kingdom">
+<meta property="og:title" content="Chronicles of the Kingdom: Game Dashboard">
+<meta property="og:url" content="https://play.chroniclesofthekingdom.co.uk/portal/">
+<meta property="og:image" content="https://static.wixstatic.com/media/551332_47d0597742ce4453b861f25777d8a4d3%7Emv2.png/v1/fill/w_512%2Ch_512%2Clg_1%2Cusm_0.66_1.00_0.01/551332_47d0597742ce4453b861f25777d8a4d3%7Emv2.png">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
@@ -277,6 +283,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
 .ej-cta:active{transform:translateY(1px)}
 .ej-divider{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;letter-spacing:.14em;font-variant:small-caps;text-transform:uppercase;color:var(--soft)}
 .ej-divider::before,.ej-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(127,92,79,.38),transparent)}
+.site-foot{margin:22px 0 0;padding-top:12px;border-top:1px solid rgba(127,92,79,.28);text-align:center}.site-foot .main-site{display:inline-block;padding:6px 10px;font-size:15px;letter-spacing:.04em;font-variant:small-caps;color:var(--soft);text-decoration:none}.site-foot .main-site:hover,.site-foot .main-site:focus-visible{color:var(--burg);text-decoration:underline}
 </style></head><body>
 <div class="wrap">
  <header class="top">
@@ -468,7 +475,7 @@ button.name-tap:focus-visible,button.edit-link:focus-visible,#nameCancel:focus-v
   <button type="button" class="btn locked" id="playC" aria-disabled="true">Locked</button>
  </section>
 
-
+ <footer class="site-foot"><a class="main-site" id="mainSite" href="https://www.chroniclesofthekingdom.co.uk" target="_top">&larr; Main site</a></footer>
 </div>
 <script>
 (function(){
@@ -529,7 +536,7 @@ function paintConquestLock(open){
   if(open){
    if(btn.tagName!=='A'){
     var a=document.createElement('a');
-    a.className='btn';a.id='playC';a.href='https://www.chroniclesofthekingdom.co.uk/conquest';a.target='_top';a.textContent='Play Conquest';
+    a.className='btn';a.id='playC';var cStandalone=false;try{cStandalone=window.top===window.self}catch(e){} if(cStandalone){a.href='../conquest/'}else{a.href='https://www.chroniclesofthekingdom.co.uk/conquest';a.target='_top'} /* 26 Dec 2026: standalone / play.chroniclesofthekingdom.co.uk stays on the same origin */a.textContent='Play Conquest';
     btn.replaceWith(a);
    }
   }else{
@@ -1313,6 +1320,21 @@ show();window.addEventListener('pageshow',show);document.addEventListener('visib
  }
  document.addEventListener('pointerdown',onDown,true);
  window.ckPortalSfx={press:press,launch:launch};
+})();
+</script>
+<script>
+/* 26 Dec 2026: opened on its own (standalone reuniongames.github.io or play.chroniclesofthekingdom.co.uk), every game button stays on this origin. Inside the Wix iframe the Wix links stay as they are. */
+(function(){
+ var MAP={playD:'../discovery/',playBA:'../before-or-after/',playFC:'../falling-cards/',playPB:'../period-blitz/',playTIO:'../tap-in-order/',playTR:'../timeline-rush/',playC:'../conquest/',playEJ:'../epic-journey/',discBA:'../discovery/',discFC:'../discovery/',discTIO:'../discovery/',discTR:'../discovery/'};
+ function standalone(){try{return window.top===window.self}catch(e){return false}}
+ function fix(){
+  if(!standalone())return;
+  for(var id in MAP){var el=document.getElementById(id);if(!el||el.tagName!=='A')continue;if(el.getAttribute('href')!==MAP[id])el.setAttribute('href',MAP[id]);if(el.hasAttribute('target'))el.removeAttribute('target');}
+ }
+ fix();
+ window.addEventListener('pageshow',fix);
+ document.addEventListener('visibilitychange',fix);
+ try{new MutationObserver(fix).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['href','target','id']})}catch(e){}
 })();
 </script>
 </body></html>

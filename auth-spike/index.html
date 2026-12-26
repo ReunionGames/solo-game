@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/solo-game/progress-store.js?v=9"></script><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script src="../progress-store.js?v=10"></script><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Log in to play | Chronicles of the Kingdom</title>
 <style>
 html,body{margin:0}*{box-sizing:border-box}body{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;background:#F4E8CB;color:#551309;font:19px/1.4 "EB Garamond",Georgia,serif;text-align:center;padding:clamp(24px,6vh,48px) 16px 16px}
@@ -21,7 +21,7 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
 (function () {
   'use strict';
   var API = 'https://cotk-game-api.chronicles-kingdom.workers.dev', WIX = 'https://www.wixapis.com', CLIENT_ID = '95edbd75-02d8-4d6e-b9a4-d587bf5d1298';
-  var KEY = 'ckAcctV1', ACCESS = 'ckAccessV1', PEND = 'ckHubPending', REDIRECT = location.origin + '/solo-game/auth-spike/';
+  var KEY = 'ckAcctV1', ACCESS = 'ckAccessV1', PEND = 'ckHubPending', BASE = /^\/solo-game(\/|$)/.test(location.pathname) ? '/solo-game' : '', REDIRECT = location.origin + BASE + '/auth-spike/'; /* 26 Dec 2026: /solo-game on reuniongames.github.io, root on play.chroniclesofthekingdom.co.uk */
   var box = document.getElementById('box'), btn = document.getElementById('login'), msg = document.getElementById('msg');
   function setMsg(m) { msg.textContent = m || ''; }
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -32,7 +32,8 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
   function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); }
   function post(url, body, tok) { var h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = tok; return fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(r.status); return j; }); }); }
   var q = new URLSearchParams(location.search), next = q.get('next') || '';
-  if (!/^\/solo-game\/[A-Za-z0-9_\-\/.?=&%~]*$/.test(next) || next.indexOf('//') > -1 || next.indexOf('/solo-game/auth-spike') === 0) next = '/solo-game/portal/';
+  if (!okNext(next)) next = BASE + '/portal/';
+  function okNext(n) { n = String(n || ''); if (n.indexOf('//') > -1 || n.indexOf('\\') > -1) return false; if (BASE) return /^\/solo-game\/[A-Za-z0-9_\-\/.?=&%~]*$/.test(n) && n.indexOf('/solo-game/auth-spike') !== 0; return /^\/(?!\/)[A-Za-z0-9_\-\/.?=&%~]*$/.test(n) && n.indexOf('/auth-spike') !== 0; }
   function go() { location.replace(next); }
   function show(m) { box.hidden = false; setMsg(m); btn.disabled = false; }
   /* same union-of-cards and best-score sync as the game's own login (ck-account) */
@@ -68,7 +69,7 @@ a{color:#551309}.own{margin:10px 0 0;font-size:16px}#msg{min-height:22px;margin:
     history.replaceState(null, '', location.pathname);
     var p = jget(PEND, null); lsDel(PEND);
     if (h.get('error') || !p || p.state !== state || !code) { show('Login was cancelled or did not complete. Please try again.'); return true; }
-    if (p.next && /^\/solo-game\/[A-Za-z0-9_\-\/.?=&%~]*$/.test(p.next) && p.next.indexOf('//') < 0 && p.next.indexOf('/solo-game/auth-spike') !== 0) next = p.next;
+    if (p.next && okNext(p.next)) next = p.next;
     setMsg('Signing you in...'); box.hidden = false; btn.disabled = true;
     post(WIX + '/oauth2/token', { clientId: CLIENT_ID, grantType: 'authorization_code', redirectUri: REDIRECT, code: code, codeVerifier: p.verifier }).then(function (t) {
       var v = saveTok(t, null); return sync(v.access);

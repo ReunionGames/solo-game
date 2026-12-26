@@ -60,7 +60,7 @@
     setTimeout(finish, 420);
   })();
   var API = 'https://cotk-game-api.chronicles-kingdom.workers.dev', WIX = 'https://www.wixapis.com', CLIENT_ID = '95edbd75-02d8-4d6e-b9a4-d587bf5d1298';
-  var KEY = 'ckAcctV1', ACCESS = 'ckAccessV1', HUB = '/solo-game/auth-spike/';
+  var KEY = 'ckAcctV1', ACCESS = 'ckAccessV1', HUB = (/^\/solo-game(\/|$)/.test(location.pathname) ? '/solo-game' : '') + '/auth-spike/' /* 26 Dec 2026: works at the root of play.chroniclesofthekingdom.co.uk and under reuniongames.github.io/solo-game/ */;
   if (window.name === 'ckLogin' && /[#&](code|error)=/.test(location.hash)) return;   /* login popup coming back: the page's own login code handles it */
   /* 19 Dec 2026 (Luke 17:22: stays logged in at first, only drops after a few hours): one refresh at a time per page.
      gate.js and the page's own account code (Conquest) can both ask Wix to renew an expired login on the same load. Wix refresh
