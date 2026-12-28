@@ -1,0 +1,99 @@
+{
+  "pack": "unified-scroll-v3 scroll handles",
+  "scope": "Left and right full-height scroll handles only. Period mountain artworks and env-bg dark room tables were not changed.",
+  "builder": "build_handles_v3.py",
+  "geometry": {
+    "canvas": [
+      420,
+      2882
+    ],
+    "cylinder_top_px": 478,
+    "cylinder_bottom_px": 2402,
+    "cylinder_bottom_inclusive_px": 2401,
+    "top_overhang_px": 478,
+    "bottom_overhang_px": 480,
+    "scroll_span_px": 1924,
+    "top_overhang_pct": 16.5857,
+    "bottom_overhang_pct": 16.6551,
+    "scroll_span_pct": 66.7592,
+    "scroll_join_x_px_left": 384,
+    "scroll_join_x_pct_left": 91.4286,
+    "scroll_join_x_px_right": 36,
+    "scroll_join_x_pct_right": 8.5714,
+    "last_cylinder_column_left": 383,
+    "scroll_h_world": 5120,
+    "world_units_per_handle_px": 2.661123,
+    "placement": "Scale the handle uniformly. Put cylinder_top_px on the top edge of the scroll sheet and cylinder_bottom_px on the bottom edge. The flat sheet starts at scroll_join_x. A soft shadow is painted just past that join, inside the handle image."
+  },
+  "native_roll": {
+    "light": {
+      "src_cyl_top": 296,
+      "src_cyl_bottom_exclusive": 1487,
+      "out_cyl_top": 478,
+      "out_cyl_bottom_exclusive": 2402,
+      "out_roll_left": 207,
+      "out_join_x": 384,
+      "ref_lum": 198.25,
+      "edge_level_before_lift": 0.631,
+      "out_h": 2882
+    },
+    "dark": {
+      "src_cyl_top": 296,
+      "src_cyl_bottom_exclusive": 1487,
+      "out_cyl_top": 478,
+      "out_cyl_bottom_exclusive": 2402,
+      "out_roll_left": 207,
+      "out_join_x": 384,
+      "ref_lum": 147.68,
+      "edge_level_before_lift": 0.603,
+      "out_h": 2882
+    }
+  },
+  "files": [
+    {
+      "file": "scroll-handle-left.webp",
+      "width": 420,
+      "height": 2882,
+      "mode": "RGBA",
+      "bytes": 132728,
+      "kb": 129.6,
+      "webp_quality": 92
+    },
+    {
+      "file": "scroll-handle-right.webp",
+      "width": 420,
+      "height": 2882,
+      "mode": "RGBA",
+      "bytes": 134114,
+      "kb": 131.0,
+      "webp_quality": 92
+    },
+    {
+      "file": "scroll-handle-left-dark.webp",
+      "width": 420,
+      "height": 2882,
+      "mode": "RGBA",
+      "bytes": 87824,
+      "kb": 85.8,
+      "webp_quality": 92
+    },
+    {
+      "file": "scroll-handle-right-dark.webp",
+      "width": 420,
+      "height": 2882,
+      "mode": "RGBA",
+      "bytes": 87380,
+      "kb": 85.3,
+      "webp_quality": 92
+    }
+  ],
+  "sources": [
+    "scroll-frame-v1/scroll-handle-cap-top-light.webp",
+    "scroll-frame-v1/scroll-handle-shaft-light.webp",
+    "scroll-frame-v1/scroll-handle-cap-bottom-light.webp",
+    "scroll-frame-v1/scroll-handle-cap-top-dark.webp",
+    "scroll-frame-v1/scroll-handle-shaft-dark.webp",
+    "scroll-frame-v1/scroll-handle-cap-bottom-dark.webp"
+  ],
+  "provenance": "Rebuilt from the existing scroll-frame-v1 handle components, which were generated earlier. Top cap, two shaft tiles at the same scale, and bottom cap are stacked, the cap-to-shaft tone steps are eased, and the whole handle is scaled uniformly. The rolled parchment ends are squared off and the roll is graded toward #E6D5B4, or #1B140E for the dark-vellum variants. Right handles are horizontal mirrors of the left handles. No new image generation was used."
+}

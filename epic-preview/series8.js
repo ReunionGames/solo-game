@@ -1169,11 +1169,8 @@
     }
     ctx.fill();
 
-    // Inner parchment rule
-    drawRoundedRect(ctx, SCROLL_LEFT + 34, SCROLL_TOP + 34, scrollW - 68, scrollH - 68, 6);
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = isDark ? 'rgba(212,168,67,0.28)' : 'rgba(112,78,40,0.34)';
-    ctx.stroke();
+    // v9-2i (Luke t2025u close-up): the inner parchment hairline rule is removed so the flat
+    // parchment sheet runs clean right up to the rolled cylinders at both scroll ends.
 
     // ---- PASS 2: Map Artwork (3-Tier LOD with zero flash) ----
     let needOverviewFallback = currentLodTier === 3;
@@ -1851,17 +1848,19 @@
   }
 
   // ==================== v9-2 SCROLL FRAME: carved handles, deckled edges (v9-2c: static full-bleed environment background) ====================
-  const SCROLL_FRAME_DIR = ASSET_BASE + '/scroll-frame-v1/';
+  // v9-2i (Luke t2024u/t2025u): seamless full-height scroll handles (unified-scroll-v3), one image per
+  // handle and tone. The old cap/shaft/cap sliced handles in scroll-frame-v1 are no longer requested.
+  const SCROLL_FRAME_DIR = ASSET_BASE + '/unified-scroll-v3/';
+  const SCROLL_HANDLE_V = '?v=9-2i';
   const scrollFrame = { imgs: {}, patterns: {}, ready: false };
   const SCROLL_FRAME_FILES = [
-    'scroll-handle-cap-top-light', 'scroll-handle-cap-bottom-light', 'scroll-handle-shaft-light',
-    'scroll-handle-cap-top-dark', 'scroll-handle-cap-bottom-dark', 'scroll-handle-shaft-dark'
-    // v9-2h (Luke t2023u): torn/deckled top & bottom edge strips removed; no longer requested.
+    'scroll-handle-left', 'scroll-handle-right',
+    'scroll-handle-left-dark', 'scroll-handle-right-dark'
   ];
   function initScrollFrameLoader() {
     let pending = SCROLL_FRAME_FILES.length;
     SCROLL_FRAME_FILES.forEach(function (name) {
-      loadDecodedCanvasImg(SCROLL_FRAME_DIR + name + '.webp' + LIVING_ART_V, function (img) {
+      loadDecodedCanvasImg(SCROLL_FRAME_DIR + name + '.webp' + SCROLL_HANDLE_V, function (img) {
         scrollFrame.imgs[name] = img;
         pending--;
         if (pending <= 0) scrollFrame.ready = true;
@@ -1945,7 +1944,9 @@
   }
 
   function drawScrollContactShadow(ctx, s, tx, ty, isDark, vMinX, vMaxX, vMinY, vMaxY) {
-    const L = SCROLL_LEFT - 250, R = SCROLL_RIGHT + 250;
+    // v9-2i: shadow reaches the outer edge of the new full-height rolled handles (shaft outer
+    // columns), and stays within the parchment height so no dark box sits behind the finials.
+    const L = SCROLL_LEFT - SF3_SHADOW_OUT, R = SCROLL_RIGHT + SF3_SHADOW_OUT;
     // v9-2h: shadow hugs the clean-cut parchment edges (no deckled strip beyond them)
     const T = SCROLL_TOP, B = SCROLL_BOTTOM;
     if (R < vMinX - 400 || L > vMaxX + 400 || B < vMinY - 400 || T > vMaxY + 400) return;
@@ -2139,13 +2140,6 @@
     return scrollFrame.patterns[name];
   }
 
-  // Handle geometry (manifest scroll-frame-v1): canvas 260 wide, rod centre x=84, caps 380, shaft 512 tiles vertically.
-  const SF_HANDLE_W = 260;
-  const SF_CAP_H = 380;
-  const SF_SHAFT_H = 512;
-  const SF_ROLL_RIGHT = 238; // outer edge of the rolled parchment on the left-hand roller art
-  const SF_HANDLE_SCALE = 1.0;
-
   // v9-2h (Luke t2023u): torn/deckled top & bottom scroll edges removed; the scroll is a new,
   // cleanly cut scroll. Straight top and bottom parchment edges with a whisper-thin warm
   // cut-edge highlight (~2 world units) and a soft warm bevel just inside it. No teeth, no dark line.
@@ -2179,38 +2173,30 @@
     ctx.restore();
   }
 
+  // v9-2i handle geometry (manifest unified-scroll-v3): canvas 420x2882; rolled cylinder spans rows
+  // 478..2401 (1924 px) = the full scroll sheet height; flat sheet join at column 384 (left handle)
+  // / column 36 (right handle). One drawImage per handle, scaled uniformly.
+  const SF3_IMG_W = 420;
+  const SF3_IMG_H = 2882;
+  const SF3_TOP_OVERHANG_PX = 478;
+  const SF3_SCROLL_SPAN_PX = 1924;
+  const SF3_JOIN_X_LEFT_PX = 384;
+  const SF3_JOIN_X_RIGHT_PX = 36;
+  const SF3_WORLD_PER_PX = (SCROLL_BOTTOM - SCROLL_TOP) / SF3_SCROLL_SPAN_PX; // 5120 / 1924
+  const SF3_HANDLE_W = SF3_IMG_W * SF3_WORLD_PER_PX;
+  const SF3_HANDLE_H = SF3_IMG_H * SF3_WORLD_PER_PX;
+  const SF3_HANDLE_Y = SCROLL_TOP - SF3_TOP_OVERHANG_PX * SF3_WORLD_PER_PX;
+  // Outer edge of the rolled shaft within the sheet height: left handle col 25, right handle col 394.
+  const SF3_SHADOW_OUT = (SF3_JOIN_X_LEFT_PX - 25) * SF3_WORLD_PER_PX;
+
   function drawCarvedScrollHandle(ctx, side, isDark) {
-    const tone = isDark ? 'dark' : 'light';
-    const capTop = scrollFrame.imgs['scroll-handle-cap-top-' + tone];
-    const capBot = scrollFrame.imgs['scroll-handle-cap-bottom-' + tone];
-    const shaft = scrollFrame.imgs['scroll-handle-shaft-' + tone];
-    if (!capTop || !capBot || !shaft) return false;
-    const k = SF_HANDLE_SCALE;
-    const capH = SF_CAP_H * k;
-    const shaftH = SF_SHAFT_H * k;
-    const top = 60;
-    const bottom = WORLD_H - 60;
-    const shaftTop = top + capH;
-    const shaftBot = bottom - capH;
-    // Left roller: rolled parchment (art right edge ~238) meets SCROLL_LEFT. Right roller: mirrored.
-    const leftX = SCROLL_LEFT - SF_ROLL_RIGHT * k;
-    ctx.save();
-    if (side === 'left') {
-      ctx.translate(leftX, 0);
-    } else {
-      ctx.translate(SCROLL_RIGHT + SF_ROLL_RIGHT * k, 0);
-      ctx.scale(-1, 1);
-    }
-    ctx.drawImage(capTop, 0, top, SF_HANDLE_W * k, capH);
-    let y = shaftTop;
-    while (y < shaftBot - 0.5) {
-      const hgt = Math.min(shaftH, shaftBot - y);
-      const srcH = shaft.naturalHeight * (hgt / shaftH);
-      ctx.drawImage(shaft, 0, 0, shaft.naturalWidth, srcH, 0, y, SF_HANDLE_W * k, hgt);
-      y += hgt;
-    }
-    ctx.drawImage(capBot, 0, shaftBot, SF_HANDLE_W * k, capH);
-    ctx.restore();
+    const tone = isDark ? '-dark' : '';
+    const img = scrollFrame.imgs['scroll-handle-' + side + tone];
+    if (!img) return false;
+    const x = side === 'left'
+      ? SCROLL_LEFT - SF3_JOIN_X_LEFT_PX * SF3_WORLD_PER_PX
+      : SCROLL_RIGHT - SF3_JOIN_X_RIGHT_PX * SF3_WORLD_PER_PX;
+    ctx.drawImage(img, x, SF3_HANDLE_Y, SF3_HANDLE_W, SF3_HANDLE_H);
     return true;
   }
 
