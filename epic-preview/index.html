@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./series8.css?v=9-1g">
+  <link rel="stylesheet" href="./series8.css?v=9-1h">
 </head>
 <body class="lab-open">
   <!-- Mobile Warm Sepia Scrim over Right Map Sliver (tap to close Lab drawer) -->
@@ -97,6 +97,9 @@
   <aside class="hand-tray map-dock" id="handTray" hidden aria-label="Card Ready to Place on Map">
     <div class="hand-whisper" id="handWhisper">Drag onto pulsing slot · Tap to inspect</div>
     <div class="hand-cards" id="handCards"></div>
+    <!-- PREVIEW ONLY (Luke t1984u/t1985u): "+" deals a random unearned card for testing the whole Journey.
+         Must NOT ship to the finished production version. -->
+    <button type="button" class="preview-deal-btn" id="previewDealBtn" title="Preview only: deal a random card" aria-label="Add random card to hand (preview only)">+</button>
   </aside>
 
   <!-- Gentle Post-Placement Pill ("N more ready in Chronicle ->") -->
@@ -222,6 +225,6 @@
   <script src="./storage.js?v=8-2"></script>
   <script src="./audio.js?v=8-2"></script>
   <script src="./lab-reveal.js?v=8-14"></script>
-  <script src="./series8.js?v=9-1g"></script>
+  <script src="./series8.js?v=9-1h"></script>
 </body>
 </html>

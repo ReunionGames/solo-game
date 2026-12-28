@@ -96,6 +96,25 @@
   }
 
   const Y_BEAT = smoothVals(Y_NORMS, 3);
+
+  // v9-1h: Workshop 1 signed-off 52-card elevation curve (Ezra, Qohelet, Oholiab; Luke t1978u/t1982u).
+  // 0..100, higher = nearer the top of the scroll. #52 = 100 summit, #1/#2 = 92, #5 = 10 deepest trough.
+  const ELEVATIONS = [
+    92, 92, 58, 30, 10, 17, 34, 42, 35, 44,
+    48, 58, 52, 65, 36, 56, 60, 44, 34, 46,
+    52, 50, 62, 70, 72, 46, 42, 26, 20, 15,
+    24, 28, 42, 50, 46, 54, 76, 78, 73, 79,
+    81, 72, 82, 84, 84, 74, 80, 82, 83, 81,
+    86, 100
+  ];
+  const SPLINE_DIPS = [
+    { betweenSlots: [10, 11], troughElevation: 29, dxMultiplier: 1.0 },
+    { betweenSlots: [42, 43], troughElevation: 53, dxMultiplier: 1.45 }
+  ];
+  // Map 0..100 onto the existing vertical band (CENTER_Y +/- AMP_Y = 1300..4260), no per-card stagger.
+  function elevationToY(e) {
+    return Math.round((CENTER_Y + AMP_Y) - (e / 100) * (2 * AMP_Y));
+  }
   const CARDS_BY_ID = new Map();
   const CARDS_BY_SLOT = new Map();
   const SLOTS = [];
@@ -103,7 +122,7 @@
   const sortedCards = DATA.CARDS.slice().sort((a, b) => a.slotNum - b.slotNum);
   sortedCards.forEach((card, idx) => {
     const x = SLOT_X0 + idx * SLOT_DX;
-    const y = Math.round(CENTER_Y - Y_BEAT[idx] * AMP_Y + STAGGER[idx]);
+    const y = elevationToY(ELEVATIONS[card.slotNum - 1]);
     const slot = { idx, slotNum: card.slotNum, x, y, card };
     SLOTS.push(slot);
     CARDS_BY_ID.set(card.id, slot);
@@ -864,6 +883,19 @@
       const b = SLOTS[i + 1];
       const dx = b.x - a.x;
       const dy = b.y - a.y;
+      const dip = SPLINE_DIPS.find(function (d) { return d.betweenSlots[0] === a.slotNum && d.betweenSlots[1] === b.slotNum; });
+      if (dip) {
+        // Inter-slot ravine: the thread dips to the trough elevation midway, with a flat bottom whose
+        // width follows dxMultiplier (1.45 = wider Golgotha ravine). Slot x positions stay on the 400px grid.
+        const mx = (a.x + b.x) / 2;
+        const my = elevationToY(dip.troughElevation);
+        // Horizontal tangents at both slots and at the trough keep the ravine smooth (no cusp).
+        // A larger dxMultiplier pulls the trough controls outward, widening the flat bottom.
+        const w = Math.min(0.30, 0.16 * (dip.dxMultiplier || 1));
+        threadD += ' C ' + (a.x + dx * 0.26).toFixed(1) + ' ' + a.y.toFixed(1) + ', ' + (mx - dx * w).toFixed(1) + ' ' + my.toFixed(1) + ', ' + mx.toFixed(1) + ' ' + my.toFixed(1);
+        threadD += ' C ' + (mx + dx * w).toFixed(1) + ' ' + my.toFixed(1) + ', ' + (b.x - dx * 0.26).toFixed(1) + ' ' + b.y.toFixed(1) + ', ' + b.x + ' ' + b.y;
+        continue;
+      }
       const sign = i % 2 === 0 ? 1 : -1;
       const c1x = a.x + dx * 0.35;
       const c1y = a.y + dy * 0.28 + sign * 28;
@@ -1208,8 +1240,8 @@
           const rev = activeMapReveals[st.cardId];
           if (rev && rev.p < 1) {
             ctx.save();
-            ctx.beginPath();
-            ctx.arc(rev.cx, rev.cy, Math.max(2, rev.r), 0, Math.PI * 2);
+            if (rev.shape) traceWaveShape(ctx, rev.shape, 0);
+            else { ctx.beginPath(); ctx.arc(rev.cx, rev.cy, Math.max(2, rev.r), 0, Math.PI * 2); }
             ctx.clip();
             ctx.drawImage(srec.img, st.x, st.y, st.w, st.h);
             ctx.restore();
@@ -1319,6 +1351,11 @@
           const by = (ty + b.cy * s) * sy;
           const br = b.r * s * sx;
           if (br < 1) continue;
+          if (b.shape) {
+            punchMorphShroud(sctx, b, tx, ty, s, sx, sy, sw, sh);
+            sctx.globalCompositeOperation = 'destination-out';
+            continue;
+          }
           const bg = sctx.createRadialGradient(bx, by, 0, bx, by, br);
           bg.addColorStop(0, 'rgba(0,0,0,1)');
           bg.addColorStop(0.42, 'rgba(0,0,0,0.92)');
@@ -1338,37 +1375,18 @@
       ctx.drawImage(shroudCanvas, 0, 0, mapCanvas.width, mapCanvas.height);
     }
 
-    // ---- PASS 3B: Active Map Light-Bloom Wavefronts (~2.4s; slightly cooler/smokier edge on #3 The Fall) ----
+    // ---- PASS 3B: Active Map Light-Bloom Wavefronts (~2.4s; card-shaped -> expanding circle, Reveal Lab light streak) ----
+    // v9-1h: draw in world space (the shroud composite above leaves the context in device pixels)
+    ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
     const revKeys = Object.keys(activeMapReveals);
     if (revKeys.length) {
-      ctx.save();
+      const nowMs = performance.now();
       for (let i = 0; i < revKeys.length; i++) {
-        const cid = revKeys[i];
-        const rev = activeMapReveals[cid];
+        const rev = activeMapReveals[revKeys[i]];
         if (!rev || rev.r <= 2) continue;
-        const alpha = rev.p < 0.76 ? 0.86 : Math.max(0, (1 - rev.p) / 0.24) * 0.86;
-        if (alpha <= 0.01) continue;
-        const isFall = cid === '1-3';
-        const innerR = Math.max(1, rev.r - 82);
-        const outerR = rev.r + 36;
-        const wg = ctx.createRadialGradient(rev.cx, rev.cy, innerR, rev.cx, rev.cy, outerR);
-        if (isFall) {
-          wg.addColorStop(0, 'rgba(182, 160, 128, 0)');
-          wg.addColorStop(0.52, 'rgba(176, 148, 108, ' + (alpha * 0.36).toFixed(3) + ')');
-          wg.addColorStop(0.78, 'rgba(224, 204, 158, ' + (alpha * 0.66).toFixed(3) + ')');
-          wg.addColorStop(1, 'rgba(128, 112, 92, 0)');
-        } else {
-          wg.addColorStop(0, 'rgba(255, 226, 138, 0)');
-          wg.addColorStop(0.55, 'rgba(255, 214, 112, ' + (alpha * 0.42).toFixed(3) + ')');
-          wg.addColorStop(0.80, 'rgba(255, 245, 202, ' + (alpha * 0.78).toFixed(3) + ')');
-          wg.addColorStop(1, 'rgba(235, 178, 62, 0)');
-        }
-        ctx.fillStyle = wg;
-        ctx.beginPath();
-        ctx.arc(rev.cx, rev.cy, outerR, 0, Math.PI * 2);
-        ctx.fill();
+        if (!rev.cardId) rev.cardId = revKeys[i];
+        drawCardCircleWavefront(ctx, rev, isDark, nowMs);
       }
-      ctx.restore();
     }
 
     // ---- PASS 4: Above-Shroud Layer (Golden Thread, Period Headers, Rollers, Overview Markers) ----
@@ -1843,7 +1861,12 @@
     labEntryEls.clear();
     const frag = document.createDocumentFragment();
 
-    LAB_PILOT_SLOTS.forEach(slotNum => {
+    // PREVIEW ONLY deal button can earn cards beyond #10, so the Chronicle also lists any earned/placed card.
+    const labSlotNums = SLOTS.map(sl => sl.slotNum).filter(n => LAB_PILOT_SLOTS.includes(n) || (function () {
+      const sl = CARDS_BY_SLOT.get(n);
+      return sl && (state.earned.includes(sl.card.id) || state.placed.includes(sl.card.id));
+    })()).sort((a, b) => a - b);
+    labSlotNums.forEach(slotNum => {
       const slot = CARDS_BY_SLOT.get(slotNum);
       if (!slot) return;
       const card = slot.card;
@@ -2248,6 +2271,177 @@
     return n;
   }
 
+
+  // ==================== v9-1h CARD-TO-CIRCLE LIGHT-STREAK REVEAL WAVE (Luke t1977u) ====================
+  // The placement wave starts as the placed card's own rounded-rectangle footprint (154 x 215, r 10,
+  // the same outline as the card's living glow border), then its half-width / half-height ease out
+  // toward the expanding radius while the corner radius grows to min(hw, hh), so by t ~0.35-0.45 the
+  // straight edges have melted into a clean expanding circle. The leading edge carries the Reveal Lab
+  // light streak (soft amber bloom band, bright ivory-gold rim, travelling shimmer highlights).
+  const WAVE_CARD_W = 154;
+  const WAVE_CARD_H = 215;
+  const WAVE_CARD_R = 10;
+  const WAVE_CARD_CY_OFF = -5;   // .card-well centre sits 5px above slot.y
+  const WAVE_MORPH_END = 0.42;   // fully circular by here
+  let waveMaskCanvas = null;
+  let waveMaskCtx = null;
+
+  function waveShapeAt(slot, p, r) {
+    const q = Math.max(0, Math.min(1, p / WAVE_MORPH_END));
+    const m = 1 - Math.pow(1 - q, 2.2); // ease-out: converges to 1:1 quickly
+    const hw0 = WAVE_CARD_W / 2;
+    const hh0 = WAVE_CARD_H / 2;
+    const R = Math.max(r, hh0);
+    const hw = hw0 + (R - hw0) * m;
+    const hh = hh0 + (R - hh0) * m;
+    const cr = Math.min(WAVE_CARD_R + (Math.min(hw, hh) - WAVE_CARD_R) * m, hw, hh);
+    const cardCy = slot.y + WAVE_CARD_CY_OFF;
+    const bloomCy = slot.y + 65;
+    return { cx: slot.x, cy: cardCy + (bloomCy - cardCy) * m, hw: hw, hh: hh, cr: cr, m: m, p: p };
+  }
+
+  function traceWaveShape(c, sh, grow) {
+    const g = grow || 0;
+    const hw = Math.max(1, sh.hw + g);
+    const hh = Math.max(1, sh.hh + g);
+    const cr = Math.max(0, Math.min(sh.cr + g, hw, hh));
+    c.beginPath();
+    if (typeof c.roundRect === 'function') {
+      c.roundRect(sh.cx - hw, sh.cy - hh, hw * 2, hh * 2, cr);
+    } else {
+      const x = sh.cx - hw, y = sh.cy - hh, w = hw * 2, h = hh * 2;
+      c.moveTo(x + cr, y);
+      c.lineTo(x + w - cr, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + cr);
+      c.lineTo(x + w, y + h - cr);
+      c.quadraticCurveTo(x + w, y + h, x + w - cr, y + h);
+      c.lineTo(x + cr, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - cr);
+      c.lineTo(x, y + cr);
+      c.quadraticCurveTo(x, y, x + cr, y);
+      c.closePath();
+    }
+  }
+
+  // Perimeter point + outward normal at arc-length fraction u (for travelling shimmer highlights)
+  function wavePerimeterPoint(sh, u) {
+    const hw = sh.hw, hh = sh.hh;
+    const cr = Math.max(0.01, Math.min(sh.cr, hw, hh));
+    const sw = Math.max(0, 2 * (hw - cr));
+    const shh = Math.max(0, 2 * (hh - cr));
+    const arc = Math.PI * 0.5 * cr;
+    const total = 2 * sw + 2 * shh + 4 * arc;
+    let d = ((u % 1) + 1) % 1 * total;
+    const x0 = sh.cx - hw, x1 = sh.cx + hw, y0 = sh.cy - hh, y1 = sh.cy + hh;
+    // start at top middle, clockwise
+    const segs = [];
+    if (d < sw / 2) return { x: sh.cx + d, y: y0, nx: 0, ny: -1 };
+    d -= sw / 2;
+    if (d < arc) { const a = -Math.PI / 2 + d / cr; return { x: x1 - cr + Math.cos(a) * cr, y: y0 + cr + Math.sin(a) * cr, nx: Math.cos(a), ny: Math.sin(a) }; }
+    d -= arc;
+    if (d < shh) { return { x: x1, y: y0 + cr + d, nx: 1, ny: 0 }; }
+    d -= shh;
+    if (d < arc) { const a = d / cr; return { x: x1 - cr + Math.cos(a) * cr, y: y1 - cr + Math.sin(a) * cr, nx: Math.cos(a), ny: Math.sin(a) }; }
+    d -= arc;
+    if (d < sw) { return { x: x1 - cr - d, y: y1, nx: 0, ny: 1 }; }
+    d -= sw;
+    if (d < arc) { const a = Math.PI / 2 + d / cr; return { x: x0 + cr + Math.cos(a) * cr, y: y1 - cr + Math.sin(a) * cr, nx: Math.cos(a), ny: Math.sin(a) }; }
+    d -= arc;
+    if (d < shh) { return { x: x0, y: y1 - cr - d, nx: -1, ny: 0 }; }
+    d -= shh;
+    if (d < arc) { const a = Math.PI + d / cr; return { x: x0 + cr + Math.cos(a) * cr, y: y0 + cr + Math.sin(a) * cr, nx: Math.cos(a), ny: Math.sin(a) }; }
+    d -= arc;
+    return { x: x0 + cr + d, y: y0, nx: 0, ny: -1 };
+  }
+
+  function drawCardCircleWavefront(ctx, rev, isDark, nowMs) {
+    const sh = rev.shape;
+    if (!sh) return;
+    const p = rev.p;
+    const alpha = p < 0.76 ? 0.9 : Math.max(0, (1 - p) / 0.24) * 0.9;
+    if (alpha <= 0.01) return;
+    const isLight = !isDark;
+    const burst = 1 + 0.35 * Math.max(0, 1 - p / 0.12); // brighten at the burst
+    const a = Math.min(1, alpha * burst);
+    const isFall = rev.cardId === '1-3';
+    const time = nowMs / 1000;
+
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // 3. Gentle trailing inner wash just behind the rim, fading inward
+    ctx.save();
+    traceWaveShape(ctx, sh, 0);
+    ctx.clip();
+    const washR = Math.max(sh.hw, sh.hh);
+    const wg = ctx.createRadialGradient(sh.cx, sh.cy, Math.max(1, washR * 0.35), sh.cx, sh.cy, washR * 1.02);
+    wg.addColorStop(0, 'rgba(255, 222, 140, 0)');
+    wg.addColorStop(0.72, 'rgba(255, 214, 120, ' + (a * (isLight ? 0.10 : 0.13)).toFixed(3) + ')');
+    wg.addColorStop(1, 'rgba(255, 236, 176, ' + (a * (isLight ? 0.26 : 0.30)).toFixed(3) + ')');
+    ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+    ctx.fillStyle = wg;
+    ctx.fillRect(sh.cx - sh.hw - 2, sh.cy - sh.hh - 2, sh.hw * 2 + 4, sh.hh * 2 + 4);
+    ctx.restore();
+
+    traceWaveShape(ctx, sh, 0);
+
+    // 1. Soft warm golden-amber bloom band around the leading rim.
+    //    Built from shadowBlur halos of the rim path (soft falloff both sides) rather than wide flat
+    //    strokes, whose hard inner/outer stroke edges read as a second ring beside the light streak.
+    ctx.save();
+    ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+    ctx.shadowColor = isLight ? 'rgba(176, 114, 18, ' + (a * 0.85).toFixed(3) + ')' : (isFall ? 'rgba(214, 184, 132, ' + (a * 0.75).toFixed(3) + ')' : 'rgba(255, 200, 96, ' + (a * 0.80).toFixed(3) + ')');
+    ctx.shadowBlur = 34;
+    ctx.strokeStyle = isLight ? 'rgba(198, 139, 30, ' + (a * 0.55).toFixed(3) + ')' : 'rgba(255, 212, 118, ' + (a * 0.45).toFixed(3) + ')';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.stroke();
+    if (isLight) {
+      // Reveal Lab Option A: warm amber-gold backing so the wave stays rich on sunlit parchment
+      ctx.shadowBlur = 18;
+      ctx.strokeStyle = 'rgba(176, 114, 18, ' + (a * 0.40).toFixed(3) + ')';
+      ctx.lineWidth = 8;
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.shadowBlur = 0;
+
+    // 2. Bright luminous ivory-gold light streak on the leading rim
+    ctx.strokeStyle = isLight
+      ? 'rgba(255, 241, 184, ' + (a * 0.80).toFixed(3) + ')'
+      : 'rgba(255, 236, 174, ' + (a * 0.66).toFixed(3) + ')';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    // Crisp white-gold ignition crest
+    ctx.strokeStyle = isLight
+      ? 'rgba(255, 246, 212, ' + (a * 0.92).toFixed(3) + ')'
+      : 'rgba(255, 250, 224, ' + (a * 0.88).toFixed(3) + ')';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    // Travelling / shimmering high-intensity highlight arcs running around the perimeter
+    const perim = 2 * (2 * Math.max(0, sh.hw - sh.cr) + 2 * Math.max(0, sh.hh - sh.cr)) + Math.PI * 2 * sh.cr;
+    const dash = Math.max(40, perim * 0.11);
+    const gap = Math.max(30, perim / 3 - dash);
+    ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+    ctx.setLineDash([dash, gap]);
+    ctx.lineDashOffset = -time * perim * 0.16;
+    const shimmer = 0.78 + 0.22 * Math.sin(time * 6.0);
+    ctx.strokeStyle = isLight
+      ? 'rgba(255, 252, 236, ' + (a * 0.85 * shimmer).toFixed(3) + ')'
+      : 'rgba(255, 253, 240, ' + (a * 0.80 * shimmer).toFixed(3) + ')';
+    ctx.lineWidth = 5.2;
+    ctx.stroke();
+    ctx.setLineDash([dash * 0.45, gap * 1.2 + dash * 0.55]);
+    ctx.lineDashOffset = time * perim * 0.11 + perim * 0.37;
+    ctx.strokeStyle = 'rgba(255, 255, 248, ' + (a * 0.62 * shimmer).toFixed(3) + ')';
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   let lastBloomOverrides = null;
   function syncShroudBlooms(bloomOverrides) {
     lastBloomOverrides = bloomOverrides || null;
@@ -2259,7 +2453,9 @@
         ? bloomOverrides[cardId]
         : 1;
       const r = Math.max(1, Math.round(580 * frac));
-      blooms.push({ cx: slot.x, cy: slot.y + 65, r: r });
+      const rev = activeMapReveals[cardId];
+      const shape = (bloomOverrides && rev && rev.shape && frac < 1) ? rev.shape : null;
+      blooms.push({ cx: shape ? shape.cx : slot.x, cy: shape ? shape.cy : slot.y + 65, r: r, shape: shape, frac: frac });
     });
     currentBlooms = blooms;
     scheduleMapRender();
@@ -2286,6 +2482,62 @@
       }
       zone.classList.toggle('is-halo-lit', maxIllum >= 0.20);
     });
+  }
+
+
+  // v9-1h: shroud opening shaped like the morphing card->circle wave. Inside the leading edge the
+  // opening matches the settled circular bloom's radial profile (scaled by progress); outside it a
+  // short soft feather, so the landscape is revealed by the light streak sweeping over it and the
+  // end of the reveal hands over to the settled bloom with no jump.
+  function punchMorphShroud(sctx, b, tx, ty, s, sx, sy, sw, sh) {
+    if (!waveMaskCanvas) {
+      waveMaskCanvas = document.createElement('canvas');
+      waveMaskCtx = waveMaskCanvas.getContext('2d');
+    }
+    if (waveMaskCanvas.width !== sw || waveMaskCanvas.height !== sh) {
+      waveMaskCanvas.width = sw;
+      waveMaskCanvas.height = sh;
+    }
+    const m = waveMaskCtx;
+    const k = s * sx; // shroud px per world px
+    const bx = (tx + b.cx * s) * sx;
+    const by = (ty + b.cy * s) * sy;
+    const br = Math.max(1, b.r * k);
+    const feather = Math.max(2, (10 + 46 * (b.frac || 0)) * k);
+    m.setTransform(1, 0, 0, 1, 0, 0);
+    m.globalCompositeOperation = 'source-over';
+    m.clearRect(0, 0, sw, sh);
+    // settled-style radial profile
+    // While the wave travels, the swept area is fully revealed right up to the light streak;
+    // over the last part of the reveal it eases back into the settled bloom's soft radial falloff.
+    const pp = b.shape && typeof b.shape.p === 'number' ? b.shape.p : 1;
+    const soft = Math.max(0, Math.min(1, (pp - 0.70) / 0.30));
+    const mix = (v) => (1 - (1 - v) * soft).toFixed(3);
+    const bg = m.createRadialGradient(bx, by, 0, bx, by, br * 1.08);
+    bg.addColorStop(0, 'rgba(0,0,0,1)');
+    bg.addColorStop(0.42, 'rgba(0,0,0,' + mix(0.92) + ')');
+    bg.addColorStop(0.72, 'rgba(0,0,0,' + mix(0.38) + ')');
+    bg.addColorStop(0.90, 'rgba(0,0,0,' + mix(0.08) + ')');
+    bg.addColorStop(1, 'rgba(0,0,0,' + (1 - soft).toFixed(3) + ')');
+    if (soft < 1) { /* keep edge alpha high until the hand-over */ }
+    m.fillStyle = bg;
+    m.fillRect(0, 0, sw, sh);
+    // keep only inside the wave shape, with a soft feathered edge
+    m.globalCompositeOperation = 'destination-in';
+    m.save();
+    m.setTransform(sx * s, 0, 0, sy * s, sx * tx, sy * ty);
+    if (typeof m.filter === 'string') m.filter = 'blur(' + (feather * 0.5).toFixed(2) + 'px)';
+    m.fillStyle = '#000';
+    traceWaveShape(m, b.shape, 0);
+    m.fill();
+    m.restore();
+    m.filter = 'none';
+    m.globalCompositeOperation = 'source-over';
+    sctx.save();
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.globalCompositeOperation = 'destination-out';
+    sctx.drawImage(waveMaskCanvas, 0, 0);
+    sctx.restore();
   }
 
   // ==================== 0.325x GOLDEN LIGHT WAVE REVEAL ====================
@@ -2396,7 +2648,8 @@
     }
 
     const t0 = performance.now();
-    const rec = { cx: cx, cy: cy, r: 4, p: 0, rafId: 0 };
+    const rec = { cx: cx, cy: cy, r: 4, p: 0, rafId: 0, cardId: cardId, shape: null };
+    rec.shape = waveShapeAt(slot, 0, 4);
     activeMapReveals[cardId] = rec;
 
     function tick(now) {
@@ -2404,6 +2657,7 @@
       const ep = 1 - Math.pow(1 - p, 2.15);
       rec.p = p;
       rec.r = Math.max(4, ep * maxR);
+      rec.shape = waveShapeAt(slot, p, Math.max(rec.r, ep * 580));
       activeBloomFracs[cardId] = Math.max(0.03, ep);
       syncShroudBlooms(activeBloomFracs);
       scheduleMapRender();
@@ -2468,6 +2722,83 @@
     });
   }
 
+
+  // ==================== PREVIEW ONLY: "+" DEALS A RANDOM CARD (Luke t1984u/t1985u) ====================
+  // Testing aid so the whole 52-card Journey can be played without winning mini-games.
+  // Must NOT ship to the finished production version.
+  function previewDealCandidates() {
+    const out = [];
+    SLOTS.forEach(function (slot) {
+      const id = slot.card.id;
+      if (slot.slotNum < 2) return;
+      if (state.earned.includes(id) || state.placed.includes(id)) return;
+      out.push(id);
+    });
+    if (!out.length) {
+      const first = CARDS_BY_SLOT.get(1);
+      if (first && !state.earned.includes(first.card.id) && !state.placed.includes(first.card.id)) out.push(first.card.id);
+    }
+    return out;
+  }
+
+  // PREVIEW ONLY. Mobile: the Chronicle opens over the map and the zoomed-out start hides the
+  // 1-card dock, so the + lives on <body>, fixed in the right-hand strip beside the Chronicle,
+  // above the panel. Desktop: it stays inside the hand tray, just left of the hand cards.
+  function placePreviewDealBtn() {
+    const btn = document.getElementById('previewDealBtn');
+    if (!btn) return;
+    if (isDesktopLayout()) {
+      if (btn.parentElement !== handTray) handTray.appendChild(btn);
+      btn.classList.remove('preview-deal-floating');
+    } else {
+      if (btn.parentElement !== document.body) document.body.appendChild(btn);
+      btn.classList.add('preview-deal-floating');
+    }
+  }
+
+  function syncPreviewDealBtn() {
+    const btn = document.getElementById('previewDealBtn');
+    if (!btn) return;
+    placePreviewDealBtn();
+    const can = previewDealCandidates().length > 0;
+    btn.hidden = !can;
+    btn.disabled = !can;
+  }
+
+  function dealPreviewRandomCard() {
+    const pool = previewDealCandidates();
+    if (!pool.length) { syncPreviewDealBtn(); return; }
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    const slot = CARDS_BY_ID.get(id);
+    state.earned.push(id);
+    if (!isDesktopLayout() && (!state.dockCardId || state.placed.includes(state.dockCardId))) {
+      state.dockCardId = id; // mobile 1-card dock shows the newly dealt card when empty
+    }
+    saveState();
+    if (!labEntryEls.has(id)) {
+      buildLabPanel();
+      labReveals.clear();
+      attachLabReveals();
+    }
+    if (typeof updateLabEntryDom === 'function') updateLabEntryDom(id);
+    syncUi();
+    syncPreviewDealBtn();
+    showToast('Added #' + slot.slotNum + ' ' + slot.card.title + ' to your hand');
+  }
+
+  (function bindPreviewDealBtn() {
+    const btn = document.getElementById('previewDealBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      dealPreviewRandomCard();
+    });
+    btn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    btn.addEventListener('touchstart', function (ev) { ev.stopPropagation(); }, { passive: true });
+    window.addEventListener('resize', placePreviewDealBtn);
+    placePreviewDealBtn();
+  })();
+
   // ==================== HAND TRAY ====================
   // Mobile (<1024px): 1-card bottom map dock (strictly drag-only to place, tap to inspect).
   // Desktop (>=1024px, v9-1e): the hand of ALL unlaid (earned, not placed) cards is always visible.
@@ -2498,11 +2829,18 @@
       });
       handTray.classList.add('desktop-hand');
       if (!ids.length) {
-        handTray.hidden = true;
+        // PREVIEW ONLY: still show the + button when every earned card is placed
+        handCards.innerHTML = '';
+        const canDeal = previewDealCandidates().length > 0;
+        handTray.classList.toggle('preview-deal-only', canDeal);
+        handTray.hidden = !canDeal;
+        syncPreviewDealBtn();
         return;
       }
       if (selectedHandCardId && !ids.includes(selectedHandCardId)) selectedHandCardId = null;
       handTray.hidden = false;
+      handTray.classList.remove('preview-deal-only');
+      syncPreviewDealBtn();
       handWhisper.textContent = 'Click a card to find it \u00b7 Drag it onto its slot';
       ids.forEach(function (id) {
         const slot = CARDS_BY_ID.get(id);
@@ -2527,9 +2865,15 @@
 
     handTray.classList.remove('desktop-hand');
     if (!dockId) {
-      handTray.hidden = true;
+      // PREVIEW ONLY: keep the + button reachable on mobile even when the dock is empty
+      handCards.innerHTML = '';
+      const canDeal = previewDealCandidates().length > 0;
+      handTray.classList.toggle('preview-deal-only', canDeal);
+      handTray.hidden = !canDeal;
+      syncPreviewDealBtn();
       return;
     }
+    handTray.classList.remove('preview-deal-only');
 
     const slot = CARDS_BY_ID.get(dockId);
     if (!slot) {
@@ -3477,8 +3821,12 @@
 
   showOverviewInstant();
 
+  attachLabReveals();
+
+  function attachLabReveals() {
   if (window.CK_LAB_REVEAL) {
     labEntryEls.forEach((entry, cardId) => {
+      if (labReveals.has(cardId)) return;
       const ctrl = window.CK_LAB_REVEAL.create(entry, {
         speed: 0.325,
         glowFloor: 0.57,
@@ -3492,6 +3840,7 @@
       }
     });
     syncLabRevealActives();
+  }
   }
 
   setLabPanelOpen(true, getReadyCards()[0] || '1-2');
