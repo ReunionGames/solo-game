@@ -1619,7 +1619,7 @@
   // ==================== v9-2 LIVING-MAP PERIOD PACKS (manifest-driven, Periods 1..N) ====================
   // Oholiab production art: art/periods/period-0N/{manifest.json, base tiles, event stamps}.
   // Periods are discovered by probing period-01, period-02, ... so a new Period folder drops in with no code change.
-  const LIVING_ART_V = '?v=9-2d';
+  const LIVING_ART_V = '?v=9-2l';
   const LIVING_PERIOD_MAX_PROBE = 12;
   const LIVING_THEME_KEYS = { hybrid: 'hybrid-10-4', sepia: 'sepia-10-2', dark: 'nocturnal-option-b' };
   const livingMap = {
@@ -1945,9 +1945,9 @@
     'env-bg-desktop-light': [[0.1970, 0.2353], [0.7990, 0.2343], [0.1510, 0.7277], [0.8600, 0.7227]],
     'env-bg-desktop-dark': [[0.1973, 0.2468], [0.7915, 0.2408], [0.1529, 0.7450], [0.8591, 0.7366]],
     'env-bg-mobile-light': [[0.1701, 0.2677], [0.8324, 0.2602], [0.1600, 0.7141], [0.8389, 0.7157]],
-    'env-bg-mobile-dark': [[0.1827, 0.2736], [0.8370, 0.2714], [0.1587, 0.7239], [0.8496, 0.7266]]
+    'env-bg-mobile-dark': [[0.1827, 0.2259], [0.8370, 0.2232], [0.1587, 0.7779], [0.8496, 0.7812]]
   };
-  const ENV_DIMS = { desktop: [2560, 1600], mobile: [1080, 2340] };
+  const ENV_DIMS = { desktop: [2560, 1600], mobile: [1080, 1909] };  // v9-2l: mobile dark bg cropped 209px top / 222px bottom (was 2340 tall)
   // Tunable lighting (experiment knobs)
   const ROOM_LIGHT = {
     lightAlpha: 0.70,
