@@ -443,7 +443,14 @@
     };
   }
 
-  // Simple Zoomed-Out Straight Glide Camera (never chases path wiggles!)
+  // v9-1g (Luke, 28 Dec 2026, t1976u): distance-proportional jump height.
+  // A jump only zooms out high enough to frame BOTH the start view and the target card,
+  // then lands. Neighbour moves glide straight with no zoom-out; jumps never reveal the
+  // wooden scroll ends (apex is clamped at getOverviewScale()).
+  const JUMP_CARD_W = 154;   // .card-well width (world px)
+  const JUMP_CARD_H = 215;   // .card-well height (world px)
+  const JUMP_BREATHING = 1.25; // ~25% breathing room around both cards
+
   function glideToSlot(slotNum, opts) {
     opts = opts || {};
     const slot = CARDS_BY_SLOT.get(slotNum);
@@ -469,37 +476,54 @@
     const y0 = cam.y;
     const s0 = cam.scale;
     const dist = Math.hypot(target.x - x0, target.y - y0);
+    const overviewFloor = getOverviewScale(); // just inside the parchment; below this the scroll ends show
 
-    // If already close or already zoomed out, direct smooth glide; else pull out -> straight glide -> zoom in
-    const needsPullOut = s0 > 0.52 && dist > 600;
-    const midScale = needsPullOut
-      ? getOverviewScale() * 1.02
-      : Math.min(s0, targetScale);
-    const duration = needsPullOut ? Math.min(2600, Math.max(2200, 2150 + dist * 0.025)) : 680;
+    // Scale at which the start view centre and the target card both fit comfortably
+    // (cachedVw already excludes the desktop Chronicle panel when it is open).
+    const spanX = Math.abs(target.x - x0) + JUMP_CARD_W;
+    const spanY = Math.abs(target.y - y0) + JUMP_CARD_H;
+    let fitScale = Math.min(cachedVw / (spanX * JUMP_BREATHING), cachedVh / (spanY * JUMP_BREATHING));
+    fitScale = Math.max(overviewFloor, Math.min(fitScale, MAX_SCALE));
+
+    const refScale = Math.min(s0, targetScale);
+    const startedZoomedOut = s0 <= overviewFloor * 1.38 || s0 <= targetScale * 0.6;
+    // Hop only when the current view is too close to see both ends of the jump.
+    const needsHop = !startedZoomedOut && fitScale < refScale * 0.97;
+    const apexScale = needsHop ? Math.max(overviewFloor, Math.min(fitScale, refScale)) : refScale;
+
+    const slotDist = dist / SLOT_DX;
+    let duration;
+    if (startedZoomedOut) {
+      duration = 1250;                                   // straight glide down from the overview
+    } else if (!needsHop) {
+      duration = 650;                                    // neighbour glide, no zoom
+    } else {
+      const t = Math.max(0, Math.min(1, (slotDist - 1.5) / (51 - 1.5)));
+      duration = 950 + t * (2450 - 950);                 // gentle hop -> long jump
+    }
     const tStart = performance.now();
+    const ls0 = Math.log(s0);
+    const ls1 = Math.log(targetScale);
+    const lsa = Math.log(apexScale);
 
     function step(now) {
       const p = Math.min(1, (now - tStart) / duration);
       const ep = easeInOutCubic(p);
 
-      // Straight-line cubic-bezier glide (x0,y0) -> (x1,y1)
       cam.x = x0 + (target.x - x0) * ep;
       cam.y = y0 + (target.y - y0) * ep;
 
-      if (needsPullOut) {
-        // Parabolic zoom dip in log-scale space: s0 -> midScale -> targetScale
-        const ls0 = Math.log(s0);
-        const lsm = Math.log(midScale);
-        const ls1 = Math.log(targetScale);
-        const dip = Math.sin(Math.PI * p); // 0 -> 1 -> 0
+      if (needsHop) {
+        // Log-scale arc: s0 -> apexScale at mid-flight -> targetScale
+        const dip = Math.sin(Math.PI * p);
         const baseL = ls0 + (ls1 - ls0) * ep;
-        const targetMidOffset = lsm - (ls0 + ls1) * 0.5;
-        cam.scale = Math.exp(baseL + targetMidOffset * Math.pow(dip, 0.85));
+        const midOffset = lsa - (ls0 + ls1) * 0.5;
+        cam.scale = Math.exp(baseL + Math.min(0, midOffset) * Math.pow(dip, 0.85));
       } else {
-        const ls0 = Math.log(s0);
-        const ls1 = Math.log(targetScale);
         cam.scale = Math.exp(ls0 + (ls1 - ls0) * ep);
       }
+      // Automatic jumps never reveal the wooden scroll ends
+      if (cam.scale < overviewFloor && s0 >= overviewFloor) cam.scale = overviewFloor;
 
       clampCamera();
       applyCamera();
@@ -510,6 +534,17 @@
       }
     }
     cam.animId = requestAnimationFrame(step);
+  }
+
+  // v9-1g (Luke, t1976u): entering the Epic Journey / Reset Demo starts at the fully
+  // zoomed-out map view that still hides the carved wooden scroll ends (manual Easter egg).
+  function showOverviewInstant() {
+    stopCameraAnim();
+    cam.x = WORLD_W * 0.5;
+    cam.y = WORLD_H * 0.5;
+    cam.scale = getOverviewScale();
+    clampCamera();
+    applyCamera();
   }
 
   function animateTo(targetX, targetY, targetScale, duration) {
@@ -2750,7 +2785,7 @@
       const d = Math.hypot(SLOTS[i].x - wx, SLOTS[i].y - wy);
       if (d < bestD) { bestD = d; best = SLOTS[i]; }
     }
-    if (best) glideToSlot(best.num);
+    if (best) glideToSlot(best.slotNum);
   }
 
   // ---------------- TOUCH NAVIGATION (native touch events, ev.touches is ground truth) ----------------
@@ -3256,7 +3291,7 @@
     applyTwilightVeil(state.twilightVeil, false);
     syncRevealCameraToggle();
     syncUi();
-    glideToSlot(2, { instant: true });
+    showOverviewInstant();
     openLabPanel('1-2');
     showToast('Demo reset — #2, #3, #5, #6 ready in Chronicle');
   });
@@ -3440,7 +3475,7 @@
   applyPocketAlpha(state.pocketAlpha);
   syncUi();
 
-  glideToSlot(state.activeSlotNum || 2, { instant: true });
+  showOverviewInstant();
 
   if (window.CK_LAB_REVEAL) {
     labEntryEls.forEach((entry, cardId) => {
