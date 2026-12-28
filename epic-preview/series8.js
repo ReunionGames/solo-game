@@ -113,13 +113,18 @@
   const PERIODS = DATA.PERIODS || [];
   const PERIOD_BY_NUM = new Map(PERIODS.map(p => [p.num, p]));
 
-  // ==================== PERSISTENT PREVIEW STATE ====================
-  const STATE_KEY = 'ckEpicSeries8PreviewV1';
+  // ==================== PERSISTENT PREVIEW STATE (v9-1: 4-STATE LAB + LIVING MAP) ====================
+  const STATE_KEY = 'ckEpicSeries9PreviewV1';
+  const PILOT_EARNED_IDS = ['1-2', '1-3', '1-5', '1-6']; // #2 Creation, #3 The Fall, #5 Noah's Ark, #6 Tower of Babel
+  const LAB_PILOT_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // Period 1 (#1-#10)
   const defaultState = () => ({
+    earned: PILOT_EARNED_IDS.slice(),
+    flipped: [],
     placed: [],
-    hand: DATA.STARTER_IDS.slice(), // ['1-2', '4-3']
+    dockCardId: null,
+    hand: [], // Legacy alias kept synced with [dockCardId] for compatibility
     discoveredPopovers: [],
-    journalUnlocked: false,
+    journalUnlocked: true,
     pocketAlpha: 0.86,
     activeSlotNum: 2,
     revealCamera: 'cinematic',
@@ -127,6 +132,21 @@
     twilightVeil: 62,
     polarity: 'light'
   });
+
+  function getCardState(cardId) {
+    if (state.placed.includes(cardId)) return 'placed';
+    if (state.flipped.includes(cardId)) return 'flipped_unplaced';
+    if (state.earned.includes(cardId)) return 'earned_unflipped';
+    return 'locked';
+  }
+
+  function getReadyCards() {
+    return state.earned.filter(id => !state.placed.includes(id));
+  }
+
+  function isDesktopLayout() {
+    return (window.innerWidth || 1280) >= 1024;
+  }
 
   function loadState() {
     try {
@@ -209,6 +229,22 @@
   const infoQuoteRef = $('infoQuoteRef');
   const infoClose = $('infoClose');
   const toastEl = $('toast');
+  const labPanel = $('labPanel');
+  const labScroll = $('labScroll');
+  const labScrim = $('labScrim');
+  const labCloseBtn = $('labCloseBtn');
+  const labRibbonTab = $('labRibbonTab');
+  const labReadyPill = $('labReadyPill');
+  const chronicleBtn = $('chronicleBtn');
+  const chronicleBadge = $('chronicleBadge');
+  const moreReadyPill = $('moreReadyPill');
+  const moreReadyText = $('moreReadyText');
+
+  // Ensure arrays exist on loaded state
+  if (!Array.isArray(state.earned) || !state.earned.length) state.earned = PILOT_EARNED_IDS.slice();
+  if (!Array.isArray(state.flipped)) state.flipped = [];
+  if (!Array.isArray(state.placed)) state.placed = [];
+  state.hand = state.dockCardId && !state.placed.includes(state.dockCardId) ? [state.dockCardId] : [];
 
   // Series 15: .world is 0x0 overflow:visible so iOS WebKit never allocates a 22800x5800 backing layer
   function resizeMapCanvases() {
@@ -238,12 +274,17 @@
     isRevealing: false
   };
 
-  // Series 14: Cache viewport dimensions on resize only (zero per-wheel layout reads)
-  let cachedVw = window.innerWidth || 1280;
-  let cachedVh = window.innerHeight || 800;
+  // Series 14/15: Cache map viewport dimensions (accounts for desktop docked Lab panel)
+  let cachedVw = viewport.clientWidth || window.innerWidth || 1280;
+  let cachedVh = viewport.clientHeight || window.innerHeight || 800;
+  let cachedVpLeft = 0;
+  let cachedVpTop = 0;
   function refreshViewportSize() {
-    cachedVw = window.innerWidth || 1280;
-    cachedVh = window.innerHeight || 800;
+    const r = viewport.getBoundingClientRect();
+    cachedVw = Math.max(1, Math.round(r.width || viewport.clientWidth || window.innerWidth || 1280));
+    cachedVh = Math.max(1, Math.round(r.height || viewport.clientHeight || window.innerHeight || 800));
+    cachedVpLeft = r.left || 0;
+    cachedVpTop = r.top || 0;
     resizeMapCanvases();
   }
 
@@ -1081,13 +1122,45 @@
       }
       ctx.restore();
 
-      // Decoded nearby beat plates (frustum-culled)
+      // Decoded nearby beat plates (or Pure Terrain Living Base + Single-Pass Clipped Event Stamps!)
+      const activeTheme = activeArtTheme();
+      const livingBaseImg = livingPilot.ready ? livingPilot.baseImgs[activeTheme] : null;
       for (let i = 0; i < BEAT_PLATES.length; i++) {
         const bp = BEAT_PLATES[i];
         if (bp.x + bp.w < vMinX || bp.x > vMaxX || bp.y + bp.h < vMinY || bp.y > vMaxY) continue;
-        const rec = plateCache.get(bp.id);
-        if (rec && rec.img && rec.decoded) {
-          ctx.drawImage(rec.img, bp.x, bp.y, bp.w, bp.h);
+        if (bp.id === 'beat-01-02' && livingBaseImg && livingBaseImg.decoded && livingBaseImg.img) {
+          const bx = livingPilot.baseBox ? livingPilot.baseBox.x : bp.x;
+          const by = livingPilot.baseBox ? livingPilot.baseBox.y : bp.y;
+          const bw = livingPilot.baseBox ? livingPilot.baseBox.w : bp.w;
+          const bh = livingPilot.baseBox ? livingPilot.baseBox.h : bp.h;
+          ctx.drawImage(livingBaseImg.img, bx, by, bw, bh);
+        } else {
+          const rec = plateCache.get(bp.id);
+          if (rec && rec.img && rec.decoded) {
+            ctx.drawImage(rec.img, bp.x, bp.y, bp.w, bp.h);
+          }
+        }
+      }
+
+      // Single-pass transparent RGBA Living Event Stamps (drawn ONLY when card is placed; clipped to expanding golden wavefront during ~2.4s reveal!)
+      if (livingPilot.ready && livingPilot.stamps.length) {
+        for (let i = 0; i < livingPilot.stamps.length; i++) {
+          const st = livingPilot.stamps[i];
+          if (!state.placed.includes(st.cardId)) continue;
+          if (st.x + st.w < vMinX || st.x > vMaxX || st.y + st.h < vMinY || st.y > vMaxY) continue;
+          const srec = st.imgs[activeTheme] || st.imgs.hybrid;
+          if (!srec || !srec.decoded || !srec.img) continue;
+          const rev = activeMapReveals[st.cardId];
+          if (rev && rev.p < 1) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(rev.cx, rev.cy, Math.max(2, rev.r), 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(srec.img, st.x, st.y, st.w, st.h);
+            ctx.restore();
+          } else {
+            ctx.drawImage(srec.img, st.x, st.y, st.w, st.h);
+          }
         }
       }
 
@@ -1188,6 +1261,39 @@
       // Composite seamless shroud onto #mapCanvas in screen space
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(shroudCanvas, 0, 0, mapCanvas.width, mapCanvas.height);
+    }
+
+    // ---- PASS 3B: Active Map Light-Bloom Wavefronts (~2.4s; slightly cooler/smokier edge on #3 The Fall) ----
+    const revKeys = Object.keys(activeMapReveals);
+    if (revKeys.length) {
+      ctx.save();
+      for (let i = 0; i < revKeys.length; i++) {
+        const cid = revKeys[i];
+        const rev = activeMapReveals[cid];
+        if (!rev || rev.r <= 2) continue;
+        const alpha = rev.p < 0.76 ? 0.86 : Math.max(0, (1 - rev.p) / 0.24) * 0.86;
+        if (alpha <= 0.01) continue;
+        const isFall = cid === '1-3';
+        const innerR = Math.max(1, rev.r - 82);
+        const outerR = rev.r + 36;
+        const wg = ctx.createRadialGradient(rev.cx, rev.cy, innerR, rev.cx, rev.cy, outerR);
+        if (isFall) {
+          wg.addColorStop(0, 'rgba(182, 160, 128, 0)');
+          wg.addColorStop(0.52, 'rgba(176, 148, 108, ' + (alpha * 0.36).toFixed(3) + ')');
+          wg.addColorStop(0.78, 'rgba(224, 204, 158, ' + (alpha * 0.66).toFixed(3) + ')');
+          wg.addColorStop(1, 'rgba(128, 112, 92, 0)');
+        } else {
+          wg.addColorStop(0, 'rgba(255, 226, 138, 0)');
+          wg.addColorStop(0.55, 'rgba(255, 214, 112, ' + (alpha * 0.42).toFixed(3) + ')');
+          wg.addColorStop(0.80, 'rgba(255, 245, 202, ' + (alpha * 0.78).toFixed(3) + ')');
+          wg.addColorStop(1, 'rgba(235, 178, 62, 0)');
+        }
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.arc(rev.cx, rev.cy, outerR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     // ---- PASS 4: Above-Shroud Layer (Golden Thread, Period Headers, Rollers, Overview Markers) ----
@@ -1355,28 +1461,135 @@
     return formatLordSmallCaps(escapeHtml(String(text || '')).replace(/\[([^\]]+?)\s*ⓘ\]/g, '$1'));
   }
 
+  // ==================== LIVING-LANDSCAPE PILOT LOADER (PART 2 READY) ====================
+  const LIVING_MANIFEST_URL = ASSET_BASE + '/pilot-living-v9-2/living-pilot-manifest.json?v=9-1';
+  const livingPilot = {
+    loaded: false,
+    ready: false,
+    baseBox: null,
+    baseFiles: null,
+    baseImgs: { hybrid: null, sepia: null, dark: null },
+    stamps: []
+  };
+  const activeMapReveals = {};
+
+  function resolveLivingUrl(file) {
+    if (!file) return null;
+    if (/^(https?:|\.\/|\/)/.test(file)) return file;
+    return ASSET_BASE + '/pilot-living-v9-2/' + file;
+  }
+
+  function loadLivingAssetsForTheme(theme) {
+    if (!livingPilot.ready) return;
+    const t = theme || activeArtTheme();
+    if (livingPilot.baseFiles) {
+      const bf = livingPilot.baseFiles[t] || livingPilot.baseFiles.hybrid;
+      const cur = livingPilot.baseImgs[t];
+      if (bf && (!cur || (!cur.decoded && !cur.loading))) {
+        const rec = { img: null, decoded: false, loading: true };
+        livingPilot.baseImgs[t] = rec;
+        loadDecodedCanvasImg(resolveLivingUrl(bf), function (img) {
+          rec.img = img;
+          rec.decoded = true;
+          rec.loading = false;
+          scheduleMapRender();
+        });
+      }
+    }
+    livingPilot.stamps.forEach(function (st) {
+      const sf = st.files && (st.files[t] || st.files.hybrid);
+      const cur = st.imgs[t];
+      if (sf && (!cur || (!cur.decoded && !cur.loading))) {
+        const rec = { img: null, decoded: false, loading: true };
+        st.imgs[t] = rec;
+        loadDecodedCanvasImg(resolveLivingUrl(sf), function (img) {
+          rec.img = img;
+          rec.decoded = true;
+          rec.loading = false;
+          scheduleMapRender();
+        });
+      }
+    });
+  }
+
+  function normaliseLivingStamps(rawStamps) {
+    const out = [];
+    if (!rawStamps) return out;
+    const list = Array.isArray(rawStamps)
+      ? rawStamps
+      : Object.keys(rawStamps).map(k => Object.assign({ _key: k }, rawStamps[k]));
+    list.forEach(function (item) {
+      if (!item) return;
+      let cardId = item.cardId || null;
+      let slotNum = item.slot || item.slotNum || null;
+      if (!cardId && item._key) {
+        if (CARDS_BY_ID.has(item._key)) cardId = item._key;
+        else if (/^\d+$/.test(item._key)) slotNum = Number(item._key);
+      }
+      if (!cardId && slotNum) {
+        const sl = CARDS_BY_SLOT.get(Number(slotNum));
+        if (sl) cardId = sl.card.id;
+      }
+      if (!cardId) return;
+      const sl = CARDS_BY_ID.get(cardId);
+      if (!sl) return;
+      const files = item.files || {
+        hybrid: item.hybrid || item.file || null,
+        sepia: item.sepia || item.hybrid || item.file || null,
+        dark: item.dark || item.hybrid || item.file || null
+      };
+      out.push({
+        cardId: cardId,
+        slotNum: sl.slotNum,
+        x: Number(item.x) || (sl.x - 200),
+        y: Number(item.y) || (sl.y - 200),
+        w: Number(item.w) || 400,
+        h: Number(item.h) || 400,
+        files: files,
+        imgs: { hybrid: null, sepia: null, dark: null }
+      });
+    });
+    return out;
+  }
+
+  function initLivingPilotLoader() {
+    if (typeof fetch !== 'function') return;
+    fetch(LIVING_MANIFEST_URL)
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (m) {
+        livingPilot.loaded = true;
+        if (!m || m.ready === false || !m.base) return;
+        const baseFiles = m.base.files || {
+          hybrid: m.base.hybrid || null,
+          sepia: m.base.sepia || m.base.hybrid || null,
+          dark: m.base.dark || m.base.hybrid || null
+        };
+        if (!baseFiles.hybrid && !baseFiles.dark) return;
+        livingPilot.baseFiles = baseFiles;
+        livingPilot.baseBox = (Number.isFinite(m.base.x) && Number.isFinite(m.base.w))
+          ? { x: m.base.x, y: m.base.y, w: m.base.w, h: m.base.h }
+          : null;
+        livingPilot.stamps = normaliseLivingStamps(m.stamps);
+        livingPilot.ready = true;
+        loadLivingAssetsForTheme(activeArtTheme());
+      })
+      .catch(function () {
+        livingPilot.loaded = true;
+        livingPilot.ready = false;
+      });
+  }
+
+  // ==================== PURE TEXT-FREE MAP SLOTS (ZERO PROSE ON MAP) ====================
   function buildZones() {
     const frag = document.createDocumentFragment();
     SLOTS.forEach(slot => {
       const card = slot.card;
-      const tr = TRANS[card.id] || {};
-      const isHebrew = (tr.script || card.script || 'hebrew').toLowerCase() === 'hebrew';
-      const scriptDir = isHebrew ? 'rtl' : 'ltr';
-      const scriptLang = isHebrew ? 'he' : 'el';
-      const scriptCls = isHebrew ? 'is-hebrew' : 'is-greek';
-      const isCard2 = card.id === '1-2';
-
       const zone = document.createElement('section');
-      zone.className = 'story-zone is-lab-zone';
+      zone.className = 'story-zone is-map-slot-only';
       zone.dataset.slot = String(slot.slotNum);
       zone.dataset.cardId = card.id;
-      zone.dataset.script = isHebrew ? 'hebrew' : 'greek';
       zone.style.left = slot.x + 'px';
       zone.style.top = slot.y + 'px';
-
-      const teaserHtml = slot.slotNum === 1
-        ? '<p class="slot1-teaser">' + escapeHtml(DATA.GODS_PLAN_TEASER || "What could possibly have come before Yahweh created everything?") + '</p>'
-        : '';
 
       const milestoneTag = MILESTONE_SLOTS.has(slot.slotNum)
         ? '<span class="well-milestone-tag">' + escapeHtml(MILESTONE_NAMES[slot.slotNum]) + '</span>'
@@ -1386,7 +1599,197 @@
         ? '<span class="slot1-star" aria-hidden="true">&#10022;</span>'
         : '';
 
-      // Card #2 keeps its exact locked 6-line Hebrew copy & kicker; all other 51 slots use Ezra's real Hebrew / Koine Greek
+      zone.innerHTML =
+        '<div class="card-well-wrap" data-slot="' + slot.slotNum + '">' +
+          starHtml +
+          '<div class="card-well">' +
+            '<span class="well-num">#' + slot.slotNum + '</span>' +
+            '<span class="well-hint">Drop card</span>' +
+            milestoneTag +
+            '<img class="placed-card-img"' + (slot.slotNum <= 10 ? '' : ' loading="lazy"') + ' alt="' + escapeHtml(card.title) + '" src="' + escapeHtml(card.front) + '" draggable="false">' +
+          '</div>' +
+        '</div>';
+
+      const wellWrap = zone.querySelector('.card-well-wrap');
+      wellWrap.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (cam.overviewMode || cam.scale < 0.72) {
+          glideToSlot(slot.slotNum);
+          return;
+        }
+        const st = getCardState(card.id);
+        if (st === 'placed') {
+          openLabPanel(card.id);
+        } else if (state.dockCardId === card.id) {
+          showToast('Drag #' + slot.slotNum + ' from the bottom dock onto its slot');
+        } else if (st === 'earned_unflipped' || st === 'flipped_unplaced') {
+          openLabPanel(card.id);
+        } else {
+          glideToSlot(slot.slotNum);
+        }
+      });
+
+      zoneEls.set(card.id, zone);
+      frag.appendChild(zone);
+    });
+    zonesLayer.appendChild(frag);
+  }
+
+  // ==================== DARK REVEAL LAB SIDE PANEL (STRICTLY DARK VELLUM + VIRTUALISED GLOW) ====================
+  const labEntryEls = new Map();
+  const visibleLabIds = new Set();
+  let labPanelOpen = true;
+  let labIO = null;
+
+  function setLabPanelOpen(open, scrollToCardId) {
+    labPanelOpen = !!open;
+    document.body.classList.toggle('lab-open', labPanelOpen);
+    if (chronicleBtn) chronicleBtn.setAttribute('aria-expanded', labPanelOpen ? 'true' : 'false');
+    if (labPanelOpen && moreReadyPill) moreReadyPill.hidden = true;
+
+    if (isDesktopLayout()) {
+      refreshViewportSize();
+      clampCamera();
+      applyCamera();
+      syncViewportCulling(true);
+      syncMapPlates(true);
+    }
+
+    if (labPanelOpen && scrollToCardId) {
+      const target = labEntryEls.get(scrollToCardId);
+      if (target) {
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.add('is-highlight-pulse');
+          setTimeout(() => target.classList.remove('is-highlight-pulse'), 1400);
+        });
+      }
+    }
+    syncLabRevealActives();
+  }
+
+  function openLabPanel(scrollToCardId) {
+    const firstReady = getReadyCards()[0] || '1-2';
+    setLabPanelOpen(true, scrollToCardId || firstReady);
+  }
+
+  function closeLabPanel() {
+    setLabPanelOpen(false);
+  }
+
+  function updateLabEntryDom(cardId) {
+    const entry = labEntryEls.get(cardId);
+    if (!entry) return;
+    const slot = CARDS_BY_ID.get(cardId);
+    const st = getCardState(cardId);
+    entry.dataset.cardState = st;
+
+    const actions = entry.querySelector('.lab-entry-actions');
+    if (!actions) return;
+
+    if (st === 'earned_unflipped') {
+      actions.innerHTML = '<span class="lab-locked-note">Tap the red card above to flip &amp; translate</span>';
+    } else if (st === 'flipped_unplaced') {
+      actions.innerHTML =
+        '<button type="button" class="lab-put-map-btn" data-put-map="' + escapeHtml(cardId) + '">' +
+          '<span>Put it on the Map &rarr;</span>' +
+        '</button>';
+      const btn = actions.querySelector('.lab-put-map-btn');
+      if (btn) btn.addEventListener('click', () => putCardOnMap(cardId));
+    } else if (st === 'placed') {
+      actions.innerHTML =
+        '<button type="button" class="lab-placed-seal" data-jump-slot="' + slot.slotNum + '">' +
+          '<span>On the Map &#10003;</span>' +
+        '</button>';
+      const seal = actions.querySelector('.lab-placed-seal');
+      if (seal) {
+        seal.addEventListener('click', () => {
+          if (!isDesktopLayout()) closeLabPanel();
+          glideToSlot(slot.slotNum);
+        });
+      }
+    } else {
+      actions.innerHTML = slot.slotNum === 1
+        ? '<span class="lab-locked-note">Locked mystery · Revealed near the end</span>'
+        : '<span class="lab-locked-note">Locked · Earn in Discovery to reveal</span>';
+    }
+  }
+
+  function flipLabCard(cardId) {
+    const st = getCardState(cardId);
+    if (st !== 'earned_unflipped') return;
+    if (!state.flipped.includes(cardId)) state.flipped.push(cardId);
+    saveState();
+    updateLabEntryDom(cardId);
+
+    if (window.ckEpicAudio && typeof window.ckEpicAudio.playPlace === 'function') {
+      try { window.ckEpicAudio.playPlace(); } catch (e) {}
+    }
+
+    const ctrl = labReveals.get(cardId);
+    if (ctrl) {
+      ctrl.trigger();
+    }
+    syncUi();
+  }
+
+  function putCardOnMap(cardId) {
+    const slot = CARDS_BY_ID.get(cardId);
+    if (!slot) return;
+    const st = getCardState(cardId);
+    if (st === 'placed') {
+      if (!isDesktopLayout()) closeLabPanel();
+      glideToSlot(slot.slotNum);
+      return;
+    }
+    if (st === 'earned_unflipped') {
+      flipLabCard(cardId);
+    }
+
+    state.dockCardId = cardId;
+    state.hand = [cardId];
+    saveState();
+
+    // Mobile: close drawer smoothly. Desktop (>= 1024px): KEEP Lab panel OPEN side-by-side!
+    if (!isDesktopLayout()) {
+      closeLabPanel();
+    }
+
+    if (moreReadyPill) moreReadyPill.hidden = true;
+    syncUi();
+    glideToSlot(slot.slotNum);
+    showToast('Drag #' + slot.slotNum + ' from the bottom dock onto its pulsing slot');
+  }
+
+  function buildLabPanel() {
+    if (!labScroll) return;
+    labScroll.innerHTML = '';
+    labEntryEls.clear();
+    const frag = document.createDocumentFragment();
+
+    LAB_PILOT_SLOTS.forEach(slotNum => {
+      const slot = CARDS_BY_SLOT.get(slotNum);
+      if (!slot) return;
+      const card = slot.card;
+      const tr = TRANS[card.id] || {};
+      const isHebrew = (tr.script || card.script || 'hebrew').toLowerCase() === 'hebrew';
+      const scriptDir = isHebrew ? 'rtl' : 'ltr';
+      const scriptLang = isHebrew ? 'he' : 'el';
+      const scriptCls = isHebrew ? 'is-hebrew' : 'is-greek';
+      const isCard2 = card.id === '1-2';
+      const st = getCardState(card.id);
+
+      const entry = document.createElement('article');
+      entry.className = 'lab-entry is-lab-zone';
+      entry.dataset.slot = String(slot.slotNum);
+      entry.dataset.cardId = card.id;
+      entry.dataset.cardState = st;
+      entry.dataset.script = isHebrew ? 'hebrew' : 'greek';
+
+      const teaserHtml = slot.slotNum === 1
+        ? '<p class="slot1-teaser">' + escapeHtml(DATA.GODS_PLAN_TEASER || "What could possibly have come before Yahweh created everything?") + '</p>'
+        : '';
+
       const enKicker = isCard2
         ? ('Start · The Beginning — ' + escapeHtml(card.verse || 'Genesis 1'))
         : ('Card #' + slot.slotNum + (card.verse ? (' · ' + escapeHtml(card.verse)) : ''));
@@ -1412,19 +1815,21 @@
           '</div>'
         : '';
 
-      zone.innerHTML =
+      const cardWellInner = (st === 'locked' && !PILOT_EARNED_IDS.includes(card.id))
+        ? '<span class="well-num">' + (slot.slotNum === 1 ? '&#10022; #1' : ('#' + slot.slotNum)) + '</span>' +
+          '<span class="well-hint">' + (slot.slotNum === 1 ? 'Mystery' : 'Locked') + '</span>'
+        : '<div class="lab-flip-card" role="button" tabindex="0" aria-label="Flip Card #' + slot.slotNum + ' ' + escapeHtml(card.title) + '">' +
+            '<img class="lab-flip-face lab-flip-back" src="' + escapeHtml(card.back) + '" alt="Card #' + slot.slotNum + ' red back" draggable="false">' +
+            '<img class="lab-flip-face lab-flip-front placed-card-img" src="' + escapeHtml(card.front) + '" alt="' + escapeHtml(card.title) + '" draggable="false">' +
+          '</div>' +
+          '<span class="lab-tap-cue">Tap to Flip</span>';
+
+      entry.innerHTML =
         '<canvas class="lab-fx-canvas" aria-hidden="true"></canvas>' +
         '<div class="card-well-wrap" data-slot="' + slot.slotNum + '">' +
-          starHtml +
-          '<div class="card-well">' +
-            '<span class="well-num">#' + slot.slotNum + '</span>' +
-            '<span class="well-hint">Drop card</span>' +
-            milestoneTag +
-            '<img class="placed-card-img"' + (isCard2 ? '' : ' loading="lazy"') + ' alt="' + escapeHtml(card.title) + '" src="' + escapeHtml(card.front) + '" draggable="false">' +
-          '</div>' +
+          '<div class="card-well">' + cardWellInner + '</div>' +
         '</div>' +
         '<div class="zone-text-wrap">' +
-          '<div class="dark-pocket" aria-hidden="true"></div>' +
           '<div class="zone-text-content lab-text-stack">' +
             '<div class="tl tl-kicker">' +
               '<div class="en-meta en-line">' + enKicker + '</div>' +
@@ -1442,37 +1847,100 @@
             stackedParas +
             stackedClosing +
           '</div>' +
-        '</div>';
+        '</div>' +
+        '<div class="lab-entry-actions"></div>';
 
-      // Tap card well: in Overview glides smoothly to slot; when placed opens card preview
-      const wellWrap = zone.querySelector('.card-well-wrap');
-      wellWrap.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        if (cam.overviewMode || cam.scale < 0.72) {
-          glideToSlot(slot.slotNum);
-          return;
-        }
-        if (state.placed.includes(card.id)) {
-          openCardZoom(card.front, '#' + slot.slotNum + ' · ' + card.title); // placed card: no Navigate button
-        } else if (state.hand.includes(card.id)) {
-          showToast('Drag #' + slot.slotNum + ' from your hand at lower-right to place it');
-        } else {
-          glideToSlot(slot.slotNum);
-        }
-      });
+      const flipEl = entry.querySelector('.lab-flip-card');
+      if (flipEl) {
+        const handleFlipTap = function (ev) {
+          ev.stopPropagation();
+          const curSt = getCardState(card.id);
+          if (curSt === 'earned_unflipped') {
+            flipLabCard(card.id);
+          } else {
+            openCardZoom(card.front, '#' + slot.slotNum + ' · ' + card.title);
+          }
+        };
+        flipEl.addEventListener('click', handleFlipTap);
+        flipEl.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            handleFlipTap(ev);
+          }
+        });
+      }
 
-      // Clickable (i) popover badges
-      zone.querySelectorAll('.info-chip').forEach(btn => {
+      entry.querySelectorAll('.info-chip').forEach(btn => {
         btn.addEventListener('click', function (ev) {
           ev.stopPropagation();
           openInfoPopover(btn.dataset.cardId, btn.dataset.popoverId);
         });
       });
 
-      zoneEls.set(card.id, zone);
-      frag.appendChild(zone);
+      labEntryEls.set(card.id, entry);
+      updateLabEntryDom(card.id);
+      frag.appendChild(entry);
     });
-    zonesLayer.appendChild(frag);
+
+    labScroll.appendChild(frag);
+
+    if (labIO) labIO.disconnect();
+    visibleLabIds.clear();
+    if ('IntersectionObserver' in window) {
+      labIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (ent) {
+          const cid = ent.target.dataset.cardId;
+          if (!cid) return;
+          if (ent.isIntersecting) visibleLabIds.add(cid);
+          else visibleLabIds.delete(cid);
+        });
+        syncLabRevealActives();
+      }, { root: labScroll, rootMargin: '140px 0px', threshold: 0.01 });
+      labEntryEls.forEach(el => labIO.observe(el));
+    } else {
+      labEntryEls.forEach((_, cid) => visibleLabIds.add(cid));
+    }
+  }
+
+  if (labPanel && labScroll) {
+    labPanel.addEventListener('wheel', function (ev) {
+      ev.stopPropagation();
+      if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) {
+        ev.preventDefault();
+      }
+    }, { passive: false });
+
+    let swipeStartX = 0, swipeStartY = 0, swipeTracking = false;
+    labPanel.addEventListener('touchstart', function (ev) {
+      if (isDesktopLayout() || !labPanelOpen || ev.touches.length !== 1) return;
+      swipeStartX = ev.touches[0].clientX;
+      swipeStartY = ev.touches[0].clientY;
+      swipeTracking = true;
+    }, { passive: true });
+    labPanel.addEventListener('touchend', function (ev) {
+      if (!swipeTracking || !ev.changedTouches.length) return;
+      swipeTracking = false;
+      const dx = ev.changedTouches[0].clientX - swipeStartX;
+      const dy = ev.changedTouches[0].clientY - swipeStartY;
+      if (dx < -48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        closeLabPanel();
+      }
+    }, { passive: true });
+  }
+  if (labScrim) labScrim.addEventListener('click', closeLabPanel);
+  if (labCloseBtn) labCloseBtn.addEventListener('click', closeLabPanel);
+  if (labRibbonTab) labRibbonTab.addEventListener('click', closeLabPanel);
+  if (chronicleBtn) {
+    chronicleBtn.addEventListener('click', function () {
+      if (labPanelOpen) closeLabPanel();
+      else openLabPanel();
+    });
+  }
+  if (moreReadyPill) {
+    moreReadyPill.addEventListener('click', function () {
+      moreReadyPill.hidden = true;
+      openLabPanel();
+    });
   }
 
   // Series 14: Viewport-culling for Story Zones (1.5x viewport margin) + Reveal Lab canvases
@@ -1495,7 +1963,6 @@
 
     const halfW = (cachedVw * 0.5) / s;
     const halfH = (cachedVh * 0.5) / s;
-    // 1.5x viewport margin for Story Zone DOM culling in Tier 1 & Tier 2
     const cullPadX = Math.max(520, halfW * 1.5);
     const cullPadY = Math.max(640, halfH * 1.5);
     const zMinX = cam.x - halfW - cullPadX;
@@ -1503,46 +1970,30 @@
     const zMinY = cam.y - halfH - cullPadY;
     const zMaxY = cam.y + halfH + cullPadY;
 
-    // Tighter margin for active Reveal Lab RAF loops (only Tier 1 & Tier 2 when not Tier 3 Overview)
-    const fxMinX = cam.x - halfW - 420;
-    const fxMaxX = cam.x + halfW + 420;
-    const fxMinY = cam.y - halfH - 560;
-    const fxMaxY = cam.y + halfH + 560;
-    const allowAmbient = currentLodTier === 1 && !cam.overviewMode;
-
     for (let i = 0; i < SLOTS.length; i++) {
       const slot = SLOTS[i];
       const cardId = slot.card.id;
       const zone = zoneEls.get(cardId);
-      const ctrl = labReveals.get(cardId);
-      const isSweeping = ctrl ? ctrl.getState().state === 'sweeping' : false;
-
       if (zone) {
-        const shouldShow = isSweeping || (currentLodTier !== 3 &&
+        const isDockTarget = state.dockCardId === cardId;
+        const shouldShow = isDockTarget || (currentLodTier !== 3 &&
           slot.x >= zMinX && slot.x <= zMaxX && slot.y >= zMinY && slot.y <= zMaxY);
         const culled = !shouldShow;
         if (zone.classList.contains('is-culled') !== culled) {
           zone.classList.toggle('is-culled', culled);
         }
       }
-
-      if (ctrl) {
-        if (currentLodTier === 3 && !isSweeping) {
-          ctrl.setActive(false);
-        } else {
-          const isPlaced = state.placed.includes(cardId);
-          const isInHand = !isPlaced && state.hand.includes(cardId);
-          const inFxView = allowAmbient &&
-            slot.x >= fxMinX && slot.x <= fxMaxX &&
-            slot.y >= fxMinY && slot.y <= fxMaxY;
-          ctrl.setActive(isSweeping || (inFxView && (isPlaced || isInHand)));
-        }
-      }
     }
   }
 
   function syncLabRevealActives() {
-    syncViewportCulling(true);
+    labReveals.forEach(function (ctrl, cardId) {
+      const st = getCardState(cardId);
+      const isRevealedInLab = st === 'flipped_unplaced' || st === 'placed';
+      const isSweeping = ctrl.getState().state === 'sweeping';
+      const want = labPanelOpen && (isSweeping || (visibleLabIds.has(cardId) && isRevealedInLab));
+      ctrl.setActive(want);
+    });
   }
 
   // ==================== SERIES 15: OFF-DOM IMAGE CACHE & SEAMLESS SHROUD BLOOMS ====================
@@ -1669,6 +2120,7 @@
 
     // Keep lightweight overview mosaic ready as zero-flash fallback while a beat plate decodes
     ensureOverviewMosaic(theme);
+    loadLivingAssetsForTheme(theme);
 
     for (let i = 0; i < BEAT_PLATES.length; i++) {
       const bp = BEAT_PLATES[i];
@@ -1854,81 +2306,122 @@
     requestAnimationFrame(frame);
   }
 
-  // ==================== PLACE CARD & DEAL NEXT ====================
+  // ==================== PLACE CARD ON MAP (~2.4s WAVEFRONT + LIVING STAMP INK-IN) ====================
+  function runMapBloomReveal(slot, onDone) {
+    const cardId = slot.card.id;
+    const DURATION = 2400;
+    const maxR = 620;
+    const cx = slot.x;
+    const cy = slot.y + 65;
+
+    if (activeMapReveals[cardId] && activeMapReveals[cardId].rafId) {
+      cancelAnimationFrame(activeMapReveals[cardId].rafId);
+    }
+
+    const t0 = performance.now();
+    const rec = { cx: cx, cy: cy, r: 4, p: 0, rafId: 0 };
+    activeMapReveals[cardId] = rec;
+
+    function tick(now) {
+      const p = Math.min(1, (now - t0) / DURATION);
+      const ep = 1 - Math.pow(1 - p, 2.15);
+      rec.p = p;
+      rec.r = Math.max(4, ep * maxR);
+      activeBloomFracs[cardId] = Math.max(0.03, ep);
+      syncShroudBlooms(activeBloomFracs);
+      scheduleMapRender();
+
+      if (p < 1) {
+        rec.rafId = requestAnimationFrame(tick);
+      } else {
+        delete activeMapReveals[cardId];
+        delete activeBloomFracs[cardId];
+        syncShroudBlooms(activeBloomFracs);
+        scheduleMapRender();
+        if (onDone) onDone();
+      }
+    }
+    rec.rafId = requestAnimationFrame(tick);
+  }
+
   function placeCard(cardId, opts) {
     opts = opts || {};
     if (state.placed.includes(cardId)) return;
     const slot = CARDS_BY_ID.get(cardId);
     if (!slot) return;
 
+    if (!state.earned.includes(cardId)) state.earned.push(cardId);
+    if (!state.flipped.includes(cardId)) state.flipped.push(cardId);
     state.placed.push(cardId);
-    state.hand = state.hand.filter(id => id !== cardId);
-
-    // Deal next unplaced card from ORDER_52 so player always has cards to play
-    const nextDeal = (DATA.ORDER_52 || []).find(id =>
-      !state.placed.includes(id) && !state.hand.includes(id)
-    );
-    if (nextDeal && state.hand.length < 3) {
-      state.hand.push(nextDeal);
-    }
-
+    if (state.dockCardId === cardId) state.dockCardId = null;
+    state.hand = state.dockCardId ? [state.dockCardId] : [];
     saveState();
-    syncShroudBlooms();
+
+    updateLabEntryDom(cardId);
+    const labCtrl = labReveals.get(cardId);
+    if (labCtrl && labCtrl.getState().state === 'waiting') {
+      labCtrl.setInstantLit();
+    }
 
     if (window.ckEpicAudio && typeof window.ckEpicAudio.playPlace === 'function') {
       try { window.ckEpicAudio.playPlace(); } catch (e) {}
     }
 
-    const ctrl = labReveals.get(cardId);
-    if (ctrl) {
-      if (opts.instant) {
-        delete activeBloomFracs[cardId];
-        syncShroudBlooms(activeBloomFracs);
-        ctrl.setInstantLit();
-        syncUi();
-      } else {
-        activeBloomFracs[cardId] = 0.02;
-        syncShroudBlooms(activeBloomFracs);
-        syncUi();
-        ctrl.trigger();
-        startRevealCamera(slot);
-      }
-    } else if (opts.instant) {
-      const zone = zoneEls.get(cardId);
-      if (zone) zone.classList.add('is-placed');
-      syncUi();
-    } else {
-      syncUi();
-      runGoldenWaveReveal(slot);
-      startRevealCamera(slot);
-    }
-  }
+    const zone = zoneEls.get(cardId);
+    if (zone) zone.classList.add('is-placed');
 
-  // ==================== FLOATING RED-BACK HAND (STRICTLY DRAG-ONLY TO PLACE!) ====================
-  function renderHand() {
-    handCards.innerHTML = '';
-    if (!state.hand.length) {
-      handWhisper.textContent = 'All 52 cards placed!';
+    if (opts.instant) {
+      delete activeBloomFracs[cardId];
+      delete activeMapReveals[cardId];
+      syncShroudBlooms(activeBloomFracs);
+      syncUi();
       return;
     }
-    handWhisper.textContent = 'Drag to place · Tap to inspect';
 
-    state.hand.forEach(cardId => {
-      const slot = CARDS_BY_ID.get(cardId);
-      if (!slot) return;
-      const card = slot.card;
-
-      const el = document.createElement('div');
-      el.className = 'hand-card';
-      el.dataset.cardId = card.id;
-      el.dataset.slot = String(slot.slotNum);
-      el.innerHTML =
-        '<img src="' + escapeHtml(card.back) + '" alt="Card #' + slot.slotNum + ' back" draggable="false">' +
-        '<span class="hand-card-badge">#' + slot.slotNum + '</span>';
-
-      attachHandCardPointer(el, slot);
-      handCards.appendChild(el);
+    activeBloomFracs[cardId] = 0.03;
+    syncShroudBlooms(activeBloomFracs);
+    syncUi();
+    startRevealCamera(slot);
+    runMapBloomReveal(slot, function () {
+      const remaining = getReadyCards().length;
+      if (remaining > 0 && moreReadyPill && moreReadyText && !state.dockCardId) {
+        moreReadyText.textContent = remaining + ' more ready in Chronicle →';
+        moreReadyPill.hidden = labPanelOpen;
+      }
     });
+  }
+
+  // ==================== 1-CARD BOTTOM MAP DOCK (STRICTLY DRAG-ONLY TO PLACE!) ====================
+  function renderHand() {
+    handCards.innerHTML = '';
+    const dockId = state.dockCardId && !state.placed.includes(state.dockCardId) ? state.dockCardId : null;
+    state.dockCardId = dockId;
+    state.hand = dockId ? [dockId] : [];
+
+    if (!dockId) {
+      handTray.hidden = true;
+      return;
+    }
+
+    const slot = CARDS_BY_ID.get(dockId);
+    if (!slot) {
+      handTray.hidden = true;
+      return;
+    }
+    const card = slot.card;
+    handTray.hidden = false;
+    handWhisper.textContent = 'Drag onto Slot #' + slot.slotNum + ' · Tap to inspect';
+
+    const el = document.createElement('div');
+    el.className = 'hand-card';
+    el.dataset.cardId = card.id;
+    el.dataset.slot = String(slot.slotNum);
+    el.innerHTML =
+      '<img src="' + escapeHtml(card.front) + '" alt="Card #' + slot.slotNum + ' ' + escapeHtml(card.title) + '" draggable="false">' +
+      '<span class="hand-card-badge">#' + slot.slotNum + '</span>';
+
+    attachHandCardPointer(el, slot);
+    handCards.appendChild(el);
   }
 
   function attachHandCardPointer(el, slot) {
@@ -1942,17 +2435,16 @@
       startX = ev.clientX;
       startY = ev.clientY;
       dragging = false;
-      el.setPointerCapture(pid);
+      try { el.setPointerCapture(pid); } catch (e) {}
     });
 
     el.addEventListener('pointermove', function (ev) {
-      if (ev.pointerId !== pid) return;
-      const dx = ev.clientX - startX;
-      const dy = ev.clientY - startY;
-      if (!dragging && Math.hypot(dx, dy) >= 10) {
+      if (pid !== ev.pointerId) return;
+      const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+      if (!dragging && dist >= 10) {
         dragging = true;
         el.classList.add('is-dragging');
-        dragGhostImg.src = slot.card.back;
+        dragGhostImg.src = slot.card.front;
         dragGhost.hidden = false;
       }
       if (!dragging) return;
@@ -1960,60 +2452,56 @@
       dragGhost.style.left = ev.clientX + 'px';
       dragGhost.style.top = ev.clientY + 'px';
 
-      // Check hit against matching slot well
       const targetZone = zoneEls.get(slot.card.id);
       if (targetZone) {
-        const rect = targetZone.querySelector('.card-well').getBoundingClientRect();
-        const cx = rect.left + rect.width * 0.5;
-        const cy = rect.top + rect.height * 0.5;
-        const hitDist = Math.hypot(ev.clientX - cx, ev.clientY - cy);
-        const isOver = hitDist < Math.max(130, rect.width * 0.95);
-        if (hoveredZone && hoveredZone !== targetZone) {
-          hoveredZone.classList.remove('is-drop-hover');
+        const r = targetZone.querySelector('.card-well').getBoundingClientRect();
+        const cx = r.left + r.width * 0.5;
+        const cy = r.top + r.height * 0.5;
+        const hit = Math.hypot(ev.clientX - cx, ev.clientY - cy) < Math.max(115, r.width * 1.15);
+        if (hit && hoveredZone !== targetZone) {
+          if (hoveredZone) hoveredZone.classList.remove('is-drop-target');
+          targetZone.classList.add('is-drop-target');
+          hoveredZone = targetZone;
+        } else if (!hit && hoveredZone) {
+          hoveredZone.classList.remove('is-drop-target');
+          hoveredZone = null;
         }
-        targetZone.classList.toggle('is-drop-hover', isOver);
-        hoveredZone = isOver ? targetZone : null;
       }
     });
 
-    function finish(ev, cancelled) {
-      if (ev.pointerId !== pid) return;
-      try { el.releasePointerCapture(pid); } catch (e) {}
+    function finishDrag(ev) {
+      if (pid !== ev.pointerId) return;
       pid = null;
       el.classList.remove('is-dragging');
       dragGhost.hidden = true;
 
-      if (hoveredZone) hoveredZone.classList.remove('is-drop-hover');
-
-      if (!dragging && !cancelled) {
-        // TAP (<10px movement): Zoom preview ONLY (NO tap-to-place!)
-        openCardZoom(slot.card.back, 'Card #' + slot.slotNum + ' · ' + slot.card.title, slot.slotNum); // hand card: offer Navigate to Slot
+      if (!dragging) {
+        // STRICT DRAG-ONLY: Tapping the docked card zooms it for inspection; NEVER places!
+        openCardZoom(slot.card.front, '#' + slot.slotNum + ' · ' + slot.card.title, slot.slotNum);
         return;
       }
 
-      if (dragging && !cancelled) {
-        if (hoveredZone && hoveredZone.dataset.cardId === slot.card.id) {
-          placeCard(slot.card.id);
-        } else {
-          // Helpful nudge if matching slot is off-screen
-          const targetZone = zoneEls.get(slot.card.id);
-          const rect = targetZone.querySelector('.card-well').getBoundingClientRect();
-          const offScreen = rect.right < 0 || rect.left > window.innerWidth || rect.bottom < 0 || rect.top > window.innerHeight;
-          if (offScreen) {
-            const p = PERIOD_BY_NUM.get(slot.card.period);
-            showToast('Card #' + slot.slotNum + ' belongs in P' + p.num + ' · ' + p.name + ' — gliding there!');
-            glideToSlot(slot.slotNum);
-          } else {
-            showToast('Drop onto glowing Slot #' + slot.slotNum);
-          }
-        }
+      const targetZone = zoneEls.get(slot.card.id);
+      let droppedOnTarget = false;
+      if (targetZone) {
+        const r = targetZone.querySelector('.card-well').getBoundingClientRect();
+        const cx = r.left + r.width * 0.5;
+        const cy = r.top + r.height * 0.5;
+        droppedOnTarget = Math.hypot(ev.clientX - cx, ev.clientY - cy) < Math.max(125, r.width * 1.25);
+        targetZone.classList.remove('is-drop-target');
       }
       hoveredZone = null;
-      dragging = false;
+
+      if (droppedOnTarget) {
+        placeCard(slot.card.id);
+      } else {
+        glideToSlot(slot.slotNum);
+        showToast('Drop #' + slot.slotNum + ' onto its pulsing slot on the scroll');
+      }
     }
 
-    el.addEventListener('pointerup', ev => finish(ev, false));
-    el.addEventListener('pointercancel', ev => finish(ev, true));
+    el.addEventListener('pointerup', finishDrag);
+    el.addEventListener('pointercancel', finishDrag);
   }
 
   // ==================== POINTER PAN + PINCH ZOOM + WHEEL ZOOM ====================
@@ -2104,8 +2592,8 @@
 
       // Series 15: Tap a slot marker on the canvas in Tier 3 Overview to glide in
       if (wasTap && currentLodTier === 3) {
-        const wx = cam.x + (ev.clientX - cachedVw * 0.5) / cam.scale;
-        const wy = cam.y + (ev.clientY - cachedVh * 0.5) / cam.scale;
+        const wx = cam.x + ((ev.clientX - cachedVpLeft) - cachedVw * 0.5) / cam.scale;
+        const wy = cam.y + ((ev.clientY - cachedVpTop) - cachedVh * 0.5) / cam.scale;
         let best = null;
         let bestD = 320;
         for (let i = 0; i < SLOTS.length; i++) {
@@ -2137,12 +2625,14 @@
   }, { passive: false });
 
   function zoomAroundScreenPoint(sx, sy, newScale) {
+    const lx = sx - cachedVpLeft;
+    const ly = sy - cachedVpTop;
     const clamped = Math.max(getMinScale(), Math.min(MAX_SCALE, newScale));
-    const wx = cam.x + (sx - cachedVw * 0.5) / cam.scale;
-    const wy = cam.y + (sy - cachedVh * 0.5) / cam.scale;
+    const wx = cam.x + (lx - cachedVw * 0.5) / cam.scale;
+    const wy = cam.y + (ly - cachedVh * 0.5) / cam.scale;
     cam.scale = clamped;
-    cam.x = wx - (sx - cachedVw * 0.5) / cam.scale;
-    cam.y = wy - (sy - cachedVh * 0.5) / cam.scale;
+    cam.x = wx - (lx - cachedVw * 0.5) / cam.scale;
+    cam.y = wy - (ly - cachedVh * 0.5) / cam.scale;
   }
 
   // ==================== POPOVERS, JOURNAL & SETTINGS ====================
@@ -2298,39 +2788,23 @@
     btn.addEventListener('click', () => applyPocketAlpha(Number(btn.dataset.pocket) / 100));
   });
 
-  $('glideNextBtn').addEventListener('click', () => {
-    closeAllOverlays();
-    const nextId = state.hand.find(id => CARDS_BY_ID.get(id).slotNum !== state.activeSlotNum) || state.hand[0];
-    if (nextId) glideToSlot(CARDS_BY_ID.get(nextId).slotNum);
-    else showToast('No unplaced cards in hand');
-  });
+  if ($('glideNextBtn')) {
+    $('glideNextBtn').addEventListener('click', () => {
+      closeAllOverlays();
+      const ready = getReadyCards();
+      const nextId = state.dockCardId || ready[0];
+      if (nextId && CARDS_BY_ID.has(nextId)) glideToSlot(CARDS_BY_ID.get(nextId).slotNum);
+      else showToast('All ready cards placed!');
+    });
+  }
 
-  $('zoomHandlesBtn').addEventListener('click', () => {
-    closeAllOverlays();
-    zoomToScrollHandles();
-    showToast('Scroll handles revealed — pinch or tap Map to return');
-  });
-
-  $('demoClusterBtn').addEventListener('click', () => {
-    closeAllOverlays();
-    ['1-2', '1-3', '1-4', '1-5', '1-6'].forEach(id => placeCard(id, { instant: true }));
-    glideToSlot(2);
-    showToast('Revealed Beat 1–2 cluster (#2–#6) — notice merged shroud blooms!');
-  });
-
-  $('dealMoreBtn').addEventListener('click', () => {
-    let added = 0;
-    for (const id of (DATA.ORDER_52 || [])) {
-      if (added >= 3) break;
-      if (!state.placed.includes(id) && !state.hand.includes(id)) {
-        state.hand.push(id);
-        added++;
-      }
-    }
-    saveState();
-    syncUi();
-    showToast(added ? ('Dealt +' + added + ' cards into your hand') : 'No more cards to deal');
-  });
+  if ($('zoomHandlesBtn')) {
+    $('zoomHandlesBtn').addEventListener('click', () => {
+      closeAllOverlays();
+      zoomToScrollHandles();
+      showToast('Scroll handles revealed — pinch or tap Map to return');
+    });
+  }
 
   function syncRevealCameraToggle() {
     const mode = revealCameraMode();
@@ -2430,20 +2904,26 @@
     state.twilightVeil = v;
     syncShroudBlooms(lastBloomOverrides);
     scheduleMapRender();
-    const slider = document.getElementById('twilightSlider');
-    const val = document.getElementById('twilightVal');
+    const slider = document.getElementById('twilightVeilSlider') || document.getElementById('twilightSlider');
+    const val = document.getElementById('twilightVeilVal') || document.getElementById('twilightVal');
     if (slider) { slider.value = String(v); slider.setAttribute('aria-valuetext', v + '%'); }
     if (val) val.textContent = v + '%';
+    document.querySelectorAll('[data-twilight]').forEach(b => {
+      b.classList.toggle('is-active', Number(b.getAttribute('data-twilight')) === v);
+    });
     if (persist !== false) saveState();
   }
 
   document.querySelectorAll('[data-map-style]').forEach(btn => {
     btn.addEventListener('click', () => applyMapStyle(btn.getAttribute('data-map-style')));
   });
-  const twilightSlider = document.getElementById('twilightSlider');
+  const twilightSlider = document.getElementById('twilightVeilSlider') || document.getElementById('twilightSlider');
   if (twilightSlider) {
     twilightSlider.addEventListener('input', () => applyTwilightVeil(twilightSlider.value));
   }
+  document.querySelectorAll('[data-twilight]').forEach(btn => {
+    btn.addEventListener('click', () => applyTwilightVeil(btn.getAttribute('data-twilight')));
+  });
 
   $('soundToggleBtn').addEventListener('click', () => {
     if (window.ckEpicAudio && typeof window.ckEpicAudio.toggleMuted === 'function') {
@@ -2454,21 +2934,30 @@
 
   $('resetBtn').addEventListener('click', () => {
     closeAllOverlays();
+    const keepPol = state.polarity;
     const fresh = defaultState();
+    fresh.polarity = keepPol;
     Object.keys(state).forEach(k => { delete state[k]; });
     Object.assign(state, fresh);
     saveState();
     Object.keys(activeBloomFracs).forEach(k => { delete activeBloomFracs[k]; });
-    zoneEls.forEach(z => z.classList.remove('is-placed', 'is-revealing', 'is-lab-lit'));
+    Object.keys(activeMapReveals).forEach(k => {
+      if (activeMapReveals[k] && activeMapReveals[k].rafId) cancelAnimationFrame(activeMapReveals[k].rafId);
+      delete activeMapReveals[k];
+    });
+    zoneEls.forEach(z => z.classList.remove('is-placed', 'is-revealing', 'is-lab-lit', 'is-dock-target'));
     labReveals.forEach(ctrl => ctrl.reset());
+    labEntryEls.forEach((_, cid) => updateLabEntryDom(cid));
+    if (moreReadyPill) moreReadyPill.hidden = true;
     syncShroudBlooms();
     applyPocketAlpha(state.pocketAlpha);
     applyMapStyle(state.mapStyle, false);
     applyTwilightVeil(state.twilightVeil, false);
     syncRevealCameraToggle();
     syncUi();
-    glideToSlot(2);
-    showToast('Prototype reset to starting state');
+    glideToSlot(2, { instant: true });
+    openLabPanel('1-2');
+    showToast('Demo reset — #2, #3, #5, #6 ready in Chronicle');
   });
 
   // ==================== RENDER PERIODS & JOURNAL ====================
@@ -2609,17 +3098,27 @@
 
   function syncUi() {
     progressPill.textContent = state.placed.length + ' / 52';
-    const hasJournalEntries = state.placed.length > 0 || state.journalUnlocked || state.discoveredPopovers.length > 0;
-    journalBtn.hidden = !hasJournalEntries;
+    journalBtn.hidden = false;
     journalCount.textContent = '(' + state.placed.length + ')';
+
+    const readyCount = getReadyCards().length;
+    if (chronicleBadge) {
+      chronicleBadge.textContent = String(readyCount);
+      chronicleBadge.hidden = readyCount <= 0;
+    }
+    if (labReadyPill) {
+      labReadyPill.textContent = readyCount > 0 ? (readyCount + ' ready') : 'All placed';
+    }
 
     SLOTS.forEach(slot => {
       const zone = zoneEls.get(slot.card.id);
       if (!zone) return;
       const isPlaced = state.placed.includes(slot.card.id);
-      const isPulsing = !isPlaced && state.hand.includes(slot.card.id);
+      const isDockTarget = !isPlaced && state.dockCardId === slot.card.id;
+      const isPulsing = !isPlaced && (isDockTarget || state.earned.includes(slot.card.id));
       zone.classList.toggle('is-placed', isPlaced);
       zone.classList.toggle('is-pulsing', isPulsing);
+      zone.classList.toggle('is-dock-target', isDockTarget);
     });
 
     renderHand();
@@ -2627,43 +3126,39 @@
     syncLabRevealActives();
   }
 
-  // ==================== INIT ====================
+  // ==================== INIT (v9-1) ====================
   initCanvasWorldGeometry();
+  refreshViewportSize();
   applyMapStyle(state.mapStyle, false);
   buildZones();
+  buildLabPanel();
+  initLivingPilotLoader();
   applyPolarity(state.polarity, false);
   applyTwilightVeil(state.twilightVeil, false);
   syncShroudBlooms();
   applyPocketAlpha(state.pocketAlpha);
   syncUi();
 
-  // Start zoomed into active slot (#2 Creation on fresh start)
   glideToSlot(state.activeSlotNum || 2, { instant: true });
 
-  // Mount Reveal Lab v8 engine across ALL 52 slots (lazy + viewport-culled for 60fps iPhone 15!)
   if (window.CK_LAB_REVEAL) {
-    SLOTS.forEach(slot => {
-      const cardId = slot.card.id;
-      const zone = zoneEls.get(cardId);
-      if (!zone) return;
-      const ctrl = window.CK_LAB_REVEAL.create(zone, {
+    labEntryEls.forEach((entry, cardId) => {
+      const ctrl = window.CK_LAB_REVEAL.create(entry, {
         speed: 0.325,
         glowFloor: 0.57,
         startActive: false,
-        getScale: () => cam.scale,
-        onBloom: (frac) => {
-          if (frac >= 1) delete activeBloomFracs[cardId];
-          else activeBloomFracs[cardId] = frac;
-          syncShroudBlooms(activeBloomFracs);
-        }
+        getScale: () => 1
       });
       labReveals.set(cardId, ctrl);
-      if (state.placed.includes(cardId)) {
+      const st = getCardState(cardId);
+      if (st === 'flipped_unplaced' || st === 'placed') {
         ctrl.setInstantLit();
       }
     });
     syncLabRevealActives();
   }
+
+  setLabPanelOpen(true, getReadyCards()[0] || '1-2');
 
   window.addEventListener('resize', () => {
     refreshViewportSize();
@@ -2700,6 +3195,14 @@
     renderMapCanvas,
     mapCanvas,
     shroudCanvas,
+    openLabPanel,
+    closeLabPanel,
+    flipLabCard,
+    putCardOnMap,
+    getCardState,
+    getReadyCards,
+    livingPilot,
+    isLabOpen: () => labPanelOpen,
     get labReveal2() { return labReveals.get('1-2') || null; }
   };
 })();

@@ -2026,3 +2026,794 @@ html, body {
   display: block !important;
   pointer-events: auto;
 }
+
+
+/* ==================== SERIES 15 (?v=9-1): DARK REVEAL LAB SIDE PANEL & TEXT-FREE MAP ==================== */
+:root {
+  --lab-desktop-w: 432px;
+  --lab-mobile-w: 87vw;
+  --lab-mobile-max-w: 342px;
+  --lab-bg-top: #0E0A07;
+  --lab-bg-bot: #16100B;
+  --lab-gold: #D4A843;
+  --lab-gold-soft: rgba(212, 168, 67, 0.42);
+  --lab-burgundy: #3A1109;
+}
+
+/* Remove any backdrop-filter on HUD/dock for locked 60fps on iPhone 15 */
+.hud-pill,
+.overview-bar,
+.hand-tray,
+.toast,
+.popover-sheet,
+.drawer {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Pure Text-Free Map Slots (zero prose blocks on map) */
+.story-zone.is-map-slot-only {
+  width: 240px;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.story-zone.is-map-slot-only .card-well-wrap {
+  pointer-events: auto;
+  margin: 0 auto;
+  cursor: pointer;
+}
+
+.story-zone.is-map-slot-only.is-placed .card-well {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none !important;
+  animation: none;
+  overflow: visible;
+}
+
+.story-zone.is-map-slot-only.is-placed .placed-card-img {
+  opacity: 1;
+  transform: scale(1);
+  border-radius: 10px;
+  box-shadow: none !important;
+}
+
+.story-zone.is-map-slot-only.is-placed .well-num,
+.story-zone.is-map-slot-only.is-placed .well-hint,
+.story-zone.is-map-slot-only.is-placed .well-milestone-tag {
+  display: none;
+}
+
+.story-zone.is-map-slot-only.is-dock-target .card-well {
+  border-color: rgba(242, 204, 108, 0.96);
+  box-shadow:
+    0 0 0 3px rgba(212, 168, 67, 0.28),
+    0 0 28px rgba(255, 206, 98, 0.62);
+  animation: labTargetPulse 1.7s ease-in-out infinite;
+}
+
+@keyframes labTargetPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(212, 168, 67, 0.24),
+      0 0 22px rgba(255, 206, 98, 0.48);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(242, 204, 108, 0.42),
+      0 0 38px rgba(255, 224, 130, 0.85);
+  }
+}
+
+/* Top-Left Chronicle Pill + Ready Badge */
+.hud-chronicle-btn {
+  background: linear-gradient(180deg, rgba(28, 20, 14, 0.95), rgba(16, 11, 8, 0.96)) !important;
+  border: 1px solid rgba(212, 168, 67, 0.58) !important;
+  color: #F4E7C8 !important;
+  gap: 6px;
+}
+
+.hud-chronicle-btn .hud-ico {
+  color: #E7BF62;
+}
+
+.hud-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #E8C060, #BA8B2B);
+  color: #16100B;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hud-badge[hidden] {
+  display: none !important;
+}
+
+/* Mobile Warm Sepia Scrim over Right 47-55px Live Map Sliver */
+.lab-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(18, 12, 8, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+
+body.lab-open .lab-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Strictly Dark Vellum Reveal Lab Side Panel (NEVER changes in Light map mode!) */
+.lab-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 48;
+  width: var(--lab-mobile-w);
+  max-width: var(--lab-mobile-max-w);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--lab-bg-top) 0%, #120D09 48%, var(--lab-bg-bot) 100%) !important;
+  color: #EFE4CE !important;
+  transform: translateX(-104%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 10px 0 34px rgba(10, 6, 3, 0.56);
+  will-change: transform;
+  contain: layout style;
+}
+
+body.lab-open .lab-panel {
+  transform: translateX(0);
+}
+
+/* Tactile Folio Cover Edge (1px antique-gold bevel + 2px #3A1109 burgundy-umber lip) */
+.lab-folio-edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 3px;
+  pointer-events: none;
+  z-index: 12;
+  background: linear-gradient(90deg, #3A1109 0px, #3A1109 2px, rgba(212, 168, 67, 0.85) 2px, rgba(212, 168, 67, 0.85) 3px);
+}
+
+/* Slim Gold '<' Ribbon Tab on right folio edge (mobile sliver affordance) */
+.lab-ribbon-tab {
+  position: absolute;
+  top: 50%;
+  right: -20px;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 54px;
+  border: 1px solid rgba(212, 168, 67, 0.72);
+  border-left: none;
+  border-radius: 0 9px 9px 0;
+  background: linear-gradient(180deg, #3A1109 0%, #240A05 100%);
+  color: #ECC66E;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 14;
+  box-shadow: 4px 2px 12px rgba(0, 0, 0, 0.42);
+  padding: 0;
+}
+
+.lab-ribbon-tab:hover {
+  background: linear-gradient(180deg, #4E180D 0%, #2E0D07 100%);
+  color: #FFF0BE;
+}
+
+/* Lab Panel Header */
+.lab-panel-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px 16px;
+  border-bottom: 1px solid rgba(212, 168, 67, 0.24);
+  background: linear-gradient(180deg, rgba(24, 17, 12, 0.98), rgba(14, 10, 7, 0.96));
+  position: relative;
+  z-index: 6;
+}
+
+.lab-panel-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #E8C46D;
+  line-height: 1.15;
+}
+
+.lab-panel-sub {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 13px;
+  color: rgba(226, 206, 168, 0.72);
+  margin-top: 2px;
+}
+
+.lab-panel-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-ready-pill {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(212, 168, 67, 0.16);
+  border: 1px solid rgba(212, 168, 67, 0.45);
+  color: #EED083;
+  white-space: nowrap;
+}
+
+.lab-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 168, 67, 0.36);
+  background: rgba(34, 24, 16, 0.9);
+  color: #EED083;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 2px 2px 0;
+}
+
+.lab-close-btn:hover {
+  background: rgba(58, 38, 22, 0.95);
+  border-color: rgba(232, 196, 109, 0.72);
+}
+
+/* Lab Scrollable Feed (flush right edge, zero horizontal bleed) */
+.lab-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 16px 14px calc(env(safe-area-inset-bottom, 0px) + 32px) 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Individual Card Entry inside the Dark Vellum Reveal Lab */
+.lab-entry {
+  position: relative;
+  border-radius: 12px;
+  padding: 20px 14px 18px 14px;
+  background: radial-gradient(ellipse at 50% 18%, rgba(36, 26, 17, 0.65) 0%, rgba(16, 11, 8, 0.92) 72%);
+  border: 1px solid rgba(212, 168, 67, 0.16);
+  overflow: hidden; /* Clips expanding light wave cleanly inside the Dark Vellum panel */
+  isolation: isolate;
+}
+
+.lab-entry[data-card-state="earned_unflipped"] {
+  border-color: rgba(212, 168, 67, 0.42);
+  background: radial-gradient(ellipse at 50% 16%, rgba(52, 34, 18, 0.62) 0%, rgba(15, 10, 7, 0.95) 75%);
+}
+
+.lab-entry[data-card-state="flipped_unplaced"] {
+  border-color: rgba(232, 196, 109, 0.56);
+}
+
+.lab-entry[data-card-state="placed"] {
+  border-color: rgba(212, 168, 67, 0.34);
+}
+
+.lab-entry.is-highlight-pulse {
+  box-shadow: 0 0 0 2px rgba(232, 196, 109, 0.85), 0 0 24px rgba(212, 168, 67, 0.35);
+}
+
+.lab-entry .lab-fx-canvas {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: screen;
+}
+
+.lab-entry .card-well-wrap {
+  position: relative;
+  z-index: 5; /* Card strictly in front of ALL light! */
+  width: 126px;
+  height: 176px;
+  margin: 0 auto 16px auto;
+  perspective: 900px;
+}
+
+.lab-entry .card-well {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(212, 168, 67, 0.30);
+  background: rgba(10, 7, 5, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  box-shadow: none !important;
+  transition: transform 0.2s ease;
+}
+
+/* Locked card well */
+.lab-entry[data-card-state="locked"] .card-well {
+  opacity: 0.78;
+}
+
+.lab-entry[data-card-state="locked"] .well-num {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: rgba(212, 168, 67, 0.56);
+}
+
+.lab-entry[data-card-state="locked"] .well-hint {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 12px;
+  color: rgba(212, 168, 67, 0.42);
+  margin-top: 4px;
+}
+
+/* 3D Flip Card inside .card-well (for earned_unflipped -> flipped_unplaced / placed) */
+.lab-flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.78s cubic-bezier(0.22, 0.85, 0.28, 1);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.lab-entry[data-card-state="earned_unflipped"] .card-well,
+.lab-entry[data-card-state="flipped_unplaced"] .card-well,
+.lab-entry[data-card-state="placed"] .card-well {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none !important;
+}
+
+.lab-entry[data-card-state="earned_unflipped"] .lab-flip-card {
+  animation: labRedCardPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes labRedCardPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 10px rgba(212, 168, 67, 0.35));
+    transform: translateY(0px) rotateY(0deg);
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(242, 198, 92, 0.72));
+    transform: translateY(-2px) rotateY(0deg);
+  }
+}
+
+.lab-entry[data-card-state="flipped_unplaced"] .lab-flip-card,
+.lab-entry[data-card-state="placed"] .lab-flip-card {
+  transform: rotateY(180deg);
+  animation: none;
+  filter: none; /* Zero dark shadows / zero black edges once flipped */
+}
+
+.lab-flip-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  object-fit: cover;
+  display: block;
+  box-shadow: none !important;
+}
+
+.lab-flip-front {
+  transform: rotateY(180deg);
+}
+
+.lab-tap-cue {
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #E8C060, #B58525);
+  color: #16100B;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.lab-entry[data-card-state="flipped_unplaced"] .lab-tap-cue,
+.lab-entry[data-card-state="placed"] .lab-tap-cue,
+.lab-entry[data-card-state="locked"] .lab-tap-cue {
+  display: none;
+}
+
+/* Lab Text Stack — Strictly Dark Vellum high-contrast ivory & warm gold regardless of map polarity */
+.lab-entry .zone-text-wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding: 0 2px;
+  color: #F4EAD5 !important;
+}
+
+.lab-entry .en-meta {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #DFB961 !important;
+  text-align: center;
+}
+
+.lab-entry .en-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.24;
+  color: #FFF4DC !important;
+  text-align: center;
+}
+
+.lab-entry .en-opener {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #F7E8C6 !important;
+  text-align: center;
+}
+
+.lab-entry .en-para {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #EFE3CA !important;
+  text-align: left;
+}
+
+.lab-entry .en-closing {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.44;
+  color: #E7C87E !important;
+  text-align: center;
+}
+
+.lab-entry .lord-sc {
+  font-variant-caps: small-caps;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+/* Slot #1 Mystery Teaser in Dark Lab */
+.lab-entry .slot1-teaser {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15.5px;
+  font-style: italic;
+  line-height: 1.44;
+  color: #E8C778 !important;
+  text-align: center;
+  margin: 6px 0 4px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(212, 168, 67, 0.08);
+  border: 1px solid rgba(212, 168, 67, 0.24);
+}
+
+/* Recessed Hebrew / Greek for locked entries */
+.lab-entry[data-card-state="locked"] .hb-ch.s-unlit {
+  color: rgba(206, 178, 126, 0.62) !important;
+  text-shadow: none;
+}
+
+.lab-entry[data-card-state="earned_unflipped"] .hb-ch.s-unlit {
+  color: rgba(232, 200, 138, 0.90) !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* Unified (i) LEB Popover Chips inside Dark Lab */
+.lab-entry .info-chip {
+  display: inline;
+  background: none;
+  border: none;
+  border-bottom: 1px dotted transparent;
+  padding: 0;
+  font: inherit;
+  color: #F6DF9F !important;
+  cursor: pointer;
+  pointer-events: none;
+  transition: border-color 0.35s ease;
+}
+
+.lab-entry .info-chip .info-chip-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 196, 109, 0.72);
+  background: rgba(212, 168, 67, 0.16);
+  color: #F4D88A;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 700;
+  vertical-align: middle;
+  opacity: 0;
+  transform: scale(0.72);
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+
+.lab-entry .info-chip.badge-lit {
+  pointer-events: auto;
+  border-bottom-color: rgba(232, 197, 116, 0.58);
+}
+
+.lab-entry .info-chip.badge-lit .info-chip-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Action Bar inside each Lab Entry */
+.lab-entry-actions {
+  position: relative;
+  z-index: 6;
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  min-height: 36px;
+}
+
+.lab-put-map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 230, 160, 0.78);
+  background: linear-gradient(180deg, #E5BC5E 0%, #B88627 100%);
+  color: #16100B;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(212, 168, 67, 0.32);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.lab-put-map-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.lab-put-map-btn:active {
+  transform: translateY(0);
+}
+
+.lab-placed-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 168, 67, 0.42);
+  background: rgba(212, 168, 67, 0.12);
+  color: #E7C87D;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.lab-placed-seal:hover {
+  background: rgba(212, 168, 67, 0.22);
+  border-color: rgba(232, 196, 109, 0.72);
+}
+
+.lab-locked-note {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  color: rgba(206, 178, 126, 0.52);
+  align-self: center;
+}
+
+/* 1-Card Centered Bottom Map Dock (Strict Drag-Only) */
+.hand-tray.map-dock {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 12px 18px;
+  border-radius: 16px;
+  background: rgba(20, 14, 10, 0.92);
+  border: 1px solid rgba(212, 168, 67, 0.52);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  z-index: 32;
+}
+
+.hand-tray.map-dock[hidden] {
+  display: none !important;
+}
+
+.hand-tray.map-dock .hand-whisper {
+  color: #EED492;
+  font-size: 12.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hand-tray.map-dock .hand-cards {
+  justify-content: center;
+}
+
+.hand-tray.map-dock .hand-card {
+  width: 84px;
+  height: 118px;
+  margin: 0;
+}
+
+/* Gentle Post-Placement Pill ("N more ready in Chronicle ->") */
+.more-ready-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  transform: translateX(-50%);
+  z-index: 33;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 196, 109, 0.68);
+  background: linear-gradient(180deg, rgba(32, 22, 14, 0.96), rgba(16, 11, 8, 0.97));
+  color: #F3D993;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.more-ready-pill:hover {
+  border-color: #FFE49E;
+  color: #FFF4D4;
+}
+
+.more-ready-pill[hidden] {
+  display: none !important;
+}
+
+/* Ensure Info Popover & Journal Drawer always sit above the Dark Lab Panel */
+.modal-backdrop {
+  z-index: 54 !important;
+}
+
+.popover-sheet.info-popover,
+.card-zoom-modal,
+.drawer.journal-drawer,
+.drawer.settings-drawer {
+  z-index: 58 !important;
+}
+
+/* ==================== DESKTOP (>= 1024px): SIDE-BY-SIDE DOCKED LAB PANEL ==================== */
+@media (min-width: 1024px) {
+  .lab-scrim {
+    display: none !important;
+  }
+
+  .lab-panel {
+    width: var(--lab-desktop-w);
+    max-width: var(--lab-desktop-w);
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.34);
+  }
+
+  /* 1px antique-gold spine on desktop */
+  .lab-folio-edge {
+    width: 1px;
+    background: rgba(212, 168, 67, 0.56);
+  }
+
+  .lab-ribbon-tab {
+    display: none;
+  }
+
+  /* Shift map viewport, HUD, dock & ready-pill cleanly into the right pane when Lab is open */
+  body.lab-open .viewport {
+    left: var(--lab-desktop-w);
+    width: calc(100% - var(--lab-desktop-w));
+  }
+
+  body.lab-open .hud-top {
+    left: var(--lab-desktop-w);
+    width: calc(100% - var(--lab-desktop-w));
+  }
+
+  body.lab-open .overview-bar {
+    left: calc(var(--lab-desktop-w) + (100% - var(--lab-desktop-w)) / 2);
+  }
+
+  body.lab-open .hand-tray.map-dock,
+  body.lab-open .more-ready-pill {
+    left: calc(var(--lab-desktop-w) + (100% - var(--lab-desktop-w)) / 2);
+  }
+
+  .hand-tray.map-dock .hand-card {
+    width: 104px;
+    height: 146px;
+  }
+}
+
+/* Mobile (< 1024px) HUD compaction so Chronicle + Map + Period + Journal fit cleanly on 390px */
+@media (max-width: 559px) {
+  .hud-top {
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+  .hud-pill {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .hud-period-btn {
+    max-width: 126px;
+  }
+  #periodLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hud-progress {
+    display: none;
+  }
+}
