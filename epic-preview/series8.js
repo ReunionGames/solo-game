@@ -1202,6 +1202,26 @@
       }
     }
 
+    // ---- PASS 2B: Living Landscape in Tier 3 Overview (pure terrain base replaces the baked mosaic landmarks; placed stamps drawn on top) ----
+    if (currentLodTier === 3 && livingPilot.ready) {
+      const ovTheme = activeArtTheme();
+      const ovBase = livingPilot.baseImgs[ovTheme];
+      if (ovBase && ovBase.decoded && ovBase.img) {
+        const bx = livingPilot.baseBox ? livingPilot.baseBox.x : 540;
+        const by = livingPilot.baseBox ? livingPilot.baseBox.y : 640;
+        const bw = livingPilot.baseBox ? livingPilot.baseBox.w : 3060;
+        const bh = livingPilot.baseBox ? livingPilot.baseBox.h : 3260;
+        ctx.drawImage(ovBase.img, bx, by, bw, bh);
+        for (let i = 0; i < livingPilot.stamps.length; i++) {
+          const st = livingPilot.stamps[i];
+          if (!state.placed.includes(st.cardId)) continue;
+          const srec = st.imgs[ovTheme] || st.imgs.hybrid;
+          if (!srec || !srec.decoded || !srec.img) continue;
+          ctx.drawImage(srec.img, st.x, st.y, st.w, st.h);
+        }
+      }
+    }
+
     // ---- PASS 3: Seamless Twilight Shroud + Circular Reveal Blooms (ZERO rectangular seams!) ----
     const sw = shroudCanvas.width;
     const sh = shroudCanvas.height;
@@ -1462,7 +1482,7 @@
   }
 
   // ==================== LIVING-LANDSCAPE PILOT LOADER (PART 2 READY) ====================
-  const LIVING_MANIFEST_URL = ASSET_BASE + '/pilot-living-v9-2/living-pilot-manifest.json?v=9-1';
+  const LIVING_MANIFEST_URL = ASSET_BASE + '/pilot-living-v9-2/living-pilot-manifest.json?v=9-1d';
   const livingPilot = {
     loaded: false,
     ready: false,
@@ -2103,6 +2123,7 @@
     if (currentLodTier === 3) {
       ensureOverviewMosaic(theme);
       evictAllBeatPlates();
+      loadLivingAssetsForTheme(theme); // keep pure terrain base + stamps available for the Tier 3 Overview
       return;
     }
 

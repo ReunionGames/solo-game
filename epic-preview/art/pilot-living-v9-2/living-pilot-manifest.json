@@ -1,7 +1,106 @@
 {
-  "ready": false,
-  "version": "9-1-placeholder",
-  "note": "Drop Oholiab's pure terrain base + 4 RGBA stamps (#2, #3, #5, #6) here and set ready: true to activate living-landscape rendering.",
-  "base": null,
-  "stamps": {}
+  "ready": true,
+  "version": "9-1-combined-v9-2-pilot-living-1",
+  "source": "Oholiab pilot-living-v9-2 manifest.json; anchors converted from 1920x2045 plate px to world coords",
+  "plateScale": {
+    "x": 1.59375,
+    "y": 1.5941320293398533
+  },
+  "base": {
+    "x": 540,
+    "y": 640,
+    "w": 3060,
+    "h": 3260,
+    "files": {
+      "hybrid": "beat-01-02-base-hybrid-10-4.webp",
+      "sepia": "beat-01-02-base-sepia-10-2.webp",
+      "dark": "beat-01-02-base-nocturnal-option-b.webp"
+    }
+  },
+  "stamps": [
+    {
+      "cardId": "1-2",
+      "slotNum": 2,
+      "title": "Creation",
+      "zOrder": 1,
+      "plateAnchor": {
+        "x": 229,
+        "y": 175,
+        "w": 392,
+        "h": 450
+      },
+      "x": 904.97,
+      "y": 918.97,
+      "w": 624.75,
+      "h": 717.36,
+      "files": {
+        "hybrid": "stamp-02-creation-hybrid-10-4.webp",
+        "sepia": "stamp-02-creation-sepia-10-2.webp",
+        "dark": "stamp-02-creation-nocturnal-option-b.webp"
+      }
+    },
+    {
+      "cardId": "1-3",
+      "slotNum": 3,
+      "title": "The Fall",
+      "zOrder": 2,
+      "plateAnchor": {
+        "x": 445,
+        "y": 377,
+        "w": 300,
+        "h": 221
+      },
+      "x": 1249.22,
+      "y": 1240.99,
+      "w": 478.12,
+      "h": 352.3,
+      "files": {
+        "hybrid": "stamp-03-the-fall-hybrid-10-4.webp",
+        "sepia": "stamp-03-the-fall-sepia-10-2.webp",
+        "dark": "stamp-03-the-fall-nocturnal-option-b.webp"
+      }
+    },
+    {
+      "cardId": "1-5",
+      "slotNum": 5,
+      "title": "Noah's Ark",
+      "zOrder": 3,
+      "plateAnchor": {
+        "x": 1235,
+        "y": 534,
+        "w": 460,
+        "h": 331
+      },
+      "x": 2508.28,
+      "y": 1491.27,
+      "w": 733.12,
+      "h": 527.66,
+      "files": {
+        "hybrid": "stamp-05-noahs-ark-hybrid-10-4.webp",
+        "sepia": "stamp-05-noahs-ark-sepia-10-2.webp",
+        "dark": "stamp-05-noahs-ark-nocturnal-option-b.webp"
+      }
+    },
+    {
+      "cardId": "1-6",
+      "slotNum": 6,
+      "title": "Tower of Babel",
+      "zOrder": 4,
+      "plateAnchor": {
+        "x": 1075,
+        "y": 1637,
+        "w": 450,
+        "h": 218
+      },
+      "x": 2253.28,
+      "y": 3249.59,
+      "w": 717.19,
+      "h": 347.52,
+      "files": {
+        "hybrid": "stamp-06-tower-of-babel-hybrid-10-4.webp",
+        "sepia": "stamp-06-tower-of-babel-sepia-10-2.webp",
+        "dark": "stamp-06-tower-of-babel-nocturnal-option-b.webp"
+      }
+    }
+  ]
 }
