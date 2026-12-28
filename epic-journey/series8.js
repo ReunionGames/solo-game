@@ -1141,7 +1141,7 @@
     // v9-2c: ONE static viewport-fixed full-bleed environment background (like Before or After),
     // drawn in screen space before the world camera transform, so the scroll pans and zooms over it.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = isDark ? '#140B07' : '#2A1A0E';
+    ctx.fillStyle = '#140B07'; // v9-2f: both modes sit in the darker room
     ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
     drawEnvBackground(ctx, isDark);
 
@@ -1880,7 +1880,10 @@
   const envBg = { loading: {} };
   function envBgName(isDark) {
     const orient = (cachedVh > cachedVw) ? 'mobile' : 'desktop';
-    const tone = isDark ? 'dark' : 'light';
+    // v9-2f (Luke t2019u): Light mode uses the same darker lamplit room as Dark mode.
+    // The room background is always the dark env-bg image, so the lamp cutouts use the
+    // dark-image flame anchors (ENV_LAMPS is keyed by this name). Map/scroll theme unchanged.
+    const tone = 'dark';
     return 'env-bg-' + orient + '-' + tone;
   }
   function ensureEnvBg(isDark) {
