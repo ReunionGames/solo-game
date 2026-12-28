@@ -222,7 +222,10 @@
     state.twilightVeil = Math.max(35, Math.min(90, tv));
   }
   normaliseSeries10Settings();
+  // v9-2j (Luke t2028u): preview fill-all stays in memory; saved progress is not written while it is active.
+  let previewFillAllActive = false;
   function saveState() {
+    if (previewFillAllActive) return;
     try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
@@ -295,6 +298,30 @@
   if (!Array.isArray(state.flipped)) state.flipped = [];
   if (!Array.isArray(state.placed)) state.placed = [];
   state.hand = state.dockCardId && !state.placed.includes(state.dockCardId) ? [state.dockCardId] : [];
+
+  // v9-2j (Luke t2028u): preview-only "fill with every card" mode.
+  // Active when window.EPIC_PREVIEW_FILL_ALL === true (set only in epic-preview/index.html) or ?all=1;
+  // ?empty=1 always turns it off. All 52 cards are placed in memory only, so the player's saved
+  // progress is untouched until they explicitly press Reset.
+  function previewFillAllRequested() {
+    let q = null;
+    try { q = new URLSearchParams(window.location.search); } catch (e) {}
+    if (q && q.get('empty') === '1') return false;
+    if (q && q.get('all') === '1') return true;
+    return window.EPIC_PREVIEW_FILL_ALL === true;
+  }
+  const previewFillAll = previewFillAllRequested();
+  if (previewFillAll) {
+    const allCardIds = SLOTS.map(function (s) { return s.card.id; });
+    state.earned = allCardIds.slice();
+    state.flipped = allCardIds.slice();
+    state.placed = allCardIds.slice();
+    state.dockCardId = null;
+    state.hand = [];
+    state.handQueue = [];
+    state.journalUnlocked = true;
+    previewFillAllActive = true;
+  }
   // v9-1i: hand queue is normalised lazily by syncHandQueue() (defined with the hand tray).
 
   // Series 15: .world is 0x0 overflow:visible so iOS WebKit never allocates a 22800x5800 backing layer
@@ -4539,6 +4566,7 @@
 
   $('resetBtn').addEventListener('click', () => {
     closeAllOverlays();
+    previewFillAllActive = false; // explicit Reset: back to normal saved play
     const keepPol = state.polarity;
     const fresh = defaultState();
     fresh.polarity = keepPol; // appearanceMode is kept separately (its own localStorage key)
@@ -4774,7 +4802,8 @@
   }
   }
 
-  setLabPanelOpen(true, getReadyCards()[0] || '1-2');
+  if (previewFillAll) setLabPanelOpen(false); // v9-2j: show the full illuminated scroll straight away
+  else setLabPanelOpen(true, getReadyCards()[0] || '1-2');
 
   window.addEventListener('resize', () => {
     refreshViewportSize();
