@@ -2603,15 +2603,37 @@
   }
 
   // ==================== POINTER PAN + PINCH ZOOM + WHEEL ZOOM ====================
+  // v9-1g: touch navigation is driven ONLY by native touch events and the OS ground-truth
+  // ev.touches list (1 touch = pan, 2 touches = pinch, 0 touches = full reset), so a stale
+  // "ghost" pointer can never turn a one-finger drag into a pinch zoom on iOS / WKWebView.
+  // Pointer events keep handling mouse / pen only.
+  const NAV_EXCLUDE_SEL = '.hud-top, .hand-tray, .desktop-hand, .lab-panel, .lab-panel-scrim, .lab-scrim, .popover-sheet, .drawer-panel, .info-popover, .overview-bar, .card-zoom-overlay, .card-zoom-modal, .modal-backdrop, .more-ready-pill';
+  function isNavExcluded(target) {
+    return !!(target && target.closest && target.closest(NAV_EXCLUDE_SEL));
+  }
+
   const pointers = new Map();
   let lastPinchDist = 0;
   let lastCenter = null;
   let panCaptured = false;
   let pinchActive = false;
 
+  function resetPointerNav() {
+    pointers.clear();
+    viewport.classList.remove('is-panning');
+    lastCenter = null;
+    lastPinchDist = 0;
+    panCaptured = false;
+    pinchActive = false;
+  }
+
   viewport.addEventListener('pointerdown', function (ev) {
-    if (ev.target.closest('.hud-top, .hand-tray, .popover-sheet, .drawer-panel, .info-popover, .overview-bar')) return;
+    if (ev.pointerType === 'touch') return;
+    if (isNavExcluded(ev.target)) return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     stopCameraAnim();
+    // A fresh press with no buttons held means any earlier entry is stale.
+    if (ev.pointerType === 'mouse' && ev.buttons === 1 && pointers.size > 0 && !pointers.has(ev.pointerId)) pointers.clear();
     pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, startX: ev.clientX, startY: ev.clientY });
     if (pointers.size === 2) {
       panCaptured = true;
@@ -2629,7 +2651,10 @@
   });
 
   viewport.addEventListener('pointermove', function (ev) {
+    if (ev.pointerType === 'touch') return;
     if (!pointers.has(ev.pointerId)) return;
+    // Mouse moving with no button held: the release happened elsewhere. Drop stale entries.
+    if (ev.pointerType === 'mouse' && ev.buttons === 0) { resetPointerNav(); return; }
     const prev = pointers.get(ev.pointerId);
     pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, startX: prev.startX, startY: prev.startY });
 
@@ -2671,10 +2696,11 @@
   });
 
   function endViewportPointer(ev) {
+    if (ev.pointerType === 'touch') return;
     if (!pointers.has(ev.pointerId)) return;
     const ended = pointers.get(ev.pointerId);
     pointers.delete(ev.pointerId);
-    try { viewport.releasePointerCapture(ev.pointerId); } catch (e) {}
+    try { if (viewport.hasPointerCapture && viewport.hasPointerCapture(ev.pointerId)) viewport.releasePointerCapture(ev.pointerId); } catch (e) {}
     if (pointers.size === 1) {
       const p = Array.from(pointers.values())[0];
       lastCenter = { x: p.x, y: p.y };
@@ -2689,21 +2715,170 @@
       pinchActive = false;
 
       // Series 15: Tap a slot marker on the canvas in Tier 3 Overview to glide in
-      if (wasTap && currentLodTier === 3) {
-        const wx = cam.x + ((ev.clientX - cachedVpLeft) - cachedVw * 0.5) / cam.scale;
-        const wy = cam.y + ((ev.clientY - cachedVpTop) - cachedVh * 0.5) / cam.scale;
-        let best = null;
-        let bestD = 320;
-        for (let i = 0; i < SLOTS.length; i++) {
-          const d = Math.hypot(SLOTS[i].x - wx, SLOTS[i].y - wy);
-          if (d < bestD) { bestD = d; best = SLOTS[i]; }
-        }
-        if (best) glideToSlot(best.num);
+      if (wasTap && ev.type === 'pointerup' && currentLodTier === 3 && !isNavExcluded(ev.target)) {
+        handleOverviewTap(ev.clientX, ev.clientY);
       }
     }
   }
   viewport.addEventListener('pointerup', endViewportPointer);
   viewport.addEventListener('pointercancel', endViewportPointer);
+  // Mouse / pen released or cancelled outside the viewport (over HUD, overlays, or off-window)
+  window.addEventListener('pointerup', endViewportPointer);
+  window.addEventListener('pointercancel', function (ev) {
+    if (ev.pointerType === 'touch') return;
+    if (pointers.has(ev.pointerId)) resetPointerNav();
+  });
+  viewport.addEventListener('lostpointercapture', function (ev) {
+    if (ev.pointerType === 'touch') return;
+    // Fires after a normal release too (entry already removed then); otherwise drop the stale entry.
+    if (pointers.has(ev.pointerId) && ev.buttons === 0) {
+      pointers.delete(ev.pointerId);
+      if (pointers.size === 0) resetPointerNav();
+    }
+  });
+  window.addEventListener('blur', function () { if (pointers.size) resetPointerNav(); if (touchNavActive) resetTouchNav(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (pointers.size) resetPointerNav(); if (touchNavActive) resetTouchNav(); }
+  });
+
+  function handleOverviewTap(cx, cy) {
+    const wx = cam.x + ((cx - cachedVpLeft) - cachedVw * 0.5) / cam.scale;
+    const wy = cam.y + ((cy - cachedVpTop) - cachedVh * 0.5) / cam.scale;
+    let best = null;
+    let bestD = 320;
+    for (let i = 0; i < SLOTS.length; i++) {
+      const d = Math.hypot(SLOTS[i].x - wx, SLOTS[i].y - wy);
+      if (d < bestD) { bestD = d; best = SLOTS[i]; }
+    }
+    if (best) glideToSlot(best.num);
+  }
+
+  // ---------------- TOUCH NAVIGATION (native touch events, ev.touches is ground truth) ----------------
+  let touchNavActive = false;   // a touch sequence that began on the map
+  let touchPanCaptured = false;
+  let touchPinchActive = false;
+  let touchStartX = 0, touchStartY = 0;
+  let touchLastPinchDist = 0;
+  let touchLastCenter = null;
+
+  function resetTouchNav() {
+    touchNavActive = false;
+    touchPanCaptured = false;
+    touchPinchActive = false;
+    touchLastPinchDist = 0;
+    touchLastCenter = null;
+    viewport.classList.remove('is-panning');
+  }
+
+  function touchPinchMetrics(touches) {
+    const a = touches[0], b = touches[1];
+    return {
+      dist: Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY),
+      center: { x: (a.clientX + b.clientX) * 0.5, y: (a.clientY + b.clientY) * 0.5 }
+    };
+  }
+
+  viewport.addEventListener('touchstart', function (ev) {
+    if (!touchNavActive && isNavExcluded(ev.target)) return;
+    stopCameraAnim();
+    touchNavActive = true;
+    const n = ev.touches.length;
+    if (n >= 2) {
+      touchPinchActive = true;
+      touchPanCaptured = true;
+      viewport.classList.add('is-panning');
+      const m = touchPinchMetrics(ev.touches);
+      touchLastPinchDist = m.dist;
+      touchLastCenter = m.center;
+    } else if (n === 1) {
+      // Fresh single touch: nothing can be stale because ev.touches is the OS list.
+      touchPinchActive = false;
+      touchPanCaptured = false;
+      touchLastPinchDist = 0;
+      touchStartX = ev.touches[0].clientX;
+      touchStartY = ev.touches[0].clientY;
+      touchLastCenter = { x: touchStartX, y: touchStartY };
+    }
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function (ev) {
+    if (!touchNavActive) return;
+    if (ev.cancelable) ev.preventDefault();
+    const n = ev.touches.length;
+    if (n === 1) {
+      // Series 15 rule: after lifting one finger of a pinch, pause panning until ALL fingers lift
+      if (touchPinchActive) return;
+      const t = ev.touches[0];
+      if (!touchPanCaptured) {
+        if (Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) < 6) return;
+        touchPanCaptured = true;
+        viewport.classList.add('is-panning');
+      }
+      if (!touchLastCenter) touchLastCenter = { x: t.clientX, y: t.clientY };
+      const dx = t.clientX - touchLastCenter.x;
+      const dy = t.clientY - touchLastCenter.y;
+      cam.x -= dx / cam.scale;
+      cam.y -= dy / cam.scale;
+      touchLastCenter = { x: t.clientX, y: t.clientY };
+      clampCamera();
+      scheduleCameraApply();
+    } else if (n >= 2) {
+      touchPinchActive = true;
+      const m = touchPinchMetrics(ev.touches);
+      if (touchLastPinchDist > 4) {
+        zoomAroundScreenPoint(m.center.x, m.center.y, cam.scale * (m.dist / touchLastPinchDist));
+      }
+      if (touchLastCenter) {
+        cam.x -= (m.center.x - touchLastCenter.x) / cam.scale;
+        cam.y -= (m.center.y - touchLastCenter.y) / cam.scale;
+      }
+      touchLastPinchDist = m.dist;
+      touchLastCenter = m.center;
+      clampCamera();
+      scheduleCameraApply();
+    }
+  }, { passive: false });
+
+  function endViewportTouch(ev) {
+    if (!touchNavActive) return;
+    const n = ev.touches ? ev.touches.length : 0;
+    if (ev.type === 'touchcancel') {
+      // Interrupted by iOS / WKWebView: drop everything.
+      resetTouchNav();
+      return;
+    }
+    if (n >= 2) {
+      const m = touchPinchMetrics(ev.touches);
+      touchLastPinchDist = m.dist;
+      touchLastCenter = m.center;
+      return;
+    }
+    if (n === 1) {
+      // One finger of a pinch lifted: keep paused until all fingers lift.
+      touchLastCenter = { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+      touchLastPinchDist = 0;
+      return;
+    }
+    // n === 0: all fingers lifted
+    const ended = ev.changedTouches && ev.changedTouches[0];
+    const wasTap = !touchPanCaptured && !touchPinchActive && ended &&
+      Math.hypot(ended.clientX - touchStartX, ended.clientY - touchStartY) < 10;
+    resetTouchNav();
+    // Series 15: Tap a slot marker on the canvas in Tier 3 Overview to glide in
+    if (wasTap && currentLodTier === 3) handleOverviewTap(ended.clientX, ended.clientY);
+  }
+  viewport.addEventListener('touchend', endViewportTouch);
+  viewport.addEventListener('touchcancel', endViewportTouch);
+  // Safety net: if the final touchend landed outside the viewport, still reset.
+  window.addEventListener('touchend', function (ev) {
+    if (touchNavActive && ev.touches && ev.touches.length === 0) resetTouchNav();
+  }, { passive: true });
+  window.addEventListener('touchcancel', function () { if (touchNavActive) resetTouchNav(); }, { passive: true });
+
+  // iOS Safari native pinch gesture must never hijack the map viewport
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (type) {
+    viewport.addEventListener(type, function (ev) { ev.preventDefault(); }, { passive: false });
+  });
 
   viewport.addEventListener('wheel', function (ev) {
     ev.preventDefault();
