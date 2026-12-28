@@ -1768,6 +1768,7 @@
 
     state.dockCardId = cardId;
     state.hand = [cardId];
+    if (isDesktopLayout()) selectedHandCardId = cardId;
     saveState();
 
     // Mobile: close drawer smoothly. Desktop (>= 1024px): KEEP Lab panel OPEN side-by-side!
@@ -2412,13 +2413,64 @@
     });
   }
 
-  // ==================== 1-CARD BOTTOM MAP DOCK (STRICTLY DRAG-ONLY TO PLACE!) ====================
+  // ==================== HAND TRAY ====================
+  // Mobile (<1024px): 1-card bottom map dock (strictly drag-only to place, tap to inspect).
+  // Desktop (>=1024px, v9-1e): the hand of ALL unlaid (earned, not placed) cards is always visible.
+  //   Click a hand card = navigation tool (scroll Chronicle to that entry + glide map to its slot).
+  //   Drag a hand card onto its slot = place it (strict drag-only; unflipped cards may be dragged too).
+  let selectedHandCardId = null;
+
+  function navigateFromDesktopHand(cardId) {
+    const slot = CARDS_BY_ID.get(cardId);
+    if (!slot) return;
+    selectedHandCardId = cardId;
+    state.activeSlotNum = slot.slotNum;
+    // Opens the Chronicle if collapsed, and smoothly scrolls it to this card's entry
+    setLabPanelOpen(true, cardId);
+    glideToSlot(slot.slotNum);
+    renderHand();
+  }
+
   function renderHand() {
     handCards.innerHTML = '';
     const dockId = state.dockCardId && !state.placed.includes(state.dockCardId) ? state.dockCardId : null;
     state.dockCardId = dockId;
     state.hand = dockId ? [dockId] : [];
 
+    if (isDesktopLayout()) {
+      const ids = getReadyCards().slice().sort(function (a, b) {
+        return CARDS_BY_ID.get(a).slotNum - CARDS_BY_ID.get(b).slotNum;
+      });
+      handTray.classList.add('desktop-hand');
+      if (!ids.length) {
+        handTray.hidden = true;
+        return;
+      }
+      if (selectedHandCardId && !ids.includes(selectedHandCardId)) selectedHandCardId = null;
+      handTray.hidden = false;
+      handWhisper.textContent = 'Click a card to find it \u00b7 Drag it onto its slot';
+      ids.forEach(function (id) {
+        const slot = CARDS_BY_ID.get(id);
+        if (!slot) return;
+        const card = slot.card;
+        const flipped = state.flipped.includes(id);
+        const el = document.createElement('div');
+        el.className = 'hand-card' + (flipped ? ' is-flipped' : ' is-unflipped') + (selectedHandCardId === id ? ' is-selected' : '');
+        el.dataset.cardId = card.id;
+        el.dataset.slot = String(slot.slotNum);
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', 'Card #' + slot.slotNum + ' ' + card.title + (flipped ? '' : ' (not yet flipped)') + '. Click to find it in the Chronicle and on the map; drag onto its slot to place.');
+        const src = flipped ? card.front : (card.back || card.front);
+        el.innerHTML =
+          '<img src="' + escapeHtml(src) + '" alt="Card #' + slot.slotNum + (flipped ? ' ' + escapeHtml(card.title) : ' red back') + '" draggable="false">' +
+          '<span class="hand-card-badge">#' + slot.slotNum + '</span>';
+        attachHandCardPointer(el, slot);
+        handCards.appendChild(el);
+      });
+      return;
+    }
+
+    handTray.classList.remove('desktop-hand');
     if (!dockId) {
       handTray.hidden = true;
       return;
@@ -2431,7 +2483,7 @@
     }
     const card = slot.card;
     handTray.hidden = false;
-    handWhisper.textContent = 'Drag onto Slot #' + slot.slotNum + ' · Tap to inspect';
+    handWhisper.textContent = 'Drag onto Slot #' + slot.slotNum + ' \u00b7 Tap to inspect';
 
     const el = document.createElement('div');
     el.className = 'hand-card';
@@ -2465,7 +2517,7 @@
       if (!dragging && dist >= 10) {
         dragging = true;
         el.classList.add('is-dragging');
-        dragGhostImg.src = slot.card.front;
+        dragGhostImg.src = (!isDesktopLayout() || state.flipped.includes(slot.card.id)) ? slot.card.front : (slot.card.back || slot.card.front);
         dragGhost.hidden = false;
       }
       if (!dragging) return;
@@ -2497,6 +2549,11 @@
       dragGhost.hidden = true;
 
       if (!dragging) {
+        if (isDesktopLayout()) {
+          // Desktop hand = navigation tool: scroll Chronicle to this card + glide map to its slot. NEVER places.
+          navigateFromDesktopHand(slot.card.id);
+          return;
+        }
         // STRICT DRAG-ONLY: Tapping the docked card zooms it for inspection; NEVER places!
         openCardZoom(slot.card.front, '#' + slot.slotNum + ' · ' + slot.card.title, slot.slotNum);
         return;
@@ -3190,6 +3247,7 @@
     });
     syncViewportCulling(true);
     syncMapPlates(true);
+    renderHand();
   });
 
   // Expose tiny debug/test hook for verification scripts

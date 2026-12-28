@@ -2747,8 +2747,8 @@ body:not(.lab-open) .lab-ribbon-tab {
 
 .popover-sheet.info-popover,
 .card-zoom-modal,
-.drawer.journal-drawer,
-.drawer.settings-drawer {
+.drawer-panel.journal-drawer,
+.drawer-panel.settings-drawer {
   z-index: 58 !important;
 }
 
@@ -2830,4 +2830,70 @@ body:not(.lab-open) .lab-ribbon-tab {
   .hud-progress {
     display: none;
   }
+}
+
+
+/* ==================== v9-1e FIXES (SPI-217) ==================== */
+/* Settings & Journal drawers: body scrolls inside the fixed drawer-panel so Reset Demo stays reachable */
+.drawer-panel .drawer-body {
+  padding: 12px 14px 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Mobile: the Chronicle scrim used to cover the top HUD strip on the right map sliver,
+   so the visible Settings gear could not be tapped while the Chronicle was open.
+   Start the scrim below the HUD strip; the sliver below it still closes the Chronicle. */
+@media (max-width: 1023px) {
+  body.lab-open .lab-scrim {
+    top: calc(54px + var(--safe-top));
+  }
+}
+
+/* Desktop (>= 1024px): the hand of all unlaid cards is always visible and is the navigation tool */
+.hand-card.is-selected {
+  border-color: #FFE49E;
+  box-shadow: 0 0 0 2px rgba(255, 228, 158, 0.9), 0 12px 28px rgba(0, 0, 0, 0.72), 0 0 22px rgba(247, 223, 160, 0.6);
+  transform: translateY(-8px);
+}
+@media (min-width: 1024px) {
+  .hand-tray.map-dock.desktop-hand {
+    max-width: calc(100vw - 48px);
+  }
+  body.lab-open .hand-tray.map-dock.desktop-hand {
+    max-width: calc(100vw - var(--lab-desktop-w) - 40px);
+  }
+  .hand-tray.map-dock.desktop-hand .hand-cards {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 8px 4px 4px;
+    scrollbar-width: thin;
+  }
+  .hand-tray.map-dock.desktop-hand .hand-card {
+    flex: 0 0 auto;
+    cursor: pointer;
+  }
+  .hand-tray.map-dock.desktop-hand .hand-card.is-unflipped img {
+    object-fit: cover;
+  }
+}
+
+/* Settings: keep Demo Controls (Reset Demo) pinned at the bottom of the drawer so it is visible without scrolling */
+.settings-drawer .drawer-body > .setting-group:last-child {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 4px -14px -16px;
+  padding: 10px 14px 14px;
+  background: linear-gradient(180deg, rgba(24, 15, 10, 0.97) 0%, rgba(20, 13, 8, 0.99) 100%);
+  border-top: 1px solid rgba(212, 172, 98, 0.32);
+  box-shadow: 0 -10px 18px rgba(0, 0, 0, 0.35);
+}
+.settings-drawer .drawer-body {
+  padding-bottom: 0;
 }
