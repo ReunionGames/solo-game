@@ -1168,11 +1168,6 @@
       ctx.fillStyle = pGrad;
     }
     ctx.fill();
-    if (!scrollFrame.imgs[isDark ? 'scroll-edge-top-dark' : 'scroll-edge-top-light']) {
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = isDark ? '#5C4426' : '#7A5A32';
-      ctx.stroke();
-    }
 
     // Inner parchment rule
     drawRoundedRect(ctx, SCROLL_LEFT + 34, SCROLL_TOP + 34, scrollW - 68, scrollH - 68, 6);
@@ -1428,8 +1423,8 @@
       ctx.restore();
     }
 
-    // Deckled scroll edges (top & bottom) sit just outside the parchment, beneath the rollers
-    drawScrollFrameEdges(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY);
+    // v9-2h (Luke t2023u): clean newly-cut top & bottom parchment edges, beneath the rollers
+    drawCleanScrollCutEdges(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY);
 
     // Carved scroll handles on left and right ends (frustum-culled; hidden in the overview, shown at min zoom / scroll ends)
     const centredOverview = cam.scale >= getOverviewScale() * 0.985 &&
@@ -1860,8 +1855,8 @@
   const scrollFrame = { imgs: {}, patterns: {}, ready: false };
   const SCROLL_FRAME_FILES = [
     'scroll-handle-cap-top-light', 'scroll-handle-cap-bottom-light', 'scroll-handle-shaft-light',
-    'scroll-handle-cap-top-dark', 'scroll-handle-cap-bottom-dark', 'scroll-handle-shaft-dark',
-    'scroll-edge-top-light', 'scroll-edge-bottom-light', 'scroll-edge-top-dark', 'scroll-edge-bottom-dark'
+    'scroll-handle-cap-top-dark', 'scroll-handle-cap-bottom-dark', 'scroll-handle-shaft-dark'
+    // v9-2h (Luke t2023u): torn/deckled top & bottom edge strips removed; no longer requested.
   ];
   function initScrollFrameLoader() {
     let pending = SCROLL_FRAME_FILES.length;
@@ -1951,7 +1946,8 @@
 
   function drawScrollContactShadow(ctx, s, tx, ty, isDark, vMinX, vMaxX, vMinY, vMaxY) {
     const L = SCROLL_LEFT - 250, R = SCROLL_RIGHT + 250;
-    const T = SCROLL_TOP - SF_EDGE_H - 20, B = SCROLL_BOTTOM + SF_EDGE_H + 20;
+    // v9-2h: shadow hugs the clean-cut parchment edges (no deckled strip beyond them)
+    const T = SCROLL_TOP, B = SCROLL_BOTTOM;
     if (R < vMinX - 400 || L > vMaxX + 400 || B < vMinY - 400 || T > vMaxY + 400) return;
     const x0 = tx + L * s, y0 = ty + T * s;
     const w = (R - L) * s, h = (B - T) * s;
@@ -2149,46 +2145,38 @@
   const SF_SHAFT_H = 512;
   const SF_ROLL_RIGHT = 238; // outer edge of the rolled parchment on the left-hand roller art
   const SF_HANDLE_SCALE = 1.0;
-  const SF_EDGE_H = 96;
 
-  function tileImageRect(ctx, img, rx, ry, rw, rh, tileW, tileH, clipX0, clipX1) {
-    if (!img || rw <= 0 || rh <= 0) return;
-    const x0 = Math.max(rx, clipX0), x1 = Math.min(rx + rw, clipX1);
-    if (x1 <= x0) return;
-    const sx = Math.floor((x0 - rx) / tileW);
-    const ex = Math.floor((x1 - rx - 0.001) / tileW);
-    const sy = Math.floor(0);
-    const ey = Math.floor((rh - 0.001) / tileH);
-    for (let iy = sy; iy <= ey; iy++) {
-      const dy = ry + iy * tileH;
-      const dh = Math.min(tileH, ry + rh - dy);
-      const sh = img.naturalHeight * (dh / tileH);
-      for (let ix = sx; ix <= ex; ix++) {
-        const dx = rx + ix * tileW;
-        const dw = Math.min(tileW, rx + rw - dx);
-        const sw = img.naturalWidth * (dw / tileW);
-        const cx0 = Math.max(dx, x0), cx1 = Math.min(dx + dw, x1);
-        if (cx1 <= cx0) continue;
-        const srcX = img.naturalWidth * ((cx0 - dx) / tileW);
-        const srcW = img.naturalWidth * ((cx1 - cx0) / tileW);
-        ctx.drawImage(img, srcX, 0, Math.max(0.5, srcW), Math.max(0.5, sh), cx0, dy, cx1 - cx0, dh);
-      }
-    }
-  }
-
-  function drawScrollFrameEdges(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY) {
-    const tone = isDark ? 'dark' : 'light';
-    const top = scrollFrame.imgs['scroll-edge-top-' + tone];
-    const bot = scrollFrame.imgs['scroll-edge-bottom-' + tone];
+  // v9-2h (Luke t2023u): torn/deckled top & bottom scroll edges removed; the scroll is a new,
+  // cleanly cut scroll. Straight top and bottom parchment edges with a whisper-thin warm
+  // cut-edge highlight (~2 world units) and a soft warm bevel just inside it. No teeth, no dark line.
+  function drawCleanScrollCutEdges(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY) {
     const x0 = Math.max(SCROLL_LEFT, vMinX - 4);
     const x1 = Math.min(SCROLL_RIGHT, vMaxX + 4);
     if (x1 <= x0) return;
-    if (top && SCROLL_TOP >= vMinY - 4 && SCROLL_TOP - SF_EDGE_H <= vMaxY + 4) {
-      tileImageRect(ctx, top, SCROLL_LEFT, SCROLL_TOP - SF_EDGE_H, SCROLL_RIGHT - SCROLL_LEFT, SF_EDGE_H, 1024, SF_EDGE_H, x0, x1);
+    const CUT_H = 2;      // world units: thin lit cut face
+    const BEVEL_H = 10;   // world units: soft warm falloff just inside the cut
+    const hi = isDark ? 'rgba(226, 190, 128, 0.42)' : 'rgba(255, 240, 206, 0.62)';
+    const bev = isDark ? 'rgba(196, 156, 98, 0.16)' : 'rgba(255, 232, 190, 0.26)';
+    ctx.save();
+    if (SCROLL_TOP >= vMinY - BEVEL_H - 4 && SCROLL_TOP <= vMaxY + 4) {
+      const g = ctx.createLinearGradient(0, SCROLL_TOP + CUT_H, 0, SCROLL_TOP + CUT_H + BEVEL_H);
+      g.addColorStop(0, bev);
+      g.addColorStop(1, 'rgba(255, 236, 200, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x0, SCROLL_TOP + CUT_H, x1 - x0, BEVEL_H);
+      ctx.fillStyle = hi;
+      ctx.fillRect(x0, SCROLL_TOP, x1 - x0, CUT_H);
     }
-    if (bot && SCROLL_BOTTOM + SF_EDGE_H >= vMinY - 4 && SCROLL_BOTTOM <= vMaxY + 4) {
-      tileImageRect(ctx, bot, SCROLL_LEFT, SCROLL_BOTTOM, SCROLL_RIGHT - SCROLL_LEFT, SF_EDGE_H, 1024, SF_EDGE_H, x0, x1);
+    if (SCROLL_BOTTOM + 4 >= vMinY - 4 && SCROLL_BOTTOM - BEVEL_H <= vMaxY + 4) {
+      const g = ctx.createLinearGradient(0, SCROLL_BOTTOM - CUT_H - BEVEL_H, 0, SCROLL_BOTTOM - CUT_H);
+      g.addColorStop(0, 'rgba(255, 236, 200, 0)');
+      g.addColorStop(1, bev);
+      ctx.fillStyle = g;
+      ctx.fillRect(x0, SCROLL_BOTTOM - CUT_H - BEVEL_H, x1 - x0, BEVEL_H);
+      ctx.fillStyle = hi;
+      ctx.fillRect(x0, SCROLL_BOTTOM - CUT_H, x1 - x0, CUT_H);
     }
+    ctx.restore();
   }
 
   function drawCarvedScrollHandle(ctx, side, isDark) {
