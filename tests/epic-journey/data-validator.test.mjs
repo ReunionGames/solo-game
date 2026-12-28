@@ -30,5 +30,6 @@ test('Popover upsert-by-term fixtures (2-1, 2-3, 1-6)', () => {
 
   const sp16 = byId['1-6'].popovers.find(p => p.term === 'spiritual rulers');
   assert.ok(sp16.body.length > 20);
-  assert.equal(sp16.quoteRef, 'Deuteronomy 32:8–9 (LEB)');
+  assert.equal(sp16.quoteRef, 'Deuteronomy 4:19 (LEB)');
+  assert.equal(sp16.quotes[1].ref, 'Deuteronomy 32:8–9 (LEB)');
 });

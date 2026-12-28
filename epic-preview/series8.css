@@ -989,6 +989,14 @@ html, body {
   color: var(--gold);
 }
 
+.info-quote-footnote {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(246, 236, 215, 0.88);
+}
+
 /* Journal items */
 .journal-item {
   border: 1px solid rgba(212, 172, 98, 0.25);

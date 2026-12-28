@@ -35,7 +35,7 @@ assert(c23Cov && c23Cov.quoteRef === 'Exodus 20:2 (LEB)' && /I am Yahweh, your G
 
 const c16 = cardById['1-6'];
 const c16Sp = c16 && c16.popovers.find(p => p.term === 'spiritual rulers');
-assert(c16Sp && c16Sp.body && c16Sp.body.length > 20 && c16Sp.quoteRef === 'Deuteronomy 32:8–9 (LEB)', '1-6 spiritual rulers must keep body and have quoteRef Deuteronomy 32:8–9 (LEB)');
+assert(c16Sp && c16Sp.body && c16Sp.body.length > 20 && c16Sp.quoteRef === 'Deuteronomy 4:19 (LEB)' && (c16Sp.quotes || []).some(q => q.ref === 'Deuteronomy 32:8–9 (LEB)' && q.footnote), '1-6 spiritual rulers must keep body and quote Deuteronomy 4:19 (LEB) and Deuteronomy 32:8–9 (LEB) with its footnote');
 
 for (const c of D.CARDS) {
   const fullText = (c.paragraphs || []).join(' ');
@@ -73,6 +73,17 @@ for (const p of D.POPOVERS) {
   const bdis = [...(p.body || '').matchAll(/<bdi\b[^>]*>/g)];
   for (const b of bdis) {
     assert(/aria-hidden="true"/.test(b[0]), 'Popover ' + p.id + ': <bdi> missing aria-hidden="true": ' + b[0]);
+  }
+}
+
+for (const c of D.CARDS) {
+  for (const p of c.popovers || []) {
+    const copy = D.POPOVERS.find(x => x.id === p.id);
+    assert(copy && JSON.stringify(copy) === JSON.stringify(p), 'Popover ' + p.id + ': card copy and POPOVERS copy must match');
+    assert(!(p.body || '').includes('*'), 'Popover ' + p.id + ': body contains Markdown asterisks');
+    if (Array.isArray(p.quotes) && p.quotes.length) {
+      assert(p.quotes[0].text === p.quote && p.quotes[0].ref === p.quoteRef, 'Popover ' + p.id + ': primary quote must match first quotes entry');
+    }
   }
 }
 

@@ -2060,7 +2060,7 @@
   // ==================== v9-2n PERIOD 1 MATCHED TWO-LAYER SAMPLE STRIP + FOUR WINDS SEAL ====================
   // Oholiab period-01-two-layer-v1: Layer 1 pure geography + Layer 2 populated world, painted natively
   // for SLOT_DX 315, strip (540, 340, 3690, 5120). Layer 2 is revealed only inside placed-card light pools.
-  const P1_ART_V = '?v=9-2n';
+  const P1_ART_V = '?v=9-2o';
   const P1_DIR = ASSET_BASE + '/period-01-two-layer-v1/';
   const P1_STRIP = { x: 540, y: 340, w: 3690, h: 5120 };
   const P1_FEATHER = 90; // world px soft fade at the strip's right edge (x 4140..4230)
@@ -4773,16 +4773,47 @@
     infoTerm.textContent = pop.term || pop.label || '';
     infoBody.innerHTML = formatLordSmallCaps(pop.body || '');
 
+    // v9-2o: render every stored quote, stacked with the same styling.
+    infoPopover.querySelectorAll('.info-quote-extra, .info-quote-footnote').forEach(el => el.remove());
+    const popQuotes = [];
+    const storedQuotes = Array.isArray(pop.quotes) ? pop.quotes.filter(q => q && q.text) : [];
     if (pop.quote) {
-      infoQuoteText.textContent = '“' + pop.quote + '”';
-      infoQuoteRef.textContent = pop.quoteRef || '';
-      infoQuoteWrap.hidden = false;
-    } else {
-      infoQuoteWrap.hidden = true;
+      const matching = storedQuotes.find(q => q.text === pop.quote && (q.ref || '') === (pop.quoteRef || ''));
+      popQuotes.push(matching || { text: pop.quote, ref: pop.quoteRef || '' });
     }
+    for (const q of storedQuotes) {
+      if (!popQuotes.some(x => x.text === q.text && (x.ref || '') === (q.ref || ''))) popQuotes.push(q);
+    }
+    let lastQuote = infoQuoteWrap;
+    popQuotes.forEach((q, idx) => {
+      let wrap = infoQuoteWrap, textEl = infoQuoteText, refEl = infoQuoteRef;
+      if (idx > 0) {
+        wrap = infoQuoteWrap.cloneNode(true);
+        wrap.removeAttribute('id');
+        wrap.classList.add('info-quote-extra');
+        textEl = wrap.querySelector('p');
+        refEl = wrap.querySelector('cite');
+        textEl.removeAttribute('id');
+        refEl.removeAttribute('id');
+        wrap.querySelectorAll('.info-quote-footnote').forEach(el => el.remove());
+        lastQuote.after(wrap);
+        lastQuote = wrap;
+      }
+      textEl.innerHTML = formatLordSmallCaps(escapeHtml('“' + q.text + '”'));
+      refEl.textContent = q.ref || '';
+      if (q.footnote) {
+        const note = document.createElement('small');
+        note.className = 'info-quote-footnote';
+        note.textContent = q.footnote;
+        wrap.appendChild(note);
+      }
+      wrap.hidden = false;
+    });
+    if (!popQuotes.length) infoQuoteWrap.hidden = true;
 
     modalBackdrop.hidden = false;
     infoPopover.hidden = false;
+    infoPopover.scrollTop = 0;
   }
 
   let cardZoomOpenedAt = 0;
