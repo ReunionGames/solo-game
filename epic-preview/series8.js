@@ -1140,7 +1140,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = isDark ? '#120D08' : '#23170F';
     ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
-    if (scrollFrame.imgs[isDark ? 'tabletop-wood-dark' : 'tabletop-wood-light']) {
+    {
       ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
       drawScrollFrameTabletop(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY);
       drawScrollFrameProps(ctx, vMinX, vMaxX, vMinY, vMaxY);
@@ -1193,7 +1193,10 @@
     }
 
     if (needOverviewFallback && !livingMap.readyCount && overviewCache.img && overviewCache.decoded) {
+      ctx.save();
+      clipToScrollSheet(ctx);
       ctx.drawImage(overviewCache.img, 0, 0, WORLD_W, WORLD_H);
+      ctx.restore();
     }
 
     if (currentLodTier !== 3) {
@@ -1257,6 +1260,8 @@
         drawLivingTerrain(ctx, activeTheme, vMinX, vMaxX, vMinY, vMaxY, false);
         drawLivingStamps(ctx, activeTheme, vMinX, vMaxX, vMinY, vMaxY, false);
       }
+      ctx.save();
+      clipToScrollSheet(ctx);
       for (let i = 0; livingMap.readyCount ? false : i < BEAT_PLATES.length; i++) {
         const bp = BEAT_PLATES[i];
         if (bp.x + bp.w < vMinX || bp.x > vMaxX || bp.y + bp.h < vMinY || bp.y > vMaxY) continue;
@@ -1274,6 +1279,7 @@
         }
       }
 
+      ctx.restore();
       // Single-pass transparent RGBA Living Event Stamps (drawn ONLY when card is placed; clipped to expanding golden wavefront during ~2.4s reveal!)
       if (!livingMap.readyCount && livingPilot.ready && livingPilot.stamps.length) {
         for (let i = 0; i < livingPilot.stamps.length; i++) {
@@ -1343,6 +1349,8 @@
       const ovTheme = activeArtTheme();
       const ovBase = livingPilot.baseImgs[ovTheme];
       if (ovBase && ovBase.decoded && ovBase.img) {
+        ctx.save();
+        clipToScrollSheet(ctx);
         const bx = livingPilot.baseBox ? livingPilot.baseBox.x : 540;
         const by = livingPilot.baseBox ? livingPilot.baseBox.y : 640;
         const bw = livingPilot.baseBox ? livingPilot.baseBox.w : 3060;
@@ -1355,6 +1363,7 @@
           if (!srec || !srec.decoded || !srec.img) continue;
           ctx.drawImage(srec.img, st.x, st.y, st.w, st.h);
         }
+        ctx.restore();
       }
     }
 
@@ -1616,7 +1625,7 @@
   // ==================== v9-2 LIVING-MAP PERIOD PACKS (manifest-driven, Periods 1..N) ====================
   // Oholiab production art: art/periods/period-0N/{manifest.json, base tiles, event stamps}.
   // Periods are discovered by probing period-01, period-02, ... so a new Period folder drops in with no code change.
-  const LIVING_ART_V = '?v=9-2';
+  const LIVING_ART_V = '?v=9-2b';
   const LIVING_PERIOD_MAX_PROBE = 12;
   const LIVING_THEME_KEYS = { hybrid: 'hybrid-10-4', sepia: 'sepia-10-2', dark: 'nocturnal-option-b' };
   const livingMap = {
@@ -1843,7 +1852,16 @@
     }
   }
 
+  // v9-2b: terrain / parchment art stays strictly inside the scroll sheet, never past the carved handles.
+  function clipToScrollSheet(ctx) {
+    ctx.beginPath();
+    ctx.rect(SCROLL_LEFT, SCROLL_TOP, SCROLL_RIGHT - SCROLL_LEFT, SCROLL_BOTTOM - SCROLL_TOP);
+    ctx.clip();
+  }
+
   function drawLivingTerrain(ctx, theme, vMinX, vMaxX, vMinY, vMaxY, overview) {
+    ctx.save();
+    clipToScrollSheet(ctx);
     let drawn = 0;
     for (let i = 0; i < livingMap.tiles.length; i++) {
       const t = livingMap.tiles[i];
@@ -1853,10 +1871,13 @@
       ctx.drawImage(img, t.x, t.y, t.w, t.h);
       drawn++;
     }
+    ctx.restore();
     return drawn;
   }
 
   function drawLivingStamps(ctx, theme, vMinX, vMaxX, vMinY, vMaxY, overview) {
+    ctx.save();
+    clipToScrollSheet(ctx);
     const placed = state.placed;
     for (let i = 0; i < livingMap.stamps.length; i++) {
       const st = livingMap.stamps[i];
@@ -1876,6 +1897,7 @@
         ctx.drawImage(img, st.x, st.y, st.w, st.h);
       }
     }
+    ctx.restore();
   }
 
   // ==================== v9-2 SCROLL FRAME: carved handles, deckled edges, painted-light tabletop ====================
@@ -1885,7 +1907,7 @@
     'scroll-handle-cap-top-light', 'scroll-handle-cap-bottom-light', 'scroll-handle-shaft-light',
     'scroll-handle-cap-top-dark', 'scroll-handle-cap-bottom-dark', 'scroll-handle-shaft-dark',
     'scroll-edge-top-light', 'scroll-edge-bottom-light', 'scroll-edge-top-dark', 'scroll-edge-bottom-dark',
-    'tabletop-wood-light', 'tabletop-wood-dark', 'tabletop-lamp-glow',
+    'tabletop-lamp-glow',
     'prop-reed-pen-inkpot', 'prop-brass-dividers', 'prop-wax-seal', 'prop-oil-lamp', 'prop-tied-scroll'
   ];
   function initScrollFrameLoader() {
@@ -1899,6 +1921,30 @@
       });
     });
   }
+  // v9-2b giant non-tiling tabletop: one 2560x1600 image per theme (light / dark), loaded lazily for the active theme only.
+  const TABLETOP_BG_EDGE = { light: '#3B2211', dark: '#1B0E09' };
+  const tabletopBg = { loading: {}, manifestAsked: false };
+  function ensureTabletopBg(isDark) {
+    const tone = isDark ? 'dark' : 'light';
+    const name = 'tabletop-bg-' + tone;
+    if (!tabletopBg.manifestAsked && typeof fetch === 'function') {
+      tabletopBg.manifestAsked = true;
+      fetch(SCROLL_FRAME_DIR + 'manifest.json' + LIVING_ART_V).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+        const tb = m && m.tabletop_bg;
+        if (!tb) return;
+        if (/^#[0-9a-f]{6}$/i.test(tb.edge_hex_light || '')) TABLETOP_BG_EDGE.light = tb.edge_hex_light;
+        if (/^#[0-9a-f]{6}$/i.test(tb.edge_hex_dark || '')) TABLETOP_BG_EDGE.dark = tb.edge_hex_dark;
+        scheduleMapRender();
+      }).catch(function () {});
+    }
+    if (scrollFrame.imgs[name] || tabletopBg.loading[name]) return;
+    tabletopBg.loading[name] = true;
+    loadDecodedCanvasImg(SCROLL_FRAME_DIR + name + '.webp' + LIVING_ART_V, function (img) {
+      scrollFrame.imgs[name] = img;
+      scheduleMapRender();
+    });
+  }
+
   function scrollFramePattern(ctx, name) {
     if (scrollFrame.patterns[name]) return scrollFrame.patterns[name];
     const img = scrollFrame.imgs[name];
@@ -1940,38 +1986,34 @@
     }
   }
 
+  // v9-2b: one giant 2560x1600 (16:10) tabletop image drawn ONCE, anchored in world space on the scroll centre,
+  // sized so the scroll (x 540..22260) sits inside the x 6%..94% cradle. Outside the image (tall portrait phones)
+  // the desk is the image's solid outer-edge walnut colour, so there is no seam. Always behind the scroll sheet.
+  const TABLETOP_BG_DESK_W = (SCROLL_RIGHT - SCROLL_LEFT) / 0.88;
+  const TABLETOP_BG_DESK_H = TABLETOP_BG_DESK_W * (1600 / 2560);
   function drawScrollFrameTabletop(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY) {
-    const img = scrollFrame.imgs[isDark ? 'tabletop-wood-dark' : 'tabletop-wood-light'];
-    if (!img) return;
-    // Cover the whole visible desk, including the canvas beyond the world edges.
-    const x0 = vMinX, y0 = vMinY;
-    const x1 = vMaxX, y1 = vMaxY;
-    if (x1 <= x0 || y1 <= y0) return;
-    // Outside the scroll sheet only (left, right, above, below).
-    const bands = [
-      [x0, y0, Math.min(x1, SCROLL_LEFT) - x0, y1 - y0],
-      [Math.max(x0, SCROLL_RIGHT), y0, x1 - Math.max(x0, SCROLL_RIGHT), y1 - y0],
-      [Math.max(x0, SCROLL_LEFT), y0, Math.min(x1, SCROLL_RIGHT) - Math.max(x0, SCROLL_LEFT), Math.min(y1, SCROLL_TOP) - y0],
-      [Math.max(x0, SCROLL_LEFT), Math.max(y0, SCROLL_BOTTOM), Math.min(x1, SCROLL_RIGHT) - Math.max(x0, SCROLL_LEFT), y1 - Math.max(y0, SCROLL_BOTTOM)]
-    ];
-    for (let b = 0; b < bands.length; b++) {
-      const bx = bands[b][0], by = bands[b][1], bw = bands[b][2], bh = bands[b][3];
-      if (bw <= 0 || bh <= 0) continue;
-      const ix0 = Math.floor(bx / 512), ix1 = Math.floor((bx + bw - 0.001) / 512);
-      const iy0 = Math.floor(by / 512), iy1 = Math.floor((by + bh - 0.001) / 512);
-      for (let iy = iy0; iy <= iy1; iy++) {
-        for (let ix = ix0; ix <= ix1; ix++) {
-          const tx0 = ix * 512, ty0 = iy * 512;
-          const cx0 = Math.max(bx, tx0), cy0 = Math.max(by, ty0);
-          const cx1 = Math.min(bx + bw, tx0 + 512), cy1 = Math.min(by + bh, ty0 + 512);
-          if (cx1 <= cx0 || cy1 <= cy0) continue;
-          ctx.drawImage(img,
-            img.naturalWidth * (cx0 - tx0) / 512, img.naturalHeight * (cy0 - ty0) / 512,
-            img.naturalWidth * (cx1 - cx0) / 512, img.naturalHeight * (cy1 - cy0) / 512,
-            cx0, cy0, cx1 - cx0, cy1 - cy0);
-        }
+    if (vMaxX <= vMinX || vMaxY <= vMinY) return;
+    ensureTabletopBg(isDark);
+    const tone = isDark ? 'dark' : 'light';
+    ctx.save();
+    // Clip to the desk outside the scroll sheet so the tabletop never sits under the parchment.
+    ctx.beginPath();
+    ctx.rect(vMinX - 2, vMinY - 2, (vMaxX - vMinX) + 4, (vMaxY - vMinY) + 4);
+    ctx.rect(SCROLL_LEFT, SCROLL_TOP, SCROLL_RIGHT - SCROLL_LEFT, SCROLL_BOTTOM - SCROLL_TOP);
+    ctx.clip('evenodd');
+    ctx.fillStyle = TABLETOP_BG_EDGE[tone];
+    ctx.fillRect(vMinX - 2, vMinY - 2, (vMaxX - vMinX) + 4, (vMaxY - vMinY) + 4);
+    const img = scrollFrame.imgs['tabletop-bg-' + tone];
+    if (img) {
+      const cx = (SCROLL_LEFT + SCROLL_RIGHT) * 0.5;
+      const cy = (SCROLL_TOP + SCROLL_BOTTOM) * 0.5;
+      const dx = cx - TABLETOP_BG_DESK_W * 0.5;
+      const dy = cy - TABLETOP_BG_DESK_H * 0.5;
+      if (dx < vMaxX && dx + TABLETOP_BG_DESK_W > vMinX && dy < vMaxY && dy + TABLETOP_BG_DESK_H > vMinY) {
+        ctx.drawImage(img, dx, dy, TABLETOP_BG_DESK_W, TABLETOP_BG_DESK_H);
       }
     }
+    ctx.restore();
   }
 
   function drawScrollFrameEdges(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY) {
@@ -1992,12 +2034,14 @@
   // Props sit on the wooden desk below the scroll, outside the parchment and deckled edge.
   // At the full zoomed-out handle view the desk band is only a few screen pixels tall, so each prop
   // keeps a minimum on-screen size and the row sits in the open desk beneath the scroll.
+  // v9-2b: organic scribe-prop clusters on the lower-left and lower-right desk bands, clear of the
+  // bottom-centre fanned hand and Period pills (x 25%..75%). fy = vertical offset as a fraction of prop height.
   const SF_PROPS = [
-    { name: 'prop-reed-pen-inkpot', fx: 0.16, h: 210, rot: -0.06 },
-    { name: 'prop-brass-dividers', fx: 0.30, h: 220, rot: 0.10 },
-    { name: 'prop-wax-seal', fx: 0.43, h: 175, rot: 0 },
-    { name: 'prop-tied-scroll', fx: 0.57, h: 160, rot: -0.04 },
-    { name: 'prop-oil-lamp', fx: 0.72, h: 230, rot: 0, glow: true }
+    { name: 'prop-reed-pen-inkpot', fx: 0.10, fy: 0.00, h: 210, rot: -0.10 },
+    { name: 'prop-brass-dividers', fx: 0.19, fy: 0.16, h: 220, rot: 0.22 },
+    { name: 'prop-wax-seal', fx: 0.78, fy: 0.14, h: 175, rot: -0.12 },
+    { name: 'prop-oil-lamp', fx: 0.85, fy: -0.04, h: 230, rot: 0.03, glow: true },
+    { name: 'prop-tied-scroll', fx: 0.91, fy: 0.20, h: 160, rot: 0.09 }
   ];
   const SF_PROP_MIN_PX = 46;
 
@@ -2011,7 +2055,7 @@
       const h = Math.max(p.h, SF_PROP_MIN_PX / scale);
       const w = h * (img.naturalWidth / img.naturalHeight);
       const cx = SCROLL_LEFT + (SCROLL_RIGHT - SCROLL_LEFT) * p.fx;
-      const cy = deckleBottom + 40 / scale + h * 0.5;
+      const cy = deckleBottom + 40 / scale + h * 0.5 + (p.fy || 0) * h;
       const rad = Math.max(w, h) * 0.8;
       if (cx + rad < vMinX || cx - rad > vMaxX || cy + rad < vMinY || cy - rad > vMaxY) continue;
       ctx.save();

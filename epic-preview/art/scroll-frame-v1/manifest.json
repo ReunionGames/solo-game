@@ -36,9 +36,10 @@
     "masters/gen-shaft-master.jpg",
     "masters/gen-deckle-master.jpg",
     "masters/gen-wood-light-master.jpg",
-    "masters/gen-props-master.jpg"
+    "masters/gen-props-master.jpg",
+    "masters/gen-tabletop-bg-master.jpg"
   ],
-  "generated": "All masters were generated images (scroll handles, deckled parchment edge, wood tabletop, scribe props). No product cards, box art or logo are included.",
+  "generated": "All masters were generated images (scroll handles, deckled parchment edge, wood tabletop, scribe props, and the giant tabletop background). The giant tabletop master was generated with the image generation tool as a new 1280x720 overhead desk, then graded, lit and edge-faded by build_tabletop_bg_v2.py. No product cards, box art or logo are included.",
   "ambience_reference": "Before or After backgrounds, painted-in hanging oil-lamp light",
   "total_bytes": 225366,
   "files": [
@@ -185,6 +186,22 @@
       "bytes": 13528,
       "kb": 13.2,
       "mode": "RGBA"
+    },
+    {
+      "file": "tabletop-bg-light.webp",
+      "width": 2560,
+      "height": 1600,
+      "bytes": 225196,
+      "kb": 219.9,
+      "mode": "RGB"
+    },
+    {
+      "file": "tabletop-bg-dark.webp",
+      "width": 2560,
+      "height": 1600,
+      "bytes": 218972,
+      "kb": 213.8,
+      "mode": "RGB"
     }
   ],
   "info": {
@@ -201,5 +218,53 @@
       1.3344827890396118,
       0.9421091675758362
     ]
+  },
+  "tabletop_bg": {
+    "replaces": "The repeating 512x512 tabletop-wood tiles, which read as tiny diagonal wallpaper at minimum zoom. Those tile files are left in place but should no longer be drawn as the tabletop.",
+    "files": {
+      "light": "tabletop-bg-light.webp",
+      "dark": "tabletop-bg-dark.webp"
+    },
+    "dimensions": [
+      2560,
+      1600
+    ],
+    "aspect": "16:10",
+    "format": "RGB lossy WebP, one non-tiling image per theme",
+    "sizes": [
+      {
+        "file": "tabletop-bg-light.webp",
+        "width": 2560,
+        "height": 1600,
+        "bytes": 225196,
+        "kb": 219.9,
+        "mode": "RGB",
+        "webp_quality": 65,
+        "edge_hex": "#3B2211"
+      },
+      {
+        "file": "tabletop-bg-dark.webp",
+        "width": 2560,
+        "height": 1600,
+        "bytes": 218972,
+        "kb": 213.8,
+        "mode": "RGB",
+        "webp_quality": 86,
+        "edge_hex": "#1B0E09"
+      }
+    ],
+    "edge_hex_light": "#3B2211",
+    "edge_hex_dark": "#1B0E09",
+    "edge_fade": "All four outer edges fade smoothly into the solid edge colour. Top fade about 9%, bottom about 11%, left and right about 7%. On tall portrait screens, extend above and below with the matching edge hex.",
+    "planks": "Seven wide horizontal antique desk planks, full width, no micro-tiling.",
+    "safe_zones": {
+      "scroll_cradle": "y 32-68% (y 512-1088): calm even planks behind the scroll",
+      "lamp_pools": "open upper y 9-32% and lower y 68-82%, left and right of the bottom-centre UI: baked-in warm oil-lamp pools",
+      "top_hud": "y 0-9% kept calmer and darker",
+      "bottom_centre_ui": "x 25-75%, y 78-100% kept calmer for the fanned hand and Period pills"
+    },
+    "builder": "build_tabletop_bg_v2.py",
+    "source_master": "masters/gen-tabletop-bg-master.jpg",
+    "note": "New generated desk master, not an upscale or patch of the old 512x512 tile. No props, cards or text are baked into the tabletop."
   }
 }
