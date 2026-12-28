@@ -1,0 +1,71 @@
+{
+  "pack": "epic-journey full-bleed environment backgrounds, scroll-frame-v2",
+  "builder": "build_env_bg_v2.py",
+  "direction": "One static full-screen environment per device and theme, with atmosphere and ancient scribe paraphernalia baked in. Separate prop sprites are retired.",
+  "palette": {
+    "parchment_light": "#E6D5B4",
+    "vellum_dark": "#1B140E"
+  },
+  "files": [
+    {
+      "file": "env-bg-desktop-light.webp",
+      "width": 2560,
+      "height": 1600,
+      "bytes": 254286,
+      "kb": 248.3,
+      "mode": "RGB",
+      "webp_quality": 65
+    },
+    {
+      "file": "env-bg-desktop-dark.webp",
+      "width": 2560,
+      "height": 1600,
+      "bytes": 255756,
+      "kb": 249.8,
+      "mode": "RGB",
+      "webp_quality": 86
+    },
+    {
+      "file": "env-bg-mobile-light.webp",
+      "width": 1080,
+      "height": 2340,
+      "bytes": 204642,
+      "kb": 199.8,
+      "mode": "RGB",
+      "webp_quality": 59
+    },
+    {
+      "file": "env-bg-mobile-dark.webp",
+      "width": 1080,
+      "height": 2340,
+      "bytes": 195482,
+      "kb": 190.9,
+      "mode": "RGB",
+      "webp_quality": 85
+    }
+  ],
+  "safe_zones": {
+    "desktop": {
+      "scroll_cradle": "x 6-94%, y 32-68%, calm empty desk",
+      "top_hud": "y 0-9%, kept calmer and darker",
+      "bottom_centre_ui": "x 25-75%, y 78-100%, kept calmer for the fanned hand and Period pills",
+      "details": "oil lamps and scribe objects sit in the corners and outer margins"
+    },
+    "mobile": {
+      "scroll_cradle": "y 38-62%, calm horizontal desk",
+      "upper_details": "y 9-36%",
+      "lower_details": "y 64-78%",
+      "top_hud": "y 0-9%",
+      "bottom_ui": "y 78-100%",
+      "fill": "full-bleed environment from top to bottom, no solid-colour void"
+    }
+  },
+  "sources": [
+    "masters/gen-env-desktop-master.jpg",
+    "masters/gen-env-mobile-master.jpg",
+    "../scroll-frame-v1/scroll-handle-*.webp and scroll-edge-*.webp, used only on the QA proofs"
+  ],
+  "generated": "Two dedicated masters were newly generated with the image generation tool (GenerateImage): masters/gen-env-desktop-master.jpg is a 1280x720 landscape Ancient Near Eastern scribe workspace, and masters/gen-env-mobile-master.jpg is a separate 720x1280 tall portrait workspace, regenerated once because the first portrait master showed lamps with holes in the bowls and stray sticks. The rejected portrait master is kept as masters/gen-env-mobile-master-rejected-holes.jpg and is not used. Light and dark deliveries are graded from those masters. No product cards, box art or logo are included.",
+  "ambience_reference": "Before or After backgrounds, bg-desktop.webp and bg-mobile.webp: painted-in warm oil-lamp light and a complete framed environment.",
+  "kept_from_v1": "Carved handles and deckled edges remain in scroll-frame-v1/. The five separate prop sprites are retired and are not baked as separate files here; similar scribe objects are painted into these backgrounds."
+}

@@ -1137,14 +1137,12 @@
     const vMaxY = cam.y + halfH;
 
     // ---- PASS 1: Outer Desk Ground & Scroll Parchment ----
+    // v9-2c: ONE static viewport-fixed full-bleed environment background (like Before or After),
+    // drawn in screen space before the world camera transform, so the scroll pans and zooms over it.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = isDark ? '#120D08' : '#23170F';
+    ctx.fillStyle = isDark ? '#140B07' : '#2A1A0E';
     ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
-    {
-      ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
-      drawScrollFrameTabletop(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY);
-      drawScrollFrameProps(ctx, vMinX, vMaxX, vMinY, vMaxY);
-    }
+    drawEnvBackground(ctx, isDark);
 
     ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
     ctx.imageSmoothingEnabled = true;
@@ -1625,7 +1623,7 @@
   // ==================== v9-2 LIVING-MAP PERIOD PACKS (manifest-driven, Periods 1..N) ====================
   // Oholiab production art: art/periods/period-0N/{manifest.json, base tiles, event stamps}.
   // Periods are discovered by probing period-01, period-02, ... so a new Period folder drops in with no code change.
-  const LIVING_ART_V = '?v=9-2b';
+  const LIVING_ART_V = '?v=9-2c';
   const LIVING_PERIOD_MAX_PROBE = 12;
   const LIVING_THEME_KEYS = { hybrid: 'hybrid-10-4', sepia: 'sepia-10-2', dark: 'nocturnal-option-b' };
   const livingMap = {
@@ -1900,15 +1898,13 @@
     ctx.restore();
   }
 
-  // ==================== v9-2 SCROLL FRAME: carved handles, deckled edges, painted-light tabletop ====================
+  // ==================== v9-2 SCROLL FRAME: carved handles, deckled edges (v9-2c: static full-bleed environment background) ====================
   const SCROLL_FRAME_DIR = ASSET_BASE + '/scroll-frame-v1/';
   const scrollFrame = { imgs: {}, patterns: {}, ready: false };
   const SCROLL_FRAME_FILES = [
     'scroll-handle-cap-top-light', 'scroll-handle-cap-bottom-light', 'scroll-handle-shaft-light',
     'scroll-handle-cap-top-dark', 'scroll-handle-cap-bottom-dark', 'scroll-handle-shaft-dark',
-    'scroll-edge-top-light', 'scroll-edge-bottom-light', 'scroll-edge-top-dark', 'scroll-edge-bottom-dark',
-    'tabletop-lamp-glow',
-    'prop-reed-pen-inkpot', 'prop-brass-dividers', 'prop-wax-seal', 'prop-oil-lamp', 'prop-tied-scroll'
+    'scroll-edge-top-light', 'scroll-edge-bottom-light', 'scroll-edge-top-dark', 'scroll-edge-bottom-dark'
   ];
   function initScrollFrameLoader() {
     let pending = SCROLL_FRAME_FILES.length;
@@ -1921,28 +1917,42 @@
       });
     });
   }
-  // v9-2b giant non-tiling tabletop: one 2560x1600 image per theme (light / dark), loaded lazily for the active theme only.
-  const TABLETOP_BG_EDGE = { light: '#3B2211', dark: '#1B0E09' };
-  const tabletopBg = { loading: {}, manifestAsked: false };
-  function ensureTabletopBg(isDark) {
+  // v9-2c full-bleed static environment: one image per orientation (desktop landscape / mobile portrait)
+  // and theme (light / dark). Only the single image matching the current device + theme is fetched;
+  // switching theme or rotating loads the newly needed one on demand.
+  const ENV_BG_DIR = ASSET_BASE + '/scroll-frame-v2/';
+  const envBg = { loading: {} };
+  function envBgName(isDark) {
+    const orient = (cachedVh > cachedVw) ? 'mobile' : 'desktop';
     const tone = isDark ? 'dark' : 'light';
-    const name = 'tabletop-bg-' + tone;
-    if (!tabletopBg.manifestAsked && typeof fetch === 'function') {
-      tabletopBg.manifestAsked = true;
-      fetch(SCROLL_FRAME_DIR + 'manifest.json' + LIVING_ART_V).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
-        const tb = m && m.tabletop_bg;
-        if (!tb) return;
-        if (/^#[0-9a-f]{6}$/i.test(tb.edge_hex_light || '')) TABLETOP_BG_EDGE.light = tb.edge_hex_light;
-        if (/^#[0-9a-f]{6}$/i.test(tb.edge_hex_dark || '')) TABLETOP_BG_EDGE.dark = tb.edge_hex_dark;
-        scheduleMapRender();
-      }).catch(function () {});
-    }
-    if (scrollFrame.imgs[name] || tabletopBg.loading[name]) return;
-    tabletopBg.loading[name] = true;
-    loadDecodedCanvasImg(SCROLL_FRAME_DIR + name + '.webp' + LIVING_ART_V, function (img) {
+    return 'env-bg-' + orient + '-' + tone;
+  }
+  function ensureEnvBg(isDark) {
+    const name = envBgName(isDark);
+    if (scrollFrame.imgs[name] || envBg.loading[name]) return;
+    envBg.loading[name] = true;
+    loadDecodedCanvasImg(ENV_BG_DIR + name + '.webp' + LIVING_ART_V, function (img) {
       scrollFrame.imgs[name] = img;
       scheduleMapRender();
     });
+  }
+  // CSS object-fit: cover, centred on the viewport, in screen coordinates.
+  function drawEnvBackground(ctx, isDark) {
+    ensureEnvBg(isDark);
+    const img = scrollFrame.imgs[envBgName(isDark)];
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const vw = cachedVw, vh = cachedVh;
+    const scale = Math.max(vw / img.naturalWidth, vh / img.naturalHeight);
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    const dx = (vw - dw) * 0.5;
+    const dy = (vh - dh) * 0.5;
+    ctx.save();
+    ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
   }
 
   function scrollFramePattern(ctx, name) {
@@ -1986,36 +1996,6 @@
     }
   }
 
-  // v9-2b: one giant 2560x1600 (16:10) tabletop image drawn ONCE, anchored in world space on the scroll centre,
-  // sized so the scroll (x 540..22260) sits inside the x 6%..94% cradle. Outside the image (tall portrait phones)
-  // the desk is the image's solid outer-edge walnut colour, so there is no seam. Always behind the scroll sheet.
-  const TABLETOP_BG_DESK_W = (SCROLL_RIGHT - SCROLL_LEFT) / 0.88;
-  const TABLETOP_BG_DESK_H = TABLETOP_BG_DESK_W * (1600 / 2560);
-  function drawScrollFrameTabletop(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY) {
-    if (vMaxX <= vMinX || vMaxY <= vMinY) return;
-    ensureTabletopBg(isDark);
-    const tone = isDark ? 'dark' : 'light';
-    ctx.save();
-    // Clip to the desk outside the scroll sheet so the tabletop never sits under the parchment.
-    ctx.beginPath();
-    ctx.rect(vMinX - 2, vMinY - 2, (vMaxX - vMinX) + 4, (vMaxY - vMinY) + 4);
-    ctx.rect(SCROLL_LEFT, SCROLL_TOP, SCROLL_RIGHT - SCROLL_LEFT, SCROLL_BOTTOM - SCROLL_TOP);
-    ctx.clip('evenodd');
-    ctx.fillStyle = TABLETOP_BG_EDGE[tone];
-    ctx.fillRect(vMinX - 2, vMinY - 2, (vMaxX - vMinX) + 4, (vMaxY - vMinY) + 4);
-    const img = scrollFrame.imgs['tabletop-bg-' + tone];
-    if (img) {
-      const cx = (SCROLL_LEFT + SCROLL_RIGHT) * 0.5;
-      const cy = (SCROLL_TOP + SCROLL_BOTTOM) * 0.5;
-      const dx = cx - TABLETOP_BG_DESK_W * 0.5;
-      const dy = cy - TABLETOP_BG_DESK_H * 0.5;
-      if (dx < vMaxX && dx + TABLETOP_BG_DESK_W > vMinX && dy < vMaxY && dy + TABLETOP_BG_DESK_H > vMinY) {
-        ctx.drawImage(img, dx, dy, TABLETOP_BG_DESK_W, TABLETOP_BG_DESK_H);
-      }
-    }
-    ctx.restore();
-  }
-
   function drawScrollFrameEdges(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY) {
     const tone = isDark ? 'dark' : 'light';
     const top = scrollFrame.imgs['scroll-edge-top-' + tone];
@@ -2028,46 +2008,6 @@
     }
     if (bot && SCROLL_BOTTOM + SF_EDGE_H >= vMinY - 4 && SCROLL_BOTTOM <= vMaxY + 4) {
       tileImageRect(ctx, bot, SCROLL_LEFT, SCROLL_BOTTOM, SCROLL_RIGHT - SCROLL_LEFT, SF_EDGE_H, 1024, SF_EDGE_H, x0, x1);
-    }
-  }
-
-  // Props sit on the wooden desk below the scroll, outside the parchment and deckled edge.
-  // At the full zoomed-out handle view the desk band is only a few screen pixels tall, so each prop
-  // keeps a minimum on-screen size and the row sits in the open desk beneath the scroll.
-  // v9-2b: organic scribe-prop clusters on the lower-left and lower-right desk bands, clear of the
-  // bottom-centre fanned hand and Period pills (x 25%..75%). fy = vertical offset as a fraction of prop height.
-  const SF_PROPS = [
-    { name: 'prop-reed-pen-inkpot', fx: 0.10, fy: 0.00, h: 210, rot: -0.10 },
-    { name: 'prop-brass-dividers', fx: 0.19, fy: 0.16, h: 220, rot: 0.22 },
-    { name: 'prop-wax-seal', fx: 0.78, fy: 0.14, h: 175, rot: -0.12 },
-    { name: 'prop-oil-lamp', fx: 0.85, fy: -0.04, h: 230, rot: 0.03, glow: true },
-    { name: 'prop-tied-scroll', fx: 0.91, fy: 0.20, h: 160, rot: 0.09 }
-  ];
-  const SF_PROP_MIN_PX = 46;
-
-  function drawScrollFrameProps(ctx, vMinX, vMaxX, vMinY, vMaxY) {
-    const scale = Math.max(0.005, cam.scale);
-    const deckleBottom = SCROLL_BOTTOM + SF_EDGE_H;
-    for (let i = 0; i < SF_PROPS.length; i++) {
-      const p = SF_PROPS[i];
-      const img = scrollFrame.imgs[p.name];
-      if (!img) continue;
-      const h = Math.max(p.h, SF_PROP_MIN_PX / scale);
-      const w = h * (img.naturalWidth / img.naturalHeight);
-      const cx = SCROLL_LEFT + (SCROLL_RIGHT - SCROLL_LEFT) * p.fx;
-      const cy = deckleBottom + 40 / scale + h * 0.5 + (p.fy || 0) * h;
-      const rad = Math.max(w, h) * 0.8;
-      if (cx + rad < vMinX || cx - rad > vMaxX || cy + rad < vMinY || cy - rad > vMaxY) continue;
-      ctx.save();
-      ctx.translate(cx, cy);
-      if (p.rot) ctx.rotate(p.rot);
-      if (p.glow && scrollFrame.imgs['tabletop-lamp-glow']) {
-        const g = scrollFrame.imgs['tabletop-lamp-glow'];
-        const gw = w * 2.3;
-        ctx.drawImage(g, -gw * 0.5, -gw * 0.42, gw, gw);
-      }
-      ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
-      ctx.restore();
     }
   }
 
