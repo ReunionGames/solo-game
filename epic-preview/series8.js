@@ -160,10 +160,30 @@
   }
 
   let state = loadState();
-  try {
-    const _up = new URLSearchParams(window.location.search).get('polarity');
-    if (_up === 'light' || _up === 'dark') state.polarity = _up;
-  } catch (e) {}
+  // v9-1f: Appearance mode ('light' | 'dark' | 'device') lives in its own key so legacy
+  // state.polarity values (always written as 'light'/'dark') never count as a saved choice.
+  const APPEARANCE_KEY = 'ckEpicAppearanceModeV1';
+  const deviceDarkQuery = (typeof window.matchMedia === 'function') ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function readSavedAppearance() {
+    try {
+      const v = localStorage.getItem(APPEARANCE_KEY);
+      return (v === 'light' || v === 'dark' || v === 'device') ? v : null;
+    } catch (e) { return null; }
+  }
+  function resolveInitialAppearance() {
+    let urlPol = null;
+    try { urlPol = new URLSearchParams(window.location.search).get('polarity'); } catch (e) {}
+    if (urlPol === 'light' || urlPol === 'dark') return urlPol; // explicit URL wins for the initial view only
+    return readSavedAppearance() || 'device';
+  }
+  let appearanceMode = resolveInitialAppearance();
+  function devicePrefersDark() { return !!(deviceDarkQuery && deviceDarkQuery.matches); }
+  function effectivePolarityFor(mode) {
+    if (mode === 'dark') return 'dark';
+    if (mode === 'light') return 'light';
+    return devicePrefersDark() ? 'dark' : 'light';
+  }
+  state.polarity = effectivePolarityFor(appearanceMode);
   function normaliseSeries10Settings() {
     state.mapStyle = state.mapStyle === 'sepia' ? 'sepia' : 'hybrid';
     state.polarity = state.polarity === 'dark' ? 'dark' : 'light';
@@ -2941,6 +2961,16 @@
     return (state.twilightVeil / 100).toFixed(2);
   }
 
+  function syncAppearanceButtons() {
+    document.querySelectorAll('[data-appearance]').forEach(btn => {
+      const on = btn.getAttribute('data-appearance') === appearanceMode;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  // Applies the effective light/dark polarity to the map (state.polarity stays 'light' | 'dark').
   function applyPolarity(pol, persist) {
     state.polarity = pol === 'dark' ? 'dark' : 'light';
     const isDark = state.polarity === 'dark';
@@ -2951,18 +2981,7 @@
 
     syncShroudBlooms(lastBloomOverrides);
     scheduleMapRender();
-
-    document.querySelectorAll('[data-polarity]').forEach(btn => {
-      const on = btn.getAttribute('data-polarity') === state.polarity;
-      btn.classList.toggle('is-active', on);
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    const note = document.getElementById('polarityNote');
-    if (note) {
-      note.textContent = isDark
-        ? 'Option B (Dark Vellum · Ivory Text): nocturnal gilded-ink vellum with warm anti-halation ivory prose.'
-        : 'Option A (Light Parchment · Dark Ink): warm sunlit parchment with deep sepia-espresso ink.';
-    }
+    syncAppearanceButtons();
     const mapStyleGroup = document.getElementById('mapStyleGroup');
     if (mapStyleGroup) {
       mapStyleGroup.style.opacity = isDark ? '0.52' : '';
@@ -2971,9 +2990,38 @@
     if (persist !== false) saveState();
   }
 
-  document.querySelectorAll('[data-polarity]').forEach(btn => {
-    btn.addEventListener('click', () => applyPolarity(btn.getAttribute('data-polarity')));
+  // v9-1f: user picks Light | Dark | Device in Settings; always overrides and saves.
+  function applyAppearance(mode, persist) {
+    appearanceMode = (mode === 'light' || mode === 'dark') ? mode : 'device';
+    if (persist !== false) {
+      try { localStorage.setItem(APPEARANCE_KEY, appearanceMode); } catch (e) {}
+    }
+    applyPolarity(effectivePolarityFor(appearanceMode), persist);
+  }
+
+  document.querySelectorAll('[data-appearance]').forEach(btn => {
+    btn.addEventListener('click', () => applyAppearance(btn.getAttribute('data-appearance')));
   });
+  const appearanceSeg = document.querySelector('.appearance-seg');
+  if (appearanceSeg) {
+    appearanceSeg.addEventListener('keydown', ev => {
+      const keys = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+      if (!(ev.key in keys)) return;
+      const order = ['light', 'dark', 'device'];
+      const next = order[(order.indexOf(appearanceMode) + keys[ev.key] + order.length) % order.length];
+      ev.preventDefault();
+      applyAppearance(next);
+      const nb = appearanceSeg.querySelector('[data-appearance="' + next + '"]');
+      if (nb) nb.focus();
+    });
+  }
+  function onDeviceSchemeChange() {
+    if (appearanceMode === 'device') applyPolarity(effectivePolarityFor('device'), false);
+  }
+  if (deviceDarkQuery) {
+    if (typeof deviceDarkQuery.addEventListener === 'function') deviceDarkQuery.addEventListener('change', onDeviceSchemeChange);
+    else if (typeof deviceDarkQuery.addListener === 'function') deviceDarkQuery.addListener(onDeviceSchemeChange);
+  }
 
   function applyTwilightVeil(pct, persist) {
     let v = Math.round(Number(pct));
@@ -3014,7 +3062,7 @@
     closeAllOverlays();
     const keepPol = state.polarity;
     const fresh = defaultState();
-    fresh.polarity = keepPol;
+    fresh.polarity = keepPol; // appearanceMode is kept separately (its own localStorage key)
     Object.keys(state).forEach(k => { delete state[k]; });
     Object.assign(state, fresh);
     saveState();
@@ -3211,7 +3259,7 @@
   buildZones();
   buildLabPanel();
   initLivingPilotLoader();
-  applyPolarity(state.polarity, false);
+  applyAppearance(appearanceMode, false);
   applyTwilightVeil(state.twilightVeil, false);
   syncShroudBlooms();
   applyPocketAlpha(state.pocketAlpha);
@@ -3260,6 +3308,8 @@
     placeCard,
     applyPocketAlpha,
     applyPolarity,
+    applyAppearance,
+    getAppearanceMode: () => appearanceMode,
     applyMapStyle,
     applyTwilightVeil,
     cancelRevealCamera,

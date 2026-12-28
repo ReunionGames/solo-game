@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./series8.css?v=9-1e">
+  <link rel="stylesheet" href="./series8.css?v=9-1f">
 </head>
 <body class="lab-open">
   <!-- Mobile Warm Sepia Scrim over Right Map Sliver (tap to close Lab drawer) -->
@@ -159,12 +159,13 @@
     </div>
     <div class="drawer-body">
       <div class="setting-group">
-        <div class="setting-label">Map Theme (Lab stays Dark Vellum)</div>
-        <div class="preset-row" role="group" aria-label="Map theme polarity">
-          <button type="button" class="preset-btn is-active" data-polarity="light" aria-pressed="true">Light Parchment</button>
-          <button type="button" class="preset-btn" data-polarity="dark" aria-pressed="false">Dark Vellum</button>
+        <div class="setting-label" id="appearanceLabel">Appearance</div>
+        <div class="preset-row appearance-seg" role="radiogroup" aria-labelledby="appearanceLabel">
+          <button type="button" class="preset-btn" data-appearance="light" role="radio" aria-checked="false">Light</button>
+          <button type="button" class="preset-btn" data-appearance="dark" role="radio" aria-checked="false">Dark</button>
+          <button type="button" class="preset-btn is-active" data-appearance="device" role="radio" aria-checked="true">Device</button>
         </div>
-        <p class="setting-note">Switches the map scroll between Light Parchment and Option B Dark Vellum. The Chronicle Lab panel always stays Dark Vellum.</p>
+        <p class="setting-note" id="polarityNote">Follows your device's light or dark setting when set to Device. The Chronicle panel stays dark.</p>
       </div>
 
       <div class="setting-group" id="mapStyleGroup">
@@ -221,6 +222,6 @@
   <script src="./storage.js?v=8-2"></script>
   <script src="./audio.js?v=8-2"></script>
   <script src="./lab-reveal.js?v=8-14"></script>
-  <script src="./series8.js?v=9-1e"></script>
+  <script src="./series8.js?v=9-1f"></script>
 </body>
 </html>

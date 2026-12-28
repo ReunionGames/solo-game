@@ -2897,3 +2897,34 @@ body:not(.lab-open) .lab-ribbon-tab {
 .settings-drawer .drawer-body {
   padding-bottom: 0;
 }
+
+/* ---------- v9-1f: APPEARANCE 3-WAY SEGMENTED CONTROL (Light | Dark | Device) ---------- */
+.preset-row.appearance-seg {
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  padding: 3px;
+  border: 1px solid rgba(212, 172, 98, 0.38);
+  border-radius: 11px;
+  background: rgba(24, 15, 10, 0.62);
+}
+.appearance-seg .preset-btn {
+  border-color: transparent;
+  background: transparent;
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 9px 6px;
+  letter-spacing: 0.04em;
+  color: rgba(246, 236, 215, 0.78);
+}
+.appearance-seg .preset-btn:hover {
+  border-color: rgba(212, 172, 98, 0.45);
+}
+.appearance-seg .preset-btn.is-active {
+  background: linear-gradient(180deg, rgba(154, 108, 36, 0.9), rgba(102, 68, 22, 0.95));
+  border-color: var(--gold-bright);
+  color: #FFF8E8;
+}
+.appearance-seg .preset-btn:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 1px;
+}
