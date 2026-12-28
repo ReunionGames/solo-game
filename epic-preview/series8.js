@@ -447,6 +447,9 @@
 
   function applyCamera() {
     camDirty = false;
+    // v9-2k: hard stop at the room-background edges on every camera update (drag, touch, pinch,
+    // wheel, zoom, resize, glide/jump and reveal-camera animations alike).
+    clampCameraToBackground();
     const tx = cachedVw * 0.5 - cam.x * cam.scale;
     const ty = cachedVh * 0.5 - cam.y * cam.scale;
     world.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + cam.scale.toFixed(5) + ')';
@@ -489,10 +492,27 @@
   function clampCamera() {
     const minS = getMinScale();
     cam.scale = Math.max(minS, Math.min(MAX_SCALE, cam.scale));
-    const padX = 900;
-    const padY = 900;
-    cam.x = Math.max(-padX, Math.min(WORLD_W + padX, cam.x));
-    cam.y = Math.max(-padY, Math.min(WORLD_H + padY, cam.y));
+    clampCameraToBackground();
+  }
+
+  // v9-2k (Luke, 28 Dec 2026 20:39 GMT, via Hector): "I shouldn't be able to navigate off the
+  // background, it should have a hard stop with the background coming no further than the edge of
+  // the screen." The camera centre is clamped so the world-space room background always covers the
+  // whole viewport: camX in [bgX + halfW, bgX + bgW - halfW], camY likewise (centred if the
+  // background is no wider/taller than the view). A 1 CSS px inset guards against rounding.
+  // There is no pan inertia/fling in this build, so a hard positional clamp is a hard stop.
+  function clampCameraToBackground() {
+    const s = Math.max(1e-6, cam.scale);
+    const bg = envWorldRect(state && state.polarity === 'dark');
+    if (!bg || !(bg.w > 0) || !(bg.h > 0)) return;
+    const halfW = (cachedVw * 0.5) / s + 1 / s;
+    const halfH = (cachedVh * 0.5) / s + 1 / s;
+    const minX = bg.x + halfW, maxX = bg.x + bg.w - halfW;
+    const minY = bg.y + halfH, maxY = bg.y + bg.h - halfH;
+    if (minX >= maxX) cam.x = bg.x + bg.w * 0.5;
+    else cam.x = Math.max(minX, Math.min(maxX, cam.x));
+    if (minY >= maxY) cam.y = bg.y + bg.h * 0.5;
+    else cam.y = Math.max(minY, Math.min(maxY, cam.y));
   }
 
   function stopCameraAnim() {
@@ -4841,6 +4861,9 @@
     getActiveRafCount,
     getDecodedPlateCount,
     renderMapCanvas,
+    getEnvBgWorldRect: () => { const b = envWorldRect(state && state.polarity === 'dark'); return { x: b.x, y: b.y, w: b.w, h: b.h, name: b.name }; },
+    getViewportSize: () => ({ vw: cachedVw, vh: cachedVh }),
+    getMinScale,
     mapCanvas,
     shroudCanvas,
     openLabPanel,
