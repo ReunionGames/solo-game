@@ -3291,3 +3291,18 @@ html.polarity-dark .hand-tray.fan-hand .hand-card.is-front.is-ready {
 #demoControlsGroup .map-toggle-row { display: grid; grid-template-columns: 1fr; gap: 6px; }
 #demoControlsGroup .map-toggle-row-2 { grid-template-columns: 1fr 1fr; }
 #demoControlsGroup .map-toggle-row .preset-btn { width: 100%; min-height: 40px; white-space: normal; }
+
+/* v9-2p: pill note when the New Two-Layer map falls back to Current outside Tight + Period Breath */
+.map-toggle-note {
+  display: inline-block;
+  margin: 6px 0 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 142, 72, 0.55);
+  background: rgba(217, 170, 90, 0.14);
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  opacity: 0.9;
+}
+.map-toggle-note[hidden] { display: none; }
