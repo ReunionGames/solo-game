@@ -306,8 +306,9 @@
       mapCanvas.width = mw;
       mapCanvas.height = mh;
     }
-    const sw = Math.max(1, Math.round(cachedVw * 0.5));
-    const sh = Math.max(1, Math.round(cachedVh * 0.5));
+    const lmScale = Math.min(0.25, 420 / Math.max(1, cachedVw, cachedVh));
+    const sw = Math.max(1, Math.round(cachedVw * lmScale));
+    const sh = Math.max(1, Math.round(cachedVh * lmScale));
     if (shroudCanvas.width !== sw || shroudCanvas.height !== sh) {
       shroudCanvas.width = sw;
       shroudCanvas.height = sh;
@@ -1144,6 +1145,9 @@
     ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
     drawEnvBackground(ctx, isDark);
 
+    // v9-2d: soft warm contact shadow so the scroll rests physically on the lamplit desk
+    drawScrollContactShadow(ctx, s, tx, ty, isDark, vMinX, vMaxX, vMinY, vMaxY);
+
     ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -1365,85 +1369,15 @@
       }
     }
 
-    // ---- PASS 3: Seamless Twilight Shroud + Circular Reveal Blooms (ZERO rectangular seams!) ----
+    // ---- PASS 3: v9-2d Unified Room-Darkness Lightmap (scroll + desk share one room shadow) ----
+    // Built on the low-res shroud canvas; composited later, after the deckled edges and handles,
+    // so the whole scroll frame sits in the same room darkness. Placed-card blooms and the
+    // card-to-circle morph wave punch through exactly as before.
     const sw = shroudCanvas.width;
     const sh = shroudCanvas.height;
     const sx = sw / Math.max(1, cachedVw);
     const sy = sh / Math.max(1, cachedVh);
-    const sctx = shroudCtx;
-
-    sctx.setTransform(1, 0, 0, 1, 0, 0);
-    sctx.globalCompositeOperation = 'source-over';
-    sctx.globalAlpha = 1;
-    sctx.clearRect(0, 0, sw, sh);
-
-    const sl = Math.max(0, (tx + SCROLL_LEFT * s) * sx);
-    const st = Math.max(0, (ty + SCROLL_TOP * s) * sy);
-    const sr = Math.min(sw, (tx + SCROLL_RIGHT * s) * sx);
-    const sb = Math.min(sh, (ty + SCROLL_BOTTOM * s) * sy);
-
-    if (sr > sl && sb > st) {
-      const shGrad = sctx.createLinearGradient(0, st, 0, sb);
-      if (isDark) {
-        shGrad.addColorStop(0, '#090705');
-        shGrad.addColorStop(0.5, '#0B0806');
-        shGrad.addColorStop(1, '#090705');
-      } else {
-        shGrad.addColorStop(0, '#18100C');
-        shGrad.addColorStop(0.5, '#221611');
-        shGrad.addColorStop(1, '#170F0B');
-      }
-      sctx.globalAlpha = Number(effectiveShroudAlpha());
-      sctx.fillStyle = shGrad;
-      sctx.fillRect(sl, st, sr - sl, sb - st);
-      sctx.globalAlpha = 1;
-
-      if (currentBlooms.length) {
-        sctx.globalCompositeOperation = 'destination-out';
-        for (let i = 0; i < currentBlooms.length; i++) {
-          const b = currentBlooms[i];
-          if (b.cx + b.r < vMinX || b.cx - b.r > vMaxX || b.cy + b.r < vMinY || b.cy - b.r > vMaxY) continue;
-          const bx = (tx + b.cx * s) * sx;
-          const by = (ty + b.cy * s) * sy;
-          const br = b.r * s * sx;
-          if (br < 1) continue;
-          if (b.shape) {
-            punchMorphShroud(sctx, b, tx, ty, s, sx, sy, sw, sh);
-            sctx.globalCompositeOperation = 'destination-out';
-            continue;
-          }
-          const bg = sctx.createRadialGradient(bx, by, 0, bx, by, br);
-          bg.addColorStop(0, 'rgba(0,0,0,1)');
-          bg.addColorStop(0.42, 'rgba(0,0,0,0.92)');
-          bg.addColorStop(0.72, 'rgba(0,0,0,0.38)');
-          bg.addColorStop(0.90, 'rgba(0,0,0,0.08)');
-          bg.addColorStop(1, 'rgba(0,0,0,0)');
-          sctx.fillStyle = bg;
-          sctx.beginPath();
-          sctx.arc(bx, by, br, 0, Math.PI * 2);
-          sctx.fill();
-        }
-        sctx.globalCompositeOperation = 'source-over';
-      }
-
-      // Composite seamless shroud onto #mapCanvas in screen space
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(shroudCanvas, 0, 0, mapCanvas.width, mapCanvas.height);
-    }
-
-    // ---- PASS 3B: Active Map Light-Bloom Wavefronts (~2.4s; card-shaped -> expanding circle, Reveal Lab light streak) ----
-    // v9-1h: draw in world space (the shroud composite above leaves the context in device pixels)
-    ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
-    const revKeys = Object.keys(activeMapReveals);
-    if (revKeys.length) {
-      const nowMs = performance.now();
-      for (let i = 0; i < revKeys.length; i++) {
-        const rev = activeMapReveals[revKeys[i]];
-        if (!rev || rev.r <= 2) continue;
-        if (!rev.cardId) rev.cardId = revKeys[i];
-        drawCardCircleWavefront(ctx, rev, isDark, nowMs);
-      }
-    }
+    buildRoomDarknessLightmap(isDark, s, tx, ty, sw, sh, sx, sy, vMinX, vMaxX, vMinY, vMaxY);
 
     // ---- PASS 4: Above-Shroud Layer (Golden Thread, Period Headers, Rollers, Overview Markers) ----
     ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
@@ -1505,6 +1439,28 @@
     if (!centredOverview && vMaxX >= SCROLL_RIGHT - 160) {
       if (!drawCarvedScrollHandle(ctx, 'right', isDark)) drawScrollRoller(ctx, SCROLL_RIGHT);
     }
+
+    // v9-2d: composite the unified room darkness ABOVE background + scroll + terrain + edges + handles
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(shroudCanvas, 0, 0, mapCanvas.width, mapCanvas.height);
+    drawPlacedCardAmberRims(ctx, isDark, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY);
+
+    // ---- PASS 3B: Active Map Light-Bloom Wavefronts (~2.4s; card-shaped -> expanding circle, Reveal Lab light streak) ----
+    // v9-1h: draw in world space (the shroud composite above leaves the context in device pixels)
+    ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+    const revKeys = Object.keys(activeMapReveals);
+    if (revKeys.length) {
+      const nowMs = performance.now();
+      for (let i = 0; i < revKeys.length; i++) {
+        const rev = activeMapReveals[revKeys[i]];
+        if (!rev || rev.r <= 2) continue;
+        if (!rev.cardId) rev.cardId = revKeys[i];
+        drawCardCircleWavefront(ctx, rev, isDark, nowMs);
+      }
+    }
+
 
     // Tier 3 Overview crisp mini-card markers along the thread (ZERO HTML Story Zones needed!)
     if (currentLodTier === 3) {
@@ -1623,7 +1579,7 @@
   // ==================== v9-2 LIVING-MAP PERIOD PACKS (manifest-driven, Periods 1..N) ====================
   // Oholiab production art: art/periods/period-0N/{manifest.json, base tiles, event stamps}.
   // Periods are discovered by probing period-01, period-02, ... so a new Period folder drops in with no code change.
-  const LIVING_ART_V = '?v=9-2c';
+  const LIVING_ART_V = '?v=9-2d';
   const LIVING_PERIOD_MAX_PROBE = 12;
   const LIVING_THEME_KEYS = { hybrid: 'hybrid-10-4', sepia: 'sepia-10-2', dark: 'nocturnal-option-b' };
   const livingMap = {
@@ -1936,6 +1892,184 @@
       scheduleMapRender();
     });
   }
+
+  // ==================== v9-2d UNIFIED ROOM-DARKNESS SHROUD ====================
+  // Oil-lamp flame positions, normalised (u, v) in each env-bg image, measured from the brightest
+  // flame pixels (upper-left, upper-right, lower-left, lower-right).
+  const ENV_LAMPS = {
+    'env-bg-desktop-light': [[0.1970, 0.2353], [0.7990, 0.2343], [0.1510, 0.7277], [0.8600, 0.7227]],
+    'env-bg-desktop-dark': [[0.1973, 0.2468], [0.7915, 0.2408], [0.1529, 0.7450], [0.8591, 0.7366]],
+    'env-bg-mobile-light': [[0.1701, 0.2677], [0.8324, 0.2602], [0.1600, 0.7141], [0.8389, 0.7157]],
+    'env-bg-mobile-dark': [[0.1827, 0.2736], [0.8370, 0.2714], [0.1587, 0.7239], [0.8496, 0.7266]]
+  };
+  const ENV_DIMS = { desktop: [2560, 1600], mobile: [1080, 2340] };
+  // Tunable lighting (experiment knobs)
+  const ROOM_LIGHT = {
+    lightAlpha: 0.70,
+    darkAlpha: 0.78,
+    lampStrength: 0.96,
+    lampRadiusDesk: 0.30,   // fraction of drawn bg width
+    lampRadiusMob: 0.40,    // fraction of drawn bg width
+    cardRadiusMul: 1.35,
+    cardMinScreenR: 78,     // overview: keep placed-card pools readable as light sources
+    cardStrength: 1.0,
+    rimAlpha: 0.30,
+    zoomEaseStart: 0.16,
+    zoomEaseEnd: 0.50,
+    zoomEaseAmount: 0.52
+  };
+  const envCover = { dx: 0, dy: 0, dw: 0, dh: 0, name: '' };
+
+  function envCoverTransform(isDark) {
+    const name = envBgName(isDark);
+    const orient = (cachedVh > cachedVw) ? 'mobile' : 'desktop';
+    const dims = ENV_DIMS[orient];
+    const vw = cachedVw, vh = cachedVh;
+    const scale = Math.max(vw / dims[0], vh / dims[1]);
+    envCover.dw = dims[0] * scale;
+    envCover.dh = dims[1] * scale;
+    envCover.dx = (vw - envCover.dw) * 0.5;
+    envCover.dy = (vh - envCover.dh) * 0.5;
+    envCover.name = name;
+  }
+
+  function drawScrollContactShadow(ctx, s, tx, ty, isDark, vMinX, vMaxX, vMinY, vMaxY) {
+    const L = SCROLL_LEFT - 250, R = SCROLL_RIGHT + 250;
+    const T = SCROLL_TOP - SF_EDGE_H - 20, B = SCROLL_BOTTOM + SF_EDGE_H + 20;
+    if (R < vMinX - 400 || L > vMaxX + 400 || B < vMinY - 400 || T > vMaxY + 400) return;
+    const x0 = tx + L * s, y0 = ty + T * s;
+    const w = (R - L) * s, h = (B - T) * s;
+    ctx.save();
+    ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+    ctx.shadowColor = isDark ? 'rgba(0, 0, 0, 0.62)' : 'rgba(16, 8, 3, 0.55)';
+    ctx.shadowBlur = Math.max(10, Math.min(46, 34));
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = Math.max(4, Math.min(16, 520 * s));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
+    const r = Math.min(40, h * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(x0 + r, y0);
+    ctx.lineTo(x0 + w - r, y0);
+    ctx.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
+    ctx.lineTo(x0 + w, y0 + h - r);
+    ctx.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
+    ctx.lineTo(x0 + r, y0 + h);
+    ctx.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r);
+    ctx.lineTo(x0, y0 + r);
+    ctx.quadraticCurveTo(x0, y0, x0 + r, y0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Soft organic pool: two slightly offset, slightly different ellipses, destination-out.
+  function punchOrganicPool(sctx, x, y, radius, strength, seed, squashY) {
+    if (radius < 0.6 || strength <= 0) return;
+    const sq = squashY || 1;
+    const ox = Math.sin(seed * 2.17) * radius * 0.07;
+    const oy = Math.cos(seed * 1.63) * radius * 0.06;
+    const lobes = [
+      [x, y, radius, radius * 0.94 * sq, strength],
+      [x + ox, y + oy, radius * 0.84, radius * 1.02 * sq, strength * 0.62]
+    ];
+    sctx.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < lobes.length; i++) {
+      const L = lobes[i];
+      const cx = L[0], cy = L[1], rx = Math.max(0.5, L[2]), ry = Math.max(0.5, L[3]), a = L[4];
+      sctx.save();
+      sctx.translate(cx, cy);
+      sctx.scale(1, ry / rx);
+      const g = sctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      g.addColorStop(0, 'rgba(0,0,0,' + a.toFixed(3) + ')');
+      g.addColorStop(0.38, 'rgba(0,0,0,' + (a * 0.86).toFixed(3) + ')');
+      g.addColorStop(0.68, 'rgba(0,0,0,' + (a * 0.40).toFixed(3) + ')');
+      g.addColorStop(0.88, 'rgba(0,0,0,' + (a * 0.10).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      sctx.fillStyle = g;
+      sctx.beginPath();
+      sctx.arc(0, 0, rx, 0, Math.PI * 2);
+      sctx.fill();
+      sctx.restore();
+    }
+  }
+
+  function roomAmbientAlpha(isDark, s) {
+    const veil = Math.max(35, Math.min(90, Number(state.twilightVeil) || 62)) / 62;
+    let a = (isDark ? ROOM_LIGHT.darkAlpha : ROOM_LIGHT.lightAlpha) * veil;
+    // Zoom-in readability: ease the room darkness back as the player zooms toward play scale.
+    const t = Math.max(0, Math.min(1, (s - ROOM_LIGHT.zoomEaseStart) / (ROOM_LIGHT.zoomEaseEnd - ROOM_LIGHT.zoomEaseStart)));
+    const ease = t * t * (3 - 2 * t);
+    a *= (1 - ROOM_LIGHT.zoomEaseAmount * ease);
+    return Math.max(0, Math.min(0.92, a));
+  }
+
+  function buildRoomDarknessLightmap(isDark, s, tx, ty, sw, sh, sx, sy, vMinX, vMaxX, vMinY, vMaxY) {
+    const sctx = shroudCtx;
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.globalCompositeOperation = 'source-over';
+    sctx.globalAlpha = 1;
+    sctx.clearRect(0, 0, sw, sh);
+    const a = roomAmbientAlpha(isDark, s);
+    sctx.fillStyle = isDark ? 'rgba(7, 4, 2,' + a.toFixed(3) + ')' : 'rgba(30, 17, 8,' + a.toFixed(3) + ')';
+    sctx.fillRect(0, 0, sw, sh);
+
+    // Room oil lamps, pinned through the same object-fit: cover transform as the background.
+    envCoverTransform(isDark);
+    const lamps = ENV_LAMPS[envCover.name] || [];
+    const mobile = cachedVh > cachedVw;
+    const lampR = envCover.dw * (mobile ? ROOM_LIGHT.lampRadiusMob : ROOM_LIGHT.lampRadiusDesk) * sx;
+    for (let i = 0; i < lamps.length; i++) {
+      const lx = (envCover.dx + lamps[i][0] * envCover.dw) * sx;
+      const ly = (envCover.dy + lamps[i][1] * envCover.dh) * sy;
+      punchOrganicPool(sctx, lx, ly, lampR, ROOM_LIGHT.lampStrength, i + 1.3, mobile ? 1.0 : 0.92);
+    }
+
+    // Placed cards as new warm light sources (plus the active reveal wave via its morph shape).
+    if (currentBlooms.length) {
+      for (let i = 0; i < currentBlooms.length; i++) {
+        const b = currentBlooms[i];
+        const reach = b.r * ROOM_LIGHT.cardRadiusMul;
+        if (b.cx + reach < vMinX || b.cx - reach > vMaxX || b.cy + reach < vMinY || b.cy - reach > vMaxY) continue;
+        if (b.shape) {
+          punchMorphShroud(sctx, b, tx, ty, s, sx, sy, sw, sh);
+          continue;
+        }
+        const bx = (tx + b.cx * s) * sx;
+        const by = (ty + b.cy * s) * sy;
+        const br = Math.max(b.r * s * ROOM_LIGHT.cardRadiusMul, ROOM_LIGHT.cardMinScreenR * Math.min(1, (b.frac == null ? 1 : b.frac) + 0.15)) * sx;
+        punchOrganicPool(sctx, bx, by, br, ROOM_LIGHT.cardStrength, i * 0.77 + 4.1, 1);
+      }
+    }
+    sctx.globalCompositeOperation = 'source-over';
+  }
+
+  // Subtle warm amber rim where each placed card's light meets the room darkness.
+  function drawPlacedCardAmberRims(ctx, isDark, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY) {
+    if (!currentBlooms.length || ROOM_LIGHT.rimAlpha <= 0) return;
+    ctx.save();
+    ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    const amb = roomAmbientAlpha(isDark, s);
+    for (let i = 0; i < currentBlooms.length; i++) {
+      const b = currentBlooms[i];
+      const rr = Math.max(b.r * ROOM_LIGHT.cardRadiusMul * s, ROOM_LIGHT.cardMinScreenR * Math.min(1, (b.frac == null ? 1 : b.frac) + 0.15));
+      if (rr < 3) continue;
+      if (b.cx + b.r * 1.4 < vMinX || b.cx - b.r * 1.4 > vMaxX || b.cy + b.r * 1.4 < vMinY || b.cy - b.r * 1.4 > vMaxY) continue;
+      const cx = tx + b.cx * s, cy = ty + b.cy * s;
+      const g = ctx.createRadialGradient(cx, cy, rr * 0.30, cx, cy, rr * 1.02);
+      const al = ROOM_LIGHT.rimAlpha * Math.min(1, amb / 0.5) * Math.min(1, (b.frac == null ? 1 : b.frac) * 1.2);
+      g.addColorStop(0, 'rgba(255, 176, 84, 0)');
+      g.addColorStop(0.55, 'rgba(255, 170, 78, ' + (al * 0.55).toFixed(3) + ')');
+      g.addColorStop(0.80, 'rgba(255, 158, 64, ' + al.toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255, 140, 50, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr * 1.02, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // CSS object-fit: cover, centred on the viewport, in screen coordinates.
   function drawEnvBackground(ctx, isDark) {
     ensureEnvBg(isDark);
