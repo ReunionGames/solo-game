@@ -1445,7 +1445,7 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(shroudCanvas, 0, 0, mapCanvas.width, mapCanvas.height);
-    drawPlacedCardAmberRims(ctx, isDark, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY);
+    drawPlacedCardWarmGlow(ctx, isDark, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY);
 
     // ---- PASS 3B: Active Map Light-Bloom Wavefronts (~2.4s; card-shaped -> expanding circle, Reveal Lab light streak) ----
     // v9-1h: draw in world space (the shroud composite above leaves the context in device pixels)
@@ -1911,9 +1911,11 @@
     lampRadiusDesk: 0.30,   // fraction of drawn bg width
     lampRadiusMob: 0.40,    // fraction of drawn bg width
     cardRadiusMul: 1.35,
-    cardMinScreenR: 78,     // overview: keep placed-card pools readable as light sources
+    cardMinScreenR: 78,     // overview (desktop): keep placed-card pools readable as light sources
+    cardMinScreenRMob: 44,  // v9-2e: narrow portrait phones, proportional to the scroll (was 78)
     cardStrength: 1.0,
-    rimAlpha: 0.30,
+    glowCoreAlpha: 0.12,    // v9-2e: warm ivory-gold core (#F6C36B), monotonic falloff, no rim ring
+    glowMidAlpha: 0.05,     // v9-2e: honey-amber (#C96A22) at mid radius
     zoomEaseStart: 0.16,
     zoomEaseEnd: 0.50,
     zoomEaseAmount: 0.52
@@ -1993,6 +1995,34 @@
     }
   }
 
+  // v9-2e: placed-card light pool, single smooth bell-curved destination-out cutout (no offset lobes,
+  // no sharp edge or Mach-band ring where card light meets room shadow).
+  function punchCardLightPool(sctx, x, y, radius, strength) {
+    if (radius < 0.6 || strength <= 0) return;
+    sctx.globalCompositeOperation = 'destination-out';
+    const g = sctx.createRadialGradient(x, y, 0, x, y, radius);
+    const a = strength;
+    g.addColorStop(0.00, 'rgba(0,0,0,' + a.toFixed(3) + ')');
+    g.addColorStop(0.25, 'rgba(0,0,0,' + (a * 0.90).toFixed(3) + ')');
+    g.addColorStop(0.50, 'rgba(0,0,0,' + (a * 0.56).toFixed(3) + ')');
+    g.addColorStop(0.72, 'rgba(0,0,0,' + (a * 0.22).toFixed(3) + ')');
+    g.addColorStop(0.88, 'rgba(0,0,0,' + (a * 0.05).toFixed(3) + ')');
+    g.addColorStop(1.00, 'rgba(0,0,0,0)');
+    sctx.fillStyle = g;
+    sctx.beginPath();
+    sctx.arc(x, y, radius, 0, Math.PI * 2);
+    sctx.fill();
+  }
+
+  // v9-2e: overview minimum pool radius; trimmed on narrow portrait phones so pools stay
+  // proportional to the scroll instead of throwing a big blob onto the desk above/below it.
+  function placedCardMinScreenR() {
+    if (cachedVh > cachedVw) {
+      return Math.max(38, Math.min(ROOM_LIGHT.cardMinScreenRMob, cachedVw * 0.112));
+    }
+    return ROOM_LIGHT.cardMinScreenR;
+  }
+
   function roomAmbientAlpha(isDark, s) {
     const veil = Math.max(35, Math.min(90, Number(state.twilightVeil) || 62)) / 62;
     let a = (isDark ? ROOM_LIGHT.darkAlpha : ROOM_LIGHT.lightAlpha) * veil;
@@ -2036,35 +2066,42 @@
         }
         const bx = (tx + b.cx * s) * sx;
         const by = (ty + b.cy * s) * sy;
-        const br = Math.max(b.r * s * ROOM_LIGHT.cardRadiusMul, ROOM_LIGHT.cardMinScreenR * Math.min(1, (b.frac == null ? 1 : b.frac) + 0.15)) * sx;
-        punchOrganicPool(sctx, bx, by, br, ROOM_LIGHT.cardStrength, i * 0.77 + 4.1, 1);
+        const br = Math.max(b.r * s * ROOM_LIGHT.cardRadiusMul, placedCardMinScreenR() * Math.min(1, (b.frac == null ? 1 : b.frac) + 0.15)) * sx;
+        punchCardLightPool(sctx, bx, by, br, ROOM_LIGHT.cardStrength);
       }
     }
     sctx.globalCompositeOperation = 'source-over';
   }
 
-  // Subtle warm amber rim where each placed card's light meets the room darkness.
-  function drawPlacedCardAmberRims(ctx, isDark, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY) {
-    if (!currentBlooms.length || ROOM_LIGHT.rimAlpha <= 0) return;
+  // v9-2e: natural warm point-light glow for each placed card (Luke t2018u). Strictly monotonic
+  // falloff from the card centre outward: ivory-gold core -> honey-amber mid -> 0 at the outer edge.
+  // Never brighter at the circumference than inside (the old v9-2d rim peaked at 0.80R).
+  function drawPlacedCardWarmGlow(ctx, isDark, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY) {
+    if (!currentBlooms.length || ROOM_LIGHT.glowCoreAlpha <= 0) return;
     ctx.save();
     ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
     ctx.globalCompositeOperation = 'lighter';
     const amb = roomAmbientAlpha(isDark, s);
+    const minR = placedCardMinScreenR();
     for (let i = 0; i < currentBlooms.length; i++) {
       const b = currentBlooms[i];
-      const rr = Math.max(b.r * ROOM_LIGHT.cardRadiusMul * s, ROOM_LIGHT.cardMinScreenR * Math.min(1, (b.frac == null ? 1 : b.frac) + 0.15));
+      if (b.shape) continue; // active card-to-circle reveal wave keeps its own light streak
+      const rr = Math.max(b.r * ROOM_LIGHT.cardRadiusMul * s, minR * Math.min(1, (b.frac == null ? 1 : b.frac) + 0.15));
       if (rr < 3) continue;
       if (b.cx + b.r * 1.4 < vMinX || b.cx - b.r * 1.4 > vMaxX || b.cy + b.r * 1.4 < vMinY || b.cy - b.r * 1.4 > vMaxY) continue;
       const cx = tx + b.cx * s, cy = ty + b.cy * s;
-      const g = ctx.createRadialGradient(cx, cy, rr * 0.30, cx, cy, rr * 1.02);
-      const al = ROOM_LIGHT.rimAlpha * Math.min(1, amb / 0.5) * Math.min(1, (b.frac == null ? 1 : b.frac) * 1.2);
-      g.addColorStop(0, 'rgba(255, 176, 84, 0)');
-      g.addColorStop(0.55, 'rgba(255, 170, 78, ' + (al * 0.55).toFixed(3) + ')');
-      g.addColorStop(0.80, 'rgba(255, 158, 64, ' + al.toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(255, 140, 50, 0)');
+      const fade = Math.min(1, amb / 0.5) * Math.min(1, (b.frac == null ? 1 : b.frac) * 1.2);
+      const core = ROOM_LIGHT.glowCoreAlpha * fade;
+      const mid = ROOM_LIGHT.glowMidAlpha * fade;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rr);
+      g.addColorStop(0.00, 'rgba(246, 195, 107, ' + core.toFixed(3) + ')');
+      g.addColorStop(0.28, 'rgba(232, 168, 82, ' + (core * 0.70).toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(201, 106, 34, ' + mid.toFixed(3) + ')');
+      g.addColorStop(0.78, 'rgba(201, 106, 34, ' + (mid * 0.34).toFixed(3) + ')');
+      g.addColorStop(1.00, 'rgba(201, 106, 34, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(cx, cy, rr * 1.02, 0, Math.PI * 2);
+      ctx.arc(cx, cy, rr, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
