@@ -1,0 +1,573 @@
+{
+  "version": "period-01-v1",
+  "period": 1,
+  "periodName": "The Beginning",
+  "slotRange": [
+    1,
+    10
+  ],
+  "sourceCoords": {
+    "file": "epic-journey-locked-52-coords.json",
+    "version": "v9-1h",
+    "commit": "238ec20",
+    "world": {
+      "WORLD_W": 22800,
+      "WORLD_H": 5800,
+      "CARD_W": null,
+      "CARD_H": null,
+      "SLOT_X0": 1200,
+      "SLOT_DX": 400,
+      "CENTER_Y": 2780,
+      "AMP_Y": 1480,
+      "yRange": [
+        1300,
+        4260
+      ]
+    },
+    "cardRectPx": {
+      "w": 154,
+      "h": 215
+    },
+    "revealRadiusPx": 620
+  },
+  "worldBounds": {
+    "xMin": 0,
+    "xMax": 5200,
+    "yMin": 800,
+    "yMax": 4600,
+    "w": 5200,
+    "h": 3800
+  },
+  "themes": [
+    "hybrid-10-4",
+    "sepia-10-2",
+    "nocturnal-option-b"
+  ],
+  "baseTiles": [
+    {
+      "tileId": "p01-base-tile-01",
+      "world": {
+        "x": 0,
+        "y": 800,
+        "w": 2600,
+        "h": 3800
+      },
+      "px": {
+        "w": 1920,
+        "h": 2806
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p01-base-tile-01-hybrid-10-4.webp",
+          "px_w": 1920,
+          "px_h": 2806,
+          "bytes": 473864
+        },
+        "sepia-10-2": {
+          "file": "p01-base-tile-01-sepia-10-2.webp",
+          "px_w": 1920,
+          "px_h": 2806,
+          "bytes": 454036
+        },
+        "nocturnal-option-b": {
+          "file": "p01-base-tile-01-nocturnal-option-b.webp",
+          "px_w": 1920,
+          "px_h": 2806,
+          "bytes": 380584
+        }
+      }
+    },
+    {
+      "tileId": "p01-base-tile-02",
+      "world": {
+        "x": 2600,
+        "y": 800,
+        "w": 2600,
+        "h": 3800
+      },
+      "px": {
+        "w": 1920,
+        "h": 2806
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p01-base-tile-02-hybrid-10-4.webp",
+          "px_w": 1920,
+          "px_h": 2806,
+          "bytes": 452572
+        },
+        "sepia-10-2": {
+          "file": "p01-base-tile-02-sepia-10-2.webp",
+          "px_w": 1920,
+          "px_h": 2806,
+          "bytes": 431880
+        },
+        "nocturnal-option-b": {
+          "file": "p01-base-tile-02-nocturnal-option-b.webp",
+          "px_w": 1920,
+          "px_h": 2806,
+          "bytes": 382324
+        }
+      }
+    }
+  ],
+  "stamps": [
+    {
+      "cardId": "1-1",
+      "slotNum": 1,
+      "title": "God's Plan to Create a Holy Family",
+      "tier": "C",
+      "zOrder": 1,
+      "sharedAnchorGroup": null,
+      "world": {
+        "x": 1082,
+        "y": 1115,
+        "w": 237,
+        "h": 240
+      },
+      "slotCenter": {
+        "x": 1200,
+        "y": 1537
+      },
+      "offsetFromSlotPx": {
+        "dx": 0,
+        "dy": -302
+      },
+      "dist_from_slot_px": 302.0,
+      "min_card_clearance_px": 74.5,
+      "nearest_card_slot": 1,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-01-gods-plan-hybrid-10-4.webp",
+          "px_w": 253,
+          "px_h": 257,
+          "bytes": 27520
+        },
+        "sepia-10-2": {
+          "file": "stamp-01-gods-plan-sepia-10-2.webp",
+          "px_w": 253,
+          "px_h": 257,
+          "bytes": 26394
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-01-gods-plan-nocturnal-option-b.webp",
+          "px_w": 253,
+          "px_h": 257,
+          "bytes": 23464
+        }
+      }
+    },
+    {
+      "cardId": "1-2",
+      "slotNum": 2,
+      "title": "Creation of Heavens and Earth",
+      "tier": "A",
+      "zOrder": 2,
+      "sharedAnchorGroup": "eden-2-3",
+      "world": {
+        "x": 1695,
+        "y": 1700,
+        "w": 340,
+        "h": 390
+      },
+      "slotCenter": {
+        "x": 1600,
+        "y": 1537
+      },
+      "offsetFromSlotPx": {
+        "dx": 265,
+        "dy": 358
+      },
+      "dist_from_slot_px": 445.4,
+      "min_card_clearance_px": 58.3,
+      "nearest_card_slot": 2,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-02-creation-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 418,
+          "bytes": 62646
+        },
+        "sepia-10-2": {
+          "file": "stamp-02-creation-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 418,
+          "bytes": 66028
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-02-creation-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 418,
+          "bytes": 68256
+        }
+      }
+    },
+    {
+      "cardId": "1-3",
+      "slotNum": 3,
+      "title": "The Fall and the Promise",
+      "tier": "A",
+      "zOrder": 3,
+      "sharedAnchorGroup": "eden-2-3",
+      "world": {
+        "x": 1895,
+        "y": 2024,
+        "w": 300,
+        "h": 221
+      },
+      "slotCenter": {
+        "x": 2000,
+        "y": 2543
+      },
+      "offsetFromSlotPx": {
+        "dx": 45,
+        "dy": -408
+      },
+      "dist_from_slot_px": 410.5,
+      "min_card_clearance_px": 190.5,
+      "nearest_card_slot": 3,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-03-the-fall-hybrid-10-4.webp",
+          "px_w": 321,
+          "px_h": 237,
+          "bytes": 43650
+        },
+        "sepia-10-2": {
+          "file": "stamp-03-the-fall-sepia-10-2.webp",
+          "px_w": 321,
+          "px_h": 237,
+          "bytes": 44378
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-03-the-fall-nocturnal-option-b.webp",
+          "px_w": 321,
+          "px_h": 237,
+          "bytes": 45286
+        }
+      }
+    },
+    {
+      "cardId": "1-4",
+      "slotNum": 4,
+      "title": "The Sons of God Rebel",
+      "tier": "C",
+      "zOrder": 4,
+      "sharedAnchorGroup": null,
+      "world": {
+        "x": 2420,
+        "y": 2984,
+        "w": 320,
+        "h": 213
+      },
+      "slotCenter": {
+        "x": 2400,
+        "y": 3372
+      },
+      "offsetFromSlotPx": {
+        "dx": 180,
+        "dy": -282
+      },
+      "dist_from_slot_px": 334.6,
+      "min_card_clearance_px": 67.5,
+      "nearest_card_slot": 4,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-04-sons-of-god-rebel-hybrid-10-4.webp",
+          "px_w": 343,
+          "px_h": 228,
+          "bytes": 40576
+        },
+        "sepia-10-2": {
+          "file": "stamp-04-sons-of-god-rebel-sepia-10-2.webp",
+          "px_w": 343,
+          "px_h": 228,
+          "bytes": 40358
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-04-sons-of-god-rebel-nocturnal-option-b.webp",
+          "px_w": 343,
+          "px_h": 228,
+          "bytes": 41058
+        }
+      }
+    },
+    {
+      "cardId": "1-5",
+      "slotNum": 5,
+      "title": "The Flood and Noah's Ark",
+      "tier": "A",
+      "zOrder": 5,
+      "sharedAnchorGroup": null,
+      "world": {
+        "x": 2920,
+        "y": 4111,
+        "w": 400,
+        "h": 288
+      },
+      "slotCenter": {
+        "x": 2800,
+        "y": 3964
+      },
+      "offsetFromSlotPx": {
+        "dx": 320,
+        "dy": 291
+      },
+      "dist_from_slot_px": 432.5,
+      "min_card_clearance_px": 58.4,
+      "nearest_card_slot": 5,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-05-noahs-ark-hybrid-10-4.webp",
+          "px_w": 428,
+          "px_h": 308,
+          "bytes": 55498
+        },
+        "sepia-10-2": {
+          "file": "stamp-05-noahs-ark-sepia-10-2.webp",
+          "px_w": 428,
+          "px_h": 308,
+          "bytes": 57284
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-05-noahs-ark-nocturnal-option-b.webp",
+          "px_w": 428,
+          "px_h": 308,
+          "bytes": 58930
+        }
+      }
+    },
+    {
+      "cardId": "1-6",
+      "slotNum": 6,
+      "title": "The Tower of Babel",
+      "tier": "A",
+      "zOrder": 6,
+      "sharedAnchorGroup": null,
+      "world": {
+        "x": 3020,
+        "y": 3348,
+        "w": 380,
+        "h": 183
+      },
+      "slotCenter": {
+        "x": 3200,
+        "y": 3757
+      },
+      "offsetFromSlotPx": {
+        "dx": 10,
+        "dy": -317
+      },
+      "dist_from_slot_px": 317.2,
+      "min_card_clearance_px": 118.5,
+      "nearest_card_slot": 6,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-06-tower-of-babel-hybrid-10-4.webp",
+          "px_w": 407,
+          "px_h": 196,
+          "bytes": 35742
+        },
+        "sepia-10-2": {
+          "file": "stamp-06-tower-of-babel-sepia-10-2.webp",
+          "px_w": 407,
+          "px_h": 196,
+          "bytes": 36206
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-06-tower-of-babel-nocturnal-option-b.webp",
+          "px_w": 407,
+          "px_h": 196,
+          "bytes": 36456
+        }
+      }
+    },
+    {
+      "cardId": "1-7",
+      "slotNum": 7,
+      "title": "The Call of Abram",
+      "tier": "B",
+      "zOrder": 7,
+      "sharedAnchorGroup": null,
+      "world": {
+        "x": 3360,
+        "y": 2810,
+        "w": 340,
+        "h": 219
+      },
+      "slotCenter": {
+        "x": 3600,
+        "y": 3254
+      },
+      "offsetFromSlotPx": {
+        "dx": -70,
+        "dy": -334
+      },
+      "dist_from_slot_px": 341.3,
+      "min_card_clearance_px": 117.5,
+      "nearest_card_slot": 7,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-07-call-of-abram-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 235,
+          "bytes": 19482
+        },
+        "sepia-10-2": {
+          "file": "stamp-07-call-of-abram-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 235,
+          "bytes": 19918
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-07-call-of-abram-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 235,
+          "bytes": 20758
+        }
+      }
+    },
+    {
+      "cardId": "1-8",
+      "slotNum": 8,
+      "title": "The Sacrifice of Isaac",
+      "tier": "B",
+      "zOrder": 8,
+      "sharedAnchorGroup": null,
+      "world": {
+        "x": 3830,
+        "y": 2594,
+        "w": 340,
+        "h": 213
+      },
+      "slotCenter": {
+        "x": 4000,
+        "y": 3017
+      },
+      "offsetFromSlotPx": {
+        "dx": 0,
+        "dy": -317
+      },
+      "dist_from_slot_px": 317.0,
+      "min_card_clearance_px": 102.5,
+      "nearest_card_slot": 8,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-08-sacrifice-of-isaac-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 228,
+          "bytes": 30470
+        },
+        "sepia-10-2": {
+          "file": "stamp-08-sacrifice-of-isaac-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 228,
+          "bytes": 30932
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-08-sacrifice-of-isaac-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 228,
+          "bytes": 31808
+        }
+      }
+    },
+    {
+      "cardId": "1-9",
+      "slotNum": 9,
+      "title": "Jacob Steals the Blessing",
+      "tier": "B",
+      "zOrder": 9,
+      "sharedAnchorGroup": null,
+      "world": {
+        "x": 4325,
+        "y": 2765,
+        "w": 270,
+        "h": 270
+      },
+      "slotCenter": {
+        "x": 4400,
+        "y": 3224
+      },
+      "offsetFromSlotPx": {
+        "dx": 60,
+        "dy": -324
+      },
+      "dist_from_slot_px": 329.5,
+      "min_card_clearance_px": 81.5,
+      "nearest_card_slot": 9,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-09-jacob-blessing-hybrid-10-4.webp",
+          "px_w": 289,
+          "px_h": 289,
+          "bytes": 23610
+        },
+        "sepia-10-2": {
+          "file": "stamp-09-jacob-blessing-sepia-10-2.webp",
+          "px_w": 289,
+          "px_h": 289,
+          "bytes": 23822
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-09-jacob-blessing-nocturnal-option-b.webp",
+          "px_w": 289,
+          "px_h": 289,
+          "bytes": 25290
+        }
+      }
+    },
+    {
+      "cardId": "1-10",
+      "slotNum": 10,
+      "title": "Joseph Rules Egypt",
+      "tier": "B",
+      "zOrder": 10,
+      "sharedAnchorGroup": null,
+      "world": {
+        "x": 4760,
+        "y": 3178,
+        "w": 360,
+        "h": 184
+      },
+      "slotCenter": {
+        "x": 4800,
+        "y": 2958
+      },
+      "offsetFromSlotPx": {
+        "dx": 140,
+        "dy": 312
+      },
+      "dist_from_slot_px": 342.0,
+      "min_card_clearance_px": 112.5,
+      "nearest_card_slot": 10,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-10-joseph-egypt-hybrid-10-4.webp",
+          "px_w": 385,
+          "px_h": 197,
+          "bytes": 39448
+        },
+        "sepia-10-2": {
+          "file": "stamp-10-joseph-egypt-sepia-10-2.webp",
+          "px_w": 385,
+          "px_h": 197,
+          "bytes": 40746
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-10-joseph-egypt-nocturnal-option-b.webp",
+          "px_w": 385,
+          "px_h": 197,
+          "bytes": 41834
+        }
+      }
+    }
+  ],
+  "packTotals": {
+    "baseTileCount": 6,
+    "stampCount": 30,
+    "totalWebpFiles": 36,
+    "totalBytes": 3733108,
+    "totalKB": 3645.6
+  }
+}

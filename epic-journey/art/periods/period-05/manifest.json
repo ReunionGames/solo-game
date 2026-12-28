@@ -1,0 +1,492 @@
+{
+  "packId": "period-05-v1",
+  "period": 5,
+  "periodName": "The Exile",
+  "slots": [
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+  ],
+  "coordsSource": "epic-journey-locked-52-coords.json (v9-1h, commit 238ec20)",
+  "worldBounds": {
+    "x": 12150,
+    "y": 800,
+    "w": 3450,
+    "h": 3800
+  },
+  "seamHandoffs": {
+    "leftOverlapPeriod4": {
+      "x0": 12150,
+      "x1": 12400,
+      "feathered": true
+    },
+    "internalSeamlessJoinX": 13875,
+    "rightOverlapPeriod6": {
+      "x0": 15350,
+      "x1": 15600,
+      "feathered": true
+    }
+  },
+  "sharedAnchorPairs": [
+    {
+      "pairId": "jerusalem-restoration-34-36",
+      "cards": [
+        "card-34",
+        "card-36"
+      ],
+      "slots": [
+        34,
+        36
+      ],
+      "nonOverlappingGapPx": 35.0,
+      "outOfOrderSafe": true,
+      "note": "Zerubbabel's modest Second Temple (#34) and Nehemiah's restored stone city walls (#36) share the Jerusalem-restoration highland pocket with zero collision and self-contained feathered groundlines."
+    }
+  ],
+  "themes": [
+    "hybrid-10-4",
+    "sepia-10-2",
+    "nocturnal-option-b"
+  ],
+  "baseTiles": [
+    {
+      "tileId": "p05-base-tile-01",
+      "world": {
+        "x": 12150,
+        "y": 800,
+        "w": 1725,
+        "h": 3800
+      },
+      "px": {
+        "w": 1274,
+        "h": 2806
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p05-base-tile-01-hybrid-10-4.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 224398
+        },
+        "sepia-10-2": {
+          "file": "p05-base-tile-01-sepia-10-2.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 209022
+        },
+        "nocturnal-option-b": {
+          "file": "p05-base-tile-01-nocturnal-option-b.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 162040
+        }
+      }
+    },
+    {
+      "tileId": "p05-base-tile-02",
+      "world": {
+        "x": 13875,
+        "y": 800,
+        "w": 1725,
+        "h": 3800
+      },
+      "px": {
+        "w": 1274,
+        "h": 2806
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p05-base-tile-02-hybrid-10-4.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 309460
+        },
+        "sepia-10-2": {
+          "file": "p05-base-tile-02-sepia-10-2.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 283206
+        },
+        "nocturnal-option-b": {
+          "file": "p05-base-tile-02-nocturnal-option-b.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 226846
+        }
+      }
+    }
+  ],
+  "stamps": [
+    {
+      "cardId": "card-29",
+      "slotNum": 29,
+      "title": "Babylon Exiles Judah's Elites",
+      "tier": "Minor",
+      "zOrder": 10,
+      "world": {
+        "x": 12280,
+        "y": 3924,
+        "w": 320,
+        "h": 211
+      },
+      "slotCenter": {
+        "x": 12400,
+        "y": 3668
+      },
+      "offsetFromSlotPx": {
+        "dx": 40,
+        "dy": 362
+      },
+      "dist_from_slot_px": 364.2,
+      "min_card_clearance_px": 123.0,
+      "nearest_card_slot": 30,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-29-babylon-exiles-hybrid-10-4.webp",
+          "px_w": 343,
+          "px_h": 226,
+          "bytes": 52508
+        },
+        "sepia-10-2": {
+          "file": "stamp-29-babylon-exiles-sepia-10-2.webp",
+          "px_w": 343,
+          "px_h": 226,
+          "bytes": 52858
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-29-babylon-exiles-nocturnal-option-b.webp",
+          "px_w": 343,
+          "px_h": 226,
+          "bytes": 53370
+        }
+      }
+    },
+    {
+      "cardId": "card-30",
+      "slotNum": 30,
+      "title": "The Walls and Temple Destroyed",
+      "tier": "Hero",
+      "zOrder": 30,
+      "world": {
+        "x": 12620,
+        "y": 3318,
+        "w": 360,
+        "h": 244
+      },
+      "slotCenter": {
+        "x": 12800,
+        "y": 3816
+      },
+      "offsetFromSlotPx": {
+        "dx": 0,
+        "dy": -376
+      },
+      "dist_from_slot_px": 376.0,
+      "min_card_clearance_px": 143.0,
+      "nearest_card_slot": 29,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-30-temple-destroyed-hybrid-10-4.webp",
+          "px_w": 386,
+          "px_h": 261,
+          "bytes": 54956
+        },
+        "sepia-10-2": {
+          "file": "stamp-30-temple-destroyed-sepia-10-2.webp",
+          "px_w": 386,
+          "px_h": 261,
+          "bytes": 55402
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-30-temple-destroyed-nocturnal-option-b.webp",
+          "px_w": 386,
+          "px_h": 261,
+          "bytes": 55836
+        }
+      }
+    },
+    {
+      "cardId": "card-31",
+      "slotNum": 31,
+      "title": "The Golden Statue and Fiery Furnace",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 13090,
+        "y": 3082,
+        "w": 340,
+        "h": 197
+      },
+      "slotCenter": {
+        "x": 13200,
+        "y": 3550
+      },
+      "offsetFromSlotPx": {
+        "dx": 60,
+        "dy": -370
+      },
+      "dist_from_slot_px": 374.8,
+      "min_card_clearance_px": 103.1,
+      "nearest_card_slot": 32,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-31-fiery-furnace-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 211,
+          "bytes": 38530
+        },
+        "sepia-10-2": {
+          "file": "stamp-31-fiery-furnace-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 211,
+          "bytes": 39158
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-31-fiery-furnace-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 211,
+          "bytes": 38628
+        }
+      }
+    },
+    {
+      "cardId": "card-32",
+      "slotNum": 32,
+      "title": "Daniel in the Lions' Den",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 13510,
+        "y": 3690,
+        "w": 340,
+        "h": 220
+      },
+      "slotCenter": {
+        "x": 13600,
+        "y": 3431
+      },
+      "offsetFromSlotPx": {
+        "dx": 80,
+        "dy": 369
+      },
+      "dist_from_slot_px": 377.6,
+      "min_card_clearance_px": 151.5,
+      "nearest_card_slot": 32,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-32-lions-den-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 235,
+          "bytes": 52552
+        },
+        "sepia-10-2": {
+          "file": "stamp-32-lions-den-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 235,
+          "bytes": 52470
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-32-lions-den-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 235,
+          "bytes": 52662
+        }
+      }
+    },
+    {
+      "cardId": "card-33",
+      "slotNum": 33,
+      "title": "Cyrus Decrees the Jews Can Return",
+      "tier": "Minor",
+      "zOrder": 10,
+      "world": {
+        "x": 13755,
+        "y": 2574,
+        "w": 330,
+        "h": 151
+      },
+      "slotCenter": {
+        "x": 14000,
+        "y": 3017
+      },
+      "offsetFromSlotPx": {
+        "dx": -80,
+        "dy": -367
+      },
+      "dist_from_slot_px": 375.6,
+      "min_card_clearance_px": 184.5,
+      "nearest_card_slot": 33,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-33-cyrus-decree-hybrid-10-4.webp",
+          "px_w": 353,
+          "px_h": 162,
+          "bytes": 45854
+        },
+        "sepia-10-2": {
+          "file": "stamp-33-cyrus-decree-sepia-10-2.webp",
+          "px_w": 353,
+          "px_h": 162,
+          "bytes": 46268
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-33-cyrus-decree-nocturnal-option-b.webp",
+          "px_w": 353,
+          "px_h": 162,
+          "bytes": 46408
+        }
+      }
+    },
+    {
+      "cardId": "card-34",
+      "slotNum": 34,
+      "title": "Zerubbabel Rebuilds the Temple",
+      "tier": "Hero",
+      "zOrder": 25,
+      "world": {
+        "x": 14445,
+        "y": 2337,
+        "w": 330,
+        "h": 126
+      },
+      "slotCenter": {
+        "x": 14400,
+        "y": 2780
+      },
+      "offsetFromSlotPx": {
+        "dx": 210,
+        "dy": -380
+      },
+      "dist_from_slot_px": 434.2,
+      "min_card_clearance_px": 209.5,
+      "nearest_card_slot": 34,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-34-zerubbabel-temple-hybrid-10-4.webp",
+          "px_w": 353,
+          "px_h": 135,
+          "bytes": 21284
+        },
+        "sepia-10-2": {
+          "file": "stamp-34-zerubbabel-temple-sepia-10-2.webp",
+          "px_w": 353,
+          "px_h": 135,
+          "bytes": 21228
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-34-zerubbabel-temple-nocturnal-option-b.webp",
+          "px_w": 353,
+          "px_h": 135,
+          "bytes": 21382
+        }
+      },
+      "sharedAnchorPair": {
+        "pairId": "jerusalem-restoration-34-36",
+        "partnerCardId": "card-36",
+        "partnerSlotNum": 36,
+        "role": "inner-second-temple",
+        "outOfOrderSafe": true
+      }
+    },
+    {
+      "cardId": "card-35",
+      "slotNum": 35,
+      "title": "Esther Becomes Queen",
+      "tier": "Minor",
+      "zOrder": 10,
+      "world": {
+        "x": 14690,
+        "y": 3178,
+        "w": 320,
+        "h": 183
+      },
+      "slotCenter": {
+        "x": 14800,
+        "y": 2898
+      },
+      "offsetFromSlotPx": {
+        "dx": 50,
+        "dy": 372
+      },
+      "dist_from_slot_px": 375.3,
+      "min_card_clearance_px": 172.5,
+      "nearest_card_slot": 35,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-35-esther-queen-hybrid-10-4.webp",
+          "px_w": 343,
+          "px_h": 196,
+          "bytes": 35814
+        },
+        "sepia-10-2": {
+          "file": "stamp-35-esther-queen-sepia-10-2.webp",
+          "px_w": 343,
+          "px_h": 196,
+          "bytes": 36472
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-35-esther-queen-nocturnal-option-b.webp",
+          "px_w": 343,
+          "px_h": 196,
+          "bytes": 35992
+        }
+      }
+    },
+    {
+      "cardId": "card-36",
+      "slotNum": 36,
+      "title": "Nehemiah Rebuilds the Walls",
+      "tier": "Landmark",
+      "zOrder": 30,
+      "world": {
+        "x": 14810,
+        "y": 2286,
+        "w": 340,
+        "h": 148
+      },
+      "slotCenter": {
+        "x": 15200,
+        "y": 2662
+      },
+      "offsetFromSlotPx": {
+        "dx": -220,
+        "dy": -302
+      },
+      "dist_from_slot_px": 373.6,
+      "min_card_clearance_px": 120.5,
+      "nearest_card_slot": 36,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-36-nehemiah-walls-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 158,
+          "bytes": 42614
+        },
+        "sepia-10-2": {
+          "file": "stamp-36-nehemiah-walls-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 158,
+          "bytes": 42824
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-36-nehemiah-walls-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 158,
+          "bytes": 42852
+        }
+      },
+      "sharedAnchorPair": {
+        "pairId": "jerusalem-restoration-34-36",
+        "partnerCardId": "card-34",
+        "partnerSlotNum": 34,
+        "role": "outer-restored-walls",
+        "outOfOrderSafe": true
+      }
+    }
+  ]
+}

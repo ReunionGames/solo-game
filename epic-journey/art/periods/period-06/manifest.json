@@ -1,0 +1,503 @@
+{
+  "packId": "period-06-v1",
+  "period": 6,
+  "periodName": "The Messiah",
+  "slots": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+  ],
+  "coordsSource": "epic-journey-locked-52-coords.json (v9-1h, commit 238ec20)",
+  "worldBounds": {
+    "x": 15350,
+    "y": 800,
+    "w": 3450,
+    "h": 3800
+  },
+  "seamHandoffs": {
+    "leftOverlapPeriod5": {
+      "x0": 15350,
+      "x1": 15600,
+      "feathered": true
+    },
+    "internalSeamlessJoinX": 17075,
+    "rightOverlapPeriod7": {
+      "x0": 18550,
+      "x1": 18800,
+      "feathered": true
+    }
+  },
+  "splineDip": {
+    "betweenSlots": [
+      42,
+      43
+    ],
+    "label": "Golgotha Cross ravine before Resurrection",
+    "midX": 17800,
+    "troughY": 2691,
+    "troughElevation": 53,
+    "dxMultiplier": 1.45
+  },
+  "sharedAnchorPairs": [
+    {
+      "pairId": "golgotha-passion-42-43",
+      "cards": [
+        "card-42",
+        "card-43"
+      ],
+      "slots": [
+        42,
+        43
+      ],
+      "nonOverlappingGapPx": 116.8,
+      "outOfOrderSafe": true,
+      "note": "Last Supper / Gethsemane olive-grove terrace (#42) feeds into the Golgotha ravine Cross & glowing upper-ridge Empty Tomb (#43) with zero collision and self-contained feathered groundlines."
+    }
+  ],
+  "themes": [
+    "hybrid-10-4",
+    "sepia-10-2",
+    "nocturnal-option-b"
+  ],
+  "baseTiles": [
+    {
+      "tileId": "p06-base-tile-01",
+      "world": {
+        "x": 15350,
+        "y": 800,
+        "w": 1725,
+        "h": 3800
+      },
+      "px": {
+        "w": 1274,
+        "h": 2806
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p06-base-tile-01-hybrid-10-4.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 265484
+        },
+        "sepia-10-2": {
+          "file": "p06-base-tile-01-sepia-10-2.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 254970
+        },
+        "nocturnal-option-b": {
+          "file": "p06-base-tile-01-nocturnal-option-b.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 202822
+        }
+      }
+    },
+    {
+      "tileId": "p06-base-tile-02",
+      "world": {
+        "x": 17075,
+        "y": 800,
+        "w": 1725,
+        "h": 3800
+      },
+      "px": {
+        "w": 1274,
+        "h": 2806
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p06-base-tile-02-hybrid-10-4.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 453774
+        },
+        "sepia-10-2": {
+          "file": "p06-base-tile-02-sepia-10-2.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 436926
+        },
+        "nocturnal-option-b": {
+          "file": "p06-base-tile-02-nocturnal-option-b.webp",
+          "px_w": 1274,
+          "px_h": 2806,
+          "bytes": 367720
+        }
+      }
+    }
+  ],
+  "stamps": [
+    {
+      "cardId": "card-37",
+      "slotNum": 37,
+      "title": "Jesus Born in Bethlehem",
+      "tier": "Hero",
+      "zOrder": 30,
+      "world": {
+        "x": 15440,
+        "y": 1498,
+        "w": 360,
+        "h": 255
+      },
+      "slotCenter": {
+        "x": 15600,
+        "y": 2010
+      },
+      "offsetFromSlotPx": {
+        "dx": 20,
+        "dy": -385
+      },
+      "dist_from_slot_px": 385.5,
+      "min_card_clearance_px": 149.5,
+      "nearest_card_slot": 37,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-37-bethlehem-hybrid-10-4.webp",
+          "px_w": 386,
+          "px_h": 273,
+          "bytes": 40796
+        },
+        "sepia-10-2": {
+          "file": "stamp-37-bethlehem-sepia-10-2.webp",
+          "px_w": 386,
+          "px_h": 273,
+          "bytes": 41158
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-37-bethlehem-nocturnal-option-b.webp",
+          "px_w": 386,
+          "px_h": 273,
+          "bytes": 41518
+        }
+      }
+    },
+    {
+      "cardId": "card-38",
+      "slotNum": 38,
+      "title": "Jesus Baptised by John",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 15822,
+        "y": 2205,
+        "w": 317,
+        "h": 260
+      },
+      "slotCenter": {
+        "x": 16000,
+        "y": 1951
+      },
+      "offsetFromSlotPx": {
+        "dx": -20,
+        "dy": 384
+      },
+      "dist_from_slot_px": 384.5,
+      "min_card_clearance_px": 146.5,
+      "nearest_card_slot": 38,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-38-baptism-hybrid-10-4.webp",
+          "px_w": 340,
+          "px_h": 278,
+          "bytes": 59162
+        },
+        "sepia-10-2": {
+          "file": "stamp-38-baptism-sepia-10-2.webp",
+          "px_w": 340,
+          "px_h": 278,
+          "bytes": 59910
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-38-baptism-nocturnal-option-b.webp",
+          "px_w": 340,
+          "px_h": 278,
+          "bytes": 60732
+        }
+      }
+    },
+    {
+      "cardId": "card-39",
+      "slotNum": 39,
+      "title": "Jesus Tempted in the Wilderness",
+      "tier": "Minor",
+      "zOrder": 10,
+      "world": {
+        "x": 16295,
+        "y": 2361,
+        "w": 330,
+        "h": 238
+      },
+      "slotCenter": {
+        "x": 16400,
+        "y": 2099
+      },
+      "offsetFromSlotPx": {
+        "dx": 60,
+        "dy": 381
+      },
+      "dist_from_slot_px": 385.7,
+      "min_card_clearance_px": 154.5,
+      "nearest_card_slot": 39,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-39-wilderness-hybrid-10-4.webp",
+          "px_w": 353,
+          "px_h": 255,
+          "bytes": 53398
+        },
+        "sepia-10-2": {
+          "file": "stamp-39-wilderness-sepia-10-2.webp",
+          "px_w": 353,
+          "px_h": 255,
+          "bytes": 53562
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-39-wilderness-nocturnal-option-b.webp",
+          "px_w": 353,
+          "px_h": 255,
+          "bytes": 54164
+        }
+      }
+    },
+    {
+      "cardId": "card-40",
+      "slotNum": 40,
+      "title": "Jesus Chooses 12 Disciples",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 16690,
+        "y": 2212,
+        "w": 340,
+        "h": 196
+      },
+      "slotCenter": {
+        "x": 16800,
+        "y": 1922
+      },
+      "offsetFromSlotPx": {
+        "dx": 60,
+        "dy": 388
+      },
+      "dist_from_slot_px": 392.6,
+      "min_card_clearance_px": 182.5,
+      "nearest_card_slot": 40,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-40-disciples-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 210,
+          "bytes": 55832
+        },
+        "sepia-10-2": {
+          "file": "stamp-40-disciples-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 210,
+          "bytes": 56296
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-40-disciples-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 210,
+          "bytes": 56340
+        }
+      }
+    },
+    {
+      "cardId": "card-41",
+      "slotNum": 41,
+      "title": "Jesus Enters Jerusalem (Palm Sunday)",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 16950,
+        "y": 1363,
+        "w": 340,
+        "h": 224
+      },
+      "slotCenter": {
+        "x": 17200,
+        "y": 1862
+      },
+      "offsetFromSlotPx": {
+        "dx": -80,
+        "dy": -387
+      },
+      "dist_from_slot_px": 395.2,
+      "min_card_clearance_px": 167.5,
+      "nearest_card_slot": 41,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-41-palm-sunday-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 240,
+          "bytes": 70058
+        },
+        "sepia-10-2": {
+          "file": "stamp-41-palm-sunday-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 240,
+          "bytes": 70598
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-41-palm-sunday-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 240,
+          "bytes": 71218
+        }
+      }
+    },
+    {
+      "cardId": "card-42",
+      "slotNum": 42,
+      "title": "Jesus and Disciples' Last Supper",
+      "tier": "Landmark",
+      "zOrder": 25,
+      "world": {
+        "x": 17416,
+        "y": 2382,
+        "w": 287,
+        "h": 245
+      },
+      "slotCenter": {
+        "x": 17600,
+        "y": 2129
+      },
+      "offsetFromSlotPx": {
+        "dx": -40,
+        "dy": 376
+      },
+      "dist_from_slot_px": 378.1,
+      "min_card_clearance_px": 145.5,
+      "nearest_card_slot": 42,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-42-last-supper-hybrid-10-4.webp",
+          "px_w": 307,
+          "px_h": 262,
+          "bytes": 52570
+        },
+        "sepia-10-2": {
+          "file": "stamp-42-last-supper-sepia-10-2.webp",
+          "px_w": 307,
+          "px_h": 262,
+          "bytes": 52730
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-42-last-supper-nocturnal-option-b.webp",
+          "px_w": 307,
+          "px_h": 262,
+          "bytes": 53236
+        }
+      },
+      "sharedAnchorPair": {
+        "pairId": "golgotha-passion-42-43",
+        "partnerCardId": "card-43",
+        "partnerSlotNum": 43,
+        "role": "gethsemane-upper-room-terrace",
+        "outOfOrderSafe": true
+      }
+    },
+    {
+      "cardId": "card-43",
+      "slotNum": 43,
+      "title": "Jesus Crucifixion and Resurrection",
+      "tier": "Hero",
+      "zOrder": 35,
+      "world": {
+        "x": 17800,
+        "y": 2134,
+        "w": 370,
+        "h": 183
+      },
+      "slotCenter": {
+        "x": 18000,
+        "y": 1833
+      },
+      "offsetFromSlotPx": {
+        "dx": -15,
+        "dy": 392
+      },
+      "dist_from_slot_px": 392.3,
+      "min_card_clearance_px": 123.0,
+      "nearest_card_slot": 42,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-43-cross-resurrection-hybrid-10-4.webp",
+          "px_w": 396,
+          "px_h": 196,
+          "bytes": 47752
+        },
+        "sepia-10-2": {
+          "file": "stamp-43-cross-resurrection-sepia-10-2.webp",
+          "px_w": 396,
+          "px_h": 196,
+          "bytes": 47896
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-43-cross-resurrection-nocturnal-option-b.webp",
+          "px_w": 396,
+          "px_h": 196,
+          "bytes": 47974
+        }
+      },
+      "sharedAnchorPair": {
+        "pairId": "golgotha-passion-42-43",
+        "partnerCardId": "card-42",
+        "partnerSlotNum": 42,
+        "role": "golgotha-cross-and-empty-tomb",
+        "outOfOrderSafe": true
+      }
+    },
+    {
+      "cardId": "card-44",
+      "slotNum": 44,
+      "title": "Jesus Great Commission and Ascension",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 18245,
+        "y": 1281,
+        "w": 350,
+        "h": 218
+      },
+      "slotCenter": {
+        "x": 18400,
+        "y": 1774
+      },
+      "offsetFromSlotPx": {
+        "dx": 20,
+        "dy": -384
+      },
+      "dist_from_slot_px": 384.5,
+      "min_card_clearance_px": 167.5,
+      "nearest_card_slot": 44,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-44-ascension-hybrid-10-4.webp",
+          "px_w": 375,
+          "px_h": 233,
+          "bytes": 38114
+        },
+        "sepia-10-2": {
+          "file": "stamp-44-ascension-sepia-10-2.webp",
+          "px_w": 375,
+          "px_h": 233,
+          "bytes": 38456
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-44-ascension-nocturnal-option-b.webp",
+          "px_w": 375,
+          "px_h": 233,
+          "bytes": 39344
+        }
+      }
+    }
+  ]
+}

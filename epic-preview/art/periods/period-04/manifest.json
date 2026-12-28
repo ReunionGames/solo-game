@@ -1,0 +1,424 @@
+{
+  "packId": "period-04-v1",
+  "period": 4,
+  "periodName": "The Kings",
+  "slots": [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "coordsSource": "epic-journey-locked-52-coords.json (v9-1h, commit 238ec20)",
+  "worldBounds": {
+    "x": 9350,
+    "y": 800,
+    "w": 3050,
+    "h": 3800
+  },
+  "seamHandoffs": {
+    "leftOverlapPeriod3": {
+      "x0": 9350,
+      "x1": 9600,
+      "feathered": true
+    },
+    "internalSeamlessJoinX": 10875,
+    "rightOverlapPeriod5": {
+      "x0": 12150,
+      "x1": 12400,
+      "feathered": true
+    }
+  },
+  "themes": [
+    "hybrid-10-4",
+    "sepia-10-2",
+    "nocturnal-option-b"
+  ],
+  "baseTiles": [
+    {
+      "tileId": "p04-base-tile-01",
+      "world": {
+        "x": 9350,
+        "y": 800,
+        "w": 1525,
+        "h": 3800
+      },
+      "px": {
+        "w": 1126,
+        "h": 2806
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p04-base-tile-01-hybrid-10-4.webp",
+          "px_w": 1126,
+          "px_h": 2806,
+          "bytes": 239106
+        },
+        "sepia-10-2": {
+          "file": "p04-base-tile-01-sepia-10-2.webp",
+          "px_w": 1126,
+          "px_h": 2806,
+          "bytes": 221694
+        },
+        "nocturnal-option-b": {
+          "file": "p04-base-tile-01-nocturnal-option-b.webp",
+          "px_w": 1126,
+          "px_h": 2806,
+          "bytes": 177514
+        }
+      }
+    },
+    {
+      "tileId": "p04-base-tile-02",
+      "world": {
+        "x": 10875,
+        "y": 800,
+        "w": 1525,
+        "h": 3800
+      },
+      "px": {
+        "w": 1126,
+        "h": 2806
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p04-base-tile-02-hybrid-10-4.webp",
+          "px_w": 1126,
+          "px_h": 2806,
+          "bytes": 258826
+        },
+        "sepia-10-2": {
+          "file": "p04-base-tile-02-sepia-10-2.webp",
+          "px_w": 1126,
+          "px_h": 2806,
+          "bytes": 234104
+        },
+        "nocturnal-option-b": {
+          "file": "p04-base-tile-02-nocturnal-option-b.webp",
+          "px_w": 1126,
+          "px_h": 2806,
+          "bytes": 190224
+        }
+      }
+    }
+  ],
+  "stamps": [
+    {
+      "cardId": "card-22",
+      "slotNum": 22,
+      "title": "Saul Becomes King",
+      "tier": "Minor",
+      "zOrder": 10,
+      "unmutatedStandalone": false,
+      "world": {
+        "x": 9360,
+        "y": 2312,
+        "w": 300,
+        "h": 206
+      },
+      "slotCenter": {
+        "x": 9600,
+        "y": 2780
+      },
+      "offsetFromSlotPx": {
+        "dx": -90,
+        "dy": -365
+      },
+      "dist_from_slot_px": 375.9,
+      "min_card_clearance_px": 126.5,
+      "nearest_card_slot": 21,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-22-saul-king-hybrid-10-4.webp",
+          "px_w": 321,
+          "px_h": 221,
+          "bytes": 29604
+        },
+        "sepia-10-2": {
+          "file": "stamp-22-saul-king-sepia-10-2.webp",
+          "px_w": 321,
+          "px_h": 221,
+          "bytes": 29446
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-22-saul-king-nocturnal-option-b.webp",
+          "px_w": 321,
+          "px_h": 221,
+          "bytes": 29584
+        }
+      }
+    },
+    {
+      "cardId": "card-23",
+      "slotNum": 23,
+      "title": "David Defeats Goliath",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "unmutatedStandalone": false,
+      "world": {
+        "x": 9845,
+        "y": 2693,
+        "w": 350,
+        "h": 214
+      },
+      "slotCenter": {
+        "x": 10000,
+        "y": 2425
+      },
+      "offsetFromSlotPx": {
+        "dx": 20,
+        "dy": 375
+      },
+      "dist_from_slot_px": 375.5,
+      "min_card_clearance_px": 160.5,
+      "nearest_card_slot": 23,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-23-david-goliath-hybrid-10-4.webp",
+          "px_w": 375,
+          "px_h": 229,
+          "bytes": 40962
+        },
+        "sepia-10-2": {
+          "file": "stamp-23-david-goliath-sepia-10-2.webp",
+          "px_w": 375,
+          "px_h": 229,
+          "bytes": 41270
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-23-david-goliath-nocturnal-option-b.webp",
+          "px_w": 375,
+          "px_h": 229,
+          "bytes": 41542
+        }
+      }
+    },
+    {
+      "cardId": "card-24",
+      "slotNum": 24,
+      "title": "God's Promise to King David",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "unmutatedStandalone": false,
+      "world": {
+        "x": 10205,
+        "y": 1701,
+        "w": 330,
+        "h": 238
+      },
+      "slotCenter": {
+        "x": 10400,
+        "y": 2188
+      },
+      "offsetFromSlotPx": {
+        "dx": -30,
+        "dy": -368
+      },
+      "dist_from_slot_px": 369.2,
+      "min_card_clearance_px": 141.5,
+      "nearest_card_slot": 24,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-24-promise-david-hybrid-10-4.webp",
+          "px_w": 353,
+          "px_h": 255,
+          "bytes": 46616
+        },
+        "sepia-10-2": {
+          "file": "stamp-24-promise-david-sepia-10-2.webp",
+          "px_w": 353,
+          "px_h": 255,
+          "bytes": 47036
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-24-promise-david-nocturnal-option-b.webp",
+          "px_w": 353,
+          "px_h": 255,
+          "bytes": 47190
+        }
+      }
+    },
+    {
+      "cardId": "card-25",
+      "slotNum": 25,
+      "title": "King Solomon Builds the Temple",
+      "tier": "Hero",
+      "zOrder": 30,
+      "unmutatedStandalone": true,
+      "world": {
+        "x": 10660,
+        "y": 1619,
+        "w": 360,
+        "h": 262
+      },
+      "slotCenter": {
+        "x": 10800,
+        "y": 2129
+      },
+      "offsetFromSlotPx": {
+        "dx": 40,
+        "dy": -379
+      },
+      "dist_from_slot_px": 381.1,
+      "min_card_clearance_px": 140.5,
+      "nearest_card_slot": 25,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-25-solomon-temple-hybrid-10-4.webp",
+          "px_w": 385,
+          "px_h": 281,
+          "bytes": 47462
+        },
+        "sepia-10-2": {
+          "file": "stamp-25-solomon-temple-sepia-10-2.webp",
+          "px_w": 385,
+          "px_h": 281,
+          "bytes": 48122
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-25-solomon-temple-nocturnal-option-b.webp",
+          "px_w": 385,
+          "px_h": 281,
+          "bytes": 47658
+        }
+      }
+    },
+    {
+      "cardId": "card-26",
+      "slotNum": 26,
+      "title": "The Kingdom Splits in Two",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "unmutatedStandalone": false,
+      "world": {
+        "x": 11090,
+        "y": 3196,
+        "w": 340,
+        "h": 149
+      },
+      "slotCenter": {
+        "x": 11200,
+        "y": 2898
+      },
+      "offsetFromSlotPx": {
+        "dx": 60,
+        "dy": 372
+      },
+      "dist_from_slot_px": 376.8,
+      "min_card_clearance_px": 117.3,
+      "nearest_card_slot": 27,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-26-kingdom-splits-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 160,
+          "bytes": 33304
+        },
+        "sepia-10-2": {
+          "file": "stamp-26-kingdom-splits-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 160,
+          "bytes": 33442
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-26-kingdom-splits-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 160,
+          "bytes": 33628
+        }
+      }
+    },
+    {
+      "cardId": "card-27",
+      "slotNum": 27,
+      "title": "Jonah Sent to Nineveh",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "unmutatedStandalone": false,
+      "world": {
+        "x": 11460,
+        "y": 3312,
+        "w": 360,
+        "h": 197
+      },
+      "slotCenter": {
+        "x": 11600,
+        "y": 3017
+      },
+      "offsetFromSlotPx": {
+        "dx": 40,
+        "dy": 393
+      },
+      "dist_from_slot_px": 395.0,
+      "min_card_clearance_px": 103.0,
+      "nearest_card_slot": 28,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-27-jonah-nineveh-hybrid-10-4.webp",
+          "px_w": 385,
+          "px_h": 211,
+          "bytes": 58302
+        },
+        "sepia-10-2": {
+          "file": "stamp-27-jonah-nineveh-sepia-10-2.webp",
+          "px_w": 385,
+          "px_h": 211,
+          "bytes": 58990
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-27-jonah-nineveh-nocturnal-option-b.webp",
+          "px_w": 385,
+          "px_h": 211,
+          "bytes": 59658
+        }
+      }
+    },
+    {
+      "cardId": "card-28",
+      "slotNum": 28,
+      "title": "Israel Exiled by Assyria",
+      "tier": "Minor",
+      "zOrder": 10,
+      "unmutatedStandalone": false,
+      "world": {
+        "x": 11910,
+        "y": 3752,
+        "w": 320,
+        "h": 215
+      },
+      "slotCenter": {
+        "x": 12000,
+        "y": 3490
+      },
+      "offsetFromSlotPx": {
+        "dx": 70,
+        "dy": 370
+      },
+      "dist_from_slot_px": 376.6,
+      "min_card_clearance_px": 93.0,
+      "nearest_card_slot": 29,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-28-israel-exiled-hybrid-10-4.webp",
+          "px_w": 343,
+          "px_h": 230,
+          "bytes": 47614
+        },
+        "sepia-10-2": {
+          "file": "stamp-28-israel-exiled-sepia-10-2.webp",
+          "px_w": 343,
+          "px_h": 230,
+          "bytes": 47796
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-28-israel-exiled-nocturnal-option-b.webp",
+          "px_w": 343,
+          "px_h": 230,
+          "bytes": 48014
+        }
+      }
+    }
+  ]
+}

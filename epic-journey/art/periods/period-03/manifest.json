@@ -1,0 +1,293 @@
+{
+  "packId": "period-03-v1",
+  "period": 3,
+  "periodName": "The Judges",
+  "slots": [
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "coordsSource": "epic-journey-locked-52-coords.json (v9-1h, commit 238ec20)",
+  "worldBounds": {
+    "x": 7350,
+    "y": 800,
+    "w": 2250,
+    "h": 3800
+  },
+  "seamHandoffs": {
+    "leftOverlapPeriod2": {
+      "x0": 7350,
+      "x1": 7600,
+      "feathered": true
+    },
+    "rightOverlapPeriod4": {
+      "x0": 9350,
+      "x1": 9600,
+      "feathered": true
+    }
+  },
+  "themes": [
+    "hybrid-10-4",
+    "sepia-10-2",
+    "nocturnal-option-b"
+  ],
+  "baseTiles": [
+    {
+      "tileId": "p03-base-tile-01",
+      "world": {
+        "x": 7350,
+        "y": 800,
+        "w": 2250,
+        "h": 3800
+      },
+      "px": {
+        "w": 1660,
+        "h": 2804
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p03-base-tile-01-hybrid-10-4.webp",
+          "px_w": 1660,
+          "px_h": 2804,
+          "bytes": 395856
+        },
+        "sepia-10-2": {
+          "file": "p03-base-tile-01-sepia-10-2.webp",
+          "px_w": 1660,
+          "px_h": 2804,
+          "bytes": 368368
+        },
+        "nocturnal-option-b": {
+          "file": "p03-base-tile-01-nocturnal-option-b.webp",
+          "px_w": 1660,
+          "px_h": 2804,
+          "bytes": 319712
+        }
+      }
+    }
+  ],
+  "stamps": [
+    {
+      "cardId": "card-17",
+      "slotNum": 17,
+      "title": "The Fall of Jericho",
+      "tier": "Hero",
+      "zOrder": 30,
+      "world": {
+        "x": 7560,
+        "y": 2036,
+        "w": 340,
+        "h": 167
+      },
+      "slotCenter": {
+        "x": 7600,
+        "y": 2484
+      },
+      "offsetFromSlotPx": {
+        "dx": 130,
+        "dy": -364
+      },
+      "dist_from_slot_px": 386.5,
+      "min_card_clearance_px": 173.5,
+      "nearest_card_slot": 17,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-17-fall-of-jericho-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 179,
+          "bytes": 47014
+        },
+        "sepia-10-2": {
+          "file": "stamp-17-fall-of-jericho-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 179,
+          "bytes": 47184
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-17-fall-of-jericho-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 179,
+          "bytes": 47664
+        }
+      }
+    },
+    {
+      "cardId": "card-18",
+      "slotNum": 18,
+      "title": "Gideon and the 300 Defeat Midian",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 7800,
+        "y": 3205,
+        "w": 340,
+        "h": 230
+      },
+      "slotCenter": {
+        "x": 8000,
+        "y": 2958
+      },
+      "offsetFromSlotPx": {
+        "dx": -30,
+        "dy": 362
+      },
+      "dist_from_slot_px": 363.2,
+      "min_card_clearance_px": 139.5,
+      "nearest_card_slot": 18,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-18-gideon-300-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 246,
+          "bytes": 57448
+        },
+        "sepia-10-2": {
+          "file": "stamp-18-gideon-300-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 246,
+          "bytes": 57902
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-18-gideon-300-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 246,
+          "bytes": 55822
+        }
+      }
+    },
+    {
+      "cardId": "card-19",
+      "slotNum": 19,
+      "title": "Samson Destroys Dagon's Temple",
+      "tier": "Hero",
+      "zOrder": 30,
+      "world": {
+        "x": 8360,
+        "y": 3524,
+        "w": 340,
+        "h": 193
+      },
+      "slotCenter": {
+        "x": 8400,
+        "y": 3254
+      },
+      "offsetFromSlotPx": {
+        "dx": 130,
+        "dy": 366
+      },
+      "dist_from_slot_px": 388.4,
+      "min_card_clearance_px": 162.5,
+      "nearest_card_slot": 19,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-19-samson-pillars-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 206,
+          "bytes": 46464
+        },
+        "sepia-10-2": {
+          "file": "stamp-19-samson-pillars-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 206,
+          "bytes": 46574
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-19-samson-pillars-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 206,
+          "bytes": 47082
+        }
+      }
+    },
+    {
+      "cardId": "card-20",
+      "slotNum": 20,
+      "title": "Boaz Redeems Ruth",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 8600,
+        "y": 2420,
+        "w": 340,
+        "h": 200
+      },
+      "slotCenter": {
+        "x": 8800,
+        "y": 2898
+      },
+      "offsetFromSlotPx": {
+        "dx": -30,
+        "dy": -378
+      },
+      "dist_from_slot_px": 379.2,
+      "min_card_clearance_px": 170.5,
+      "nearest_card_slot": 20,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-20-boaz-ruth-hybrid-10-4.webp",
+          "px_w": 364,
+          "px_h": 214,
+          "bytes": 49966
+        },
+        "sepia-10-2": {
+          "file": "stamp-20-boaz-ruth-sepia-10-2.webp",
+          "px_w": 364,
+          "px_h": 214,
+          "bytes": 50894
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-20-boaz-ruth-nocturnal-option-b.webp",
+          "px_w": 364,
+          "px_h": 214,
+          "bytes": 50328
+        }
+      }
+    },
+    {
+      "cardId": "card-21",
+      "slotNum": 21,
+      "title": "God Calls Samuel in the Tabernacle",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 9056,
+        "y": 2960,
+        "w": 308,
+        "h": 260
+      },
+      "slotCenter": {
+        "x": 9200,
+        "y": 2721
+      },
+      "offsetFromSlotPx": {
+        "dx": 10,
+        "dy": 369
+      },
+      "dist_from_slot_px": 369.1,
+      "min_card_clearance_px": 131.5,
+      "nearest_card_slot": 21,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-21-god-calls-samuel-hybrid-10-4.webp",
+          "px_w": 329,
+          "px_h": 278,
+          "bytes": 54158
+        },
+        "sepia-10-2": {
+          "file": "stamp-21-god-calls-samuel-sepia-10-2.webp",
+          "px_w": 329,
+          "px_h": 278,
+          "bytes": 55288
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-21-god-calls-samuel-nocturnal-option-b.webp",
+          "px_w": 329,
+          "px_h": 278,
+          "bytes": 55202
+        }
+      }
+    }
+  ]
+}

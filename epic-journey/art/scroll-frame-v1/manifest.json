@@ -1,0 +1,205 @@
+{
+  "pack": "epic-journey scroll framing and lightweight tabletop art, scroll-frame-v1",
+  "builder": "build_scroll_frame_v1.py",
+  "palette": {
+    "parchment_light": "#E6D5B4",
+    "vellum_dark": "#1B140E"
+  },
+  "handles": {
+    "canvas_width": 260,
+    "cap_height": 380,
+    "shaft_height": 512,
+    "rod_centre_x": 84,
+    "wood_width": 100,
+    "assembly": "top cap, then shaft tiles stacked vertically, then bottom cap. Bottom cap is the top cap flipped vertically. Right-hand roller is the left-hand set flipped horizontally so the parchment roll faces the scroll.",
+    "shaft_tiles_vertically": true
+  },
+  "edges": {
+    "size": [
+      1024,
+      96
+    ],
+    "tiles_horizontally": true,
+    "placement": "top edge sits directly above the scroll sheet, bottom edge directly below. Inner edge of each strip matches the sheet colour."
+  },
+  "tabletop": {
+    "tile": [
+      512,
+      512
+    ],
+    "tiles_both_axes": true,
+    "ambience": "warm amber lamp pools painted into the wood, periodic and seamless. No dynamic lights.",
+    "glow_sprite": "tabletop-lamp-glow.webp, transparent warm halo to place under or beside the oil-lamp prop"
+  },
+  "sources": [
+    "masters/gen-finial-squat-master.jpg",
+    "masters/gen-shaft-master.jpg",
+    "masters/gen-deckle-master.jpg",
+    "masters/gen-wood-light-master.jpg",
+    "masters/gen-props-master.jpg"
+  ],
+  "generated": "All masters were generated images (scroll handles, deckled parchment edge, wood tabletop, scribe props). No product cards, box art or logo are included.",
+  "ambience_reference": "Before or After backgrounds, painted-in hanging oil-lamp light",
+  "total_bytes": 225366,
+  "files": [
+    {
+      "file": "scroll-handle-cap-top-light.webp",
+      "width": 260,
+      "height": 380,
+      "bytes": 14908,
+      "kb": 14.6,
+      "mode": "RGBA"
+    },
+    {
+      "file": "scroll-handle-cap-bottom-light.webp",
+      "width": 260,
+      "height": 380,
+      "bytes": 15066,
+      "kb": 14.7,
+      "mode": "RGBA"
+    },
+    {
+      "file": "scroll-handle-cap-top-dark.webp",
+      "width": 260,
+      "height": 380,
+      "bytes": 12712,
+      "kb": 12.4,
+      "mode": "RGBA"
+    },
+    {
+      "file": "scroll-handle-cap-bottom-dark.webp",
+      "width": 260,
+      "height": 380,
+      "bytes": 12728,
+      "kb": 12.4,
+      "mode": "RGBA"
+    },
+    {
+      "file": "scroll-handle-shaft-light.webp",
+      "width": 260,
+      "height": 512,
+      "bytes": 11480,
+      "kb": 11.2,
+      "mode": "RGBA"
+    },
+    {
+      "file": "scroll-handle-shaft-dark.webp",
+      "width": 260,
+      "height": 512,
+      "bytes": 8652,
+      "kb": 8.4,
+      "mode": "RGBA"
+    },
+    {
+      "file": "scroll-edge-top-light.webp",
+      "width": 1024,
+      "height": 96,
+      "bytes": 14872,
+      "kb": 14.5,
+      "mode": "RGBA"
+    },
+    {
+      "file": "scroll-edge-bottom-light.webp",
+      "width": 1024,
+      "height": 96,
+      "bytes": 15336,
+      "kb": 15.0,
+      "mode": "RGBA"
+    },
+    {
+      "file": "scroll-edge-top-dark.webp",
+      "width": 1024,
+      "height": 96,
+      "bytes": 12460,
+      "kb": 12.2,
+      "mode": "RGBA"
+    },
+    {
+      "file": "scroll-edge-bottom-dark.webp",
+      "width": 1024,
+      "height": 96,
+      "bytes": 12880,
+      "kb": 12.6,
+      "mode": "RGBA"
+    },
+    {
+      "file": "tabletop-wood-light.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 5680,
+      "kb": 5.5,
+      "mode": "RGB"
+    },
+    {
+      "file": "tabletop-wood-dark.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 3036,
+      "kb": 3.0,
+      "mode": "RGB"
+    },
+    {
+      "file": "tabletop-lamp-glow.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 8570,
+      "kb": 8.4,
+      "mode": "RGBA"
+    },
+    {
+      "file": "prop-reed-pen-inkpot.webp",
+      "width": 256,
+      "height": 280,
+      "bytes": 16620,
+      "kb": 16.2,
+      "mode": "RGBA"
+    },
+    {
+      "file": "prop-brass-dividers.webp",
+      "width": 164,
+      "height": 280,
+      "bytes": 12820,
+      "kb": 12.5,
+      "mode": "RGBA"
+    },
+    {
+      "file": "prop-wax-seal.webp",
+      "width": 280,
+      "height": 231,
+      "bytes": 17760,
+      "kb": 17.3,
+      "mode": "RGBA"
+    },
+    {
+      "file": "prop-oil-lamp.webp",
+      "width": 330,
+      "height": 372,
+      "bytes": 16258,
+      "kb": 15.9,
+      "mode": "RGBA"
+    },
+    {
+      "file": "prop-tied-scroll.webp",
+      "width": 280,
+      "height": 195,
+      "bytes": 13528,
+      "kb": 13.2,
+      "mode": "RGBA"
+    }
+  ],
+  "info": {
+    "x0": 34,
+    "out_parch": 104,
+    "scale": 0.9934031819945657,
+    "cap_offset": [
+      -13,
+      18
+    ],
+    "finial_scale": 0.45977011494252873,
+    "gain": [
+      1.6245254278182983,
+      1.3344827890396118,
+      0.9421091675758362
+    ]
+  }
+}

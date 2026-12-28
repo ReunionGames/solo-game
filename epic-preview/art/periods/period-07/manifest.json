@@ -1,0 +1,485 @@
+{
+  "packId": "period-07-v1",
+  "period": 7,
+  "periodName": "The Church & New Creation",
+  "slots": [
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+  ],
+  "coordsSource": "epic-journey-locked-52-coords.json (v9-1h, commit 238ec20)",
+  "worldBounds": {
+    "x": 18550,
+    "y": 800,
+    "w": 4250,
+    "h": 3800
+  },
+  "seamHandoffs": {
+    "leftOverlapPeriod6": {
+      "x0": 18550,
+      "x1": 18800,
+      "feathered": true
+    },
+    "internalSeamlessJoinX": 20675,
+    "rightScrollMargin": {
+      "x0": 21600,
+      "x1": 22800,
+      "feathered": true,
+      "note": "Graceful 1200px right scroll margin past #52 summit, mirroring Period 1 left margin"
+    }
+  },
+  "bookendEchoes": [
+    {
+      "fromSlot": 45,
+      "toSlot": 6,
+      "label": "Pentecost tongues reversing Babel"
+    },
+    {
+      "fromSlot": 52,
+      "toSlot": 2,
+      "label": "New Jerusalem Tree of Life & River of Life fulfilling Eden"
+    }
+  ],
+  "themes": [
+    "hybrid-10-4",
+    "sepia-10-2",
+    "nocturnal-option-b"
+  ],
+  "baseTiles": [
+    {
+      "tileId": "p07-base-tile-01",
+      "world": {
+        "x": 18550,
+        "y": 800,
+        "w": 2125,
+        "h": 3800
+      },
+      "px": {
+        "w": 1400,
+        "h": 2504
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p07-base-tile-01-hybrid-10-4.webp",
+          "px_w": 1400,
+          "px_h": 2504,
+          "bytes": 312102
+        },
+        "sepia-10-2": {
+          "file": "p07-base-tile-01-sepia-10-2.webp",
+          "px_w": 1400,
+          "px_h": 2504,
+          "bytes": 306934
+        },
+        "nocturnal-option-b": {
+          "file": "p07-base-tile-01-nocturnal-option-b.webp",
+          "px_w": 1400,
+          "px_h": 2504,
+          "bytes": 236226
+        }
+      }
+    },
+    {
+      "tileId": "p07-base-tile-02",
+      "world": {
+        "x": 20675,
+        "y": 800,
+        "w": 2125,
+        "h": 3800
+      },
+      "px": {
+        "w": 1400,
+        "h": 2504
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p07-base-tile-02-hybrid-10-4.webp",
+          "px_w": 1400,
+          "px_h": 2504,
+          "bytes": 389046
+        },
+        "sepia-10-2": {
+          "file": "p07-base-tile-02-sepia-10-2.webp",
+          "px_w": 1400,
+          "px_h": 2504,
+          "bytes": 394202
+        },
+        "nocturnal-option-b": {
+          "file": "p07-base-tile-02-nocturnal-option-b.webp",
+          "px_w": 1400,
+          "px_h": 2504,
+          "bytes": 331364
+        }
+      }
+    }
+  ],
+  "stamps": [
+    {
+      "cardId": "card-45",
+      "slotNum": 45,
+      "title": "Holy Spirit Given at Pentecost",
+      "tier": "Hero",
+      "zOrder": 30,
+      "world": {
+        "x": 18640,
+        "y": 1282,
+        "w": 360,
+        "h": 216
+      },
+      "slotCenter": {
+        "x": 18800,
+        "y": 1774
+      },
+      "offsetFromSlotPx": {
+        "dx": 20,
+        "dy": -384
+      },
+      "dist_from_slot_px": 384.5,
+      "min_card_clearance_px": 168.5,
+      "nearest_card_slot": 45,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-45-pentecost-hybrid-10-4.webp",
+          "px_w": 368,
+          "px_h": 220,
+          "bytes": 48658
+        },
+        "sepia-10-2": {
+          "file": "stamp-45-pentecost-sepia-10-2.webp",
+          "px_w": 368,
+          "px_h": 220,
+          "bytes": 49004
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-45-pentecost-nocturnal-option-b.webp",
+          "px_w": 368,
+          "px_h": 220,
+          "bytes": 49856
+        }
+      },
+      "bookendEchoOf": {
+        "cardId": "card-06",
+        "slotNum": 6,
+        "theme": "Pentecost tongues reversing Babel"
+      }
+    },
+    {
+      "cardId": "card-46",
+      "slotNum": 46,
+      "title": "Stephen Stoned and Church Scattered",
+      "tier": "Minor",
+      "zOrder": 10,
+      "world": {
+        "x": 19085,
+        "y": 2373,
+        "w": 350,
+        "h": 154
+      },
+      "slotCenter": {
+        "x": 19200,
+        "y": 2070
+      },
+      "offsetFromSlotPx": {
+        "dx": 60,
+        "dy": 380
+      },
+      "dist_from_slot_px": 384.7,
+      "min_card_clearance_px": 195.5,
+      "nearest_card_slot": 46,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-46-church-scattered-hybrid-10-4.webp",
+          "px_w": 357,
+          "px_h": 157,
+          "bytes": 22736
+        },
+        "sepia-10-2": {
+          "file": "stamp-46-church-scattered-sepia-10-2.webp",
+          "px_w": 357,
+          "px_h": 157,
+          "bytes": 23132
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-46-church-scattered-nocturnal-option-b.webp",
+          "px_w": 357,
+          "px_h": 157,
+          "bytes": 23782
+        }
+      }
+    },
+    {
+      "cardId": "card-47",
+      "slotNum": 47,
+      "title": "Jesus Converts Paul",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 19365,
+        "y": 1422,
+        "w": 350,
+        "h": 177
+      },
+      "slotCenter": {
+        "x": 19600,
+        "y": 1892
+      },
+      "offsetFromSlotPx": {
+        "dx": -60,
+        "dy": -382
+      },
+      "dist_from_slot_px": 386.7,
+      "min_card_clearance_px": 185.5,
+      "nearest_card_slot": 47,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-47-paul-converted-hybrid-10-4.webp",
+          "px_w": 357,
+          "px_h": 181,
+          "bytes": 32700
+        },
+        "sepia-10-2": {
+          "file": "stamp-47-paul-converted-sepia-10-2.webp",
+          "px_w": 357,
+          "px_h": 181,
+          "bytes": 32980
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-47-paul-converted-nocturnal-option-b.webp",
+          "px_w": 357,
+          "px_h": 181,
+          "bytes": 33464
+        }
+      }
+    },
+    {
+      "cardId": "card-48",
+      "slotNum": 48,
+      "title": "Cornelius the First Gentile Convert",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 19825,
+        "y": 2108,
+        "w": 350,
+        "h": 224
+      },
+      "slotCenter": {
+        "x": 20000,
+        "y": 1833
+      },
+      "offsetFromSlotPx": {
+        "dx": 0,
+        "dy": 387
+      },
+      "dist_from_slot_px": 387.0,
+      "min_card_clearance_px": 167.5,
+      "nearest_card_slot": 48,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-48-cornelius-hybrid-10-4.webp",
+          "px_w": 357,
+          "px_h": 229,
+          "bytes": 47742
+        },
+        "sepia-10-2": {
+          "file": "stamp-48-cornelius-sepia-10-2.webp",
+          "px_w": 357,
+          "px_h": 229,
+          "bytes": 48118
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-48-cornelius-nocturnal-option-b.webp",
+          "px_w": 357,
+          "px_h": 229,
+          "bytes": 48548
+        }
+      }
+    },
+    {
+      "cardId": "card-49",
+      "slotNum": 49,
+      "title": "The Council of Jerusalem",
+      "tier": "Minor",
+      "zOrder": 10,
+      "world": {
+        "x": 20230,
+        "y": 1340,
+        "w": 340,
+        "h": 151
+      },
+      "slotCenter": {
+        "x": 20400,
+        "y": 1803
+      },
+      "offsetFromSlotPx": {
+        "dx": 0,
+        "dy": -388
+      },
+      "dist_from_slot_px": 388.0,
+      "min_card_clearance_px": 204.5,
+      "nearest_card_slot": 49,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-49-council-jerusalem-hybrid-10-4.webp",
+          "px_w": 347,
+          "px_h": 154,
+          "bytes": 37646
+        },
+        "sepia-10-2": {
+          "file": "stamp-49-council-jerusalem-sepia-10-2.webp",
+          "px_w": 347,
+          "px_h": 154,
+          "bytes": 37568
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-49-council-jerusalem-nocturnal-option-b.webp",
+          "px_w": 347,
+          "px_h": 154,
+          "bytes": 37826
+        }
+      }
+    },
+    {
+      "cardId": "card-50",
+      "slotNum": 50,
+      "title": "Jesus Visits John on Patmos",
+      "tier": "Landmark",
+      "zOrder": 20,
+      "world": {
+        "x": 20685,
+        "y": 2154,
+        "w": 350,
+        "h": 181
+      },
+      "slotCenter": {
+        "x": 20800,
+        "y": 1862
+      },
+      "offsetFromSlotPx": {
+        "dx": 60,
+        "dy": 383
+      },
+      "dist_from_slot_px": 387.7,
+      "min_card_clearance_px": 184.5,
+      "nearest_card_slot": 50,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-50-patmos-hybrid-10-4.webp",
+          "px_w": 357,
+          "px_h": 185,
+          "bytes": 33112
+        },
+        "sepia-10-2": {
+          "file": "stamp-50-patmos-sepia-10-2.webp",
+          "px_w": 357,
+          "px_h": 185,
+          "bytes": 33502
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-50-patmos-nocturnal-option-b.webp",
+          "px_w": 357,
+          "px_h": 185,
+          "bytes": 33716
+        }
+      }
+    },
+    {
+      "cardId": "card-51",
+      "slotNum": 51,
+      "title": "Jesus' Return and the Resurrection",
+      "tier": "Hero",
+      "zOrder": 30,
+      "world": {
+        "x": 20995,
+        "y": 1229,
+        "w": 350,
+        "h": 202
+      },
+      "slotCenter": {
+        "x": 21200,
+        "y": 1714
+      },
+      "offsetFromSlotPx": {
+        "dx": -30,
+        "dy": -384
+      },
+      "dist_from_slot_px": 385.2,
+      "min_card_clearance_px": 175.5,
+      "nearest_card_slot": 51,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-51-jesus-return-hybrid-10-4.webp",
+          "px_w": 357,
+          "px_h": 206,
+          "bytes": 34234
+        },
+        "sepia-10-2": {
+          "file": "stamp-51-jesus-return-sepia-10-2.webp",
+          "px_w": 357,
+          "px_h": 206,
+          "bytes": 34334
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-51-jesus-return-nocturnal-option-b.webp",
+          "px_w": 357,
+          "px_h": 206,
+          "bytes": 35116
+        }
+      }
+    },
+    {
+      "cardId": "card-52",
+      "slotNum": 52,
+      "title": "The New Jerusalem",
+      "tier": "Hero",
+      "zOrder": 40,
+      "world": {
+        "x": 21785,
+        "y": 1034,
+        "w": 420,
+        "h": 312
+      },
+      "slotCenter": {
+        "x": 21600,
+        "y": 1300
+      },
+      "offsetFromSlotPx": {
+        "dx": 395,
+        "dy": -110
+      },
+      "dist_from_slot_px": 410.0,
+      "min_card_clearance_px": 108.0,
+      "nearest_card_slot": 52,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-52-new-jerusalem-hybrid-10-4.webp",
+          "px_w": 429,
+          "px_h": 319,
+          "bytes": 91042
+        },
+        "sepia-10-2": {
+          "file": "stamp-52-new-jerusalem-sepia-10-2.webp",
+          "px_w": 429,
+          "px_h": 319,
+          "bytes": 91846
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-52-new-jerusalem-nocturnal-option-b.webp",
+          "px_w": 429,
+          "px_h": 319,
+          "bytes": 92340
+        }
+      },
+      "bookendEchoOf": {
+        "cardId": "card-02",
+        "slotNum": 2,
+        "theme": "Restored Tree of Life & River of Life echoing Eden"
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": "9-2",
+  "periods": [
+    {
+      "period": 1,
+      "folder": "period-01"
+    },
+    {
+      "period": 2,
+      "folder": "period-02"
+    },
+    {
+      "period": 3,
+      "folder": "period-03"
+    },
+    {
+      "period": 4,
+      "folder": "period-04"
+    },
+    {
+      "period": 5,
+      "folder": "period-05"
+    },
+    {
+      "period": 6,
+      "folder": "period-06"
+    },
+    {
+      "period": 7,
+      "folder": "period-07"
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "version": "period-02-v1",
+  "period": 2,
+  "periodName": "The Exodus",
+  "slotRange": [
+    11,
+    16
+  ],
+  "sourceCoords": {
+    "file": "epic-journey-locked-52-coords.json",
+    "version": "v9-1h",
+    "commit": "238ec20",
+    "world": {
+      "WORLD_W": 22800,
+      "WORLD_H": 5800,
+      "CARD_W": null,
+      "CARD_H": null,
+      "SLOT_X0": 1200,
+      "SLOT_DX": 400,
+      "CENTER_Y": 2780,
+      "AMP_Y": 1480,
+      "yRange": [
+        1300,
+        4260
+      ]
+    },
+    "cardRectPx": {
+      "w": 154,
+      "h": 215
+    },
+    "revealRadiusPx": 620
+  },
+  "worldBounds": {
+    "xMin": 4900,
+    "xMax": 7600,
+    "yMin": 800,
+    "yMax": 4600,
+    "w": 2700,
+    "h": 3800,
+    "leftOverlapWithPeriod1": [
+      4900,
+      5200
+    ],
+    "rightFeatherForPeriod3": [
+      7350,
+      7600
+    ]
+  },
+  "themes": [
+    "hybrid-10-4",
+    "sepia-10-2",
+    "nocturnal-option-b"
+  ],
+  "baseTiles": [
+    {
+      "tileId": "p02-base-tile-01",
+      "world": {
+        "x": 4900,
+        "y": 800,
+        "w": 2700,
+        "h": 3800
+      },
+      "px": {
+        "w": 1920,
+        "h": 2702
+      },
+      "files": {
+        "hybrid-10-4": {
+          "file": "p02-base-tile-01-hybrid-10-4.webp",
+          "px_w": 1920,
+          "px_h": 2702,
+          "bytes": 511112
+        },
+        "sepia-10-2": {
+          "file": "p02-base-tile-01-sepia-10-2.webp",
+          "px_w": 1920,
+          "px_h": 2702,
+          "bytes": 491624
+        },
+        "nocturnal-option-b": {
+          "file": "p02-base-tile-01-nocturnal-option-b.webp",
+          "px_w": 1920,
+          "px_h": 2702,
+          "bytes": 435956
+        }
+      }
+    }
+  ],
+  "stamps": [
+    {
+      "cardId": "2-1",
+      "slotNum": 11,
+      "title": "The Plagues and Passover",
+      "tier": "B",
+      "zOrder": 1,
+      "world": {
+        "x": 4960,
+        "y": 2430,
+        "w": 300,
+        "h": 199
+      },
+      "slotCenter": {
+        "x": 5200,
+        "y": 2839
+      },
+      "offsetFromSlotPx": {
+        "dx": -90,
+        "dy": -309
+      },
+      "dist_from_slot_px": 321.8,
+      "min_card_clearance_px": 102.5,
+      "nearest_card_slot": 11,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-11-plagues-passover-hybrid-10-4.webp",
+          "px_w": 309,
+          "px_h": 205,
+          "bytes": 17824
+        },
+        "sepia-10-2": {
+          "file": "stamp-11-plagues-passover-sepia-10-2.webp",
+          "px_w": 309,
+          "px_h": 205,
+          "bytes": 17944
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-11-plagues-passover-nocturnal-option-b.webp",
+          "px_w": 309,
+          "px_h": 205,
+          "bytes": 18242
+        }
+      }
+    },
+    {
+      "cardId": "2-2",
+      "slotNum": 12,
+      "title": "Moses Parts the Sea",
+      "tier": "A",
+      "zOrder": 2,
+      "world": {
+        "x": 5420,
+        "y": 2780,
+        "w": 360,
+        "h": 199
+      },
+      "slotCenter": {
+        "x": 5600,
+        "y": 2543
+      },
+      "offsetFromSlotPx": {
+        "dx": 0,
+        "dy": 337
+      },
+      "dist_from_slot_px": 337.0,
+      "min_card_clearance_px": 129.5,
+      "nearest_card_slot": 12,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-12-moses-parts-sea-hybrid-10-4.webp",
+          "px_w": 371,
+          "px_h": 206,
+          "bytes": 46500
+        },
+        "sepia-10-2": {
+          "file": "stamp-12-moses-parts-sea-sepia-10-2.webp",
+          "px_w": 371,
+          "px_h": 206,
+          "bytes": 48190
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-12-moses-parts-sea-nocturnal-option-b.webp",
+          "px_w": 371,
+          "px_h": 206,
+          "bytes": 49424
+        }
+      }
+    },
+    {
+      "cardId": "2-3",
+      "slotNum": 13,
+      "title": "Ten Commandments and Golden Calf",
+      "tier": "A",
+      "zOrder": 3,
+      "world": {
+        "x": 5888,
+        "y": 2255,
+        "w": 223,
+        "h": 270
+      },
+      "slotCenter": {
+        "x": 6000,
+        "y": 2721
+      },
+      "offsetFromSlotPx": {
+        "dx": 0,
+        "dy": -331
+      },
+      "dist_from_slot_px": 331.0,
+      "min_card_clearance_px": 88.5,
+      "nearest_card_slot": 13,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-13-ten-commandments-hybrid-10-4.webp",
+          "px_w": 230,
+          "px_h": 278,
+          "bytes": 32970
+        },
+        "sepia-10-2": {
+          "file": "stamp-13-ten-commandments-sepia-10-2.webp",
+          "px_w": 230,
+          "px_h": 278,
+          "bytes": 34190
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-13-ten-commandments-nocturnal-option-b.webp",
+          "px_w": 230,
+          "px_h": 278,
+          "bytes": 34888
+        }
+      }
+    },
+    {
+      "cardId": "2-4",
+      "slotNum": 14,
+      "title": "The Tabernacle and the Ark",
+      "tier": "A",
+      "zOrder": 4,
+      "world": {
+        "x": 6384,
+        "y": 1900,
+        "w": 291,
+        "h": 240
+      },
+      "slotCenter": {
+        "x": 6400,
+        "y": 2336
+      },
+      "offsetFromSlotPx": {
+        "dx": 130,
+        "dy": -316
+      },
+      "dist_from_slot_px": 341.7,
+      "min_card_clearance_px": 88.5,
+      "nearest_card_slot": 14,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-14-tabernacle-ark-hybrid-10-4.webp",
+          "px_w": 300,
+          "px_h": 247,
+          "bytes": 33842
+        },
+        "sepia-10-2": {
+          "file": "stamp-14-tabernacle-ark-sepia-10-2.webp",
+          "px_w": 300,
+          "px_h": 247,
+          "bytes": 34530
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-14-tabernacle-ark-nocturnal-option-b.webp",
+          "px_w": 300,
+          "px_h": 247,
+          "bytes": 34960
+        }
+      }
+    },
+    {
+      "cardId": "2-5",
+      "slotNum": 15,
+      "title": "12 Spies and Israel's Rebellion",
+      "tier": "C",
+      "zOrder": 5,
+      "world": {
+        "x": 6742,
+        "y": 3385,
+        "w": 315,
+        "h": 230
+      },
+      "slotCenter": {
+        "x": 6800,
+        "y": 3194
+      },
+      "offsetFromSlotPx": {
+        "dx": 100,
+        "dy": 306
+      },
+      "dist_from_slot_px": 321.9,
+      "min_card_clearance_px": 83.5,
+      "nearest_card_slot": 15,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-15-twelve-spies-hybrid-10-4.webp",
+          "px_w": 325,
+          "px_h": 237,
+          "bytes": 29432
+        },
+        "sepia-10-2": {
+          "file": "stamp-15-twelve-spies-sepia-10-2.webp",
+          "px_w": 325,
+          "px_h": 237,
+          "bytes": 29638
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-15-twelve-spies-nocturnal-option-b.webp",
+          "px_w": 325,
+          "px_h": 237,
+          "bytes": 30478
+        }
+      }
+    },
+    {
+      "cardId": "2-6",
+      "slotNum": 16,
+      "title": "Entering the Promised Land",
+      "tier": "B",
+      "zOrder": 6,
+      "world": {
+        "x": 7082,
+        "y": 2825,
+        "w": 317,
+        "h": 230
+      },
+      "slotCenter": {
+        "x": 7200,
+        "y": 2602
+      },
+      "offsetFromSlotPx": {
+        "dx": 40,
+        "dy": 338
+      },
+      "dist_from_slot_px": 340.4,
+      "min_card_clearance_px": 115.5,
+      "nearest_card_slot": 16,
+      "files": {
+        "hybrid-10-4": {
+          "file": "stamp-16-entering-promised-land-hybrid-10-4.webp",
+          "px_w": 327,
+          "px_h": 237,
+          "bytes": 47146
+        },
+        "sepia-10-2": {
+          "file": "stamp-16-entering-promised-land-sepia-10-2.webp",
+          "px_w": 327,
+          "px_h": 237,
+          "bytes": 48528
+        },
+        "nocturnal-option-b": {
+          "file": "stamp-16-entering-promised-land-nocturnal-option-b.webp",
+          "px_w": 327,
+          "px_h": 237,
+          "bytes": 49672
+        }
+      }
+    }
+  ],
+  "packTotals": {
+    "baseTileCount": 3,
+    "stampCount": 18,
+    "totalWebpFiles": 21,
+    "totalBytes": 2077090,
+    "totalKB": 2028.4
+  }
+}

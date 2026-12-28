@@ -331,12 +331,26 @@
   let cachedVpLeft = 0;
   let cachedVpTop = 0;
   function refreshViewportSize() {
+    // Keep the zoomed-out overview framed the same way when the map viewport changes size
+    // (e.g. closing the desktop Chronicle panel), so the scroll handles stay hidden until
+    // the player manually zooms out. A view already at the handle zoom stays at the handle zoom.
+    const prevOverview = (typeof getOverviewScale === 'function') ? getOverviewScale() : 0;
+    const prevMin = (typeof getMinScale === 'function') ? getMinScale() : 0;
+    const wasOverview = prevOverview > 0 && Math.abs(cam.scale - prevOverview) <= prevOverview * 0.012;
+    const wasHandles = !wasOverview && prevMin > 0 && cam.scale <= prevMin * 1.045 && cam.scale < prevOverview * 0.985;
     const r = viewport.getBoundingClientRect();
     cachedVw = Math.max(1, Math.round(r.width || viewport.clientWidth || window.innerWidth || 1280));
     cachedVh = Math.max(1, Math.round(r.height || viewport.clientHeight || window.innerHeight || 800));
     cachedVpLeft = r.left || 0;
     cachedVpTop = r.top || 0;
     resizeMapCanvases();
+    if (wasOverview && !cam.animId && !cam.isRevealing) {
+      cam.scale = getOverviewScale();
+      cam.x = WORLD_W * 0.5;
+      cam.y = WORLD_H * 0.5;
+    } else if (wasHandles && !cam.animId && !cam.isRevealing) {
+      cam.scale = Math.max(getMinScale(), Math.min(cam.scale, getMinScale() * 1.03));
+    }
   }
 
   function getPlayScale() {
@@ -1126,6 +1140,11 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = isDark ? '#120D08' : '#23170F';
     ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
+    if (scrollFrame.imgs[isDark ? 'tabletop-wood-dark' : 'tabletop-wood-light']) {
+      ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+      drawScrollFrameTabletop(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY);
+      drawScrollFrameProps(ctx, vMinX, vMaxX, vMinY, vMaxY);
+    }
 
     ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
     ctx.imageSmoothingEnabled = true;
@@ -1146,9 +1165,11 @@
       ctx.fillStyle = pGrad;
     }
     ctx.fill();
-    ctx.lineWidth = 10;
-    ctx.strokeStyle = isDark ? '#5C4426' : '#7A5A32';
-    ctx.stroke();
+    if (!scrollFrame.imgs[isDark ? 'scroll-edge-top-dark' : 'scroll-edge-top-light']) {
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = isDark ? '#5C4426' : '#7A5A32';
+      ctx.stroke();
+    }
 
     // Inner parchment rule
     drawRoundedRect(ctx, SCROLL_LEFT + 34, SCROLL_TOP + 34, scrollW - 68, scrollH - 68, 6);
@@ -1171,13 +1192,13 @@
       }
     }
 
-    if (needOverviewFallback && overviewCache.img && overviewCache.decoded) {
+    if (needOverviewFallback && !livingMap.readyCount && overviewCache.img && overviewCache.decoded) {
       ctx.drawImage(overviewCache.img, 0, 0, WORLD_W, WORLD_H);
     }
 
     if (currentLodTier !== 3) {
       // Soft watercolour washes (Light hybrid only, outside Pilot Plate 1, frustum-culled)
-      if (!isDark && !isSepia) {
+      if (!isDark && !isSepia && !livingMap.readyCount) {
         for (let i = 0; i < washEllipses.length; i++) {
           const w = washEllipses[i];
           if (w.cx + w.r < vMinX || w.cx - w.r > vMaxX || w.cy + w.r < vMinY || w.cy - w.r > vMaxY) continue;
@@ -1192,7 +1213,7 @@
       }
 
       // Procedural sepia river (beats 3-14, frustum-culled)
-      if (vMaxX >= 3550 && riverPath) {
+      if (vMaxX >= 3550 && riverPath && !livingMap.readyCount) {
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -1206,6 +1227,7 @@
       }
 
       // Frustum-culled procedural ink terrain groups (beats 3-14)
+      if (!livingMap.readyCount) {
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -1226,10 +1248,16 @@
       }
       ctx.restore();
 
+      }
+
       // Decoded nearby beat plates (or Pure Terrain Living Base + Single-Pass Clipped Event Stamps!)
       const activeTheme = activeArtTheme();
       const livingBaseImg = livingPilot.ready ? livingPilot.baseImgs[activeTheme] : null;
-      for (let i = 0; i < BEAT_PLATES.length; i++) {
+      if (livingMap.readyCount) {
+        drawLivingTerrain(ctx, activeTheme, vMinX, vMaxX, vMinY, vMaxY, false);
+        drawLivingStamps(ctx, activeTheme, vMinX, vMaxX, vMinY, vMaxY, false);
+      }
+      for (let i = 0; livingMap.readyCount ? false : i < BEAT_PLATES.length; i++) {
         const bp = BEAT_PLATES[i];
         if (bp.x + bp.w < vMinX || bp.x > vMaxX || bp.y + bp.h < vMinY || bp.y > vMaxY) continue;
         if (bp.id === 'beat-01-02' && livingBaseImg && livingBaseImg.decoded && livingBaseImg.img) {
@@ -1247,7 +1275,7 @@
       }
 
       // Single-pass transparent RGBA Living Event Stamps (drawn ONLY when card is placed; clipped to expanding golden wavefront during ~2.4s reveal!)
-      if (livingPilot.ready && livingPilot.stamps.length) {
+      if (!livingMap.readyCount && livingPilot.ready && livingPilot.stamps.length) {
         for (let i = 0; i < livingPilot.stamps.length; i++) {
           const st = livingPilot.stamps[i];
           if (!state.placed.includes(st.cardId)) continue;
@@ -1307,7 +1335,11 @@
     }
 
     // ---- PASS 2B: Living Landscape in Tier 3 Overview (pure terrain base replaces the baked mosaic landmarks; placed stamps drawn on top) ----
-    if (currentLodTier === 3 && livingPilot.ready) {
+    if (currentLodTier === 3 && livingMap.readyCount) {
+      const ovT = activeArtTheme();
+      drawLivingTerrain(ctx, ovT, vMinX, vMaxX, vMinY, vMaxY, true);
+      drawLivingStamps(ctx, ovT, vMinX, vMaxX, vMinY, vMaxY, true);
+    } else if (currentLodTier === 3 && livingPilot.ready) {
       const ovTheme = activeArtTheme();
       const ovBase = livingPilot.baseImgs[ovTheme];
       if (ovBase && ovBase.decoded && ovBase.img) {
@@ -1454,9 +1486,18 @@
       ctx.restore();
     }
 
-    // Wooden scroll rollers on left and right ends (frustum-culled)
-    if (vMinX <= SCROLL_LEFT + 160) drawScrollRoller(ctx, SCROLL_LEFT);
-    if (vMaxX >= SCROLL_RIGHT - 160) drawScrollRoller(ctx, SCROLL_RIGHT);
+    // Deckled scroll edges (top & bottom) sit just outside the parchment, beneath the rollers
+    drawScrollFrameEdges(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY);
+
+    // Carved scroll handles on left and right ends (frustum-culled; hidden in the overview, shown at min zoom / scroll ends)
+    const centredOverview = cam.scale >= getOverviewScale() * 0.985 &&
+      Math.abs(cam.x - WORLD_W * 0.5) < 600 && Math.abs(cam.y - WORLD_H * 0.5) < 600;
+    if (!centredOverview && vMinX <= SCROLL_LEFT + 160) {
+      if (!drawCarvedScrollHandle(ctx, 'left', isDark)) drawScrollRoller(ctx, SCROLL_LEFT);
+    }
+    if (!centredOverview && vMaxX >= SCROLL_RIGHT - 160) {
+      if (!drawCarvedScrollHandle(ctx, 'right', isDark)) drawScrollRoller(ctx, SCROLL_RIGHT);
+    }
 
     // Tier 3 Overview crisp mini-card markers along the thread (ZERO HTML Story Zones needed!)
     if (currentLodTier === 3) {
@@ -1569,6 +1610,456 @@
 
   function stripPopoverMarkup(text) {
     return formatLordSmallCaps(escapeHtml(String(text || '')).replace(/\[([^\]]+?)\s*ⓘ\]/g, '$1'));
+  }
+
+
+  // ==================== v9-2 LIVING-MAP PERIOD PACKS (manifest-driven, Periods 1..N) ====================
+  // Oholiab production art: art/periods/period-0N/{manifest.json, base tiles, event stamps}.
+  // Periods are discovered by probing period-01, period-02, ... so a new Period folder drops in with no code change.
+  const LIVING_ART_V = '?v=9-2';
+  const LIVING_PERIOD_MAX_PROBE = 12;
+  const LIVING_THEME_KEYS = { hybrid: 'hybrid-10-4', sepia: 'sepia-10-2', dark: 'nocturnal-option-b' };
+  const livingMap = {
+    periods: [],      // { n, dir, tiles: [], stamps: [] }
+    tiles: [],        // flat, sorted by x
+    stamps: [],       // flat, sorted by zOrder
+    readyCount: 0,
+    probed: false
+  };
+
+  function livingFileUrl(dir, f) {
+    if (!f) return null;
+    if (typeof f === 'object') f = f.file;
+    if (!f) return null;
+    if (/^(https?:|\/)/.test(f)) return f + LIVING_ART_V;
+    return dir + '/' + f.replace(/^\.\//, '') + LIVING_ART_V;
+  }
+
+  function livingThemeFiles(files, dir) {
+    const out = { hybrid: null, sepia: null, dark: null };
+    if (!files) return out;
+    ['hybrid', 'sepia', 'dark'].forEach(function (t) {
+      const k = LIVING_THEME_KEYS[t];
+      out[t] = livingFileUrl(dir, files[k] || files[t] || null);
+    });
+    if (!out.hybrid) out.hybrid = out.sepia || out.dark;
+    if (!out.sepia) out.sepia = out.hybrid;
+    if (!out.dark) out.dark = out.hybrid;
+    return out;
+  }
+
+  function livingWorldBox(item) {
+    const w = item.world || item;
+    const x = Number(w.x), y = Number(w.y), ww = Number(w.w), hh = Number(w.h);
+    if (![x, y, ww, hh].every(Number.isFinite) || ww <= 0 || hh <= 0) return null;
+    return { x: x, y: y, w: ww, h: hh };
+  }
+
+  function registerLivingPeriod(n, dir, m) {
+    if (!m || !Array.isArray(m.baseTiles)) return false;
+    const period = { n: n, dir: dir, tiles: [], stamps: [] };
+    m.baseTiles.forEach(function (t, i) {
+      const box = livingWorldBox(t);
+      if (!box) return;
+      period.tiles.push(Object.assign({ id: t.tileId || ('p' + n + '-' + i), period: n, files: livingThemeFiles(t.files, dir), imgs: {}, low: {}, shown: null }, box));
+    });
+    (Array.isArray(m.stamps) ? m.stamps : []).forEach(function (s) {
+      const box = livingWorldBox(s);
+      const slotNum = Number(s.slotNum || s.slot);
+      const slot = CARDS_BY_SLOT.get(slotNum);
+      if (!box || !slot) return;
+      period.stamps.push(Object.assign({ cardId: slot.card.id, slotNum: slotNum, period: n, zOrder: Number(s.zOrder) || slotNum, files: livingThemeFiles(s.files, dir), imgs: {}, shown: null }, box));
+    });
+    if (!period.tiles.length) return false;
+    livingMap.periods.push(period);
+    livingMap.periods.sort(function (a, b) { return a.n - b.n; });
+    livingMap.tiles = [];
+    livingMap.stamps = [];
+    livingMap.periods.forEach(function (p) {
+      livingMap.tiles = livingMap.tiles.concat(p.tiles);
+      livingMap.stamps = livingMap.stamps.concat(p.stamps);
+    });
+    livingMap.tiles.sort(function (a, b) { return a.x - b.x; });
+    livingMap.stamps.sort(function (a, b) { return a.zOrder - b.zOrder; });
+    livingMap.readyCount = livingMap.periods.length;
+    return true;
+  }
+
+  function initLivingMapLoader() {
+    if (typeof fetch !== 'function') return;
+    // Preferred: art/periods/index.json lists the finished Period folders (no 404 probing).
+    fetch(ASSET_BASE + '/periods/index.json' + LIVING_ART_V)
+      .then(function (res) {
+        const ct = res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '';
+        if (!res.ok || /text\/html/i.test(ct)) return null;
+        return res.json().catch(function () { return null; });
+      })
+      .then(function (idx) {
+        const list = idx && Array.isArray(idx.periods) ? idx.periods : null;
+        if (!list || !list.length) { probeLivingPeriods(); return; }
+        Promise.all(list.map(function (entry) {
+          const nn = Number(typeof entry === 'object' ? entry.period : entry);
+          const folder = (typeof entry === 'object' && entry.folder) ? entry.folder : ('period-' + (nn < 10 ? '0' : '') + nn);
+          const dir = ASSET_BASE + '/periods/' + folder;
+          return fetch(dir + '/manifest.json' + LIVING_ART_V)
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (m) { return m ? { nn: nn, dir: dir, m: m } : null; })
+            .catch(function () { return null; });
+        })).then(function (rows) {
+          rows.forEach(function (r) { if (r) registerLivingPeriod(r.nn, r.dir, r.m); });
+          livingMap.probed = true;
+          if (!livingMap.readyCount) initLivingPilotLoader();
+          syncMapPlates(true);
+          scheduleMapRender();
+        });
+      })
+      .catch(function () { probeLivingPeriods(); });
+  }
+
+  function probeLivingPeriods() {
+    let n = 1;
+    let misses = 0;
+    function next() {
+      if (n > LIVING_PERIOD_MAX_PROBE || misses >= 1) {
+        livingMap.probed = true;
+        if (!livingMap.readyCount) initLivingPilotLoader(); // legacy pilot fallback only if no Period pack exists
+        return;
+      }
+      const nn = n++;
+      const dir = ASSET_BASE + '/periods/period-' + (nn < 10 ? '0' : '') + nn;
+      fetch(dir + '/manifest.json' + LIVING_ART_V)
+        .then(function (res) {
+          const ct = res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '';
+          if (!res.ok || /text\/html/i.test(ct)) return null;
+          return res.json().catch(function () { return null; });
+        })
+        .then(function (m) {
+          if (m && registerLivingPeriod(nn, dir, m)) {
+            misses = 0;
+            syncMapPlates(true);
+            scheduleMapRender();
+          } else {
+            misses++;
+          }
+          next();
+        })
+        .catch(function () { misses++; next(); });
+    }
+    next();
+  }
+
+  function livingImgReady(rec) { return !!(rec && rec.decoded && rec.img); }
+
+  function ensureLivingImg(owner, theme, lowRes) {
+    const url = owner.files[theme] || owner.files.hybrid;
+    if (!url) return;
+    const store = lowRes ? owner.low : owner.imgs;
+    const cur = store[theme];
+    if (cur && (cur.decoded || cur.loading)) return;
+    const rec = { img: null, decoded: false, loading: true };
+    store[theme] = rec;
+    loadDecodedCanvasImg(url, function (img) {
+      if (store[theme] !== rec) { evictCanvasImg(img); return; }
+      if (lowRes) {
+        // Tier 3 Overview: keep a small downscaled copy so all Periods fit comfortably in iPhone memory.
+        try {
+          const targetW = Math.min(img.naturalWidth, 640);
+          const sc = targetW / img.naturalWidth;
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * sc));
+          c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+          const g = c.getContext('2d');
+          g.imageSmoothingEnabled = true;
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(img, 0, 0, c.width, c.height);
+          rec.img = c;
+        } catch (e) {
+          rec.img = img;
+        }
+        if (rec.img !== img) evictCanvasImg(img);
+      } else {
+        rec.img = img;
+      }
+      rec.decoded = true;
+      rec.loading = false;
+      owner.shown = theme;
+      scheduleMapRender();
+    });
+  }
+
+  function pickLivingImg(owner, theme, preferLow) {
+    const order = (preferLow ? [owner.low, owner.imgs] : [owner.imgs, owner.low]).filter(Boolean);
+    for (let i = 0; i < order.length; i++) {
+      if (livingImgReady(order[i][theme])) return order[i][theme].img;
+    }
+    // Theme swap without flicker: hold the previously shown theme until the new one decodes.
+    const prev = owner.shown;
+    if (prev && prev !== theme) {
+      for (let i = 0; i < order.length; i++) {
+        if (livingImgReady(order[i][prev])) return order[i][prev].img;
+      }
+    }
+    for (let i = 0; i < order.length; i++) {
+      const ks = Object.keys(order[i]);
+      for (let j = 0; j < ks.length; j++) if (livingImgReady(order[i][ks[j]])) return order[i][ks[j]].img;
+    }
+    return null;
+  }
+
+  function evictLivingFull(tile) {
+    Object.keys(tile.imgs).forEach(function (t) {
+      const rec = tile.imgs[t];
+      if (rec && rec.img && rec.img.tagName === 'IMG') evictCanvasImg(rec.img);
+    });
+    tile.imgs = {};
+  }
+
+  function syncLivingMapTiles(theme) {
+    if (!livingMap.readyCount) return;
+    const overview = currentLodTier === 3;
+    const s = Math.max(0.02, cam.scale);
+    const halfW = (cachedVw * 0.5) / s;
+    const mountMinX = cam.x - halfW - Math.max(800, halfW * 1.5);
+    const mountMaxX = cam.x + halfW + Math.max(800, halfW * 1.5);
+    const evictMinX = cam.x - halfW - Math.max(1600, halfW * 2.5);
+    const evictMaxX = cam.x + halfW + Math.max(1600, halfW * 2.5);
+    for (let i = 0; i < livingMap.tiles.length; i++) {
+      const t = livingMap.tiles[i];
+      if (overview) {
+        ensureLivingImg(t, theme, true);
+        evictLivingFull(t);
+        continue;
+      }
+      const inMount = t.x + t.w >= mountMinX && t.x <= mountMaxX;
+      const inKeep = t.x + t.w >= evictMinX && t.x <= evictMaxX;
+      if (inMount) ensureLivingImg(t, theme, false);
+      else if (!inKeep) evictLivingFull(t);
+    }
+    // Stamps: only for placed cards (small files), active theme.
+    const placed = state.placed;
+    for (let i = 0; i < livingMap.stamps.length; i++) {
+      const st = livingMap.stamps[i];
+      if (placed.includes(st.cardId)) ensureLivingImg(st, theme, false);
+    }
+  }
+
+  function drawLivingTerrain(ctx, theme, vMinX, vMaxX, vMinY, vMaxY, overview) {
+    let drawn = 0;
+    for (let i = 0; i < livingMap.tiles.length; i++) {
+      const t = livingMap.tiles[i];
+      if (!overview && (t.x + t.w < vMinX || t.x > vMaxX || t.y + t.h < vMinY || t.y > vMaxY)) continue;
+      const img = pickLivingImg(t, theme, overview);
+      if (!img) continue;
+      ctx.drawImage(img, t.x, t.y, t.w, t.h);
+      drawn++;
+    }
+    return drawn;
+  }
+
+  function drawLivingStamps(ctx, theme, vMinX, vMaxX, vMinY, vMaxY, overview) {
+    const placed = state.placed;
+    for (let i = 0; i < livingMap.stamps.length; i++) {
+      const st = livingMap.stamps[i];
+      if (!placed.includes(st.cardId)) continue;
+      if (!overview && (st.x + st.w < vMinX || st.x > vMaxX || st.y + st.h < vMinY || st.y > vMaxY)) continue;
+      const img = pickLivingImg(st, theme, false);
+      if (!img) { ensureLivingImg(st, theme, false); continue; }
+      const rev = overview ? null : activeMapReveals[st.cardId];
+      if (rev && rev.p < 1) {
+        ctx.save();
+        if (rev.shape) traceWaveShape(ctx, rev.shape, 0);
+        else { ctx.beginPath(); ctx.arc(rev.cx, rev.cy, Math.max(2, rev.r), 0, Math.PI * 2); }
+        ctx.clip();
+        ctx.drawImage(img, st.x, st.y, st.w, st.h);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, st.x, st.y, st.w, st.h);
+      }
+    }
+  }
+
+  // ==================== v9-2 SCROLL FRAME: carved handles, deckled edges, painted-light tabletop ====================
+  const SCROLL_FRAME_DIR = ASSET_BASE + '/scroll-frame-v1/';
+  const scrollFrame = { imgs: {}, patterns: {}, ready: false };
+  const SCROLL_FRAME_FILES = [
+    'scroll-handle-cap-top-light', 'scroll-handle-cap-bottom-light', 'scroll-handle-shaft-light',
+    'scroll-handle-cap-top-dark', 'scroll-handle-cap-bottom-dark', 'scroll-handle-shaft-dark',
+    'scroll-edge-top-light', 'scroll-edge-bottom-light', 'scroll-edge-top-dark', 'scroll-edge-bottom-dark',
+    'tabletop-wood-light', 'tabletop-wood-dark', 'tabletop-lamp-glow',
+    'prop-reed-pen-inkpot', 'prop-brass-dividers', 'prop-wax-seal', 'prop-oil-lamp', 'prop-tied-scroll'
+  ];
+  function initScrollFrameLoader() {
+    let pending = SCROLL_FRAME_FILES.length;
+    SCROLL_FRAME_FILES.forEach(function (name) {
+      loadDecodedCanvasImg(SCROLL_FRAME_DIR + name + '.webp' + LIVING_ART_V, function (img) {
+        scrollFrame.imgs[name] = img;
+        pending--;
+        if (pending <= 0) scrollFrame.ready = true;
+        scheduleMapRender();
+      });
+    });
+  }
+  function scrollFramePattern(ctx, name) {
+    if (scrollFrame.patterns[name]) return scrollFrame.patterns[name];
+    const img = scrollFrame.imgs[name];
+    if (!img) return null;
+    try { scrollFrame.patterns[name] = ctx.createPattern(img, 'repeat'); } catch (e) { scrollFrame.patterns[name] = null; }
+    return scrollFrame.patterns[name];
+  }
+
+  // Handle geometry (manifest scroll-frame-v1): canvas 260 wide, rod centre x=84, caps 380, shaft 512 tiles vertically.
+  const SF_HANDLE_W = 260;
+  const SF_CAP_H = 380;
+  const SF_SHAFT_H = 512;
+  const SF_ROLL_RIGHT = 238; // outer edge of the rolled parchment on the left-hand roller art
+  const SF_HANDLE_SCALE = 1.0;
+  const SF_EDGE_H = 96;
+
+  function tileImageRect(ctx, img, rx, ry, rw, rh, tileW, tileH, clipX0, clipX1) {
+    if (!img || rw <= 0 || rh <= 0) return;
+    const x0 = Math.max(rx, clipX0), x1 = Math.min(rx + rw, clipX1);
+    if (x1 <= x0) return;
+    const sx = Math.floor((x0 - rx) / tileW);
+    const ex = Math.floor((x1 - rx - 0.001) / tileW);
+    const sy = Math.floor(0);
+    const ey = Math.floor((rh - 0.001) / tileH);
+    for (let iy = sy; iy <= ey; iy++) {
+      const dy = ry + iy * tileH;
+      const dh = Math.min(tileH, ry + rh - dy);
+      const sh = img.naturalHeight * (dh / tileH);
+      for (let ix = sx; ix <= ex; ix++) {
+        const dx = rx + ix * tileW;
+        const dw = Math.min(tileW, rx + rw - dx);
+        const sw = img.naturalWidth * (dw / tileW);
+        const cx0 = Math.max(dx, x0), cx1 = Math.min(dx + dw, x1);
+        if (cx1 <= cx0) continue;
+        const srcX = img.naturalWidth * ((cx0 - dx) / tileW);
+        const srcW = img.naturalWidth * ((cx1 - cx0) / tileW);
+        ctx.drawImage(img, srcX, 0, Math.max(0.5, srcW), Math.max(0.5, sh), cx0, dy, cx1 - cx0, dh);
+      }
+    }
+  }
+
+  function drawScrollFrameTabletop(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY) {
+    const img = scrollFrame.imgs[isDark ? 'tabletop-wood-dark' : 'tabletop-wood-light'];
+    if (!img) return;
+    // Cover the whole visible desk, including the canvas beyond the world edges.
+    const x0 = vMinX, y0 = vMinY;
+    const x1 = vMaxX, y1 = vMaxY;
+    if (x1 <= x0 || y1 <= y0) return;
+    // Outside the scroll sheet only (left, right, above, below).
+    const bands = [
+      [x0, y0, Math.min(x1, SCROLL_LEFT) - x0, y1 - y0],
+      [Math.max(x0, SCROLL_RIGHT), y0, x1 - Math.max(x0, SCROLL_RIGHT), y1 - y0],
+      [Math.max(x0, SCROLL_LEFT), y0, Math.min(x1, SCROLL_RIGHT) - Math.max(x0, SCROLL_LEFT), Math.min(y1, SCROLL_TOP) - y0],
+      [Math.max(x0, SCROLL_LEFT), Math.max(y0, SCROLL_BOTTOM), Math.min(x1, SCROLL_RIGHT) - Math.max(x0, SCROLL_LEFT), y1 - Math.max(y0, SCROLL_BOTTOM)]
+    ];
+    for (let b = 0; b < bands.length; b++) {
+      const bx = bands[b][0], by = bands[b][1], bw = bands[b][2], bh = bands[b][3];
+      if (bw <= 0 || bh <= 0) continue;
+      const ix0 = Math.floor(bx / 512), ix1 = Math.floor((bx + bw - 0.001) / 512);
+      const iy0 = Math.floor(by / 512), iy1 = Math.floor((by + bh - 0.001) / 512);
+      for (let iy = iy0; iy <= iy1; iy++) {
+        for (let ix = ix0; ix <= ix1; ix++) {
+          const tx0 = ix * 512, ty0 = iy * 512;
+          const cx0 = Math.max(bx, tx0), cy0 = Math.max(by, ty0);
+          const cx1 = Math.min(bx + bw, tx0 + 512), cy1 = Math.min(by + bh, ty0 + 512);
+          if (cx1 <= cx0 || cy1 <= cy0) continue;
+          ctx.drawImage(img,
+            img.naturalWidth * (cx0 - tx0) / 512, img.naturalHeight * (cy0 - ty0) / 512,
+            img.naturalWidth * (cx1 - cx0) / 512, img.naturalHeight * (cy1 - cy0) / 512,
+            cx0, cy0, cx1 - cx0, cy1 - cy0);
+        }
+      }
+    }
+  }
+
+  function drawScrollFrameEdges(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY) {
+    const tone = isDark ? 'dark' : 'light';
+    const top = scrollFrame.imgs['scroll-edge-top-' + tone];
+    const bot = scrollFrame.imgs['scroll-edge-bottom-' + tone];
+    const x0 = Math.max(SCROLL_LEFT, vMinX - 4);
+    const x1 = Math.min(SCROLL_RIGHT, vMaxX + 4);
+    if (x1 <= x0) return;
+    if (top && SCROLL_TOP >= vMinY - 4 && SCROLL_TOP - SF_EDGE_H <= vMaxY + 4) {
+      tileImageRect(ctx, top, SCROLL_LEFT, SCROLL_TOP - SF_EDGE_H, SCROLL_RIGHT - SCROLL_LEFT, SF_EDGE_H, 1024, SF_EDGE_H, x0, x1);
+    }
+    if (bot && SCROLL_BOTTOM + SF_EDGE_H >= vMinY - 4 && SCROLL_BOTTOM <= vMaxY + 4) {
+      tileImageRect(ctx, bot, SCROLL_LEFT, SCROLL_BOTTOM, SCROLL_RIGHT - SCROLL_LEFT, SF_EDGE_H, 1024, SF_EDGE_H, x0, x1);
+    }
+  }
+
+  // Props sit on the wooden desk below the scroll, outside the parchment and deckled edge.
+  // At the full zoomed-out handle view the desk band is only a few screen pixels tall, so each prop
+  // keeps a minimum on-screen size and the row sits in the open desk beneath the scroll.
+  const SF_PROPS = [
+    { name: 'prop-reed-pen-inkpot', fx: 0.16, h: 210, rot: -0.06 },
+    { name: 'prop-brass-dividers', fx: 0.30, h: 220, rot: 0.10 },
+    { name: 'prop-wax-seal', fx: 0.43, h: 175, rot: 0 },
+    { name: 'prop-tied-scroll', fx: 0.57, h: 160, rot: -0.04 },
+    { name: 'prop-oil-lamp', fx: 0.72, h: 230, rot: 0, glow: true }
+  ];
+  const SF_PROP_MIN_PX = 46;
+
+  function drawScrollFrameProps(ctx, vMinX, vMaxX, vMinY, vMaxY) {
+    const scale = Math.max(0.005, cam.scale);
+    const deckleBottom = SCROLL_BOTTOM + SF_EDGE_H;
+    for (let i = 0; i < SF_PROPS.length; i++) {
+      const p = SF_PROPS[i];
+      const img = scrollFrame.imgs[p.name];
+      if (!img) continue;
+      const h = Math.max(p.h, SF_PROP_MIN_PX / scale);
+      const w = h * (img.naturalWidth / img.naturalHeight);
+      const cx = SCROLL_LEFT + (SCROLL_RIGHT - SCROLL_LEFT) * p.fx;
+      const cy = deckleBottom + 40 / scale + h * 0.5;
+      const rad = Math.max(w, h) * 0.8;
+      if (cx + rad < vMinX || cx - rad > vMaxX || cy + rad < vMinY || cy - rad > vMaxY) continue;
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (p.rot) ctx.rotate(p.rot);
+      if (p.glow && scrollFrame.imgs['tabletop-lamp-glow']) {
+        const g = scrollFrame.imgs['tabletop-lamp-glow'];
+        const gw = w * 2.3;
+        ctx.drawImage(g, -gw * 0.5, -gw * 0.42, gw, gw);
+      }
+      ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  }
+
+  function drawCarvedScrollHandle(ctx, side, isDark) {
+    const tone = isDark ? 'dark' : 'light';
+    const capTop = scrollFrame.imgs['scroll-handle-cap-top-' + tone];
+    const capBot = scrollFrame.imgs['scroll-handle-cap-bottom-' + tone];
+    const shaft = scrollFrame.imgs['scroll-handle-shaft-' + tone];
+    if (!capTop || !capBot || !shaft) return false;
+    const k = SF_HANDLE_SCALE;
+    const capH = SF_CAP_H * k;
+    const shaftH = SF_SHAFT_H * k;
+    const top = 60;
+    const bottom = WORLD_H - 60;
+    const shaftTop = top + capH;
+    const shaftBot = bottom - capH;
+    // Left roller: rolled parchment (art right edge ~238) meets SCROLL_LEFT. Right roller: mirrored.
+    const leftX = SCROLL_LEFT - SF_ROLL_RIGHT * k;
+    ctx.save();
+    if (side === 'left') {
+      ctx.translate(leftX, 0);
+    } else {
+      ctx.translate(SCROLL_RIGHT + SF_ROLL_RIGHT * k, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(capTop, 0, top, SF_HANDLE_W * k, capH);
+    let y = shaftTop;
+    while (y < shaftBot - 0.5) {
+      const hgt = Math.min(shaftH, shaftBot - y);
+      const srcH = shaft.naturalHeight * (hgt / shaftH);
+      ctx.drawImage(shaft, 0, 0, shaft.naturalWidth, srcH, 0, y, SF_HANDLE_W * k, hgt);
+      y += hgt;
+    }
+    ctx.drawImage(capBot, 0, shaftBot, SF_HANDLE_W * k, capH);
+    ctx.restore();
+    return true;
   }
 
   // ==================== LIVING-LANDSCAPE PILOT LOADER (PART 2 READY) ====================
@@ -2233,6 +2724,7 @@
       ensureOverviewMosaic(theme);
       evictAllBeatPlates();
       loadLivingAssetsForTheme(theme); // keep pure terrain base + stamps available for the Tier 3 Overview
+      syncLivingMapTiles(theme);
       return;
     }
 
@@ -2251,8 +2743,9 @@
     // Keep lightweight overview mosaic ready as zero-flash fallback while a beat plate decodes
     ensureOverviewMosaic(theme);
     loadLivingAssetsForTheme(theme);
+    syncLivingMapTiles(theme);
 
-    for (let i = 0; i < BEAT_PLATES.length; i++) {
+    for (let i = 0; livingMap.readyCount ? false : i < BEAT_PLATES.length; i++) {
       const bp = BEAT_PLATES[i];
       const inMount = bp.x + bp.w >= mountMinX && bp.x <= mountMaxX &&
                       bp.y + bp.h >= mountMinY && bp.y <= mountMaxY;
@@ -4111,7 +4604,8 @@
   applyMapStyle(state.mapStyle, false);
   buildZones();
   buildLabPanel();
-  initLivingPilotLoader();
+  initLivingMapLoader();
+  initScrollFrameLoader();
   applyAppearance(appearanceMode, false);
   applyTwilightVeil(state.twilightVeil, false);
   syncShroudBlooms();
@@ -4191,6 +4685,8 @@
     syncHandQueue,
     frontHandId,
     livingPilot,
+    livingMap,
+    scrollFrame,
     isLabOpen: () => labPanelOpen,
     get labReveal2() { return labReveals.get('1-2') || null; }
   };
