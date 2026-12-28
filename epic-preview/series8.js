@@ -1138,11 +1138,12 @@
     const vMaxY = cam.y + halfH;
 
     // ---- PASS 1: Outer Desk Ground & Scroll Parchment ----
-    // v9-2c: ONE static viewport-fixed full-bleed environment background (like Before or After),
-    // drawn in screen space before the world camera transform, so the scroll pans and zooms over it.
+    // v9-2g (Luke t2022u): the room background is anchored in WORLD space and drawn through the
+    // same camera transform as the scroll, so desk, lamps and scroll zoom and pan as one fixed group.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#140B07'; // v9-2f: both modes sit in the darker room
     ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
+    ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
     drawEnvBackground(ctx, isDark);
 
     // v9-2d: soft warm contact shadow so the scroll rests physically on the lamplit desk
@@ -1923,19 +1924,29 @@
     zoomEaseEnd: 0.50,
     zoomEaseAmount: 0.52
   };
-  const envCover = { dx: 0, dy: 0, dw: 0, dh: 0, name: '' };
+  // v9-2g (Luke t2022u): fixed WORLD-space rectangle for the room background, centred on the
+  // scroll centre (WORLD_W / 2, WORLD_H / 2). Its size is the old viewport cover-fit size divided
+  // by the zoomed-out minimum scale, so:
+  //  - at min zoom (wooden scroll handles) the image still covers the whole viewport when centred;
+  //  - at overview zoom it is only ~overview/min (~1.2x) larger than the old cover fit, so the
+  //    scroll still sits between the 4 corner oil lamps;
+  //  - it never depends on the current camera, so it scales and pans 1:1 with the scroll.
+  const ENV_WORLD_MARGIN = 1.03;
+  const envWorld = { x: 0, y: 0, w: 0, h: 0, name: '' };
 
-  function envCoverTransform(isDark) {
+  function envWorldRect(isDark) {
     const name = envBgName(isDark);
     const orient = (cachedVh > cachedVw) ? 'mobile' : 'desktop';
     const dims = ENV_DIMS[orient];
     const vw = cachedVw, vh = cachedVh;
-    const scale = Math.max(vw / dims[0], vh / dims[1]);
-    envCover.dw = dims[0] * scale;
-    envCover.dh = dims[1] * scale;
-    envCover.dx = (vw - envCover.dw) * 0.5;
-    envCover.dy = (vh - envCover.dh) * 0.5;
-    envCover.name = name;
+    const cover = Math.max(vw / dims[0], vh / dims[1]);
+    const ref = Math.max(1e-6, Math.min(getOverviewScale(), getMinScale()));
+    envWorld.w = (dims[0] * cover / ref) * ENV_WORLD_MARGIN;
+    envWorld.h = (dims[1] * cover / ref) * ENV_WORLD_MARGIN;
+    envWorld.x = WORLD_W * 0.5 - envWorld.w * 0.5;
+    envWorld.y = WORLD_H * 0.5 - envWorld.h * 0.5;
+    envWorld.name = name;
+    return envWorld;
   }
 
   function drawScrollContactShadow(ctx, s, tx, ty, isDark, vMinX, vMaxX, vMinY, vMaxY) {
@@ -2046,14 +2057,15 @@
     sctx.fillStyle = isDark ? 'rgba(7, 4, 2,' + a.toFixed(3) + ')' : 'rgba(30, 17, 8,' + a.toFixed(3) + ')';
     sctx.fillRect(0, 0, sw, sh);
 
-    // Room oil lamps, pinned through the same object-fit: cover transform as the background.
-    envCoverTransform(isDark);
-    const lamps = ENV_LAMPS[envCover.name] || [];
+    // v9-2g: room oil lamps locked to the same WORLD-space background rectangle, then projected
+    // through the camera, so each light pool stays on its painted wick at every zoom and pan.
+    const bg = envWorldRect(isDark);
+    const lamps = ENV_LAMPS[bg.name] || [];
     const mobile = cachedVh > cachedVw;
-    const lampR = envCover.dw * (mobile ? ROOM_LIGHT.lampRadiusMob : ROOM_LIGHT.lampRadiusDesk) * sx;
+    const lampR = bg.w * (mobile ? ROOM_LIGHT.lampRadiusMob : ROOM_LIGHT.lampRadiusDesk) * s * sx;
     for (let i = 0; i < lamps.length; i++) {
-      const lx = (envCover.dx + lamps[i][0] * envCover.dw) * sx;
-      const ly = (envCover.dy + lamps[i][1] * envCover.dh) * sy;
+      const lx = (tx + (bg.x + lamps[i][0] * bg.w) * s) * sx;
+      const ly = (ty + (bg.y + lamps[i][1] * bg.h) * s) * sy;
       punchOrganicPool(sctx, lx, ly, lampR, ROOM_LIGHT.lampStrength, i + 1.3, mobile ? 1.0 : 0.92);
     }
 
@@ -2110,22 +2122,16 @@
     ctx.restore();
   }
 
-  // CSS object-fit: cover, centred on the viewport, in screen coordinates.
+  // v9-2g: drawn inside the canvas world transform (caller sets it), at the fixed world rectangle.
   function drawEnvBackground(ctx, isDark) {
     ensureEnvBg(isDark);
     const img = scrollFrame.imgs[envBgName(isDark)];
     if (!img || !img.naturalWidth || !img.naturalHeight) return;
-    const vw = cachedVw, vh = cachedVh;
-    const scale = Math.max(vw / img.naturalWidth, vh / img.naturalHeight);
-    const dw = img.naturalWidth * scale;
-    const dh = img.naturalHeight * scale;
-    const dx = (vw - dw) * 0.5;
-    const dy = (vh - dh) * 0.5;
+    const bg = envWorldRect(isDark);
     ctx.save();
-    ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.drawImage(img, bg.x, bg.y, bg.w, bg.h);
     ctx.restore();
   }
 
