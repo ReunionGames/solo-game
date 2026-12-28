@@ -1256,7 +1256,7 @@
 
         if (isPlaced) {
           if (cardSpriteCache.decoded) {
-            // v8-13: real mini card front at the full world card size (154 x 215, same as .card-well)
+            // v8-14: faithful mini card front at the full world card size (154 x 215, same as .card-well)
             const n = sl.slotNum;
             const col = (n - 1) % 13;
             const row = Math.floor((n - 1) / 13);
@@ -1270,9 +1270,10 @@
             ctx.fill();
             ctx.restore();
             ctx.drawImage(cardSpriteCache.img, col * 96, row * 134, 96, 134, dx, dy, 154, 215);
+            // v8-14: match the placed card's own 2px soft gold border so Tier 2 -> Tier 3 stays seamless
             drawRoundedRect(ctx, dx, dy, 154, 215, 10);
-            ctx.lineWidth = 8;
-            ctx.strokeStyle = '#F3D37A';
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(242, 206, 126, 0.85)';
             ctx.stroke();
           } else {
             // Fallback while the sprite sheet is still decoding: luminous mini-card marker
@@ -1549,7 +1550,7 @@
   // async img.decode(), decode-gated theme swap (zero flash!), and real GPU eviction (img.src = '').
   const plateCache = new Map(); // plateId -> { img, theme, decoded, pendingImg, pendingTheme }
   const overviewCache = { img: null, theme: null, decoded: false, pendingImg: null, pendingTheme: null };
-  // v8-13: Oholiab's 52 lightweight mini card fronts (13 cols x 4 rows, 96 x 134 per cell, timeline slot order)
+  // v8-14: faithful downscaled miniatures of the 52 real card fronts (13 cols x 4 rows, 96 x 134 per cell, timeline slot order)
   const cardSpriteCache = { img: null, decoded: false };
   let lastPlateSyncX = -1e9;
   let lastPlateSyncY = -1e9;
@@ -1587,7 +1588,7 @@
 
   function ensureCardSprite() {
     if (cardSpriteCache.img) return;
-    cardSpriteCache.img = loadDecodedCanvasImg(ASSET_BASE + '/overview-cards-sprite-52.webp?v=8-13', function () {
+    cardSpriteCache.img = loadDecodedCanvasImg(ASSET_BASE + '/overview-cards-sprite-52.webp?v=8-14', function () {
       cardSpriteCache.decoded = true;
       scheduleMapRender(); // repaint straight away so the mini cards appear with zero flash
     });
