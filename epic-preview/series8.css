@@ -686,6 +686,14 @@ html, body {
   display: none;
 }
 
+/* v9-1g (Luke, t1976u): the journey now starts zoomed out, so keep the desktop
+   always-visible hand shown in overview so a hand card can be clicked to zoom in. */
+@media (min-width: 1024px) {
+  .hand-tray.desktop-hand.is-hidden-overview {
+    display: flex;
+  }
+}
+
 .hand-whisper {
   font-family: 'Cinzel', Georgia, serif;
   font-size: 10px;
