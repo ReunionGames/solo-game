@@ -2,213 +2,244 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>The Epic Journey — Chronicles of the Kingdom</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>The Epic Journey — Chronicles of the Kingdom (Series 15 Lab Panel + Living Map Preview)</title>
   <link rel="icon" href="https://static.wixstatic.com/media/551332_47d0597742ce4453b861f25777d8a4d3%7Emv2.png/v1/fill/w_32%2Ch_32%2Clg_1%2Cusm_0.66_1.00_0.01/551332_47d0597742ce4453b861f25777d8a4d3%7Emv2.png" type="image/png">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Chronicles of the Kingdom">
-  <meta property="og:title" content="The Epic Journey — Chronicles of the Kingdom">
-  <meta property="og:url" content="https://play.chroniclesofthekingdom.co.uk/epic-journey/">
-  <meta property="og:image" content="https://static.wixstatic.com/media/551332_47d0597742ce4453b861f25777d8a4d3%7Emv2.png/v1/fill/w_512%2Ch_512%2Clg_1%2Cusm_0.66_1.00_0.01/551332_47d0597742ce4453b861f25777d8a4d3%7Emv2.png">
   <script src="../progress-store.js?v=10"></script>
   <script src="../gate.js?v=8"></script>
   <script>window.__ckGate||document.write("<style>body{display:none}</style>")</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./journey.css?v=13">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./series8.css?v=9-1i">
 </head>
-<body>
-  <div class="topbar-wrap" id="topbarWrap">
-    <header class="topbar">
-      <div class="brand-title"><span class="brand-the">The </span><span class="brand-epic">Epic </span>Journey</div>
-      <div class="topbar-right">
-        <button type="button" class="games-btn" id="gamesBtn" aria-expanded="false" aria-controls="gamesDrawer">
-          <span class="games-ico" aria-hidden="true">&#9876;</span>
-          <span>Games</span>
-          <span class="games-count" id="gamesCount">1/6</span>
-        </button>
-        <button type="button" class="journal-btn" id="journalBtn" hidden aria-expanded="false" aria-controls="journalDrawer">
-          <span class="journal-ico" aria-hidden="true">&#10022;</span>
-          <span>Journal</span>
-          <span class="journal-count" id="journalCount">(0)</span>
-        </button>
-        <div class="count-pill" id="collectionPill">0 / 52</div>
-        <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle sound" title="Toggle sound" aria-pressed="false">&#9835;</button>
+<body class="lab-open">
+  <!-- Mobile Warm Sepia Scrim over Right Map Sliver (tap to close Lab drawer) -->
+  <div class="lab-scrim" id="labScrim" aria-hidden="true"></div>
+
+  <!-- Strictly Dark Vellum Reveal Lab Side Panel (Period 1 Pilot #1-#10) -->
+  <aside class="lab-panel" id="labPanel" aria-label="The Chronicle — Reveal Lab Side Panel">
+    <div class="lab-panel-head">
+      <div class="lab-panel-brand">
+        <div class="lab-panel-title">The Chronicle</div>
+        <div class="lab-panel-sub">Period 1 · The Beginning</div>
       </div>
-    </header>
-
-    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-
-    <aside class="games-drawer" id="gamesDrawer" hidden aria-label="Mini-Games">
-      <div class="games-head">
-        <div>
-          <h2 class="games-title">Mini-Games</h2>
-          <p class="games-sub" id="gamesSub">Unlock cards on the journey to open every game.</p>
-        </div>
-        <button type="button" class="games-close" id="gamesClose" aria-label="Close Mini-Games">&times;</button>
-      </div>
-      <div class="games-list" id="gamesList"></div>
-      <div class="games-lock-tip" id="gamesLockTip" hidden role="status"></div>
-    </aside>
-
-    <aside class="journal-drawer" id="journalDrawer" hidden aria-label="Discovery Journal">
-      <div class="journal-head">
-        <img class="ej-standin-journal" src="./assets/journal-scroll.webp" width="52" height="52" decoding="async" alt="" aria-hidden="true">
-        <h2 class="journal-title">Discovery Journal</h2>
-        <button type="button" class="journal-close" id="journalClose" aria-label="Close Journal">&times;</button>
-      </div>
-      <div class="journal-list" id="journalList"></div>
-    </aside>
-
-    <div class="journal-tut" id="journalTut" hidden role="dialog" aria-label="Your Journal">
-      <img class="journal-tut-hand" id="journalTutHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true">
-      <div class="journal-tut-bubble" id="journalTutBubble">
-        <p class="journal-tut-title">Your Journal</p>
-        <p class="journal-tut-copy">Every <strong>ⓘ</strong> discovery and thread you uncover gathers here so you can trace the whole story of the Bible.</p>
-        <button type="button" class="journal-tut-ok" id="journalTutOk">Got it</button>
+      <div class="lab-panel-head-right">
+        <span class="lab-ready-pill" id="labReadyPill">4 ready</span>
+        <button type="button" class="lab-close-btn" id="labCloseBtn" aria-label="Close Chronicle panel" title="Close Chronicle">&lsaquo;</button>
       </div>
     </div>
+
+    <div class="lab-scroll" id="labScroll" role="region" aria-label="Chronicle card entries">
+      <!-- Populated by series8.js: #1 locked Koine Greek teaser, #2/#3/#5/#6 earned_unflipped, #4/#7-#10 locked Hebrew -->
+    </div>
+
+    <!-- Tactile Folio Edge + Slim Gold Ribbon Tab (mobile sliver affordance & desktop spine) -->
+    <div class="lab-folio-edge" aria-hidden="true"></div>
+    <button type="button" class="lab-ribbon-tab" id="labRibbonTab" aria-label="Close Chronicle drawer" title="Close Chronicle">
+      <span aria-hidden="true">&lsaquo;</span>
+    </button>
+  </aside>
+
+  <!-- Screen-Anchored Top Safe-Area HUD (shifted right when desktop Lab panel is docked) -->
+  <header class="hud-top" id="hudTop" aria-label="Journey Controls">
+    <div class="hud-left">
+      <button type="button" class="hud-pill hud-chronicle-btn" id="chronicleBtn" aria-expanded="true" aria-controls="labPanel" title="Open Chronicle Reveal Lab">
+        <span class="hud-ico" aria-hidden="true">&#10022;</span>
+        <span>Chronicle</span>
+        <span class="hud-badge" id="chronicleBadge">4</span>
+      </button>
+      <button type="button" class="hud-pill hud-map-btn" id="mapBtn" aria-pressed="false" title="Toggle Scroll Overview">
+        <span class="hud-ico" aria-hidden="true">&#9672;</span>
+        <span id="mapBtnLabel">Map</span>
+      </button>
+      <button type="button" class="hud-pill hud-period-btn" id="periodBtn" aria-expanded="false" aria-controls="periodPopover">
+        <span class="period-dot" id="periodDot"></span>
+        <span id="periodLabel">P1 · The Beginning</span>
+        <span class="hud-caret" aria-hidden="true">&#9662;</span>
+      </button>
+    </div>
+    <div class="hud-right">
+      <button type="button" class="hud-pill hud-journal-btn" id="journalBtn" aria-expanded="false" aria-controls="journalDrawer">
+        <span class="hud-ico" aria-hidden="true">&#9733;</span>
+        <span>Journal</span>
+        <span class="hud-count" id="journalCount">(0)</span>
+      </button>
+      <div class="hud-pill hud-progress" id="progressPill" aria-label="Cards placed">0 / 52</div>
+      <button type="button" class="hud-pill hud-icon-btn" id="settingsBtn" aria-label="Settings" aria-expanded="false" aria-controls="settingsDrawer" title="Settings &amp; Map Style">&#9881;</button>
+    </div>
+  </header>
+
+  <!-- Period Jump Popover -->
+  <div class="popover-sheet period-popover" id="periodPopover" hidden role="dialog" aria-label="Jump to Period">
+    <div class="sheet-head">
+      <div class="sheet-title">The 7 Periods</div>
+      <button type="button" class="sheet-close" id="periodClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="period-list" id="periodList"></div>
   </div>
 
-  <!-- Right-Edge Mini-Map Rail (32px gutter) -->
-  <nav class="ej-minimap" id="ejMinimap" aria-label="Timeline mini-map"></nav>
+  <!-- Overview Period Quick-Jump Bar (shown only in Overview mode) -->
+  <nav class="overview-bar" id="overviewBar" hidden aria-label="Scroll Overview Controls">
+    <div class="overview-hint" id="overviewHint">Pinch or scroll out further to reveal the scroll handles · Tap any Period or glowing slot to glide in</div>
+    <div class="overview-periods" id="overviewPeriods"></div>
+  </nav>
 
-  <!-- Main Dark Ancient Scroll -->
-  <main class="scroll-shell" id="scrollShell">
-    <article class="scroll-sheet" id="scrollSheet">
-      <div class="hebrew-rail left" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦</div>
-      <div class="hebrew-rail right" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ ✦ שְׁמַע יִשְׂרָאֵל ✦ דָּוִד מֶלֶךְ יִשְׂרָאֵל ✦ יְרוּשָׁלִַם ✦</div>
-
-      <section class="scroll-intro" id="scrollIntro">
-        <img class="ej-standin-bookend" src="./assets/bookend-trim.webp" width="640" height="40" decoding="async" alt="" aria-hidden="true">
-        <p class="intro-kicker">Chronicles of the Kingdom</p>
-        <h1>The Epic Journey</h1>
-        <p class="intro-lead" id="introLead">
-          Fifty-two events across seven periods on one scroll. Drag each card from your hand onto its pulsing slot to reveal its story.
-        </p>
-        <p class="intro-hebrew" aria-hidden="true">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ</p>
-        <div class="ej-intro-cta-wrap" id="introBeginWrap"><button type="button" class="btn-gold ej-intro-begin" id="introBeginBtn">Begin</button></div>
-        <p class="ej-nav-cue" id="ejNavCue" hidden>Tap Begin to glide straight to your first pulsing slot — or scroll down and tap any glowing dot on the mini-map on the right.</p>
-      </section>
-
-      <div class="stretches" id="stretches"></div>
-      <img class="ej-standin-bookend ej-bookend-bottom" src="./assets/bookend-trim.webp" width="640" height="40" decoding="async" alt="" aria-hidden="true">
-
-      <div class="disc-popover" id="discPopover" hidden role="dialog" aria-modal="false" aria-labelledby="discPopTitle">
-        <div class="disc-pop-head">
-          <div class="disc-pop-meta">
-            <span class="disc-pop-thread" id="discPopThread"></span>
-            <h3 class="disc-pop-title" id="discPopTitle"></h3>
-          </div>
-          <button type="button" class="disc-pop-close" id="discPopClose" aria-label="Close note">&times;</button>
-        </div>
-        <div class="disc-pop-body" id="discPopBody"></div>
-      </div>
-
-      <img class="term-tut-hand" id="termTutHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true" hidden>
-      <div class="ej-place-cue" id="ejPlaceCue" hidden>Tap a card in your hand to read it, then drag it onto the pulsing gold slot to reveal its story.</div>
-    </article>
+  <!-- Interactive Pure Text-Free Single-Canvas Map Viewport -->
+  <main class="viewport" id="viewport" aria-label="52-Slot Panoramic Scroll Map">
+    <canvas class="map-canvas" id="mapCanvas" aria-hidden="true"></canvas>
+    <div class="world" id="world">
+      <!-- 52 Pure Text-Free Card Slots (zero prose blocks on the map) -->
+      <div class="zones-layer" id="zonesLayer"></div>
+      <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+    </div>
   </main>
 
-  <!-- Floating Red-Back Side Hand Tray -->
-  <div class="ej-hand-tray" id="ejHandTray" aria-label="Cards in hand">
-    <p class="ej-hand-whisper" id="ejHandWhisper" hidden></p>
-    <div class="ej-hand-dock" id="ejHandDock">
-      <img class="ej-standin-tray" id="ejHandTrayRail" src="./assets/tray-rail.webp" width="280" height="140" decoding="async" alt="" aria-hidden="true" hidden>
-      <div class="ej-hand-stack" id="ejHandStack" hidden role="button" tabindex="0" aria-label="Card in hand — tap to inspect or drag to place">
-      <div class="ej-hand-peek peek-2" id="ejHandPeek2" hidden aria-hidden="true"></div>
-      <div class="ej-hand-peek peek-1" id="ejHandPeek1" hidden aria-hidden="true"></div>
-        <div class="ej-hand-card" id="ejHandCard">
-          <img id="ejHandImg" alt="Event card back">
-          <span class="ej-hand-count" id="ejHandCount" hidden></span>
+  <!-- 1-Card Bottom Map Dock (Strict Drag-Only to Place · Tap to Inspect) -->
+  <aside class="hand-tray map-dock" id="handTray" hidden aria-label="Your fanned hand of cards">
+    <div class="hand-whisper" id="handWhisper">Drag onto pulsing slot · Tap to inspect</div>
+    <div class="hand-cards" id="handCards"></div>
+  </aside>
+
+  <!-- Gentle Post-Placement Pill ("N more ready in Chronicle ->") -->
+  <button type="button" class="more-ready-pill" id="moreReadyPill" hidden>
+    <span id="moreReadyText">3 more ready in Chronicle &rarr;</span>
+  </button>
+
+  <!-- v9-1i Workshop 3: read-only back-card inspect lightbox (zero Place button) -->
+  <div class="fan-inspect" id="fanInspect" hidden role="dialog" aria-modal="true" aria-label="Inspect cards waiting in your hand">
+    <div class="fan-inspect-scrim" id="fanInspectScrim"></div>
+    <div class="fan-inspect-dialog">
+      <button type="button" class="fan-inspect-close" id="fanInspectClose" aria-label="Close inspect">&times;</button>
+      <button type="button" class="fan-inspect-nav fan-inspect-prev" id="fanInspectPrev" aria-label="Previous card">&#8249;</button>
+      <img class="fan-inspect-img" id="fanInspectImg" alt="" draggable="false">
+      <button type="button" class="fan-inspect-nav fan-inspect-next" id="fanInspectNext" aria-label="Next card">&#8250;</button>
+      <p class="fan-inspect-cue" id="fanInspectCue"></p>
+      <span class="fan-inspect-count" id="fanInspectCount"></span>
+    </div>
+  </div>
+
+  <!-- Drag Ghost -->
+  <div class="drag-ghost" id="dragGhost" hidden aria-hidden="true">
+    <img id="dragGhostImg" alt="">
+  </div>
+
+  <!-- Card Zoom Modal (tapping anywhere closes zoom; strict drag-only, no tap-to-place) -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden></div>
+  <div class="card-zoom-modal" id="cardZoomModal" hidden role="dialog" aria-modal="true" aria-label="Card Preview">
+    <img id="cardZoomImg" alt="">
+    <div class="card-zoom-caption" id="cardZoomCaption"></div>
+    <div class="card-zoom-actions">
+      <button type="button" class="card-zoom-nav-btn" id="cardZoomNavBtn" hidden>Navigate to Slot &rarr;</button>
+    </div>
+    <div class="card-zoom-hint">Tap anywhere to close</div>
+  </div>
+
+  <!-- Discovery (i) LEB Popover Sheet -->
+  <div class="popover-sheet info-popover" id="infoPopover" hidden role="dialog" aria-modal="true" aria-labelledby="infoTerm">
+    <div class="sheet-head">
+      <div>
+        <div class="info-thread" id="infoThread">Thread</div>
+        <h3 class="sheet-title" id="infoTerm">Term</h3>
+      </div>
+      <button type="button" class="sheet-close" id="infoClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="info-body" id="infoBody"></div>
+    <blockquote class="info-quote" id="infoQuoteWrap" hidden>
+      <p id="infoQuoteText"></p>
+      <cite id="infoQuoteRef"></cite>
+    </blockquote>
+  </div>
+
+  <!-- Separate Journal Drawer (Luke's Locked Decision: kept alongside Lab Side Panel) -->
+  <aside class="drawer-panel journal-drawer" id="journalDrawer" hidden role="dialog" aria-modal="true" aria-label="Chronicle Journal">
+    <div class="sheet-head">
+      <div>
+        <div class="info-thread">Separate Journal</div>
+        <h3 class="sheet-title">Journal &amp; Threads</h3>
+      </div>
+      <button type="button" class="sheet-close" id="journalClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer-body" id="journalList"></div>
+  </aside>
+
+  <!-- Settings & Theme Drawer -->
+  <aside class="drawer-panel settings-drawer" id="settingsDrawer" hidden role="dialog" aria-modal="true" aria-label="Preview Settings">
+    <div class="sheet-head">
+      <div>
+        <div class="info-thread">Series 15 · v9-1 Preview</div>
+        <h3 class="sheet-title">Map &amp; Preview Settings</h3>
+      </div>
+      <button type="button" class="sheet-close" id="settingsClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="setting-group">
+        <div class="setting-label" id="appearanceLabel">Appearance</div>
+        <div class="preset-row appearance-seg" role="radiogroup" aria-labelledby="appearanceLabel">
+          <button type="button" class="preset-btn" data-appearance="light" role="radio" aria-checked="false">Light</button>
+          <button type="button" class="preset-btn" data-appearance="dark" role="radio" aria-checked="false">Dark</button>
+          <button type="button" class="preset-btn is-active" data-appearance="device" role="radio" aria-checked="true">Device</button>
+        </div>
+        <p class="setting-note" id="polarityNote">Follows your device's light or dark setting when set to Device. The Chronicle panel stays dark.</p>
+      </div>
+
+      <div class="setting-group" id="mapStyleGroup">
+        <div class="setting-label">Light Map Style</div>
+        <div class="preset-row" role="group" aria-label="Map style">
+          <button type="button" class="preset-btn is-active" data-map-style="hybrid" aria-pressed="true">10-4 Watercolour + Gold</button>
+          <button type="button" class="preset-btn" data-map-style="sepia" aria-pressed="false">10-2 Sepia + Gold</button>
         </div>
       </div>
-    </div>
-    <button type="button" class="ej-unlock-next-btn" id="ejUnlockNextBtn" hidden>Unlock next card</button>
-  </div>
 
-  <!-- Discovery Explanation Modal -->
-  <div class="overlay" id="discIntroOv" hidden role="dialog" aria-modal="true" aria-labelledby="discIntroTitle">
-    <div class="frame-panel">
-      <p class="panel-kicker">Next Step</p>
-      <h2 class="panel-title" id="discIntroTitle">Play Discovery</h2>
-      <p class="panel-copy">
-        Place each event where it belongs on your timeline, before or after the events already there, then flip it to check. Place every event cleanly to unlock your next card into the Epic Journey.
-      </p>
-      <div class="panel-rule"></div>
-      <button type="button" class="btn-gold" id="startDiscBtn" style="width:100%">Start Discovery</button>
-    </div>
-  </div>
+      <div class="setting-group">
+        <div class="setting-label">Twilight Shroud Density: <strong id="twilightVeilVal">62%</strong></div>
+        <input type="range" id="twilightVeilSlider" min="35" max="90" step="1" value="62">
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-twilight="45">45%</button>
+          <button type="button" class="preset-btn is-active" data-twilight="62">62%</button>
+          <button type="button" class="preset-btn" data-twilight="80">80%</button>
+        </div>
+      </div>
 
-  <!-- Transition into Newly Unlocked Milestone Game -->
-  <div class="game-transition" id="gameTransOv" hidden role="dialog" aria-modal="true" aria-labelledby="gameTransTitle">
-    <div class="frame-panel">
-      <p class="panel-kicker">New Game Opened</p>
-      <h2 class="panel-title" id="gameTransTitle">Before or After</h2>
-      <p class="panel-copy" id="gameTransCopy"></p>
-      <button type="button" class="btn-gold" id="gameTransGoBtn" style="width:100%">Enter Game</button>
-    </div>
-    <div class="trans-edge-card" id="transEdgeCard" hidden>
-      <img id="transEdgeImg" alt="Unlocked mystery card waiting">
-    </div>
-  </div>
+      <div class="setting-group">
+        <div class="setting-label">Reveal Camera: Cinematic / Still</div>
+        <div class="preset-row" role="group" aria-label="Reveal camera">
+          <button type="button" class="preset-btn is-active" data-reveal-camera="cinematic" aria-pressed="true">Cinematic</button>
+          <button type="button" class="preset-btn" data-reveal-camera="still" aria-pressed="false">Still</button>
+        </div>
+        <p class="setting-note">Cinematic pulls back while a placed card reveals on the map, then settles in. Still keeps the camera steady.</p>
+      </div>
 
-  <!-- Embedded Milestone Game Host -->
-  <section class="game-host" id="gameHost" hidden aria-label="New game first play">
-    <div class="game-host-bar">
-      <span class="game-host-label" id="gameHostLabel">First Play · Free Play</span>
-      <div class="game-host-actions">
-        <button type="button" class="btn-mini" id="stopFirstPlayBtn" hidden>Skip for now</button>
+      <div class="setting-group">
+        <div class="setting-label">Camera &amp; Quick Navigation</div>
+        <div class="action-grid">
+          <button type="button" class="action-btn" id="glideNextBtn">Glide to Next Ready Slot</button>
+          <button type="button" class="action-btn" id="zoomHandlesBtn">Zoom Out to Scroll Handles</button>
+        </div>
+      </div>
+
+      <div class="setting-group" id="demoControlsGroup" hidden>
+        <div class="setting-label">Testing Controls</div>
+        <div class="action-grid">
+          <button type="button" class="action-btn" id="soundToggleBtn">Sound: On</button>
+          <button type="button" class="action-btn action-danger" id="resetBtn">Reset progress</button>
+          <!-- ALPHA ONLY (Luke t1984u/t1985u/t1998u): deals a random unearned card to the back of the hand. Gated by ALPHA_TEST_TOOLS. -->
+          <button type="button" class="action-btn" id="previewDealBtn" title="Alpha only: deal a random card">Deal random card</button>
+        </div>
+        <p class="setting-note">Resets cards #2, #3, #5, and #6 back to red-side-up in the Chronicle so you can replay the full flip-and-place ritual.</p>
       </div>
     </div>
-    <iframe class="game-iframe" id="gameIframe" title="Unlocked Chronicles game"></iframe>
-  </section>
+  </aside>
 
-  <!-- Embedded Discovery Game Host -->
-  <section class="game-host disc-host" id="discHost" hidden aria-label="Discovery">
-    <div class="game-host-bar">
-      <span class="game-host-label"><span class="game-host-name">Discovery</span></span>
-      <div class="game-host-actions">
-        <button type="button" class="btn-mini" id="discBackScroll">Back to the Journey</button>
-      </div>
-    </div>
-    <iframe class="game-iframe" id="discIframe" title="Discovery"></iframe>
-  </section>
+  <!-- Toast Status -->
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
-  <!-- #52 Completion Finale Modal -->
-  <div class="overlay" id="completion52Ov" hidden role="dialog" aria-modal="true" aria-labelledby="completion52Title">
-    <div class="frame-panel">
-      <p class="panel-kicker">&#10022; 52 / 52 Complete &#10022;</p>
-      <h2 class="panel-title" id="completion52Title">The Epic Journey Is Complete</h2>
-      <p class="panel-copy" id="completion52Sub">Every event from God's plan before creation to the New Jerusalem is now lit on your timeline — and every mini-game in your collection is unlocked.</p>
-      <div class="completion52-actions">
-        <button type="button" class="btn-gold" id="compPlayConquestBtn" style="width:100%">Play Conquest</button>
-        <button type="button" class="completion52-secondary-pill" id="compRush52Btn">52-card Timeline Rush</button>
-        <button type="button" class="completion52-link-btn" id="compReadBeginningBtn">Read from the beginning</button>
-        <button type="button" class="completion52-link-btn" id="compReplayBtn">Replay Journey</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Zoomed Red-Back / Enlarged Card Overlay -->
-  <div class="zoom-overlay" id="zoomOv" hidden role="dialog" aria-modal="true" aria-label="Enlarged event card">
-    <button type="button" class="zoom-close" id="zoomClose" aria-label="Close">&times;</button>
-    <div class="zoom-inner">
-      <img id="zoomImg" alt="">
-      <button type="button" class="zoom-go-slot-btn" id="zoomGoToSlotBtn" hidden>Go to slot</button>
-      <p class="zoom-caption" id="zoomCap" hidden></p>
-    </div>
-  </div>
-
-  <img class="ej-guide-hand" id="ejGuideHand" src="./assets/tut-hand-no-wrist.webp" alt="" aria-hidden="true" hidden>
-  <script src="../collection.js?v=2"></script>
-  <script src="./storage.js"></script>
-  <script src="./data.js"></script>
-  <script src="./translations.js?v=1"></script>
-  <script src="./reveal-engine.js?v=3"></script>
-  <script src="./audio.js"></script>
-  <script src="./telemetry.js"></script>
-  <script src="./journey.js?v=14"></script>
+  <script src="./data.js?v=8-2"></script>
+  <script src="./translations.js?v=8-14"></script>
+  <script src="./storage.js?v=8-2"></script>
+  <script src="./audio.js?v=8-2"></script>
+  <script src="./lab-reveal.js?v=8-14"></script>
+  <script src="./series8.js?v=9-1i"></script>
 </body>
 </html>

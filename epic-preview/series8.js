@@ -2,6 +2,16 @@
    8-2 Wide Panoramic Scroll + 8-7 Inverted Dark-Pocket Luminous Ivory Text Reveal
    Preview-only build for cotk-epic-preview */
 (function () {
+  // TESTING CONTROLS (Luke t1998u/t1999u): Settings -> Testing Controls (Deal random card + Reset progress)
+  // is shown ONLY to signed-in tester accounts in this allowlist. Add/remove tester Wix member IDs here.
+  const TESTER_MEMBER_IDS = [
+    'a08c2cf1-3323-414a-8830-35b11188c80a', // Luke
+    'bf4a5064-3f3a-4a82-8e74-81f8d40aec16', // Emily
+    '6872ab51-89d7-4422-9cd7-90c2fbf3e130'  // Emma
+  ];
+  const CK_GAME_API = 'https://cotk-game-api.chronicles-kingdom.workers.dev';
+  let testerControlsAllowed = false;
+
   'use strict';
 
   const DATA = window.CK_EPIC_JOURNEY_DATA;
@@ -142,6 +152,7 @@
     placed: [],
     dockCardId: null,
     hand: [], // Legacy alias kept synced with [dockCardId] for compatibility
+    handQueue: null, // v9-1i Workshop 3: persisted fanned-hand order (front card first)
     discoveredPopovers: [],
     journalUnlocked: true,
     pocketAlpha: 0.86,
@@ -284,6 +295,7 @@
   if (!Array.isArray(state.flipped)) state.flipped = [];
   if (!Array.isArray(state.placed)) state.placed = [];
   state.hand = state.dockCardId && !state.placed.includes(state.dockCardId) ? [state.dockCardId] : [];
+  // v9-1i: hand queue is normalised lazily by syncHandQueue() (defined with the hand tray).
 
   // Series 15: .world is 0x0 overflow:visible so iOS WebKit never allocates a 22800x5800 backing layer
   function resizeMapCanvases() {
@@ -468,7 +480,8 @@
   // wooden scroll ends (apex is clamped at getOverviewScale()).
   const JUMP_CARD_W = 154;   // .card-well width (world px)
   const JUMP_CARD_H = 215;   // .card-well height (world px)
-  const JUMP_BREATHING = 1.25; // ~25% breathing room around both cards
+  const JUMP_BREATHING = 1.65; // v9-1i (Luke t1995u): generous breathing room so both cards sit clearly on screen
+  const JUMP_MIN_DIST = 180;  // jumps between distinct cards hop; tiny re-centres glide
 
   function glideToSlot(slotNum, opts) {
     opts = opts || {};
@@ -497,28 +510,31 @@
     const dist = Math.hypot(target.x - x0, target.y - y0);
     const overviewFloor = getOverviewScale(); // just inside the parchment; below this the scroll ends show
 
-    // Scale at which the start view centre and the target card both fit comfortably
-    // (cachedVw already excludes the desktop Chronicle panel when it is open).
-    const spanX = Math.abs(target.x - x0) + JUMP_CARD_W;
-    const spanY = Math.abs(target.y - y0) + JUMP_CARD_H;
-    let fitScale = Math.min(cachedVw / (spanX * JUMP_BREATHING), cachedVh / (spanY * JUMP_BREATHING));
+    // v9-1i (Luke t1995u): every jump between distinct cards zooms out just far enough to
+    // frame BOTH the start position and the target card, then swoops back in.
+    // usableW = cachedVw (already excludes the desktop Chronicle when it is open).
+    const usableW = cachedVw;
+    const usableH = Math.max(260, cachedVh - 220); // HUD above + fanned hand below
+    const spanX = Math.abs(target.x - x0) + JUMP_CARD_W * 2.2;
+    const spanY = Math.abs(target.y - y0) + JUMP_CARD_H * 2.0;
+    let fitScale = Math.min(usableW / (spanX * JUMP_BREATHING), usableH / (spanY * JUMP_BREATHING));
     fitScale = Math.max(overviewFloor, Math.min(fitScale, MAX_SCALE));
 
     const refScale = Math.min(s0, targetScale);
-    const startedZoomedOut = s0 <= overviewFloor * 1.38 || s0 <= targetScale * 0.6;
-    // Hop only when the current view is too close to see both ends of the jump.
-    const needsHop = !startedZoomedOut && fitScale < refScale * 0.97;
-    const apexScale = needsHop ? Math.max(overviewFloor, Math.min(fitScale, refScale)) : refScale;
+    const startedZoomedOut = s0 <= overviewFloor * 1.38;
+    // Distinct-card jumps always hop, dipping at least to 0.80x play scale; never below overview.
+    const needsHop = !startedZoomedOut && dist >= JUMP_MIN_DIST;
+    const apexScale = needsHop ? Math.max(overviewFloor, Math.min(fitScale, refScale * 0.80)) : refScale;
 
     const slotDist = dist / SLOT_DX;
     let duration;
     if (startedZoomedOut) {
-      duration = 1250;                                   // straight glide down from the overview
+      duration = 1250;                                   // straight dive down from the overview
     } else if (!needsHop) {
-      duration = 650;                                    // neighbour glide, no zoom
+      duration = 650;                                    // tiny re-centre, no zoom
     } else {
-      const t = Math.max(0, Math.min(1, (slotDist - 1.5) / (51 - 1.5)));
-      duration = 950 + t * (2450 - 950);                 // gentle hop -> long jump
+      const t = Math.max(0, Math.min(1, (slotDist - 1) / (51 - 1)));
+      duration = 850 + t * (2400 - 850);                 // ~850ms 1-slot hop -> ~2400ms cross-map
     }
     const tStart = performance.now();
     const ls0 = Math.log(s0);
@@ -534,7 +550,8 @@
 
       if (needsHop) {
         // Log-scale arc: s0 -> apexScale at mid-flight -> targetScale
-        const dip = Math.sin(Math.PI * p);
+        // Rise out briskly to frame the destination, then swoop down onto it
+        const dip = Math.sin(Math.PI * Math.pow(p, 0.78));
         const baseL = ls0 + (ls1 - ls0) * ep;
         const midOffset = lsa - (ls0 + ls1) * 0.5;
         cam.scale = Math.exp(baseL + Math.min(0, midOffset) * Math.pow(dip, 0.85));
@@ -1714,7 +1731,7 @@
         if (st === 'placed') {
           openLabPanel(card.id);
         } else if (state.dockCardId === card.id) {
-          showToast('Drag #' + slot.slotNum + ' from the bottom dock onto its slot');
+          showToast('Drag #' + slot.slotNum + ' from the front of your hand onto its slot');
         } else if (st === 'earned_unflipped' || st === 'flipped_unplaced') {
           openLabPanel(card.id);
         } else {
@@ -1780,7 +1797,11 @@
     const actions = entry.querySelector('.lab-entry-actions');
     if (!actions) return;
 
-    if (st === 'earned_unflipped') {
+    const waitingBack = st === 'earned_unflipped' && !isFrontHandCard(cardId);
+    entry.classList.toggle('is-waiting-front', waitingBack);
+    if (st === 'earned_unflipped' && waitingBack) {
+      actions.innerHTML = '<span class="lab-locked-note lab-waiting-note">' + escapeHtml(LAB_WAIT_CUE) + '</span>';
+    } else if (st === 'earned_unflipped') {
       actions.innerHTML = '<span class="lab-locked-note">Tap the red card above to flip &amp; translate</span>';
     } else if (st === 'flipped_unplaced') {
       actions.innerHTML =
@@ -1811,6 +1832,8 @@
   function flipLabCard(cardId) {
     const st = getCardState(cardId);
     if (st !== 'earned_unflipped') return;
+    // v9-1i Workshop 3 zero-spoiler lock: only the front card of the hand can be flipped.
+    if (!isFrontHandCard(cardId)) { showToast(LAB_WAIT_CUE); return; }
     if (!state.flipped.includes(cardId)) state.flipped.push(cardId);
     saveState();
     updateLabEntryDom(cardId);
@@ -1839,9 +1862,15 @@
       flipLabCard(cardId);
     }
 
+    syncHandQueue();
+    if (state.handQueue[0] !== cardId) {
+      // v9-1i Workshop 3: only the front card of the hand can be laid; never hijack the front slot.
+      syncUi();
+      showToast('Place your front card first to lay this one');
+      return;
+    }
     state.dockCardId = cardId;
-    state.hand = [cardId];
-    if (isDesktopLayout()) selectedHandCardId = cardId;
+    state.hand = state.handQueue.slice();
     saveState();
 
     // Mobile: close drawer smoothly. Desktop (>= 1024px): KEEP Lab panel OPEN side-by-side!
@@ -1852,7 +1881,7 @@
     if (moreReadyPill) moreReadyPill.hidden = true;
     syncUi();
     glideToSlot(slot.slotNum);
-    showToast('Drag #' + slot.slotNum + ' from the bottom dock onto its pulsing slot');
+    showToast('Drag #' + slot.slotNum + ' from the front of your hand onto its pulsing slot');
   }
 
   function buildLabPanel() {
@@ -1955,6 +1984,7 @@
           ev.stopPropagation();
           const curSt = getCardState(card.id);
           if (curSt === 'earned_unflipped') {
+            if (!isFrontHandCard(card.id)) { showToast(LAB_WAIT_CUE); return; }
             flipLabCard(card.id);
           } else {
             openCardZoom(card.front, '#' + slot.slotNum + ' · ' + card.title);
@@ -2683,10 +2713,16 @@
 
     if (!state.earned.includes(cardId)) state.earned.push(cardId);
     if (!state.flipped.includes(cardId)) state.flipped.push(cardId);
+    syncHandQueue();
+    const wasFront = state.handQueue[0] === cardId; // check BEFORE the card leaves the ready list
     state.placed.push(cardId);
-    if (state.dockCardId === cardId) state.dockCardId = null;
-    state.hand = state.dockCardId ? [state.dockCardId] : [];
+    syncHandQueue();
+    state.handQueue = state.handQueue.filter(id => id !== cardId);
+    state.dockCardId = state.handQueue[0] || null;
+    state.hand = state.handQueue.slice();
     saveState();
+    // v9-1i: hold the next card's slide-forward for 1400ms so the light-streak wave + ink-in own the screen.
+    if (wasFront && !opts.instant && state.handQueue.length) beginFanHold();
 
     updateLabEntryDom(cardId);
     const labCtrl = labReveals.get(cardId);
@@ -2723,6 +2759,72 @@
   }
 
 
+  // ==================== v9-1i WORKSHOP 3: FANNED HAND QUEUE (persisted order, front card first) ====================
+  const LAB_WAIT_CUE = 'Unlocks to flip once it reaches the front of your hand';
+  const FAN_HOLD_MS = 1400;   // hold the next card's slide-forward after a drop
+  const FAN_SLIDE_MS = 260;   // slide-forward duration, cubic-bezier(0.22, 1, 0.36, 1)
+  let fanHoldActive = false;
+  let fanHoldPlacedId = null;
+  let fanHoldTimer = 0;
+  let fanSlideFrom = null;    // Map cardId -> previous fan index, used for the FLIP slide
+  let fanSlideTimer = 0;
+  let fanLastLayout = isDesktopLayout();
+
+  function syncHandQueue() {
+    const ready = getReadyCards();
+    const readySet = new Set(ready);
+    const q = Array.isArray(state.handQueue) ? state.handQueue : [];
+    const out = [];
+    q.forEach(function (id) { if (readySet.has(id) && !out.includes(id)) out.push(id); });
+    // Cards earned before v9-1i (or by any other path) join the back of the queue in earned order.
+    ready.forEach(function (id) { if (!out.includes(id)) out.push(id); });
+    state.handQueue = out;
+    state.hand = out.slice();
+    state.dockCardId = out[0] || null;
+    return out;
+  }
+
+  // During the 1400ms post-drop hold no card has slid into the front slot yet, so nothing unlocks to flip.
+  function frontHandId() {
+    if (fanHoldActive) return null;
+    syncHandQueue();
+    return state.handQueue[0] || null;
+  }
+
+  function isFrontHandCard(cardId) {
+    return !!cardId && frontHandId() === cardId;
+  }
+
+  function refreshLabFrontLocks() {
+    labEntryEls.forEach(function (_, cid) {
+      if (getCardState(cid) === 'earned_unflipped') updateLabEntryDom(cid);
+    });
+  }
+
+  function beginFanHold() {
+    fanHoldActive = true;
+    clearTimeout(fanHoldTimer);
+    fanHoldTimer = setTimeout(function () {
+      fanHoldActive = false;
+      fanSlideFrom = new Map();
+      handCards.querySelectorAll('.hand-card').forEach(function (el) {
+        fanSlideFrom.set(el.dataset.cardId, Number(el.dataset.fanIndex));
+      });
+      syncUi();
+      clearTimeout(fanSlideTimer);
+      fanSlideTimer = setTimeout(function () { fanSlideFrom = null; }, FAN_SLIDE_MS + 80);
+    }, FAN_HOLD_MS);
+  }
+
+  function fanVisibleCap() {
+    return isDesktopLayout() ? 5 : 4;
+  }
+
+  function fanMetrics() {
+    if (isDesktopLayout()) return { w: 110, h: 154, step: 32, drop: 3, lift: 6, top: 12 };
+    return { w: 86, h: 120, step: 30, drop: 3, lift: 6, top: 6 };
+  }
+
   // ==================== PREVIEW ONLY: "+" DEALS A RANDOM CARD (Luke t1984u/t1985u) ====================
   // Testing aid so the whole 52-card Journey can be played without winning mini-games.
   // Must NOT ship to the finished production version.
@@ -2741,26 +2843,11 @@
     return out;
   }
 
-  // PREVIEW ONLY. Mobile: the Chronicle opens over the map and the zoomed-out start hides the
-  // 1-card dock, so the + lives on <body>, fixed in the right-hand strip beside the Chronicle,
-  // above the panel. Desktop: it stays inside the hand tray, just left of the hand cards.
-  function placePreviewDealBtn() {
-    const btn = document.getElementById('previewDealBtn');
-    if (!btn) return;
-    if (isDesktopLayout()) {
-      if (btn.parentElement !== handTray) handTray.appendChild(btn);
-      btn.classList.remove('preview-deal-floating');
-    } else {
-      if (btn.parentElement !== document.body) document.body.appendChild(btn);
-      btn.classList.add('preview-deal-floating');
-    }
-  }
-
+  // ALPHA ONLY (Luke t1998u): "Deal random card" lives in Settings -> Demo Controls, never beside the hand.
   function syncPreviewDealBtn() {
     const btn = document.getElementById('previewDealBtn');
     if (!btn) return;
-    placePreviewDealBtn();
-    const can = previewDealCandidates().length > 0;
+    const can = testerControlsAllowed && previewDealCandidates().length > 0;
     btn.hidden = !can;
     btn.disabled = !can;
   }
@@ -2770,10 +2857,10 @@
     if (!pool.length) { syncPreviewDealBtn(); return; }
     const id = pool[Math.floor(Math.random() * pool.length)];
     const slot = CARDS_BY_ID.get(id);
+    syncHandQueue();
     state.earned.push(id);
-    if (!isDesktopLayout() && (!state.dockCardId || state.placed.includes(state.dockCardId))) {
-      state.dockCardId = id; // mobile 1-card dock shows the newly dealt card when empty
-    }
+    state.handQueue.push(id); // append to the BACK of the queue; never hijacks the front card
+    syncHandQueue();
     saveState();
     if (!labEntryEls.has(id)) {
       buildLabPanel();
@@ -2783,7 +2870,7 @@
     if (typeof updateLabEntryDom === 'function') updateLabEntryDom(id);
     syncUi();
     syncPreviewDealBtn();
-    showToast('Added #' + slot.slotNum + ' ' + slot.card.title + ' to your hand');
+    showToast('Added #' + slot.slotNum + ' ' + slot.card.title + ' to the back of your hand');
   }
 
   (function bindPreviewDealBtn() {
@@ -2795,110 +2882,230 @@
     });
     btn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
     btn.addEventListener('touchstart', function (ev) { ev.stopPropagation(); }, { passive: true });
-    window.addEventListener('resize', placePreviewDealBtn);
-    placePreviewDealBtn();
   })();
 
-  // ==================== HAND TRAY ====================
-  // Mobile (<1024px): 1-card bottom map dock (strictly drag-only to place, tap to inspect).
-  // Desktop (>=1024px, v9-1e): the hand of ALL unlaid (earned, not placed) cards is always visible.
-  //   Click a hand card = navigation tool (scroll Chronicle to that entry + glide map to its slot).
-  //   Drag a hand card onto its slot = place it (strict drag-only; unflipped cards may be dragged too).
-  let selectedHandCardId = null;
+  function applyTestingControlsVisibility() {
+    const grp = document.getElementById('demoControlsGroup');
+    if (grp) grp.hidden = !testerControlsAllowed;
+    syncPreviewDealBtn();
+  }
+  function readAcctToken() {
+    try {
+      const t = JSON.parse(localStorage.getItem('ckAcctV1'));
+      if (!t || typeof t !== 'object') return null;
+      return t.device || t.access || null;
+    } catch (e) { return null; }
+  }
+  function previewTesterOverride() {
+    // /epic-preview/ only: ?tester=1 lets automated smoke checks see Testing Controls.
+    if (!/\/epic-preview(\/|$)/.test(location.pathname)) return false;
+    try { return new URLSearchParams(location.search).get('tester') === '1'; } catch (e) { return false; }
+  }
+  function resolveTestingControls() {
+    if (previewTesterOverride()) { testerControlsAllowed = true; applyTestingControlsVisibility(); return; }
+    testerControlsAllowed = false;
+    applyTestingControlsVisibility();
+    const tok = readAcctToken();
+    if (!tok || typeof fetch !== 'function') return;
+    // GET /auth/me -> { ok, memberId } for the signed-in Wix member (works with Wix or device tokens).
+    fetch(CK_GAME_API + '/auth/me', { headers: { Authorization: 'Bearer ' + tok } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        const id = j && j.ok && typeof j.memberId === 'string' ? j.memberId.toLowerCase() : null;
+        testerControlsAllowed = !!id && TESTER_MEMBER_IDS.indexOf(id) >= 0;
+        applyTestingControlsVisibility();
+      })
+      .catch(function () { testerControlsAllowed = false; applyTestingControlsVisibility(); });
+  }
+  resolveTestingControls();
 
-  function navigateFromDesktopHand(cardId) {
+  // ==================== FANNED HAND (Workshop 3, v9-1i) ====================
+  // Always visible on desktop (front + 4 back) and iPhone 15 (front + 3 back), including overview.
+  // ONLY the front card can be laid, strictly by dragging it onto its pulsing slot.
+  //   Tap front  -> glide map to its slot + open Chronicle straight to that card.
+  //   Drag front -> flipped_unplaced: place on its slot. earned_unflipped: snap back, open Chronicle, "Flip to reveal first".
+  //   Tap back card / +N -> read-only inspect lightbox (zero Place button).
+  let selectedHandCardId = null;
+  let fanMorePill = null;
+
+  function navigateFromFrontCard(cardId) {
     const slot = CARDS_BY_ID.get(cardId);
     if (!slot) return;
     selectedHandCardId = cardId;
     state.activeSlotNum = slot.slotNum;
-    // Opens the Chronicle if collapsed, and smoothly scrolls it to this card's entry
     setLabPanelOpen(true, cardId);
     glideToSlot(slot.slotNum);
-    renderHand();
+  }
+
+  function fanTransform(idx, extraLift) {
+    const m = fanMetrics();
+    const rot = idx === 0 ? 0 : idx * 2.5;
+    const lift = extraLift || 0;
+    return 'translate(' + (idx * m.step) + 'px,' + (idx * m.drop - lift) + 'px) rotate(' + rot + 'deg)';
   }
 
   function renderHand() {
-    handCards.innerHTML = '';
-    const dockId = state.dockCardId && !state.placed.includes(state.dockCardId) ? state.dockCardId : null;
-    state.dockCardId = dockId;
-    state.hand = dockId ? [dockId] : [];
-
-    if (isDesktopLayout()) {
-      const ids = getReadyCards().slice().sort(function (a, b) {
-        return CARDS_BY_ID.get(a).slotNum - CARDS_BY_ID.get(b).slotNum;
-      });
-      handTray.classList.add('desktop-hand');
-      if (!ids.length) {
-        // PREVIEW ONLY: still show the + button when every earned card is placed
-        handCards.innerHTML = '';
-        const canDeal = previewDealCandidates().length > 0;
-        handTray.classList.toggle('preview-deal-only', canDeal);
-        handTray.hidden = !canDeal;
-        syncPreviewDealBtn();
-        return;
-      }
-      if (selectedHandCardId && !ids.includes(selectedHandCardId)) selectedHandCardId = null;
-      handTray.hidden = false;
-      handTray.classList.remove('preview-deal-only');
-      syncPreviewDealBtn();
-      handWhisper.textContent = 'Click a card to find it \u00b7 Drag it onto its slot';
-      ids.forEach(function (id) {
-        const slot = CARDS_BY_ID.get(id);
-        if (!slot) return;
-        const card = slot.card;
-        const flipped = state.flipped.includes(id);
-        const el = document.createElement('div');
-        el.className = 'hand-card' + (flipped ? ' is-flipped' : ' is-unflipped') + (selectedHandCardId === id ? ' is-selected' : '');
-        el.dataset.cardId = card.id;
-        el.dataset.slot = String(slot.slotNum);
-        el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', 'Card #' + slot.slotNum + ' ' + card.title + (flipped ? '' : ' (not yet flipped)') + '. Click to find it in the Chronicle and on the map; drag onto its slot to place.');
-        const src = flipped ? card.front : (card.back || card.front);
-        el.innerHTML =
-          '<img src="' + escapeHtml(src) + '" alt="Card #' + slot.slotNum + (flipped ? ' ' + escapeHtml(card.title) : ' red back') + '" draggable="false">' +
-          '<span class="hand-card-badge">#' + slot.slotNum + '</span>';
-        attachHandCardPointer(el, slot);
-        handCards.appendChild(el);
-      });
-      return;
-    }
-
-    handTray.classList.remove('desktop-hand');
-    if (!dockId) {
-      // PREVIEW ONLY: keep the + button reachable on mobile even when the dock is empty
-      handCards.innerHTML = '';
-      const canDeal = previewDealCandidates().length > 0;
-      handTray.classList.toggle('preview-deal-only', canDeal);
-      handTray.hidden = !canDeal;
-      syncPreviewDealBtn();
-      return;
-    }
+    syncHandQueue();
+    const queue = state.handQueue;
+    const desktop = isDesktopLayout();
+    fanLastLayout = desktop;
+    const m = fanMetrics();
+    const cap = fanVisibleCap();
+    handTray.classList.add('fan-hand');
+    handTray.classList.toggle('desktop-hand', desktop);
     handTray.classList.remove('preview-deal-only');
+    handWhisper.hidden = true;
 
-    const slot = CARDS_BY_ID.get(dockId);
-    if (!slot) {
+    // Layout indices: during the post-drop hold the back cards keep their old places (index + 1).
+    const holdShift = fanHoldActive ? 1 : 0;
+    const items = [];
+    queue.forEach(function (id, qi) {
+      const li = qi + holdShift;
+      if (li < cap) items.push({ id: id, qi: qi, li: li });
+    });
+    const shownCount = items.length;
+    const overflow = Math.max(0, queue.length - shownCount - (fanHoldActive && queue.length ? 0 : 0));
+    // Hidden cards = queue cards not shown. During hold, the card at layout cap is also hidden.
+    const hiddenCount = queue.filter(function (id, qi) { return qi + holdShift >= cap; }).length;
+
+    handCards.innerHTML = '';
+    if (fanMorePill) { fanMorePill.remove(); fanMorePill = null; }
+
+    if (!queue.length && !fanHoldActive) {
+      handCards.style.width = '0px';
+      handCards.style.height = '0px';
       handTray.hidden = true;
+      syncPreviewDealBtn();
+      refreshLabFrontLocks();
       return;
     }
-    const card = slot.card;
     handTray.hidden = false;
-    handWhisper.textContent = 'Drag onto Slot #' + slot.slotNum + ' \u00b7 Tap to inspect';
+    syncPreviewDealBtn();
 
-    const el = document.createElement('div');
-    el.className = 'hand-card';
-    el.dataset.cardId = card.id;
-    el.dataset.slot = String(slot.slotNum);
-    el.innerHTML =
-      '<img src="' + escapeHtml(card.front) + '" alt="Card #' + slot.slotNum + ' ' + escapeHtml(card.title) + '" draggable="false">' +
-      '<span class="hand-card-badge">#' + slot.slotNum + '</span>';
+    const maxLi = items.length ? items[items.length - 1].li : 0;
+    const fanW = m.w + maxLi * m.step + Math.ceil(m.h * 0.18);
+    // rotated back cards lean: bottom-right corner drops by ~(w/2)*sin(rot)
+    const lastRot = maxLi * 2.5 * Math.PI / 180;
+    const fanH = m.top + m.h + maxLi * m.drop + Math.ceil((m.w / 2) * Math.sin(lastRot)) + 1;
+    handCards.style.width = fanW + 'px';
+    handCards.style.height = fanH + 'px';
 
-    attachHandCardPointer(el, slot);
-    handCards.appendChild(el);
+    const slideFrom = fanSlideFrom;
+    const slidingEls = [];
+
+    items.forEach(function (it) {
+      const slot = CARDS_BY_ID.get(it.id);
+      if (!slot) return;
+      const card = slot.card;
+      const st = getCardState(it.id);
+      const isFront = it.li === 0 && it.qi === 0 && !fanHoldActive;
+      const flipped = st === 'flipped_unplaced';
+      const el = document.createElement('div');
+      el.className = 'hand-card fan-card' + (isFront ? ' is-front' : ' is-back') + (flipped ? ' is-flipped' : ' is-unflipped') +
+        (isFront && flipped ? ' is-ready' : '');
+      el.dataset.cardId = card.id;
+      el.dataset.slot = String(slot.slotNum);
+      el.dataset.fanIndex = String(it.li);
+      el.dataset.queueIndex = String(it.qi);
+      el.style.width = m.w + 'px';
+      el.style.height = m.h + 'px';
+      el.style.left = '0px';
+      el.style.top = m.top + 'px';
+      el.style.zIndex = String(40 - it.li);
+      el.style.setProperty('--fan-rot', (it.li === 0 ? 0 : it.li * 2.5) + 'deg');
+      el.style.setProperty('--fan-x', (it.li * m.step) + 'px');
+      el.style.setProperty('--fan-y', (it.li * m.drop) + 'px');
+      const lift = isFront && flipped ? m.lift : 0;
+      el.style.setProperty('--fan-lift', lift + 'px');
+      el.style.transform = fanTransform(it.li, lift);
+      el.setAttribute('role', 'button');
+      if (isFront) {
+        el.setAttribute('aria-label', 'Front card of your hand' + (flipped ? ', #' + slot.slotNum + ' ' + card.title : ', not yet flipped') +
+          '. Tap to find it in the Chronicle and on the map; drag onto its slot to place.');
+      } else {
+        el.setAttribute('aria-label', 'Card waiting behind the front of your hand. Tap to inspect.');
+      }
+      // Strictly real card art: flipped cards show the real front; unflipped cards show the real red back.
+      const src = flipped ? card.front : (card.back || card.front);
+      el.innerHTML = '<img src="' + escapeHtml(src) + '" alt="' + (flipped ? escapeHtml(card.title) : 'Red card back') + '" draggable="false">';
+      if (isFront) attachFrontCardPointer(el, slot);
+      else attachBackCardTap(el, it.qi);
+      handCards.appendChild(el);
+
+      if (slideFrom && slideFrom.has(card.id)) {
+        const from = slideFrom.get(card.id);
+        if (from !== it.li) {
+          el.style.transition = 'none';
+          el.style.transform = fanTransform(from, 0);
+          slidingEls.push({ el: el, to: fanTransform(it.li, lift) });
+        }
+      }
+    });
+
+    if (slidingEls.length) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          slidingEls.forEach(function (s) {
+            s.el.style.transition = '';
+            s.el.classList.add('is-sliding');
+            s.el.style.transform = s.to;
+          });
+        });
+      });
+    }
+
+    // +N overflow pill on the trailing top-right edge of the last visible back card
+    let trailRight = m.w + maxLi * m.step;
+    if (hiddenCount > 0 && items.length) {
+      const last = items[items.length - 1];
+      fanMorePill = document.createElement('button');
+      fanMorePill.type = 'button';
+      fanMorePill.className = 'fan-more-pill';
+      fanMorePill.textContent = '+' + hiddenCount;
+      fanMorePill.setAttribute('aria-label', hiddenCount + ' more cards waiting in your hand. Tap to inspect.');
+      const pill = 44;
+      const cx = last.li * m.step + m.w;
+      const cy = m.top + last.li * m.drop;
+      fanMorePill.style.left = Math.round(cx - pill * 0.55) + 'px';
+      fanMorePill.style.top = Math.round(cy - pill * 0.42) + 'px';
+      fanMorePill.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+      fanMorePill.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        const firstHidden = queue.findIndex(function (id, qi) { return qi + holdShift >= cap; });
+        openFanInspect(Math.max(1, firstHidden));
+      });
+      handCards.appendChild(fanMorePill);
+      trailRight = Math.max(trailRight, cx - pill * 0.55 + pill);
+    }
+    refreshLabFrontLocks();
+    if (fanInspectOpen) renderFanInspect();
   }
 
-  function attachHandCardPointer(el, slot) {
-    let startX = 0, startY = 0, dragging = false, pid = null;
+  function attachBackCardTap(el, queueIndex) {
+    let sx = 0, sy = 0, pid = null, moved = false, thr = 10;
+    el.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      ev.stopPropagation();
+      pid = ev.pointerId;
+      sx = ev.clientX; sy = ev.clientY; moved = false;
+      thr = ev.pointerType === 'touch' ? 14 : 10;
+    });
+    el.addEventListener('pointermove', function (ev) {
+      if (pid !== ev.pointerId) return;
+      if (Math.hypot(ev.clientX - sx, ev.clientY - sy) >= thr) moved = true;
+    });
+    el.addEventListener('pointerup', function (ev) {
+      if (pid !== ev.pointerId) return;
+      pid = null;
+      if (!moved) openFanInspect(Number(el.dataset.queueIndex));
+    });
+    el.addEventListener('pointercancel', function () { pid = null; });
+  }
+
+  function attachFrontCardPointer(el, slot) {
+    let startX = 0, startY = 0, dragging = false, pid = null, threshold = 10;
     let hoveredZone = null;
+    let blockedUnflipped = false;
 
     el.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0 && ev.pointerType === 'mouse') return;
@@ -2907,19 +3114,25 @@
       startX = ev.clientX;
       startY = ev.clientY;
       dragging = false;
+      threshold = ev.pointerType === 'touch' ? 14 : 10;
       try { el.setPointerCapture(pid); } catch (e) {}
     });
 
     el.addEventListener('pointermove', function (ev) {
       if (pid !== ev.pointerId) return;
       const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-      if (!dragging && dist >= 10) {
+      if (!dragging && dist >= threshold) {
         dragging = true;
-        el.classList.add('is-dragging');
-        dragGhostImg.src = (!isDesktopLayout() || state.flipped.includes(slot.card.id)) ? slot.card.front : (slot.card.back || slot.card.front);
-        dragGhost.hidden = false;
+        blockedUnflipped = getCardState(slot.card.id) !== 'flipped_unplaced';
+        if (!blockedUnflipped) {
+          el.classList.add('is-dragging');
+          dragGhostImg.src = slot.card.front;
+          dragGhost.hidden = false;
+        } else {
+          el.classList.add('is-snap-nudge');
+        }
       }
-      if (!dragging) return;
+      if (!dragging || blockedUnflipped) return;
 
       dragGhost.style.left = ev.clientX + 'px';
       dragGhost.style.top = ev.clientY + 'px';
@@ -2945,16 +3158,20 @@
       if (pid !== ev.pointerId) return;
       pid = null;
       el.classList.remove('is-dragging');
+      el.classList.remove('is-snap-nudge');
       dragGhost.hidden = true;
 
       if (!dragging) {
-        if (isDesktopLayout()) {
-          // Desktop hand = navigation tool: scroll Chronicle to this card + glide map to its slot. NEVER places.
-          navigateFromDesktopHand(slot.card.id);
-          return;
-        }
-        // STRICT DRAG-ONLY: Tapping the docked card zooms it for inspection; NEVER places!
-        openCardZoom(slot.card.front, '#' + slot.slotNum + ' · ' + slot.card.title, slot.slotNum);
+        // Tap on the front card: glide the map to its slot + open Chronicle straight to it. NEVER places.
+        navigateFromFrontCard(slot.card.id);
+        return;
+      }
+
+      if (blockedUnflipped || getCardState(slot.card.id) !== 'flipped_unplaced') {
+        // Red-side-up front card: snap back, open Chronicle to flip, gentle nudge.
+        blockedUnflipped = false;
+        setLabPanelOpen(true, slot.card.id);
+        showToast('Flip to reveal first');
         return;
       }
 
@@ -2969,7 +3186,7 @@
       }
       hoveredZone = null;
 
-      if (droppedOnTarget) {
+      if (droppedOnTarget && state.handQueue[0] === slot.card.id) {
         placeCard(slot.card.id);
       } else {
         glideToSlot(slot.slotNum);
@@ -2980,6 +3197,83 @@
     el.addEventListener('pointerup', finishDrag);
     el.addEventListener('pointercancel', finishDrag);
   }
+
+  // ==================== BACK-CARD INSPECT LIGHTBOX (read-only, zero Place button) ====================
+  let fanInspectOpen = false;
+  let fanInspectIndex = 1;
+  const fanInspect = $('fanInspect');
+  const fanInspectImg = $('fanInspectImg');
+  const fanInspectCue = $('fanInspectCue');
+  const fanInspectCount = $('fanInspectCount');
+
+  function fanBackIds() {
+    syncHandQueue();
+    return state.handQueue.slice(1);
+  }
+
+  function openFanInspect(queueIndex) {
+    const backs = fanBackIds();
+    if (!backs.length || !fanInspect) return;
+    fanInspectIndex = Math.max(0, Math.min(backs.length - 1, (queueIndex || 1) - 1));
+    fanInspectOpen = true;
+    fanInspect.hidden = false;
+    renderFanInspect();
+  }
+
+  function closeFanInspect() {
+    fanInspectOpen = false;
+    if (fanInspect) fanInspect.hidden = true;
+  }
+
+  function renderFanInspect() {
+    const backs = fanBackIds();
+    if (!backs.length) { closeFanInspect(); return; }
+    fanInspectIndex = Math.max(0, Math.min(backs.length - 1, fanInspectIndex));
+    const id = backs[fanInspectIndex];
+    const slot = CARDS_BY_ID.get(id);
+    if (!slot) return;
+    const flipped = getCardState(id) === 'flipped_unplaced';
+    fanInspectImg.src = flipped ? slot.card.front : (slot.card.back || slot.card.front);
+    fanInspectImg.alt = flipped ? slot.card.title : 'Red card back';
+    fanInspectCue.textContent = flipped
+      ? 'Place your front card first to lay this one'
+      : 'Waiting in your hand \u2014 place your front card to reveal this one next';
+    if (fanInspectCount) fanInspectCount.textContent = (fanInspectIndex + 1) + ' / ' + backs.length;
+    const prev = $('fanInspectPrev'), next = $('fanInspectNext');
+    if (prev) prev.disabled = fanInspectIndex <= 0;
+    if (next) next.disabled = fanInspectIndex >= backs.length - 1;
+  }
+
+  function stepFanInspect(dir) {
+    fanInspectIndex += dir;
+    renderFanInspect();
+  }
+
+  (function bindFanInspect() {
+    if (!fanInspect) return;
+    $('fanInspectScrim').addEventListener('click', closeFanInspect);
+    $('fanInspectClose').addEventListener('click', function (ev) { ev.stopPropagation(); closeFanInspect(); });
+    $('fanInspectPrev').addEventListener('click', function (ev) { ev.stopPropagation(); stepFanInspect(-1); });
+    $('fanInspectNext').addEventListener('click', function (ev) { ev.stopPropagation(); stepFanInspect(1); });
+    let sx = 0, sy = 0, tracking = false;
+    fanInspect.addEventListener('pointerdown', function (ev) {
+      if (ev.target.closest && ev.target.closest('button')) return;
+      sx = ev.clientX; sy = ev.clientY; tracking = true;
+    });
+    fanInspect.addEventListener('pointerup', function (ev) {
+      if (!tracking) return;
+      tracking = false;
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (dy > 60 && Math.abs(dy) > Math.abs(dx) * 1.2) { closeFanInspect(); return; }
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) stepFanInspect(dx < 0 ? 1 : -1);
+    });
+    window.addEventListener('keydown', function (ev) {
+      if (!fanInspectOpen) return;
+      if (ev.key === 'Escape') closeFanInspect();
+      else if (ev.key === 'ArrowRight') stepFanInspect(1);
+      else if (ev.key === 'ArrowLeft') stepFanInspect(-1);
+    });
+  })();
 
   // ==================== POINTER PAN + PINCH ZOOM + WHEEL ZOOM ====================
   // v9-1g: touch navigation is driven ONLY by native touch events and the OS ground-truth
@@ -3619,6 +3913,11 @@
     fresh.polarity = keepPol; // appearanceMode is kept separately (its own localStorage key)
     Object.keys(state).forEach(k => { delete state[k]; });
     Object.assign(state, fresh);
+    clearTimeout(fanHoldTimer);
+    fanHoldActive = false;
+    fanSlideFrom = null;
+    closeFanInspect();
+    syncHandQueue();
     saveState();
     Object.keys(activeBloomFracs).forEach(k => { delete activeBloomFracs[k]; });
     Object.keys(activeMapReveals).forEach(k => {
@@ -3889,6 +4188,8 @@
     putCardOnMap,
     getCardState,
     getReadyCards,
+    syncHandQueue,
+    frontHandId,
     livingPilot,
     isLabOpen: () => labPanelOpen,
     get labReveal2() { return labReveals.get('1-2') || null; }

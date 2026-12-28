@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./series8.css?v=9-1h">
+  <link rel="stylesheet" href="./series8.css?v=9-1i">
 </head>
 <body class="lab-open">
   <!-- Mobile Warm Sepia Scrim over Right Map Sliver (tap to close Lab drawer) -->
@@ -94,18 +94,28 @@
   </main>
 
   <!-- 1-Card Bottom Map Dock (Strict Drag-Only to Place · Tap to Inspect) -->
-  <aside class="hand-tray map-dock" id="handTray" hidden aria-label="Card Ready to Place on Map">
+  <aside class="hand-tray map-dock" id="handTray" hidden aria-label="Your fanned hand of cards">
     <div class="hand-whisper" id="handWhisper">Drag onto pulsing slot · Tap to inspect</div>
     <div class="hand-cards" id="handCards"></div>
-    <!-- PREVIEW ONLY (Luke t1984u/t1985u): "+" deals a random unearned card for testing the whole Journey.
-         Must NOT ship to the finished production version. -->
-    <button type="button" class="preview-deal-btn" id="previewDealBtn" title="Preview only: deal a random card" aria-label="Add random card to hand (preview only)">+</button>
   </aside>
 
   <!-- Gentle Post-Placement Pill ("N more ready in Chronicle ->") -->
   <button type="button" class="more-ready-pill" id="moreReadyPill" hidden>
     <span id="moreReadyText">3 more ready in Chronicle &rarr;</span>
   </button>
+
+  <!-- v9-1i Workshop 3: read-only back-card inspect lightbox (zero Place button) -->
+  <div class="fan-inspect" id="fanInspect" hidden role="dialog" aria-modal="true" aria-label="Inspect cards waiting in your hand">
+    <div class="fan-inspect-scrim" id="fanInspectScrim"></div>
+    <div class="fan-inspect-dialog">
+      <button type="button" class="fan-inspect-close" id="fanInspectClose" aria-label="Close inspect">&times;</button>
+      <button type="button" class="fan-inspect-nav fan-inspect-prev" id="fanInspectPrev" aria-label="Previous card">&#8249;</button>
+      <img class="fan-inspect-img" id="fanInspectImg" alt="" draggable="false">
+      <button type="button" class="fan-inspect-nav fan-inspect-next" id="fanInspectNext" aria-label="Next card">&#8250;</button>
+      <p class="fan-inspect-cue" id="fanInspectCue"></p>
+      <span class="fan-inspect-count" id="fanInspectCount"></span>
+    </div>
+  </div>
 
   <!-- Drag Ghost -->
   <div class="drag-ghost" id="dragGhost" hidden aria-hidden="true">
@@ -206,11 +216,13 @@
         </div>
       </div>
 
-      <div class="setting-group">
-        <div class="setting-label">Demo Controls</div>
+      <div class="setting-group" id="demoControlsGroup" hidden>
+        <div class="setting-label">Testing Controls</div>
         <div class="action-grid">
           <button type="button" class="action-btn" id="soundToggleBtn">Sound: On</button>
-          <button type="button" class="action-btn action-danger" id="resetBtn">Reset Demo</button>
+          <button type="button" class="action-btn action-danger" id="resetBtn">Reset progress</button>
+          <!-- ALPHA ONLY (Luke t1984u/t1985u/t1998u): deals a random unearned card to the back of the hand. Gated by ALPHA_TEST_TOOLS. -->
+          <button type="button" class="action-btn" id="previewDealBtn" title="Alpha only: deal a random card">Deal random card</button>
         </div>
         <p class="setting-note">Resets cards #2, #3, #5, and #6 back to red-side-up in the Chronicle so you can replay the full flip-and-place ritual.</p>
       </div>
@@ -225,6 +237,6 @@
   <script src="./storage.js?v=8-2"></script>
   <script src="./audio.js?v=8-2"></script>
   <script src="./lab-reveal.js?v=8-14"></script>
-  <script src="./series8.js?v=9-1h"></script>
+  <script src="./series8.js?v=9-1i"></script>
 </body>
 </html>

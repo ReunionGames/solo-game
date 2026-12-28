@@ -1,0 +1,94 @@
+{
+  "version": "v9-2-pilot-living-1",
+  "plateId": "beat-01-02",
+  "baseSize": {
+    "w": 1920,
+    "h": 2045
+  },
+  "worldBounds": {
+    "xMin": 540,
+    "xMax": 3600,
+    "yMin": 640,
+    "yMax": 3900
+  },
+  "themes": [
+    "hybrid-10-4",
+    "sepia-10-2",
+    "nocturnal-option-b"
+  ],
+  "basePlates": {
+    "hybrid-10-4": "beat-01-02-base-hybrid-10-4.webp",
+    "sepia-10-2": "beat-01-02-base-sepia-10-2.webp",
+    "nocturnal-option-b": "beat-01-02-base-nocturnal-option-b.webp"
+  },
+  "stamps": [
+    {
+      "cardId": "1-2",
+      "slotNum": 2,
+      "title": "Creation",
+      "zOrder": 1,
+      "anchor": {
+        "x": 229,
+        "y": 175,
+        "w": 392,
+        "h": 450
+      },
+      "files": {
+        "hybrid-10-4": "stamp-02-creation-hybrid-10-4.webp",
+        "sepia-10-2": "stamp-02-creation-sepia-10-2.webp",
+        "nocturnal-option-b": "stamp-02-creation-nocturnal-option-b.webp"
+      }
+    },
+    {
+      "cardId": "1-3",
+      "slotNum": 3,
+      "title": "The Fall",
+      "zOrder": 2,
+      "anchor": {
+        "x": 445,
+        "y": 377,
+        "w": 300,
+        "h": 221
+      },
+      "files": {
+        "hybrid-10-4": "stamp-03-the-fall-hybrid-10-4.webp",
+        "sepia-10-2": "stamp-03-the-fall-sepia-10-2.webp",
+        "nocturnal-option-b": "stamp-03-the-fall-nocturnal-option-b.webp"
+      }
+    },
+    {
+      "cardId": "1-5",
+      "slotNum": 5,
+      "title": "Noah's Ark",
+      "zOrder": 3,
+      "anchor": {
+        "x": 1235,
+        "y": 534,
+        "w": 460,
+        "h": 331
+      },
+      "files": {
+        "hybrid-10-4": "stamp-05-noahs-ark-hybrid-10-4.webp",
+        "sepia-10-2": "stamp-05-noahs-ark-sepia-10-2.webp",
+        "nocturnal-option-b": "stamp-05-noahs-ark-nocturnal-option-b.webp"
+      }
+    },
+    {
+      "cardId": "1-6",
+      "slotNum": 6,
+      "title": "Tower of Babel",
+      "zOrder": 4,
+      "anchor": {
+        "x": 1075,
+        "y": 1637,
+        "w": 450,
+        "h": 218
+      },
+      "files": {
+        "hybrid-10-4": "stamp-06-tower-of-babel-hybrid-10-4.webp",
+        "sepia-10-2": "stamp-06-tower-of-babel-sepia-10-2.webp",
+        "nocturnal-option-b": "stamp-06-tower-of-babel-nocturnal-option-b.webp"
+      }
+    }
+  ]
+}
