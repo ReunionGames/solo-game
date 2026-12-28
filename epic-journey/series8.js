@@ -146,23 +146,26 @@
   // Card Spacing / Connecting Path / Old Floating Stickers. Defaults: breath, caravan, off.
   // URL params (?spacing=breath|uniform|wide, ?path=caravan|ribbon|straight, ?stickers=off|on) win
   // over localStorage (epic_spacing, epic_path_style, epic_old_stickers) and are saved to it.
-  const MAP_TOGGLE_DEFAULTS = { spacing: 'breath', path: 'caravan', stickers: 'off' };
-  const MAP_TOGGLE_ALLOWED = { spacing: ['breath', 'uniform', 'wide'], path: ['caravan', 'ribbon', 'straight'], stickers: ['off', 'on'] };
-  const MAP_TOGGLE_KEYS = { spacing: 'epic_spacing', path: 'epic_path_style', stickers: 'epic_old_stickers' };
-  const mapToggles = { spacing: 'breath', path: 'caravan', stickers: 'off' };
+  const MAP_TOGGLE_DEFAULTS = { spacing: 'breath', path: 'caravan', stickers: 'off', p1map: 'new', seal: 'on' };
+  const MAP_TOGGLE_ALLOWED = { spacing: ['breath', 'uniform', 'wide'], path: ['caravan', 'ribbon', 'straight'], stickers: ['off', 'on'], p1map: ['new', 'current'], seal: ['on', 'off'] };
+  const MAP_TOGGLE_KEYS = { spacing: 'epic_spacing', path: 'epic_path_style', stickers: 'epic_old_stickers', p1map: 'epic_p1_map', seal: 'epic_four_winds_seal' };
+  const MAP_TOGGLE_URL = { spacing: 'spacing', path: 'path', stickers: 'stickers', p1map: 'p1map', seal: 'seal' };
+  const mapToggles = { spacing: 'breath', path: 'caravan', stickers: 'off', p1map: 'new', seal: 'on' };
   (function readMapToggles() {
     let q = null;
     try { q = new URLSearchParams(window.location.search); } catch (e) {}
-    ['spacing', 'path', 'stickers'].forEach(function (k) {
+    ['spacing', 'path', 'stickers', 'p1map', 'seal'].forEach(function (k) {
       let v = null;
       try { v = localStorage.getItem(MAP_TOGGLE_KEYS[k]); } catch (e) {}
       if (v && MAP_TOGGLE_ALLOWED[k].indexOf(v) >= 0) mapToggles[k] = v;
-      const u = q ? q.get(k) : null;
+      const u = q ? q.get(MAP_TOGGLE_URL[k]) : null;
       if (u && MAP_TOGGLE_ALLOWED[k].indexOf(u) >= 0) {
         mapToggles[k] = u;
         try { localStorage.setItem(MAP_TOGGLE_KEYS[k], u); } catch (e) {}
       }
     });
+    // v9-2n: the New Two-Layer Period 1 strip is painted for SLOT_DX 315 only; never show it at 400.
+    if (mapToggles.spacing === 'wide' && mapToggles.p1map === 'new') mapToggles.p1map = 'current';
   })();
 
   const BASE_SLOT_DX = 400;          // the locked 52-card layout the current map art was painted for
@@ -1110,7 +1113,7 @@
       const rnd = seededRand(9173 + a.slotNum * 7919);
       const waves = 0.85 + rnd() * 0.45;
       const phase = rnd() * Math.PI * 2;
-      const amp = (30 + rnd() * 12) * (dip ? 0.6 : 1);
+      const amp = (30 + rnd() * 12) * (dip ? 0.6 : 1) * 1.8; // v9-2n: ~1.8x stronger wiggle
       const waves2 = 2.6 + rnd() * 1.2;
       const phase2 = rnd() * Math.PI * 2;
       const N = 48;
@@ -1491,6 +1494,7 @@
       const livingBaseImg = livingPilot.ready ? livingPilot.baseImgs[activeTheme] : null;
       if (livingMap.readyCount) {
         drawLivingTerrain(ctx, activeTheme, vMinX, vMaxX, vMinY, vMaxY, false);
+        drawP1TwoLayer(ctx);
         drawLivingStamps(ctx, activeTheme, vMinX, vMaxX, vMinY, vMaxY, false);
       }
       ctx.save();
@@ -1577,6 +1581,7 @@
     if (currentLodTier === 3 && livingMap.readyCount) {
       const ovT = activeArtTheme();
       drawLivingTerrain(ctx, ovT, vMinX, vMaxX, vMinY, vMaxY, true);
+      drawP1TwoLayer(ctx);
       drawLivingStamps(ctx, ovT, vMinX, vMaxX, vMinY, vMaxY, true);
     } else if (currentLodTier === 3 && livingPilot.ready) {
       const ovTheme = activeArtTheme();
@@ -1635,6 +1640,8 @@
       }
     }
     ctx.restore();
+
+    drawFourWindsSeal(ctx);
 
     // Double-stroked illuminated golden timeline thread (v9-2m: Path Style toggle)
     if (mapToggles.path === 'straight' || !threadSegments.length) {
@@ -2049,6 +2056,134 @@
     ctx.clip();
   }
 
+
+  // ==================== v9-2n PERIOD 1 MATCHED TWO-LAYER SAMPLE STRIP + FOUR WINDS SEAL ====================
+  // Oholiab period-01-two-layer-v1: Layer 1 pure geography + Layer 2 populated world, painted natively
+  // for SLOT_DX 315, strip (540, 340, 3690, 5120). Layer 2 is revealed only inside placed-card light pools.
+  const P1_ART_V = '?v=9-2n';
+  const P1_DIR = ASSET_BASE + '/period-01-two-layer-v1/';
+  const P1_STRIP = { x: 540, y: 340, w: 3690, h: 5120 };
+  const P1_FEATHER = 90; // world px soft fade at the strip's right edge (x 4140..4230)
+  const p1Layer = { l1: null, l2: null, seal: null, mask: null, comp: null, fade: null, loading: false };
+  function p1TwoLayerActive() {
+    return mapToggles.p1map === 'new' && mapToggles.spacing !== 'wide' && !!(p1Layer.l1 && p1Layer.l2);
+  }
+  function ensureP1Art() {
+    if (p1Layer.loading) return;
+    p1Layer.loading = true;
+    [['l1', 'layer1-geography'], ['l2', 'layer2-populated'], ['seal', 'four-winds-seal']].forEach(function (pair) {
+      loadDecodedCanvasImg(P1_DIR + pair[1] + '.webp' + P1_ART_V, function (img) {
+        p1Layer[pair[0]] = img;
+        scheduleMapRender();
+      });
+    });
+  }
+  function p1Canvas(key, w, h) {
+    let c = p1Layer[key];
+    if (!c) { c = document.createElement('canvas'); p1Layer[key] = c; }
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    return c;
+  }
+  // Right-edge feather mask (destination-in) shared by both layers.
+  function p1ApplyFeather(c, w, h) {
+    // Soft horizontal feather (~90 world px) on the right edge. destination-out only
+    // touches the feather strip, so the rest of the strip keeps its full alpha.
+    const g = c.getContext('2d');
+    const fx0 = w * (1 - P1_FEATHER / P1_STRIP.w);
+    const grad = g.createLinearGradient(fx0, 0, w, 0);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, 'rgba(0,0,0,1)');
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = grad;
+    g.fillRect(fx0, 0, w - fx0 + 1, h);
+    g.restore();
+  }
+
+  function drawP1TwoLayer(ctx) {
+    ensureP1Art();
+    if (!p1TwoLayerActive()) return;
+    const S = P1_STRIP;
+    const iw = p1Layer.l1.naturalWidth || 1845, ih = p1Layer.l1.naturalHeight || 2560;
+    ctx.save();
+    clipToScrollSheet(ctx);
+
+    // Layer 1: pure geography, feathered right edge.
+    const f1 = p1Canvas('fade', iw, ih);
+    const g1 = f1.getContext('2d');
+    g1.setTransform(1, 0, 0, 1, 0, 0);
+    g1.globalCompositeOperation = 'source-over';
+    g1.clearRect(0, 0, iw, ih);
+    g1.drawImage(p1Layer.l1, 0, 0, iw, ih);
+    p1ApplyFeather(g1.canvas, iw, ih);
+    ctx.drawImage(f1, S.x, S.y, S.w, S.h);
+
+    // Layer 2 mask: every placed card's light pool (soft radial falloff) + active reveal waves.
+    const mask = p1Canvas('mask', iw, ih);
+    const m = mask.getContext('2d');
+    m.setTransform(1, 0, 0, 1, 0, 0);
+    m.globalCompositeOperation = 'source-over';
+    m.clearRect(0, 0, iw, ih);
+    const kx = iw / S.w, ky = ih / S.h;
+    const R = lightRadiusWorld;
+    let any = false;
+    state.placed.forEach(function (cardId) {
+      const slot = CARDS_BY_ID.get(cardId);
+      if (!slot) return;
+      const rev = activeMapReveals[cardId];
+      const frac = (lastBloomOverrides && Object.prototype.hasOwnProperty.call(lastBloomOverrides, cardId))
+        ? lastBloomOverrides[cardId] : 1;
+      const cx = slot.x, cy = slot.y + 65;
+      if (cx + R < S.x || cx - R > S.x + S.w) return;
+      any = true;
+      m.save();
+      m.scale(kx, ky);
+      m.translate(-S.x, -S.y);
+      if (rev && rev.p < 1 && rev.shape) {
+        traceWaveShape(m, rev.shape, 0);
+        m.clip();
+      }
+      const rr = Math.max(1, R * Math.max(0.03, frac));
+      const grad = m.createRadialGradient(cx, cy, 0, cx, cy, rr);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.62, 'rgba(255,255,255,0.96)');
+      grad.addColorStop(0.85, 'rgba(255,255,255,0.55)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      m.fillStyle = grad;
+      m.beginPath();
+      m.arc(cx, cy, rr, 0, Math.PI * 2);
+      m.fill();
+      m.restore();
+    });
+    if (any) {
+      const comp = p1Canvas('comp', iw, ih);
+      const c2 = comp.getContext('2d');
+      c2.setTransform(1, 0, 0, 1, 0, 0);
+      c2.globalCompositeOperation = 'source-over';
+      c2.clearRect(0, 0, iw, ih);
+      c2.drawImage(p1Layer.l2, 0, 0, iw, ih);
+      c2.save();
+      c2.globalCompositeOperation = 'destination-in';
+      c2.drawImage(mask, 0, 0);
+      c2.restore();
+      p1ApplyFeather(comp, iw, ih);
+      ctx.drawImage(comp, S.x, S.y, S.w, S.h);
+    }
+    ctx.restore();
+  }
+  function drawFourWindsSeal(ctx) {
+    if (mapToggles.seal !== 'on') return;
+    ensureP1Art();
+    const img = p1Layer.seal;
+    if (!img) return;
+    ctx.save();
+    clipToScrollSheet(ctx);
+    ctx.globalAlpha = 0.82;
+    ctx.drawImage(img, 700, 580, 360, 360);
+    ctx.restore();
+  }
+
   function drawLivingTerrain(ctx, theme, vMinX, vMaxX, vMinY, vMaxY, overview) {
     ctx.save();
     clipToScrollSheet(ctx);
@@ -2073,6 +2208,7 @@
     for (let i = 0; i < livingMap.stamps.length; i++) {
       const st = livingMap.stamps[i];
       if (!placed.includes(st.cardId)) continue;
+      if (p1TwoLayerActive() && st.slotNum <= 10) continue; // v9-2n: old Period 1 stickers suppressed
       if (!overview && (st.x + st.w < vMinX || st.x > vMaxX || st.y + st.h < vMinY || st.y > vMaxY)) continue;
       const img = pickLivingImg(st, theme, false);
       if (!img) { ensureLivingImg(st, theme, false); continue; }
@@ -3864,7 +4000,7 @@
 
   // v9-2m map rethink toggles: UI + live switching
   function syncMapToggleButtons() {
-    [['[data-epic-spacing]', 'data-epic-spacing', 'spacing'], ['[data-epic-path]', 'data-epic-path', 'path'], ['[data-epic-stickers]', 'data-epic-stickers', 'stickers']].forEach(function (cfg) {
+    [['[data-epic-spacing]', 'data-epic-spacing', 'spacing'], ['[data-epic-path]', 'data-epic-path', 'path'], ['[data-epic-stickers]', 'data-epic-stickers', 'stickers'], ['[data-epic-p1map]', 'data-epic-p1map', 'p1map'], ['[data-epic-seal]', 'data-epic-seal', 'seal']].forEach(function (cfg) {
       document.querySelectorAll(cfg[0]).forEach(function (b) {
         const on = b.getAttribute(cfg[1]) === mapToggles[cfg[2]];
         b.classList.toggle('is-active', on);
@@ -3880,13 +4016,24 @@
   }
   function setMapToggle(kind, value) {
     if (!MAP_TOGGLE_ALLOWED[kind] || MAP_TOGGLE_ALLOWED[kind].indexOf(value) < 0) return;
-    if (mapToggles[kind] === value) { syncMapToggleButtons(); return; }
+    // v9-2n no-stretch guard (Oholiab Step 6): New Two-Layer only exists at SLOT_DX 315.
+    let spacingChanged = kind === 'spacing';
+    if (kind === 'spacing' && value === 'wide' && mapToggles.p1map === 'new') {
+      mapToggles.p1map = 'current';
+      try { localStorage.setItem(MAP_TOGGLE_KEYS.p1map, 'current'); } catch (e) {}
+    }
+    if (kind === 'p1map' && value === 'new' && mapToggles.spacing === 'wide') {
+      mapToggles.spacing = 'breath';
+      spacingChanged = true;
+      try { localStorage.setItem(MAP_TOGGLE_KEYS.spacing, 'breath'); } catch (e) {}
+    }
+    if (mapToggles[kind] === value && !spacingChanged) { syncMapToggleButtons(); return; }
     const oldCamX = cam.x;
     const wasOverview = cam.overviewMode;
-    const oldX400 = kind === 'spacing' ? unmapArtX(oldCamX) : 0;
+    const oldX400 = spacingChanged ? unmapArtX(oldCamX) : 0;
     mapToggles[kind] = value;
     try { localStorage.setItem(MAP_TOGGLE_KEYS[kind], value); } catch (e) {}
-    if (kind === 'spacing') {
+    if (spacingChanged) {
       applySpacingLayout(value);
       refreshLivingArtLayout();
       initCanvasWorldGeometry();
@@ -3911,6 +4058,12 @@
     });
     document.querySelectorAll('[data-epic-stickers]').forEach(function (b) {
       b.addEventListener('click', function () { setMapToggle('stickers', b.getAttribute('data-epic-stickers')); });
+    });
+    document.querySelectorAll('[data-epic-p1map]').forEach(function (b) {
+      b.addEventListener('click', function () { setMapToggle('p1map', b.getAttribute('data-epic-p1map')); });
+    });
+    document.querySelectorAll('[data-epic-seal]').forEach(function (b) {
+      b.addEventListener('click', function () { setMapToggle('seal', b.getAttribute('data-epic-seal')); });
     });
     syncMapToggleButtons();
   })();
@@ -5179,7 +5332,8 @@
     getActiveRafCount,
     getDecodedPlateCount,
     renderMapCanvas,
-    getMapToggles: () => ({ spacing: mapToggles.spacing, path: mapToggles.path, stickers: mapToggles.stickers }),
+    getMapToggles: () => ({ spacing: mapToggles.spacing, path: mapToggles.path, stickers: mapToggles.stickers, p1map: mapToggles.p1map, seal: mapToggles.seal, p1Active: p1TwoLayerActive() }),
+    p1TwoLayer: p1Layer,
     setMapToggle,
     getLayoutInfo: () => ({ spacing: mapToggles.spacing, slotDx: SLOT_DX, worldW: WORLD_W, scrollRight: SCROLL_RIGHT, lightRadius: lightRadiusWorld, slots: SLOTS.map(function (s) { return { n: s.slotNum, x: s.x, y: s.y }; }), segments: threadSegments.length, pathStyle: mapToggles.path }),
     getEnvBgWorldRect: () => { const b = envWorldRect(state && state.polarity === 'dark'); return { x: b.x, y: b.y, w: b.w, h: b.h, name: b.name }; },
