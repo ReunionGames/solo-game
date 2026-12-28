@@ -22,7 +22,7 @@
   }
 
   // ==================== WORLD GEOMETRY (8-2 WIDE PANORAMIC SCROLL) ====================
-  const WORLD_W = 22800;
+  let WORLD_W = 22800; // v9-2m: recomputed by the Card Spacing toggle
   const WORLD_H = 5800;
 
   // Series 14: 1-line swappable asset base (Workers Static Assets / R2 / GitHub Pages)
@@ -47,11 +47,11 @@
     dark: 'overview-dark-option-b.v1.webp'
   };
   const SCROLL_LEFT = 540;
-  const SCROLL_RIGHT = 22260;
+  let SCROLL_RIGHT = 22260; // v9-2m: recomputed by the Card Spacing toggle
   const SCROLL_TOP = 340;
   const SCROLL_BOTTOM = 5460;
   const SLOT_X0 = 1200;
-  const SLOT_DX = 400; // 51 * 400 = 20400 -> slot 52 at x = 21600
+  let SLOT_DX = 400; // 51 * 400 = 20400 -> slot 52 at x = 21600 (v9-2m: Card Spacing toggle)
   const CENTER_Y = 2780;
   const AMP_Y = 1480;
 
@@ -141,6 +141,116 @@
 
   const PERIODS = DATA.PERIODS || [];
   const PERIOD_BY_NUM = new Map(PERIODS.map(p => [p.num, p]));
+
+  // ==================== v9-2m MAP RETHINK LIVE TOGGLES (SPI-231, Luke t2038u) ====================
+  // Card Spacing / Connecting Path / Old Floating Stickers. Defaults: breath, caravan, off.
+  // URL params (?spacing=breath|uniform|wide, ?path=caravan|ribbon|straight, ?stickers=off|on) win
+  // over localStorage (epic_spacing, epic_path_style, epic_old_stickers) and are saved to it.
+  const MAP_TOGGLE_DEFAULTS = { spacing: 'breath', path: 'caravan', stickers: 'off' };
+  const MAP_TOGGLE_ALLOWED = { spacing: ['breath', 'uniform', 'wide'], path: ['caravan', 'ribbon', 'straight'], stickers: ['off', 'on'] };
+  const MAP_TOGGLE_KEYS = { spacing: 'epic_spacing', path: 'epic_path_style', stickers: 'epic_old_stickers' };
+  const mapToggles = { spacing: 'breath', path: 'caravan', stickers: 'off' };
+  (function readMapToggles() {
+    let q = null;
+    try { q = new URLSearchParams(window.location.search); } catch (e) {}
+    ['spacing', 'path', 'stickers'].forEach(function (k) {
+      let v = null;
+      try { v = localStorage.getItem(MAP_TOGGLE_KEYS[k]); } catch (e) {}
+      if (v && MAP_TOGGLE_ALLOWED[k].indexOf(v) >= 0) mapToggles[k] = v;
+      const u = q ? q.get(k) : null;
+      if (u && MAP_TOGGLE_ALLOWED[k].indexOf(u) >= 0) {
+        mapToggles[k] = u;
+        try { localStorage.setItem(MAP_TOGGLE_KEYS[k], u); } catch (e) {}
+      }
+    });
+  })();
+
+  const BASE_SLOT_DX = 400;          // the locked 52-card layout the current map art was painted for
+  const PERIOD_BREATH_PX = 70;
+  const PERIOD_BOUNDARY_AFTER = [10, 16, 21, 28, 36, 44]; // left slot of each Period crossing
+  const SCROLL_RIGHT_MARGIN = 22260 - (SLOT_X0 + 51 * BASE_SLOT_DX); // 660
+  const WORLD_RIGHT_MARGIN = 22800 - 22260;                          // 540
+  let lightRadiusWorld = 580;        // placed-card light pool radius (world px); 460 in the 315 modes
+
+  function oldSlotX(slotNum) { return SLOT_X0 + (slotNum - 1) * BASE_SLOT_DX; }
+  function slotXFor(mode, idx) {
+    if (mode === 'wide') return SLOT_X0 + idx * BASE_SLOT_DX;
+    let x = SLOT_X0 + idx * 315;
+    if (mode === 'breath') {
+      for (let b = 0; b < PERIOD_BOUNDARY_AFTER.length; b++) if (idx + 1 > PERIOD_BOUNDARY_AFTER[b]) x += PERIOD_BREATH_PX;
+    }
+    return x;
+  }
+  // Map an x painted for the 400 grid onto the current spacing: piecewise-linear between slot
+  // centres (so every landmark stays beside its own card), identity left of #1, rigid shift right of #52.
+  function mapArtX(x) {
+    if (SLOT_DX === BASE_SLOT_DX && mapToggles.spacing !== 'breath') return x;
+    const x1 = oldSlotX(1), x52 = oldSlotX(52);
+    if (x <= x1) return x;
+    if (x >= x52) return SLOTS[51].x + (x - x52);
+    let i = Math.floor((x - x1) / BASE_SLOT_DX);
+    if (i > 50) i = 50;
+    const f = (x - (x1 + i * BASE_SLOT_DX)) / BASE_SLOT_DX;
+    return SLOTS[i].x + f * (SLOTS[i + 1].x - SLOTS[i].x);
+  }
+  function unmapArtX(x) {
+    if (SLOT_DX === BASE_SLOT_DX && mapToggles.spacing !== 'breath') return x;
+    const x1 = oldSlotX(1);
+    if (x <= x1) return x;
+    if (x >= SLOTS[51].x) return oldSlotX(52) + (x - SLOTS[51].x);
+    let i = 0;
+    while (i < 50 && SLOTS[i + 1].x < x) i++;
+    const span = SLOTS[i + 1].x - SLOTS[i].x;
+    const f = span > 0 ? (x - SLOTS[i].x) / span : 0;
+    return oldSlotX(i + 1) + f * BASE_SLOT_DX;
+  }
+  function applySpacingLayout(mode) {
+    SLOT_DX = mode === 'wide' ? BASE_SLOT_DX : 315;
+    SLOTS.forEach(function (slot) { slot.x = slotXFor(mode, slot.idx); });
+    const lastX = SLOTS[SLOTS.length - 1].x;
+    SCROLL_RIGHT = Math.round(lastX + SCROLL_RIGHT_MARGIN);
+    WORLD_W = Math.round(SCROLL_RIGHT + WORLD_RIGHT_MARGIN);
+    lightRadiusWorld = mode === 'wide' ? 580 : 460;
+  }
+  applySpacingLayout(mapToggles.spacing);
+
+  // Living-map art: keep the painted (400-grid) box and derive the drawn box from the current spacing.
+  function refreshLivingArtLayout() {
+    function upd(it) {
+      if (it.ox == null) { it.ox = it.x; it.ow = it.w; }
+      const a = mapArtX(it.ox), b = mapArtX(it.ox + it.ow);
+      it.x = a; it.w = Math.max(1, b - a);
+    }
+    livingMap.tiles.forEach(upd);
+    livingMap.stamps.forEach(upd);
+    livingMap.tiles.sort(function (a, b) { return a.x - b.x; });
+  }
+  // Draw an image whose box was painted on the 400 grid, slicing at slot centres so each slice
+  // follows the local spacing (uniform 315/400 inside Periods, wider across a Period breath).
+  function drawArtMapped(ctx, img, x, y, w, h, sx, sy, sw, sh) {
+    const hasSrc = sx !== undefined;
+    if (mapToggles.spacing === 'wide' || !img) {
+      if (hasSrc) ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h); else ctx.drawImage(img, x, y, w, h);
+      return;
+    }
+    const cuts = [x];
+    for (let n = 1; n <= 52; n++) {
+      const cx = oldSlotX(n);
+      if (cx > x + 0.5 && cx < x + w - 0.5) cuts.push(cx);
+    }
+    cuts.push(x + w);
+    const iw = hasSrc ? sw : (img.naturalWidth || img.width);
+    const ix = hasSrc ? sx : 0;
+    for (let i = 0; i < cuts.length - 1; i++) {
+      const a = cuts[i], b = cuts[i + 1];
+      const da = mapArtX(a), db = mapArtX(b);
+      const srcX = ix + (a - x) / w * iw;
+      const srcW = (b - a) / w * iw;
+      // tiny overlap hides hairline seams between slices
+      if (hasSrc) ctx.drawImage(img, srcX, sy, srcW, sh, da, y, (db - da) + 0.6, h);
+      else ctx.drawImage(img, srcX, 0, srcW, img.naturalHeight || img.height, da, y, (db - da) + 0.6, h);
+    }
+  }
 
   // ==================== PERSISTENT PREVIEW STATE (v9-1: 4-STATE LAB + LIVING MAP) ====================
   const STATE_KEY = 'ckEpicSeries9PreviewV1';
@@ -937,6 +1047,7 @@
 
   // ==================== SERIES 15: SINGLE SCREEN-SIZED CANVAS WORLD RENDERER ====================
   let threadPath = null;
+  let threadSegments = []; // v9-2m: per-segment straight + wiggly paths with placement state
   let riverPath = null;
   let terrainGroups = [];
   let washEllipses = [];
@@ -950,6 +1061,85 @@
       mapRenderRafId = requestAnimationFrame(function () {
         mapRenderRafId = 0;
         if (mapDirty) renderMapCanvas();
+      });
+    }
+  }
+
+
+  // v9-2m: deterministic hand-inked wiggly thread. Each segment is sampled from the same base
+  // curve (so the 2 splineDips troughs and Ezra's exact card-centre endpoints are kept) and given a
+  // seeded vertical reed-pen wobble that fades to 0 at both endpoints. x follows the base curve,
+  // which is strictly increasing, so the path never backtracks.
+  function seededRand(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function bezPt(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+  }
+  function buildThreadSegments() {
+    threadSegments = [];
+    for (let i = 0; i < SLOTS.length - 1; i++) {
+      const a = SLOTS[i], b = SLOTS[i + 1];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dip = SPLINE_DIPS.find(function (d) { return d.betweenSlots[0] === a.slotNum && d.betweenSlots[1] === b.slotNum; });
+      const curves = [];
+      if (dip) {
+        const mx = (a.x + b.x) / 2;
+        const my = elevationToY(dip.troughElevation);
+        const w = Math.min(0.30, 0.16 * (dip.dxMultiplier || 1));
+        curves.push([[a.x, a.y], [a.x + dx * 0.26, a.y], [mx - dx * w, my], [mx, my]]);
+        curves.push([[mx, my], [mx + dx * w, my], [b.x - dx * 0.26, b.y], [b.x, b.y]]);
+      } else {
+        const sign = i % 2 === 0 ? 1 : -1;
+        curves.push([[a.x, a.y], [a.x + dx * 0.35, a.y + dy * 0.28 + sign * 28], [a.x + dx * 0.65, a.y + dy * 0.72 - sign * 24], [b.x, b.y]]);
+      }
+      const straight = new Path2D();
+      straight.moveTo(a.x, a.y);
+      straight.lineTo(b.x, b.y);
+      const base = new Path2D();
+      base.moveTo(a.x, a.y);
+      curves.forEach(function (c) { base.bezierCurveTo(c[1][0], c[1][1], c[2][0], c[2][1], c[3][0], c[3][1]); });
+
+      const rnd = seededRand(9173 + a.slotNum * 7919);
+      const waves = 0.85 + rnd() * 0.45;
+      const phase = rnd() * Math.PI * 2;
+      const amp = (30 + rnd() * 12) * (dip ? 0.6 : 1);
+      const waves2 = 2.6 + rnd() * 1.2;
+      const phase2 = rnd() * Math.PI * 2;
+      const N = 48;
+      const wig = new Path2D();
+      const pts = [];
+      for (let k = 0; k <= N; k++) {
+        const t = k / N;
+        const ci = curves.length === 2 ? (t < 0.5 ? 0 : 1) : 0;
+        const lt = curves.length === 2 ? (t < 0.5 ? t * 2 : (t - 0.5) * 2) : t;
+        const c = curves[ci];
+        const px = bezPt(c[0][0], c[1][0], c[2][0], c[3][0], lt);
+        let py = bezPt(c[0][1], c[1][1], c[2][1], c[3][1], lt);
+        const env = Math.sin(Math.PI * t);
+        py += env * (amp * Math.sin(2 * Math.PI * waves * t + phase) + amp * 0.18 * Math.sin(2 * Math.PI * waves2 * t + phase2));
+        if (k === 0) py = a.y;
+        pts.push([k === 0 ? a.x : (k === N ? b.x : px), k === N ? b.y : py]);
+      }
+      // smooth hand-drawn curve through the sampled points (quadratic mid-point smoothing)
+      wig.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length - 1; k++) {
+        const mxp = (pts[k][0] + pts[k + 1][0]) / 2, myp = (pts[k][1] + pts[k + 1][1]) / 2;
+        wig.quadraticCurveTo(pts[k][0], pts[k][1], mxp, myp);
+      }
+      wig.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+      const mid = pts[Math.round(N / 2)];
+      threadSegments.push({
+        a: a, b: b, straight: straight, base: base, wig: wig, pts: pts,
+        periodCross: PERIOD_BOUNDARY_AFTER.indexOf(a.slotNum) >= 0,
+        midX: mid[0], midY: mid[1], minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x)
       });
     }
   }
@@ -983,6 +1173,7 @@
       threadD += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ', ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ', ' + b.x + ' ' + b.y;
     }
     threadPath = new Path2D(threadD);
+    buildThreadSegments();
 
     // 2. Winding antique sepia river (beats 3-14 outside Pilot Plate 1)
     const riverPts = [
@@ -1237,7 +1428,7 @@
     if (needOverviewFallback && !livingMap.readyCount && overviewCache.img && overviewCache.decoded) {
       ctx.save();
       clipToScrollSheet(ctx);
-      ctx.drawImage(overviewCache.img, 0, 0, WORLD_W, WORLD_H);
+      drawArtMapped(ctx, overviewCache.img, 0, 0, 22800, WORLD_H);
       ctx.restore();
     }
 
@@ -1312,19 +1503,19 @@
           const by = livingPilot.baseBox ? livingPilot.baseBox.y : bp.y;
           const bw = livingPilot.baseBox ? livingPilot.baseBox.w : bp.w;
           const bh = livingPilot.baseBox ? livingPilot.baseBox.h : bp.h;
-          ctx.drawImage(livingBaseImg.img, bx, by, bw, bh);
+          drawArtMapped(ctx, livingBaseImg.img, bx, by, bw, bh);
         } else {
           const rec = plateCache.get(bp.id);
           if (rec && rec.img && rec.decoded) {
-            ctx.drawImage(rec.img, bp.x, bp.y, bp.w, bp.h);
+            drawArtMapped(ctx, rec.img, bp.x, bp.y, bp.w, bp.h);
           }
         }
       }
 
       ctx.restore();
       // Single-pass transparent RGBA Living Event Stamps (drawn ONLY when card is placed; clipped to expanding golden wavefront during ~2.4s reveal!)
-      if (!livingMap.readyCount && livingPilot.ready && livingPilot.stamps.length) {
-        for (let i = 0; i < livingPilot.stamps.length; i++) {
+      if (!livingMap.readyCount && livingPilot.ready && livingPilot.stamps.length && mapToggles.stickers === 'on') {
+        for (let i = 0; mapToggles.stickers === 'on' && i < livingPilot.stamps.length; i++) {
           const st = livingPilot.stamps[i];
           if (!state.placed.includes(st.cardId)) continue;
           if (st.x + st.w < vMinX || st.x > vMaxX || st.y + st.h < vMinY || st.y > vMaxY) continue;
@@ -1336,10 +1527,10 @@
             if (rev.shape) traceWaveShape(ctx, rev.shape, 0);
             else { ctx.beginPath(); ctx.arc(rev.cx, rev.cy, Math.max(2, rev.r), 0, Math.PI * 2); }
             ctx.clip();
-            ctx.drawImage(srec.img, st.x, st.y, st.w, st.h);
+            drawArtMapped(ctx, srec.img, st.x, st.y, st.w, st.h);
             ctx.restore();
           } else {
-            ctx.drawImage(srec.img, st.x, st.y, st.w, st.h);
+            drawArtMapped(ctx, srec.img, st.x, st.y, st.w, st.h);
           }
         }
       }
@@ -1397,13 +1588,13 @@
         const by = livingPilot.baseBox ? livingPilot.baseBox.y : 640;
         const bw = livingPilot.baseBox ? livingPilot.baseBox.w : 3060;
         const bh = livingPilot.baseBox ? livingPilot.baseBox.h : 3260;
-        ctx.drawImage(ovBase.img, bx, by, bw, bh);
-        for (let i = 0; i < livingPilot.stamps.length; i++) {
+        drawArtMapped(ctx, ovBase.img, bx, by, bw, bh);
+        for (let i = 0; mapToggles.stickers === 'on' && i < livingPilot.stamps.length; i++) {
           const st = livingPilot.stamps[i];
           if (!state.placed.includes(st.cardId)) continue;
           const srec = st.imgs[ovTheme] || st.imgs.hybrid;
           if (!srec || !srec.decoded || !srec.img) continue;
-          ctx.drawImage(srec.img, st.x, st.y, st.w, st.h);
+          drawArtMapped(ctx, srec.img, st.x, st.y, st.w, st.h);
         }
         ctx.restore();
       }
@@ -1445,26 +1636,30 @@
     }
     ctx.restore();
 
-    // Double-stroked illuminated golden timeline thread
-    if (threadPath) {
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      if (!isDark) {
-        // Option A subtle sepia keyline so golden thread pops on sunlit parchment
-        ctx.strokeStyle = 'rgba(68, 42, 18, 0.42)';
-        ctx.lineWidth = 17;
+    // Double-stroked illuminated golden timeline thread (v9-2m: Path Style toggle)
+    if (mapToggles.path === 'straight' || !threadSegments.length) {
+      if (threadPath) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (!isDark) {
+          // Option A subtle sepia keyline so golden thread pops on sunlit parchment
+          ctx.strokeStyle = 'rgba(68, 42, 18, 0.42)';
+          ctx.lineWidth = 17;
+          ctx.stroke(threadPath);
+        }
+        // Soft wide gold halo stroke
+        ctx.strokeStyle = 'rgba(212, 168, 67, 0.30)';
+        ctx.lineWidth = 24;
         ctx.stroke(threadPath);
+        // Crisp illuminated gold core
+        ctx.strokeStyle = '#F3D37A';
+        ctx.lineWidth = 8;
+        ctx.stroke(threadPath);
+        ctx.restore();
       }
-      // Soft wide gold halo stroke
-      ctx.strokeStyle = 'rgba(212, 168, 67, 0.30)';
-      ctx.lineWidth = 24;
-      ctx.stroke(threadPath);
-      // Crisp illuminated gold core
-      ctx.strokeStyle = '#F3D37A';
-      ctx.lineWidth = 8;
-      ctx.stroke(threadPath);
-      ctx.restore();
+    } else {
+      drawWigglyThread(ctx, vMinX, vMaxX, isDark, mapToggles.path);
     }
 
     // v9-2h (Luke t2023u): clean newly-cut top & bottom parchment edges, beneath the rollers
@@ -1685,6 +1880,7 @@
     livingMap.tiles.sort(function (a, b) { return a.x - b.x; });
     livingMap.stamps.sort(function (a, b) { return a.zOrder - b.zOrder; });
     livingMap.readyCount = livingMap.periods.length;
+    refreshLivingArtLayout();
     return true;
   }
 
@@ -1862,7 +2058,7 @@
       if (!overview && (t.x + t.w < vMinX || t.x > vMaxX || t.y + t.h < vMinY || t.y > vMaxY)) continue;
       const img = pickLivingImg(t, theme, overview);
       if (!img) continue;
-      ctx.drawImage(img, t.x, t.y, t.w, t.h);
+      drawArtMapped(ctx, img, t.ox != null ? t.ox : t.x, t.y, t.ow != null ? t.ow : t.w, t.h);
       drawn++;
     }
     ctx.restore();
@@ -1872,6 +2068,7 @@
   function drawLivingStamps(ctx, theme, vMinX, vMaxX, vMinY, vMaxY, overview) {
     ctx.save();
     clipToScrollSheet(ctx);
+    if (mapToggles.stickers !== 'on') { ctx.restore(); return; } // v9-2m Old Stickers: Off
     const placed = state.placed;
     for (let i = 0; i < livingMap.stamps.length; i++) {
       const st = livingMap.stamps[i];
@@ -1885,10 +2082,10 @@
         if (rev.shape) traceWaveShape(ctx, rev.shape, 0);
         else { ctx.beginPath(); ctx.arc(rev.cx, rev.cy, Math.max(2, rev.r), 0, Math.PI * 2); }
         ctx.clip();
-        ctx.drawImage(img, st.x, st.y, st.w, st.h);
+        drawArtMapped(ctx, img, st.ox != null ? st.ox : st.x, st.y, st.ow != null ? st.ow : st.w, st.h);
         ctx.restore();
       } else {
-        ctx.drawImage(img, st.x, st.y, st.w, st.h);
+        drawArtMapped(ctx, img, st.ox != null ? st.ox : st.x, st.y, st.ow != null ? st.ow : st.w, st.h);
       }
     }
     ctx.restore();
@@ -2190,6 +2387,71 @@
   // v9-2h (Luke t2023u): torn/deckled top & bottom scroll edges removed; the scroll is a new,
   // cleanly cut scroll. Straight top and bottom parchment edges with a whisper-thin warm
   // cut-edge highlight (~2 world units) and a soft warm bevel just inside it. No teeth, no dark line.
+
+  // v9-2m Path Style: 'caravan' = fine dashed reed-pen trail; 'ribbon' = continuous hand-drawn hairline
+  // warming into a luminous antique-gold ribbon. Warmth follows the placed endpoints:
+  // 0 = quiet ~35% sepia, 0.5 = one end placed, 1 = both ends placed (strongest glow).
+  function drawWigglyThread(ctx, vMinX, vMaxX, isDark, style) {
+    const placed = state.placed;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < threadSegments.length; i++) {
+      const sg = threadSegments[i];
+      if (sg.maxX < vMinX - 80 || sg.minX > vMaxX + 80) continue;
+      const pa = placed.includes(sg.a.card.id) ? 1 : 0;
+      const pb = placed.includes(sg.b.card.id) ? 1 : 0;
+      const warm = (pa + pb) / 2;
+      if (style === 'caravan') {
+        ctx.setLineDash([16, 13]);
+        if (warm > 0) {
+          ctx.strokeStyle = 'rgba(217, 167, 74, ' + (0.22 + 0.26 * warm).toFixed(3) + ')';
+          ctx.lineWidth = 9 + 5 * warm;
+          ctx.stroke(sg.wig);
+        }
+        if (warm >= 1) ctx.strokeStyle = '#D9A74A';
+        else if (warm > 0) ctx.strokeStyle = 'rgba(168, 124, 58, 0.78)';
+        else ctx.strokeStyle = isDark ? 'rgba(168, 132, 84, 0.40)' : 'rgba(90, 59, 34, 0.35)';
+        ctx.lineWidth = warm >= 1 ? 5 : 4;
+        ctx.stroke(sg.wig);
+        ctx.setLineDash([]);
+      } else {
+        if (warm > 0) {
+          ctx.strokeStyle = 'rgba(226, 178, 82, ' + (0.16 + 0.30 * warm).toFixed(3) + ')';
+          ctx.lineWidth = 8 + 12 * warm;
+          ctx.stroke(sg.wig);
+        }
+        if (warm >= 1) {
+          ctx.strokeStyle = 'rgba(243, 211, 122, 0.96)';
+          ctx.lineWidth = 6;
+        } else if (warm > 0) {
+          ctx.strokeStyle = 'rgba(214, 168, 84, 0.82)';
+          ctx.lineWidth = 4;
+        } else {
+          ctx.strokeStyle = isDark ? 'rgba(176, 140, 90, 0.46)' : 'rgba(96, 64, 36, 0.50)';
+          ctx.lineWidth = 2.6;
+        }
+        ctx.stroke(sg.wig);
+      }
+      if (sg.periodCross) {
+        // tiny cartographic milestone knot at each Period crossing
+        const r = 9;
+        ctx.save();
+        ctx.translate(sg.midX, sg.midY);
+        ctx.rotate(Math.PI / 4);
+        ctx.beginPath();
+        ctx.rect(-r, -r, r * 2, r * 2);
+        ctx.fillStyle = warm >= 1 ? '#D9A74A' : (isDark ? 'rgba(176, 140, 90, 0.55)' : 'rgba(90, 59, 34, 0.55)');
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = warm > 0 ? 'rgba(255, 232, 170, 0.85)' : 'rgba(60, 38, 20, 0.45)';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawCleanScrollCutEdges(ctx, isDark, vMinX, vMaxX, vMinY, vMaxY) {
     const x0 = Math.max(SCROLL_LEFT, vMinX - 4);
     const x1 = Math.min(SCROLL_RIGHT, vMaxX + 4);
@@ -3160,7 +3422,7 @@
       const frac = bloomOverrides && Object.prototype.hasOwnProperty.call(bloomOverrides, cardId)
         ? bloomOverrides[cardId]
         : 1;
-      const r = Math.max(1, Math.round(580 * frac));
+      const r = Math.max(1, Math.round(lightRadiusWorld * frac));
       const rev = activeMapReveals[cardId];
       const shape = (bloomOverrides && rev && rev.shape && frac < 1) ? rev.shape : null;
       blooms.push({ cx: shape ? shape.cx : slot.x, cy: shape ? shape.cy : slot.y + 65, r: r, shape: shape, frac: frac });
@@ -3347,7 +3609,7 @@
   function runMapBloomReveal(slot, onDone) {
     const cardId = slot.card.id;
     const DURATION = 2400;
-    const maxR = 620;
+    const maxR = 620 * (lightRadiusWorld / 580);
     const cx = slot.x;
     const cy = slot.y + 65;
 
@@ -3365,7 +3627,7 @@
       const ep = 1 - Math.pow(1 - p, 2.15);
       rec.p = p;
       rec.r = Math.max(4, ep * maxR);
-      rec.shape = waveShapeAt(slot, p, Math.max(rec.r, ep * 580));
+      rec.shape = waveShapeAt(slot, p, Math.max(rec.r, ep * lightRadiusWorld));
       activeBloomFracs[cardId] = Math.max(0.03, ep);
       syncShroudBlooms(activeBloomFracs);
       scheduleMapRender();
@@ -3575,7 +3837,9 @@
     } catch (e) { return null; }
   }
   function previewTesterOverride() {
-    // /epic-preview/ only: ?tester=1 lets automated smoke checks see Testing Controls.
+    // v9-2m (Luke t2038u): /epic-preview/ always shows Settings -> Testing Controls (map toggles)
+    // without login. /epic-journey/ stays tester-gated.
+    if (/\/epic-preview(\/|$)/.test(location.pathname)) return true;
     if (!/\/epic-preview(\/|$)/.test(location.pathname)) return false;
     try { return new URLSearchParams(location.search).get('tester') === '1'; } catch (e) { return false; }
   }
@@ -3596,6 +3860,60 @@
       .catch(function () { testerControlsAllowed = false; applyTestingControlsVisibility(); });
   }
   resolveTestingControls();
+
+
+  // v9-2m map rethink toggles: UI + live switching
+  function syncMapToggleButtons() {
+    [['[data-epic-spacing]', 'data-epic-spacing', 'spacing'], ['[data-epic-path]', 'data-epic-path', 'path'], ['[data-epic-stickers]', 'data-epic-stickers', 'stickers']].forEach(function (cfg) {
+      document.querySelectorAll(cfg[0]).forEach(function (b) {
+        const on = b.getAttribute(cfg[1]) === mapToggles[cfg[2]];
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+  }
+  function repositionZonesForSpacing() {
+    document.querySelectorAll('.story-zone[data-slot]').forEach(function (z) {
+      const slot = CARDS_BY_SLOT.get(Number(z.dataset.slot));
+      if (slot) z.style.left = slot.x + 'px';
+    });
+  }
+  function setMapToggle(kind, value) {
+    if (!MAP_TOGGLE_ALLOWED[kind] || MAP_TOGGLE_ALLOWED[kind].indexOf(value) < 0) return;
+    if (mapToggles[kind] === value) { syncMapToggleButtons(); return; }
+    const oldCamX = cam.x;
+    const wasOverview = cam.overviewMode;
+    const oldX400 = kind === 'spacing' ? unmapArtX(oldCamX) : 0;
+    mapToggles[kind] = value;
+    try { localStorage.setItem(MAP_TOGGLE_KEYS[kind], value); } catch (e) {}
+    if (kind === 'spacing') {
+      applySpacingLayout(value);
+      refreshLivingArtLayout();
+      initCanvasWorldGeometry();
+      repositionZonesForSpacing();
+      stopCameraAnim();
+      cam.scale = Math.max(getMinScale(), Math.min(MAX_SCALE, cam.scale));
+      cam.x = wasOverview ? WORLD_W * 0.5 : mapArtX(oldX400);
+      if (wasOverview) cam.y = WORLD_H * 0.5;
+    }
+    syncMapToggleButtons();
+    syncShroudBlooms(lastBloomOverrides);
+    clampCamera();
+    applyCamera();
+    scheduleMapRender();
+  }
+  (function bindMapToggles() {
+    document.querySelectorAll('[data-epic-spacing]').forEach(function (b) {
+      b.addEventListener('click', function () { setMapToggle('spacing', b.getAttribute('data-epic-spacing')); });
+    });
+    document.querySelectorAll('[data-epic-path]').forEach(function (b) {
+      b.addEventListener('click', function () { setMapToggle('path', b.getAttribute('data-epic-path')); });
+    });
+    document.querySelectorAll('[data-epic-stickers]').forEach(function (b) {
+      b.addEventListener('click', function () { setMapToggle('stickers', b.getAttribute('data-epic-stickers')); });
+    });
+    syncMapToggleButtons();
+  })();
 
   // ==================== FANNED HAND (Workshop 3, v9-1i) ====================
   // Always visible on desktop (front + 4 back) and iPhone 15 (front + 3 back), including overview.
@@ -4861,6 +5179,9 @@
     getActiveRafCount,
     getDecodedPlateCount,
     renderMapCanvas,
+    getMapToggles: () => ({ spacing: mapToggles.spacing, path: mapToggles.path, stickers: mapToggles.stickers }),
+    setMapToggle,
+    getLayoutInfo: () => ({ spacing: mapToggles.spacing, slotDx: SLOT_DX, worldW: WORLD_W, scrollRight: SCROLL_RIGHT, lightRadius: lightRadiusWorld, slots: SLOTS.map(function (s) { return { n: s.slotNum, x: s.x, y: s.y }; }), segments: threadSegments.length, pathStyle: mapToggles.path }),
     getEnvBgWorldRect: () => { const b = envWorldRect(state && state.polarity === 'dark'); return { x: b.x, y: b.y, w: b.w, h: b.h, name: b.name }; },
     getViewportSize: () => ({ vw: cachedVw, vh: cachedVh }),
     getMinScale,

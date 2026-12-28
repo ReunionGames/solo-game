@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./series8.css?v=9-2l">
+  <link rel="stylesheet" href="./series8.css?v=9-2m">
 </head>
 <body class="lab-open">
   <!-- Mobile Warm Sepia Scrim over Right Map Sliver (tap to close Lab drawer) -->
@@ -218,6 +218,25 @@
 
       <div class="setting-group" id="demoControlsGroup" hidden>
         <div class="setting-label">Testing Controls</div>
+        <div class="map-toggle-block">
+          <div class="map-toggle-label">Card Spacing</div>
+          <div class="map-toggle-row" role="group" aria-label="Card spacing">
+            <button type="button" class="preset-btn" data-epic-spacing="breath" aria-pressed="true">Tight + Period Breath (315/+70)</button>
+            <button type="button" class="preset-btn" data-epic-spacing="uniform" aria-pressed="false">Tight Uniform (315)</button>
+            <button type="button" class="preset-btn" data-epic-spacing="wide" aria-pressed="false">Current Wide (400)</button>
+          </div>
+          <div class="map-toggle-label">Connecting Path</div>
+          <div class="map-toggle-row" role="group" aria-label="Connecting path">
+            <button type="button" class="preset-btn" data-epic-path="caravan" aria-pressed="true">Organic Caravan Trail</button>
+            <button type="button" class="preset-btn" data-epic-path="ribbon" aria-pressed="false">Wiggly Gold Ribbon</button>
+            <button type="button" class="preset-btn" data-epic-path="straight" aria-pressed="false">Straight</button>
+          </div>
+          <div class="map-toggle-label">Old Floating Stickers</div>
+          <div class="map-toggle-row map-toggle-row-2" role="group" aria-label="Old floating stickers">
+            <button type="button" class="preset-btn" data-epic-stickers="off" aria-pressed="true">Off</button>
+            <button type="button" class="preset-btn" data-epic-stickers="on" aria-pressed="false">On</button>
+          </div>
+        </div>
         <div class="action-grid">
           <button type="button" class="action-btn" id="soundToggleBtn">Sound: On</button>
           <button type="button" class="action-btn action-danger" id="resetBtn">Reset progress</button>
@@ -238,6 +257,6 @@
   <script src="./audio.js?v=8-2"></script>
   <script src="./lab-reveal.js?v=8-14"></script>
   <script>window.EPIC_PREVIEW_FILL_ALL = true;</script>
-  <script src="./series8.js?v=9-2l"></script>
+  <script src="./series8.js?v=9-2m"></script>
 </body>
 </html>
