@@ -638,6 +638,10 @@
       cancelAnimationFrame(cam.animId);
       cam.animId = 0;
     }
+    if (typeof tlLiftRaf !== 'undefined' && tlLiftRaf) {
+      cancelAnimationFrame(tlLiftRaf);
+      tlLiftRaf = 0;
+    }
     if (revealCam.active) cancelRevealCamera();
   }
 
@@ -663,6 +667,71 @@
   const JUMP_BREATHING = 1.65; // v9-1i (Luke t1995u): generous breathing room so both cards sit clearly on screen
   const JUMP_MIN_DIST = 180;  // jumps between distinct cards hop; tiny re-centres glide
 
+  // The existing hard-stop edges (same bounds as clampCameraToBackground), without moving the camera.
+  function tlHardStop(x, y, s) {
+    const bg = envWorldRect(state && state.polarity === 'dark');
+    if (!bg || !(bg.w > 0) || !(bg.h > 0)) return { x: x, y: y };
+    const hw = (cachedVw * 0.5) / s + 1 / s;
+    const hh = (cachedVh * 0.5) / s + 1 / s;
+    const minX = bg.x + hw, maxX = bg.x + bg.w - hw;
+    const minY = bg.y + hh, maxY = bg.y + bg.h - hh;
+    return {
+      x: minX >= maxX ? bg.x + bg.w * 0.5 : Math.max(minX, Math.min(maxX, x)),
+      y: minY >= maxY ? bg.y + bg.h * 0.5 : Math.max(minY, Math.min(maxY, y))
+    };
+  }
+
+  // Frame a card together with its landmark, between the top HUD and the hand dock.
+  // Zoom changes only for this card, and only when the union does not fit.
+  function tlUnionFrame(slot, preferredScale) {
+    if (!slot || !slot.card || typeof TL_ANCHOR_BY_ID === 'undefined') return null;
+    if (!tlWanted()) return null;
+    const a = TL_ANCHOR_BY_ID.get(slot.card.id);
+    if (!a) return null;
+    const pi = tlPeriodForSlot(slot.slotNum);
+    if (pi >= 0 && TL_STRIPS[pi].failed) return null;
+    const mobile = cachedVw <= 430;
+    const pad = 12;
+    const side = mobile ? 12 : 16;
+    let hud = 64;
+    const h = document.getElementById('hudTop');
+    if (h) {
+      const r = h.getBoundingClientRect();
+      if (r.height > 0) hud = Math.max(hud, r.bottom - cachedVpTop);
+    }
+    // Reserve the full resting dock even while the reveal camera has tucked it away.
+    let dock = cachedVh - (mobile ? 146 : 196);
+    const top = hud + pad;
+    const bottom = Math.max(top + 100, dock - pad);
+
+    // Include both the coords card rect and the rendered card (the DOM card sits 5 px higher).
+    const x0 = Math.min(slot.x - JUMP_CARD_W / 2, a[3]);
+    const x1 = Math.max(slot.x + JUMP_CARD_W / 2, a[3] + a[5]);
+    const y0 = Math.min(slot.y - 112.5, a[4]);
+    const y1 = Math.max(slot.y + JUMP_CARD_H / 2, a[4] + a[6]);
+    const ux = (x0 + x1) / 2, uy = (y0 + y1) / 2;
+    const desired = preferredScale || getPlayScale();
+    const fit = Math.min((cachedVw - 2 * side) / (x1 - x0), (bottom - top) / (y1 - y0));
+    const scale = Math.max(getMinScale(), Math.min(desired, fit));
+    const c = tlHardStop(ux, uy - ((top + bottom) / 2 - cachedVh / 2) / scale, scale);
+    return { x: c.x, y: c.y, scale: scale, ux: ux, uy: uy, zoomed: fit < desired };
+  }
+
+  // Move the union's centre along a straight screen path while the zoom eases.
+  function tlSetUnionBetween(slot, x0, y0, s0, x1, y1, s1, ep) {
+    const f = revealCam.unionFrame;
+    cam.scale = Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * ep);
+    if (!f) {
+      cam.x = x0 + (x1 - x0) * ep;
+      cam.y = y0 + (y1 - y0) * ep;
+      return;
+    }
+    const ax = (f.ux - x0) * s0, bx = (f.ux - x1) * s1;
+    const ay = (f.uy - y0) * s0, by = (f.uy - y1) * s1;
+    cam.x = f.ux - (ax + (bx - ax) * ep) / cam.scale;
+    cam.y = f.uy - (ay + (by - ay) * ep) / cam.scale;
+  }
+
   function glideToSlot(slotNum, opts) {
     opts = opts || {};
     const slot = CARDS_BY_SLOT.get(slotNum);
@@ -670,8 +739,9 @@
     state.activeSlotNum = slotNum;
     saveState();
 
-    const target = zoneFocusPoint(slot);
-    const targetScale = getPlayScale();
+    const union = tlUnionFrame(slot);
+    const target = union || zoneFocusPoint(slot);
+    const targetScale = union ? union.scale : getPlayScale();
 
     if (opts.instant) {
       stopCameraAnim();
@@ -722,7 +792,7 @@
     const lsa = Math.log(apexScale);
 
     function step(now) {
-      const p = Math.min(1, (now - tStart) / duration);
+      const p = Math.max(0, Math.min(1, (now - tStart) / duration)); // rAF time can precede tStart
       const ep = easeInOutCubic(p);
 
       cam.x = x0 + (target.x - x0) * ep;
@@ -769,7 +839,7 @@
     const tStart = performance.now();
     duration = duration || 620;
     function step(now) {
-      const p = Math.min(1, (now - tStart) / duration);
+      const p = Math.max(0, Math.min(1, (now - tStart) / duration)); // rAF time can precede tStart
       const ep = easeInOutCubic(p);
       cam.x = x0 + (targetX - x0) * ep;
       cam.y = y0 + (targetY - y0) * ep;
@@ -941,17 +1011,18 @@
   function finishRevealCamera() {
     revealCam.active = false;
     cam.animId = 0;
-    const end = zoneFocusPoint(revealCam.slot);
+    const union = tlUnionFrame(revealCam.slot);
+    const end = union || zoneFocusPoint(revealCam.slot);
     cam.x = end.x;
     cam.y = end.y;
-    cam.scale = getPlayScale();
+    cam.scale = union ? union.scale : getPlayScale();
     setRevealClasses(false);
     handTray.classList.remove('is-reveal-tucked');
     handTray.classList.remove('is-reveal-restoring');
     clampCamera();
     applyCamera();
     flushRevealToasts();
-    tlMobileAnchorLift(revealCam.slot, true); // v9-2p: iPhone anchor lift once back at play zoom
+    if (!union) tlMobileAnchorLift(revealCam.slot, true); // v9-2p: iPhone anchor lift once back at play zoom
   }
 
   function startRevealCamera(slot) {
@@ -966,46 +1037,64 @@
     revealCam.y0 = cam.y;
     revealCam.s0 = cam.scale;
     revealCam.revealScale = getRevealScale();
-    const focus = revealFocusPoint(slot);
-    const clamped = clampRevealCenter(focus.x, focus.y, revealCam.revealScale);
+    const pull = tlUnionFrame(slot, revealCam.revealScale);
+    revealCam.unionFrame = pull;
+    const focus = pull || revealFocusPoint(slot);
+    const clamped = pull || clampRevealCenter(focus.x, focus.y, revealCam.revealScale);
+    if (pull) revealCam.revealScale = pull.scale;
     revealCam.tx = clamped.x;
     revealCam.ty = clamped.y;
-    const end = zoneFocusPoint(slot);
+    const union = tlUnionFrame(slot);
+    const end = union || zoneFocusPoint(slot);
     revealCam.endX = end.x;
     revealCam.endY = end.y;
-    revealCam.endScale = getPlayScale();
+    revealCam.endScale = union ? union.scale : getPlayScale();
     setRevealClasses(true);
     setHandTrayReveal(false, false);
     applyCamera();
 
     function step(now) {
       if (!revealCam.active) return;
-      const t = now - revealCam.t0;
+      const t = Math.max(0, now - revealCam.t0);
       const rs = revealCam.revealScale;
 
-      if (t < REVEAL_ONSET_MS) {
+      if (t < REVEAL_ONSET_MS && !revealCam.unionFrame) {
         cam.x = revealCam.x0;
         cam.y = revealCam.y0;
         cam.scale = revealCam.s0;
       } else if (t < REVEAL_P1_END_MS) {
-        const p = (t - REVEAL_ONSET_MS) / (REVEAL_P1_END_MS - REVEAL_ONSET_MS);
+        const onset = revealCam.unionFrame ? 0 : REVEAL_ONSET_MS;
+        const p = (t - onset) / (REVEAL_P1_END_MS - onset);
         const ep = easeRevealPull(p);
-        cam.x = revealCam.x0 + (revealCam.tx - revealCam.x0) * ep;
-        cam.y = revealCam.y0 + (revealCam.ty - revealCam.y0) * ep;
-        const ls0 = Math.log(revealCam.s0);
-        const ls1 = Math.log(rs);
-        cam.scale = Math.exp(ls0 + (ls1 - ls0) * ep);
-        const c = clampRevealCenter(cam.x, cam.y, cam.scale);
+        if (revealCam.unionFrame) {
+          tlSetUnionBetween(slot, revealCam.x0, revealCam.y0, revealCam.s0, revealCam.tx, revealCam.ty, rs, ep);
+        } else {
+          cam.x = revealCam.x0 + (revealCam.tx - revealCam.x0) * ep;
+          cam.y = revealCam.y0 + (revealCam.ty - revealCam.y0) * ep;
+          const ls0 = Math.log(revealCam.s0);
+          const ls1 = Math.log(rs);
+          cam.scale = Math.exp(ls0 + (ls1 - ls0) * ep);
+        }
+        const c = revealCam.unionFrame ? tlHardStop(cam.x, cam.y, cam.scale) : clampRevealCenter(cam.x, cam.y, cam.scale);
         cam.x = c.x;
         cam.y = c.y;
-        setHandTrayReveal(true, false);
+        setHandTrayReveal(!revealCam.unionFrame || t >= REVEAL_ONSET_MS, false);
       } else if (t < REVEAL_P2_END_MS) {
         const p = (t - REVEAL_P1_END_MS) / (REVEAL_P2_END_MS - REVEAL_P1_END_MS);
-        cam.x = revealCam.tx;
-        cam.y = revealCam.ty;
         const exhaled = rs * (1 - (1 - REVEAL_EXHALE) * p);
-        cam.scale = exhaled;
-        const c = clampRevealCenter(cam.x, cam.y, cam.scale);
+        if (revealCam.unionFrame) {
+          (() => {
+            const f = revealCam.unionFrame;
+            cam.scale = exhaled;
+            cam.x = f.ux - (f.ux - revealCam.tx) * rs / exhaled;
+            cam.y = f.uy - (f.uy - revealCam.ty) * rs / exhaled;
+          })();
+        } else {
+          cam.x = revealCam.tx;
+          cam.y = revealCam.ty;
+          cam.scale = exhaled;
+        }
+        const c = revealCam.unionFrame ? tlHardStop(cam.x, cam.y, cam.scale) : clampRevealCenter(cam.x, cam.y, cam.scale);
         cam.x = c.x;
         cam.y = c.y;
         setHandTrayReveal(true, false);
@@ -1013,11 +1102,19 @@
         const p = (t - REVEAL_P2_END_MS) / (REVEAL_END_MS - REVEAL_P2_END_MS);
         const ep = easeRevealSettle(p);
         const fromS = rs * REVEAL_EXHALE;
-        cam.x = revealCam.tx + (revealCam.endX - revealCam.tx) * ep;
-        cam.y = revealCam.ty + (revealCam.endY - revealCam.ty) * ep;
-        const ls0 = Math.log(fromS);
-        const ls1 = Math.log(revealCam.endScale);
-        cam.scale = Math.exp(ls0 + (ls1 - ls0) * ep);
+        if (revealCam.unionFrame) {
+          const f = revealCam.unionFrame;
+          // Phase 2 ended with the union centre held at the same screen position.
+          const fromX = f.ux - (f.ux - revealCam.tx) * rs / fromS;
+          const fromY = f.uy - (f.uy - revealCam.ty) * rs / fromS;
+          tlSetUnionBetween(slot, fromX, fromY, fromS, revealCam.endX, revealCam.endY, revealCam.endScale, ep);
+        } else {
+          cam.x = revealCam.tx + (revealCam.endX - revealCam.tx) * ep;
+          cam.y = revealCam.ty + (revealCam.endY - revealCam.ty) * ep;
+          const ls0 = Math.log(fromS);
+          const ls1 = Math.log(revealCam.endScale);
+          cam.scale = Math.exp(ls0 + (ls1 - ls0) * ep);
+        }
         if (t >= REVEAL_TRAY_RESTORE_MS) restoreHandTray(false);
         else setHandTrayReveal(true, false);
       } else {
@@ -2070,7 +2167,7 @@
   // Layer 2 is revealed only by placed cards: each placed card's own light pool (existing radius)
   // plus a soft r~220 pool on that card's own anchorRect (dual mask). Unplaced cards' anchorRects
   // are punched back to Layer 1 so a neighbour's pool never spoils them.
-  const TL_ART_V = '?v=9-2q';
+  const TL_ART_V = '?v=9-2r';
   const TL_DIR = ASSET_BASE + '/two-layer/';
   const TL_SEAL_SRC = ASSET_BASE + '/period-01-two-layer-v1/four-winds-seal.webp' + TL_ART_V;
   const TL_STRIPS = [
@@ -4200,7 +4297,20 @@
     syncShroudBlooms(activeBloomFracs);
     syncUi();
     startRevealCamera(slot);
-    if (!revealCam.active) setTimeout(function () { tlMobileAnchorLift(slot, true); }, 900); // still camera / reduced motion
+    if (!revealCam.active) {
+      const union = tlUnionFrame(slot);
+      if (union) {
+        stopCameraAnim();
+        if (prefersReducedMotion()) {
+          cam.x = union.x; cam.y = union.y; cam.scale = union.scale;
+          clampCamera(); applyCamera();
+        } else if (Math.abs(cam.x - union.x) > 0.5 || Math.abs(cam.y - union.y) > 0.5 || Math.abs(cam.scale - union.scale) > 0.001) {
+          animateTo(union.x, union.y, union.scale, 650);
+        }
+      } else {
+        setTimeout(function () { tlMobileAnchorLift(slot, true); }, 900); // still camera / reduced motion, Current map
+      }
+    }
     runMapBloomReveal(slot, function () {
       const remaining = getReadyCards().length;
       if (remaining > 0 && moreReadyPill && moreReadyText && !state.dockCardId) {
@@ -5723,6 +5833,7 @@
     cam,
     state,
     glideToSlot,
+    getUnionFrame: function (n) { return tlUnionFrame(CARDS_BY_SLOT.get(n)); },
     enterOverview,
     zoomToScrollHandles,
     placeCard,
