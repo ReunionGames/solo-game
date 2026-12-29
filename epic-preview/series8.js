@@ -1597,7 +1597,9 @@
       const activeTheme = activeArtTheme();
       const livingBaseImg = livingPilot.ready ? livingPilot.baseImgs[activeTheme] : null;
       if (livingMap.readyCount) {
-        drawLivingTerrain(ctx, activeTheme, vMinX, vMaxX, vMinY, vMaxY, false);
+        // v9-3c: the populated strips are opaque and cover the whole scroll sheet, so the living
+        // terrain underneath is hidden. Skip it once every strip over the view is cached.
+        if (!popCoversView(vMinX, vMaxX)) drawLivingTerrain(ctx, activeTheme, vMinX, vMaxX, vMinY, vMaxY, false);
         drawTwoLayerMap(ctx, vMinX, vMaxX);
         drawLivingStamps(ctx, activeTheme, vMinX, vMaxX, vMinY, vMaxY, false);
       }
@@ -1684,7 +1686,7 @@
     // ---- PASS 2B: Living Landscape in Tier 3 Overview (pure terrain base replaces the baked mosaic landmarks; placed stamps drawn on top) ----
     if (currentLodTier === 3 && livingMap.readyCount) {
       const ovT = activeArtTheme();
-      drawLivingTerrain(ctx, ovT, vMinX, vMaxX, vMinY, vMaxY, true);
+      if (!popCoversView(vMinX, vMaxX)) drawLivingTerrain(ctx, ovT, vMinX, vMaxX, vMinY, vMaxY, true);
       drawTwoLayerMap(ctx, vMinX, vMaxX);
       drawLivingStamps(ctx, ovT, vMinX, vMaxX, vMinY, vMaxY, true);
     } else if (currentLodTier === 3 && livingPilot.ready) {
@@ -2168,7 +2170,7 @@
   // Layer 2 is revealed only by placed cards: each placed card's own light pool (existing radius)
   // plus a soft r~220 pool on that card's own anchorRect (dual mask). Unplaced cards' anchorRects
   // are punched back to Layer 1 so a neighbour's pool never spoils them.
-  const TL_ART_V = '?v=9-3b';
+  const TL_ART_V = '?v=9-3c';
   const TL_DIR = ASSET_BASE + '/two-layer/';
   const TL_SEAL_SRC = ASSET_BASE + '/period-01-two-layer-v1/four-winds-seal.webp' + TL_ART_V;
   const TL_STRIPS = [
@@ -2260,6 +2262,7 @@
   function tlReleaseStrip(s) {
     if (s.loading) return;
     s.l1 = null; s.l2 = null;
+    popReleaseCache(s);
     tlReleaseSeamPatches(s);
   }
 
@@ -2912,12 +2915,169 @@
       popState.maskData = popState.maskCanvas.getContext('2d').createImageData(w, h);
     }
     const data = popState.maskData.data;
-    for (let i = 0; i < out.length; i++) {
-      const v = Math.round(out[i] * 255);
-      data[i * 4] = 255; data[i * 4 + 1] = 255; data[i * 4 + 2] = 255; data[i * 4 + 3] = v;
+    // v9-3c: during a spread only the active cells' texels change, so rewrite just their bounding
+    // boxes (plus the feather) instead of the whole 2226x640 mask.
+    let rx0 = 0, ry0 = 0, rx1 = w, ry1 = h;
+    if (active.length && popState.maskValid && popState.maskPlacedKey === state.placed.join(',')) {
+      rx0 = w; ry0 = h; rx1 = 0; ry1 = 0;
+      for (const [id] of active) {
+        const slot = CARDS_BY_ID.get(id);
+        const cell = slot && popState.cells[slot.slotNum];
+        if (!cell) { rx0 = 0; ry0 = 0; rx1 = w; ry1 = h; break; }
+        rx0 = Math.min(rx0, cell.x0 - 12); ry0 = Math.min(ry0, cell.y0 - 12);
+        rx1 = Math.max(rx1, cell.x1 + 13); ry1 = Math.max(ry1, cell.y1 + 13);
+      }
+      rx0 = Math.max(0, rx0); ry0 = Math.max(0, ry0); rx1 = Math.min(w, rx1); ry1 = Math.min(h, ry1);
     }
-    popState.maskCanvas.getContext('2d').putImageData(popState.maskData, 0, 0);
+    for (let y = ry0; y < ry1; y++) {
+      for (let x = rx0; x < rx1; x++) {
+        const i = y * w + x;
+        const v = Math.round(out[i] * 255);
+        data[i * 4] = 255; data[i * 4 + 1] = 255; data[i * 4 + 2] = 255; data[i * 4 + 3] = v;
+      }
+    }
+    if (rx1 > rx0 && ry1 > ry0) popState.maskCanvas.getContext('2d').putImageData(popState.maskData, 0, 0, rx0, ry0, rx1 - rx0, ry1 - ry0);
+    popState.maskValid = true;
+    popState.maskPlacedKey = state.placed.join(',');
     return popState.maskCanvas;
+  }
+
+  // v9-3c: cached "revealed" bitmap per strip. The expensive work (masking L2 by the placed
+  // cells, seam fades) happens only when a card is placed or a spread advances, and during a
+  // spread only inside the affected cell's bounding box. Each frame just draws one bitmap per
+  // visible strip, like Current mode draws its plates.
+  // Desktop caches at the strip's native resolution (half world px); iPhone at 3/4 of that.
+  function popCoversView(vMinX, vMaxX) {
+    if (!popWanted()) return false;
+    let covered = false;
+    for (let i = 0; i < TL_STRIPS.length; i++) {
+      const s = TL_STRIPS[i];
+      if (s.x1 < vMinX - 50 || s.x0 > vMaxX + 50) continue;
+      if (!tlStripReady(s) || !s.popCache || !s.popKey) return false;
+      covered = true;
+    }
+    // The view must be inside the strips' span.
+    return covered && vMaxX > TL_STRIPS[0].x0 && vMinX < TL_STRIPS[TL_STRIPS.length - 1].x1;
+  }
+
+  function popCacheScale() { return 0.5; }
+
+  function popReleaseCache(s) {
+    if (s.popCache) { s.popCache.width = 0; s.popCache.height = 0; s.popCache = null; }
+    s.popKey = null; s.popL1 = null; s.popL2 = null;
+  }
+
+  function popPlacedKey() {
+    const a = [];
+    for (let i = 0; i < state.placed.length; i++) {
+      const slot = CARDS_BY_ID.get(state.placed[i]);
+      if (slot) a.push(slot.slotNum);
+    }
+    a.sort(function (x, y) { return x - y; });
+    return a.join(',');
+  }
+
+  function popActiveSpreads(now) {
+    const active = [];
+    for (const id of Object.keys(popSpreads)) {
+      if (!state.placed.includes(id)) { delete popSpreads[id]; continue; }
+      const p = popSpreadProgress(id, now);
+      if (p < 1) active.push([id, p]);
+    }
+    return active;
+  }
+
+  // Paint strip s into its cache. rect = [x0, y0, x1, y1] in cache pixels, or null for the whole strip.
+  function popPaintStrip(s, i, drawn, mask, rect) {
+    const c = s.popCache, g = c.getContext('2d', { alpha: false });
+    const cw = c.width, ch = c.height;
+    const iw = s.l1.naturalWidth, ih = s.l1.naturalHeight;
+    let x0 = 0, y0 = 0, x1 = cw, y1 = ch;
+    if (rect) {
+      x0 = Math.max(0, Math.floor(rect[0])); y0 = Math.max(0, Math.floor(rect[1]));
+      x1 = Math.min(cw, Math.ceil(rect[2])); y1 = Math.min(ch, Math.ceil(rect[3]));
+      if (x1 <= x0 || y1 <= y0) return;
+    }
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
+    g.clearRect(x0, y0, x1 - x0, y1 - y0);
+    g.drawImage(s.l1, x0 * iw / cw, y0 * ih / ch, (x1 - x0) * iw / cw, (y1 - y0) * ih / ch, x0, y0, x1 - x0, y1 - y0);
+    if (mask) {
+      const t = tlScratch('popLayer', cw, ch);
+      const t2 = t.getContext('2d');
+      t2.setTransform(1, 0, 0, 1, 0, 0);
+      t2.globalCompositeOperation = 'source-over';
+      t2.imageSmoothingEnabled = true;
+      t2.imageSmoothingQuality = 'high';
+      t2.clearRect(x0, y0, x1 - x0, y1 - y0);
+      t2.drawImage(s.l2, x0 * iw / cw, y0 * ih / ch, (x1 - x0) * iw / cw, (y1 - y0) * ih / ch, x0, y0, x1 - x0, y1 - y0);
+      t2.save();
+      t2.beginPath(); t2.rect(x0, y0, x1 - x0, y1 - y0); t2.clip();
+      t2.globalCompositeOperation = 'destination-in';
+      // Low-res owner mask, upscaled smoothly so the 70 px feather stays soft.
+      const msx = (s.x0 - POP_X0) / POP_STEP, msy = (TL_Y0 - POP_Y0) / POP_STEP;
+      t2.drawImage(mask, msx, msy, s.w / POP_STEP, TL_H / POP_STEP, 0, 0, cw, ch);
+      t2.restore();
+      g.drawImage(t, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    }
+    g.restore();
+    const flags = tlSeamFlags(i, drawn);
+    if (flags.left) popBakeLeftSeam(s, i, x0, x1);
+    if (flags.right) popSeamCache(c, s, { left: false, right: true }, x0, x1);
+  }
+
+  // v9-3c: bake the left seam crossfade into this strip's cache as opaque pixels:
+  // left neighbour faded out beneath, this strip faded in on top. Keeps the cache opaque so
+  // drawing it each frame is a cheap copy, and matches the old transparent fade over the neighbour.
+  function popBakeLeftSeam(s, i, x0, x1) {
+    const c = s.popCache, w = c.width, h = c.height;
+    const ov = Math.ceil(w * (TL_OVERLAP / s.w)) + 1;
+    const a = Math.max(0, Math.floor(x0)), b = Math.min(x1, ov);
+    if (b <= a) return;
+    const prev = TL_STRIPS[i - 1];
+    const t = tlScratch('popSeam', w, h);
+    const t2 = t.getContext('2d');
+    t2.setTransform(1, 0, 0, 1, 0, 0);
+    t2.globalCompositeOperation = 'source-over';
+    t2.clearRect(a, 0, b - a, h);
+    t2.drawImage(c, a, 0, b - a, h, a, 0, b - a, h);
+    t2.save();
+    t2.globalCompositeOperation = 'destination-in';
+    const fin = t2.createLinearGradient(0, 0, w * (TL_OVERLAP / s.w), 0);
+    fin.addColorStop(0, 'rgba(0,0,0,0)');
+    fin.addColorStop(1, 'rgba(0,0,0,1)');
+    t2.fillStyle = fin;
+    t2.fillRect(a, 0, b - a, h);
+    t2.restore();
+    const g = c.getContext('2d');
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    if (prev && prev.popCache && prev.popKey && tlStripReady(prev)) {
+      const pw = prev.popCache.width, ph = prev.popCache.height;
+      const sx = (s.x0 - prev.x0) * (pw / prev.w);
+      g.drawImage(prev.popCache, sx + a * pw / w, 0, (b - a) * pw / w, ph, a, 0, b - a, h);
+    } else {
+      g.fillStyle = '#E5D1A9';
+      g.fillRect(a, 0, b - a, h);
+    }
+    g.drawImage(t, a, 0, b - a, h, a, 0, b - a, h);
+    g.restore();
+  }
+
+  function popCellCacheRect(s, n, cw, ch) {
+    const cell = popState.cells[n];
+    if (!cell) return null;
+    const pad = 70 + POP_STEP * 2;   // feathered border plus upscale margin
+    const wx0 = POP_X0 + cell.x0 * POP_STEP - pad, wx1 = POP_X0 + (cell.x1 + 1) * POP_STEP + pad;
+    const wy0 = POP_Y0 + cell.y0 * POP_STEP - pad, wy1 = POP_Y0 + (cell.y1 + 1) * POP_STEP + pad;
+    if (wx1 < s.x0 || wx0 > s.x1) return null;
+    const kx = cw / s.w, ky = ch / TL_H;
+    return [(wx0 - s.x0) * kx, (wy0 - TL_Y0) * ky, (wx1 - s.x0) * kx, (wy1 - TL_Y0) * ky];
   }
 
   function drawPopulatedMap(ctx, vMinX, vMaxX) {
@@ -2926,49 +3086,62 @@
     TL_STRIPS.forEach(function (s) {
       const near = s.x1 >= vMinX - 1800 && s.x0 <= vMaxX + 1800;
       if (near) tlEnsureStrip(s);
-      else if (mobile && (s.l1 || s.l2) && (s.x1 < vMinX - TL_KEEP_MARGIN || s.x0 > vMaxX + TL_KEEP_MARGIN)) tlReleaseStrip(s);
+      else if (mobile && (s.x1 < vMinX - TL_KEEP_MARGIN || s.x0 > vMaxX + TL_KEEP_MARGIN)) {
+        if (s.l1 || s.l2) tlReleaseStrip(s);
+        popReleaseCache(s);
+      }
     });
     popEnsureIndex();
-    popState.animating = false;
-    const mask = popBuildMask();
-    let animating = popState.animating;
+    const now = performance.now();
+    const active = popState.own ? popActiveSpreads(now) : [];
+    const animating = active.length > 0;
+    const placedKey = popPlacedKey();
+    const scale = popCacheScale();
+    let mask = null, maskBuilt = false;
+    function getMask() {
+      if (!maskBuilt) { mask = popBuildMask(); maskBuilt = true; }
+      return mask;
+    }
     ctx.save();
     clipToScrollSheet(ctx);
     for (let i = 0; i < TL_STRIPS.length; i++) {
       const s = TL_STRIPS[i];
-      if (!tlStripReady(s)) continue;
-      if (s.x1 < vMinX - 50 || s.x0 > vMaxX + 50) continue;
+      if (!tlStripReady(s)) { popReleaseCache(s); continue; }
+      const visible = !(s.x1 < vMinX - 50 || s.x0 > vMaxX + 50);
+      if (!visible && !s.popCache) continue;
       const iw = s.l1.naturalWidth, ih = s.l1.naturalHeight;
-      const flags = tlSeamFlags(i, drawn);
-      if (flags.left || flags.right) {
-        const f1 = tlScratch('fade', iw, ih);
-        const g1 = f1.getContext('2d');
-        g1.setTransform(1, 0, 0, 1, 0, 0);
-        g1.globalCompositeOperation = 'source-over';
-        g1.clearRect(0, 0, iw, ih);
-        g1.drawImage(s.l1, 0, 0, iw, ih);
-        tlApplySeams(f1, s, flags);
-        ctx.drawImage(f1, s.x0, TL_Y0, s.w, TL_H);
-      } else {
-        ctx.drawImage(s.l1, 0, 0, iw, ih, s.x0, TL_Y0, s.w, TL_H);
+      const cw = Math.max(1, Math.round(iw * scale)), ch = Math.max(1, Math.round(ih * scale));
+      if (!s.popCache || s.popCache.width !== cw || s.popCache.height !== ch) {
+        s.popCache = document.createElement('canvas');
+        s.popCache.width = cw; s.popCache.height = ch;
+        s.popKey = null;
       }
-      if (!mask) continue;
-      const comp = tlScratch('comp', iw, ih);
-      const c2 = comp.getContext('2d');
-      c2.setTransform(1, 0, 0, 1, 0, 0);
-      c2.globalCompositeOperation = 'source-over';
-      c2.imageSmoothingEnabled = true;
-      c2.imageSmoothingQuality = 'high';
-      c2.clearRect(0, 0, iw, ih);
-      c2.drawImage(s.l2, 0, 0, iw, ih);
-      c2.save();
-      c2.globalCompositeOperation = 'destination-in';
-      // Low-res owner mask, upscaled smoothly so the 70 px feather stays soft.
-      const sx = (s.x0 - POP_X0) / POP_STEP, sy = (TL_Y0 - POP_Y0) / POP_STEP;
-      c2.drawImage(mask, sx, sy, s.w / POP_STEP, TL_H / POP_STEP, 0, 0, iw, ih);
-      c2.restore();
-      tlApplySeams(comp, s, flags);
-      ctx.drawImage(comp, s.x0, TL_Y0, s.w, TL_H);
+      const flags = tlSeamFlags(i, drawn);
+      const prevS = i > 0 ? TL_STRIPS[i - 1] : null;
+      const key = placedKey + '|' + (popState.own ? 1 : 0) + '|' + (flags.left ? 1 : 0) + (flags.right ? 1 : 0) + '|' + (s.heroArt ? 'h' : 'p')
+        + '|' + (prevS ? (prevS.popKey || '') + (prevS.popCache ? '#' + prevS.popGen : '') : '');
+      const srcChanged = s.popL1 !== s.l1 || s.popL2 !== s.l2;
+      if (s.popKey !== key || srcChanged) {
+        // Settled state changed (placement, removal, load, toggle): rebuild the whole strip once.
+        popPaintStrip(s, i, drawn, (state.placed.length || active.length) ? getMask() : null, null);
+        s.popKey = key; s.popL1 = s.l1; s.popL2 = s.l2; s.popGen = (s.popGen || 0) + 1;
+        s.popAnim = animating;
+      } else if (animating) {
+        // Spread advancing: repaint only the active cells' bounding boxes.
+        const m = getMask();
+        for (const [id] of active) {
+          const slot = CARDS_BY_ID.get(id);
+          if (!slot) continue;
+          const r = popCellCacheRect(s, slot.slotNum, cw, ch);
+          if (r) popPaintStrip(s, i, drawn, m, r);
+        }
+        s.popAnim = true;
+      } else if (s.popAnim) {
+        // Spread finished: one last full paint so the cell is exactly settled.
+        popPaintStrip(s, i, drawn, getMask(), null);
+        s.popAnim = false;
+      }
+      if (visible) ctx.drawImage(s.popCache, s.x0, TL_Y0, s.w, TL_H);
     }
     ctx.restore();
     if (animating) scheduleMapRender();
