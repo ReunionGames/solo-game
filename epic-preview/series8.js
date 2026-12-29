@@ -2070,7 +2070,7 @@
   // Layer 2 is revealed only by placed cards: each placed card's own light pool (existing radius)
   // plus a soft r~220 pool on that card's own anchorRect (dual mask). Unplaced cards' anchorRects
   // are punched back to Layer 1 so a neighbour's pool never spoils them.
-  const TL_ART_V = '?v=9-2p';
+  const TL_ART_V = '?v=9-2q';
   const TL_DIR = ASSET_BASE + '/two-layer/';
   const TL_SEAL_SRC = ASSET_BASE + '/period-01-two-layer-v1/four-winds-seal.webp' + TL_ART_V;
   const TL_STRIPS = [
@@ -2084,12 +2084,13 @@
   ];
   const TL_Y0 = 340, TL_H = 5120;
   const TL_OVERLAP = 200;          // world px seam overlap, linear crossfade
-  const TL_ANCHOR_R = 220;         // world px soft pool on the card's own anchorRect centre
+  const TL_ANCHOR_R = 220;         // world px soft pool on the card's own anchorRect centre (minimum)
+  const TL_ANCHOR_FEATHER = 60;    // v9-2q C3: pool extends this far past the hero bbox edge
   const TL_ANCHOR_DELAY_MS = 200;  // anchor pool blooms ~200 ms after the card's wave starts
   const TL_ANCHOR_BLOOM_MS = 700;
   const TL_KEEP_MARGIN = 2600;     // world px beyond the view before a strip is released (mobile)
   // [slotNum, cardId, period, anchorRect x, y, w, h] from periods-two-layer-guides/epic-journey-all-52-315-coords.json
-  const TL_ANCHORS = [[1, "1-1", 1, 1050.0, 1687.0, 300.0, 200.0], [2, "1-2", 1, 1365.0, 1187.0, 300.0, 200.0], [3, "1-3", 1, 1560.0, 2693.0, 300.0, 200.0], [4, "1-4", 1, 1915.0, 3522.0, 300.0, 200.0], [5, "1-5", 1, 2370.0, 3544.0, 292.0, 200.0], [6, "1-6", 1, 2625.0, 3967.0, 300.0, 200.0], [7, "1-7", 1, 2900.0, 2904.0, 300.0, 200.0], [8, "1-8", 1, 3255.0, 2597.0, 300.0, 200.0], [9, "1-9", 1, 3518.0, 2814.0, 300.0, 200.0], [10, "1-10", 1, 3833.0, 3203.0, 272.0, 190.0], [11, "2-1", 2, 4380.0, 2989.0, 300.0, 200.0], [12, "2-2", 2, 4545.0, 2193.0, 300.0, 200.0], [13, "2-3", 2, 4860.0, 2281.0, 300.0, 200.0], [14, "2-4", 2, 5205.0, 2606.0, 200.0, 140.0], [15, "2-5", 2, 5530.0, 3344.0, 300.0, 200.0], [16, "2-6", 2, 5845.0, 2252.0, 300.0, 200.0], [17, "3-1", 3, 6230.0, 2134.0, 300.0, 200.0], [18, "3-2", 3, 6545.0, 3148.0, 300.0, 200.0], [19, "3-3", 3, 6860.0, 3404.0, 300.0, 200.0], [20, "3-4", 3, 7175.0, 2548.0, 300.0, 200.0], [21, "3-5", 3, 7490.0, 2371.0, 300.0, 200.0], [22, "4-1", 4, 7875.0, 2930.0, 300.0, 200.0], [23, "4-2", 4, 8190.0, 2615.0, 300.0, 200.0], [24, "4-3", 4, 8505.0, 1838.0, 300.0, 200.0], [25, "4-4", 4, 8820.0, 1779.0, 300.0, 200.0], [26, "4-5", 4, 9135.0, 3058.0, 300.0, 200.0], [27, "4-6", 4, 9450.0, 2667.0, 300.0, 200.0], [28, "4-7", 4, 9765.0, 3640.0, 300.0, 200.0], [29, "5-1", 5, 10150.0, 3298.0, 300.0, 200.0], [30, "5-2", 5, 10465.0, 3426.0, 300.0, 200.0], [31, "5-3", 5, 10770.0, 3200.0, 300.0, 200.0], [32, "5-4", 5, 11095.0, 3581.0, 300.0, 200.0], [33, "5-5", 5, 11370.0, 2667.0, 300.0, 200.0], [34, "5-6", 5, 11725.0, 2950.0, 300.0, 200.0], [35, "5-7", 5, 12040.0, 2548.0, 300.0, 200.0], [36, "5-8", 5, 12355.0, 2882.0, 300.0, 200.0], [37, "6-1", 6, 12820.0, 2170.0, 300.0, 200.0], [38, "6-2", 6, 13135.0, 2106.0, 272.0, 190.0], [39, "6-3", 6, 13370.0, 2309.0, 300.0, 200.0], [40, "6-4", 6, 13685.0, 2122.0, 300.0, 200.0], [41, "6-5", 6, 14000.0, 2012.0, 300.0, 200.0], [42, "6-6", 6, 14185.0, 2289.0, 300.0, 200.0], [43, "6-7", 6, 14770.0, 1998.0, 240.0, 170.0], [44, "6-8", 6, 15025.0, 1929.0, 280.0, 190.0], [45, "7-1", 7, 15320.0, 2034.0, 300.0, 200.0], [46, "7-2", 7, 15645.0, 2220.0, 300.0, 200.0], [47, "7-3", 7, 15960.0, 2092.0, 300.0, 200.0], [48, "7-4", 7, 16275.0, 1983.0, 300.0, 200.0], [49, "7-5", 7, 16590.0, 1953.0, 300.0, 200.0], [50, "7-6", 7, 16905.0, 2012.0, 300.0, 200.0], [51, "7-7", 7, 17220.0, 1894.0, 300.0, 200.0], [52, "7-8", 7, 17645.0, 1450.0, 300.0, 200.0]];
+  const TL_ANCHORS = [[1, "1-1", 1, 1110.0, 1714.0, 200.0, 156.0], [2, "1-2", 1, 1378.0, 1154.0, 274.0, 196.0], [3, "1-3", 1, 1636.0, 2720.0, 258.0, 158.0], [4, "1-4", 1, 1998.0, 3548.0, 262.0, 160.0], [5, "1-5", 1, 2344.0, 3552.0, 268.0, 200.0], [6, "1-6", 1, 2648.0, 3934.0, 264.0, 152.0], [7, "1-7", 1, 2946.0, 2840.0, 284.0, 196.0], [8, "1-8", 1, 3262.0, 2612.0, 292.0, 194.0], [9, "1-9", 1, 3570.0, 2658.0, 582.0, 354.0], [10, "1-10", 1, 3866.0, 3134.0, 290.0, 394.0], [11, "2-1", 2, 4348.0, 3016.0, 250.0, 152.0], [12, "2-2", 2, 4586.0, 2132.0, 290.0, 196.0], [13, "2-3", 2, 4906.0, 2314.0, 294.0, 200.0], [14, "2-4", 2, 5212.0, 2512.0, 214.0, 158.0], [15, "2-5", 2, 5542.0, 3370.0, 264.0, 154.0], [16, "2-6", 2, 5846.0, 2180.0, 342.0, 248.0], [17, "3-1", 3, 6180.0, 2134.0, 416.0, 180.0], [18, "3-2", 3, 6444.0, 3094.0, 460.0, 308.0], [19, "3-3", 3, 6750.0, 3344.0, 516.0, 388.0], [20, "3-4", 3, 7136.0, 2458.0, 144.0, 374.0], [21, "3-5", 3, 7068.0, 2212.0, 806.0, 590.0], [22, "4-1", 4, 7812.0, 2916.0, 492.0, 362.0], [23, "4-2", 4, 8156.0, 2668.0, 398.0, 102.0], [24, "4-3", 4, 8456.0, 1710.0, 302.0, 338.0], [25, "4-4", 4, 8792.0, 1628.0, 412.0, 260.0], [26, "4-5", 4, 9040.0, 3010.0, 480.0, 390.0], [27, "4-6", 4, 9538.0, 2758.0, 200.0, 182.0], [28, "4-7", 4, 9814.0, 3626.0, 336.0, 184.0], [29, "5-1", 5, 10084.0, 3330.0, 318.0, 144.0], [30, "5-2", 5, 10448.0, 3438.0, 374.0, 232.0], [31, "5-3", 5, 10728.0, 3200.0, 362.0, 214.0], [32, "5-4", 5, 11096.0, 3634.0, 274.0, 152.0], [33, "5-5", 5, 11404.0, 2668.0, 300.0, 136.0], [34, "5-6", 5, 11656.0, 2956.0, 468.0, 290.0], [35, "5-7", 5, 11952.0, 2420.0, 448.0, 410.0], [36, "5-8", 5, 12274.0, 2838.0, 464.0, 366.0], [37, "6-1", 6, 12782.0, 2146.0, 288.0, 208.0], [38, "6-2", 6, 13214.0, 2172.0, 116.0, 94.0], [39, "6-3", 6, 13270.0, 2210.0, 498.0, 444.0], [40, "6-4", 6, 13700.0, 2172.0, 314.0, 278.0], [41, "6-5", 6, 13710.0, 1962.0, 650.0, 374.0], [42, "6-6", 6, 14088.0, 2146.0, 428.0, 416.0], [43, "6-7", 6, 14750.0, 1956.0, 298.0, 288.0], [44, "6-8", 6, 15042.0, 1940.0, 300.0, 282.0], [45, "7-1", 7, 15298.0, 1998.0, 334.0, 244.0], [46, "7-2", 7, 15645.0, 2220.0, 300.0, 200.0], [47, "7-3", 7, 15982.0, 2028.0, 250.0, 398.0], [48, "7-4", 7, 16328.0, 2108.0, 294.0, 148.0], [49, "7-5", 7, 16520.0, 1926.0, 428.0, 380.0], [50, "7-6", 7, 16810.0, 1998.0, 460.0, 324.0], [51, "7-7", 7, 17212.0, 1850.0, 302.0, 210.0], [52, "7-8", 7, 17556.0, 1408.0, 468.0, 392.0]];
   const TL_ANCHOR_BY_ID = new Map(TL_ANCHORS.map(function (a) { return [a[1], a]; }));
   TL_STRIPS.forEach(function (s) {
     s.w = s.x1 - s.x0;
@@ -2191,6 +2192,77 @@
     g.restore();
   }
 
+  // v9-2q C5: brief brightness/contrast bloom on a freshly revealed hero, then settle to normal Layer 2.
+  const TL_HERO_BLOOM_DELAY_MS = 200;   // starts with the anchor pool, ~200 ms after the wave starts
+  const TL_HERO_BLOOM_MS = 800;        // within the requested 600-900 ms
+  const TL_HERO_BLOOM_BRIGHT = 0.16;   // peak +16% brightness
+  const TL_HERO_BLOOM_CONTRAST = 0.14; // peak +14% contrast
+  const tlHeroBlooms = {};             // cardId -> start ms (fresh placements only)
+  function tlHeroBloomEnv(cardId, now) {
+    const t0 = tlHeroBlooms[cardId];
+    if (t0 == null) return 0;
+    const t = (now - t0 - TL_HERO_BLOOM_DELAY_MS) / TL_HERO_BLOOM_MS;
+    if (t <= 0) { tlState.animating = true; return 0; }
+    if (t >= 1) { delete tlHeroBlooms[cardId]; return 0; }
+    tlState.animating = true;
+    return Math.sin(Math.PI * t); // 0 -> 1 -> 0
+  }
+  function tlDrawHeroBloom(ctx, s, flags, cardId, env, iw, ih) {
+    const a = TL_ANCHOR_BY_ID.get(cardId);
+    if (!a || env <= 0) return;
+    const kx = iw / s.w, ky = ih / TL_H;
+    const pad = 40;
+    const bx = a[3] - pad, by = a[4] - pad, bw = a[5] + pad * 2, bh = a[6] + pad * 2;
+    const cw = Math.max(1, Math.ceil(bw * kx)), ch = Math.max(1, Math.ceil(bh * ky));
+    const fx = tlScratch('heroBloom', cw, ch);
+    const f = fx.getContext('2d');
+    f.setTransform(1, 0, 0, 1, 0, 0);
+    f.globalCompositeOperation = 'source-over';
+    f.globalAlpha = 1;
+    f.filter = 'none';
+    f.clearRect(0, 0, cw, ch);
+    f.filter = 'brightness(' + (1 + TL_HERO_BLOOM_BRIGHT * env).toFixed(3) + ') contrast(' + (1 + TL_HERO_BLOOM_CONTRAST * env).toFixed(3) + ')';
+    f.drawImage(s.l2, (bx - s.x0) * kx, (by - TL_Y0) * ky, bw * kx, bh * ky, 0, 0, cw, ch);
+    f.filter = 'none';
+    const mask = tlState.scratch.mask;
+    f.save();
+    f.globalCompositeOperation = 'destination-in';
+    if (mask) f.drawImage(mask, (bx - s.x0) * kx, (by - TL_Y0) * ky, bw * kx, bh * ky, 0, 0, cw, ch);
+    const g = f.createRadialGradient(cw / 2, ch / 2, 0, cw / 2, ch / 2, Math.max(cw, ch) / 2);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(0.7, 'rgba(0,0,0,0.92)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    f.fillStyle = g;
+    f.fillRect(0, 0, cw, ch);
+    f.restore();
+    if (flags.left || flags.right) {
+      const ov = iw * (TL_OVERLAP / s.w);
+      f.save();
+      f.globalCompositeOperation = 'destination-out';
+      if (flags.left) {
+        const x0 = (s.x0 - bx) * kx;
+        const grad = f.createLinearGradient(x0, 0, x0 + ov, 0);
+        grad.addColorStop(0, 'rgba(0,0,0,1)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        f.fillStyle = grad;
+        f.fillRect(0, 0, Math.max(0, x0 + ov + 1), ch);
+      }
+      if (flags.right) {
+        const x1 = (s.x1 - bx) * kx;
+        const grad = f.createLinearGradient(x1 - ov, 0, x1, 0);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,1)');
+        f.fillStyle = grad;
+        f.fillRect(Math.min(cw, x1 - ov - 1), 0, cw, ch);
+      }
+      f.restore();
+    }
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, env * 1.15);
+    ctx.drawImage(fx, bx, by, bw, bh);
+    ctx.restore();
+  }
+
   function tlAnchorBloom(cardId, now) {
     const rev = activeMapReveals[cardId];
     if (!rev || rev.p >= 1 || !rev.t0) return 1;
@@ -2199,6 +2271,21 @@
     if (t >= 1) return 1;
     tlState.animating = true;
     return 1 - Math.pow(1 - t, 2);
+  }
+
+  // v9-2q C3: anchor pool sized to the regenerated hero bbox (ellipse), never smaller than the old r220 circle.
+  function tlAnchorRadii(a, scale) {
+    const rx = Math.max(TL_ANCHOR_R, a[5] / 2 + TL_ANCHOR_FEATHER);
+    const ry = Math.max(TL_ANCHOR_R, a[6] / 2 + TL_ANCHOR_FEATHER);
+    return [rx * scale, ry * scale];
+  }
+  function tlSoftEllipse(m, cx, cy, rx, ry, alpha, hole) {
+    if (rx <= 0 || ry <= 0 || alpha <= 0) return;
+    m.save();
+    m.translate(cx, cy);
+    m.scale(1, ry / rx);
+    tlSoftPool(m, 0, 0, rx, alpha, hole);
+    m.restore();
   }
 
   function tlSoftPool(m, cx, cy, r, alpha, hole) {
@@ -2241,7 +2328,7 @@
         ? lastBloomOverrides[cardId] : 1;
       const cx = slot.x, cy = slot.y + 65;
       const a = TL_ANCHOR_BY_ID.get(cardId);
-      const reach = R + TL_ANCHOR_R + 400;
+      const reach = R + TL_ANCHOR_R + 900;
       if (cx + reach < s.x0 || cx - reach > s.x1) return;
       any = true;
       // Card light pool, clipped to the Reveal Lab light-streak wave while it sweeps out.
@@ -2268,11 +2355,12 @@
         const bloom = tlAnchorBloom(cardId, now) * Math.max(0, Math.min(1, frac));
         if (bloom > 0) {
           const ax = a[3] + a[5] / 2, ay = a[4] + a[6] / 2;
-          const ar = TL_ANCHOR_R * (0.55 + 0.45 * bloom);
+          const bs = 0.55 + 0.45 * bloom;
+          const rr = tlAnchorRadii(a, bs);
           m.save();
           m.scale(kx, ky);
           m.translate(-s.x0, -TL_Y0);
-          tlSoftPool(m, ax, ay, ar, bloom, false);
+          tlSoftEllipse(m, ax, ay, rr[0], rr[1], bloom, false);
           m.restore();
         }
       }
@@ -2288,8 +2376,8 @@
       if (placed.includes(a[1])) continue;
       const ax = a[3] + a[5] / 2, ay = a[4] + a[6] / 2;
       if (ax + 330 < s.x0 || ax - 330 > s.x1) continue;
-      const hr = Math.max(a[5], a[6]) / 2 + 70;
-      tlSoftPool(m, ax, ay, hr, 1, true);
+      const hr = tlAnchorRadii(a, 1);
+      tlSoftEllipse(m, ax, ay, Math.max(hr[0], a[5] / 2 + 70), Math.max(hr[1], a[6] / 2 + 70), 1, true);
     }
     m.restore();
     return mask;
@@ -2349,6 +2437,17 @@
         c2.restore();
         tlApplySeams(comp, s, flags);
         ctx.drawImage(comp, s.x0, TL_Y0, s.w, TL_H);
+        // v9-2q C5: hero bloom for fresh placements on this strip.
+        const nowB = performance.now();
+        for (const bid of Object.keys(tlHeroBlooms)) {
+          const bslot = CARDS_BY_ID.get(bid);
+          if (!bslot || !state.placed.includes(bid)) continue;
+          const ba = TL_ANCHOR_BY_ID.get(bid);
+          const bcx = ba ? ba[3] + ba[5] / 2 : bslot.x;
+          if (bcx < s.x0 - 200 || bcx > s.x1 + 200) continue;
+          const env = tlHeroBloomEnv(bid, nowB);
+          if (env > 0) tlDrawHeroBloom(ctx, s, flags, bid, env, iw, ih);
+        }
       }
     }
     ctx.restore();
@@ -2713,6 +2812,22 @@
       }
     }
     sctx.globalCompositeOperation = 'source-over';
+
+    // v9-2q C1: the broad dark V over P3-P5 in the overview was this room-darkness lightmap:
+    // the four corner oil lamps light the scroll ends, and the middle of the sheet stays in room
+    // shadow except inside placed-card pools. On the New Two-Layer map, lift the room shadow off
+    // the scroll sheet so the map tone is even; the desk/room around the sheet stays dark.
+    if (twoLayerActive()) {
+      const rx0 = (tx + SCROLL_LEFT * s) * sx;
+      const ry0 = (ty + SCROLL_TOP * s) * sy;
+      const rx1 = (tx + SCROLL_RIGHT * s) * sx;
+      const ry1 = (ty + SCROLL_BOTTOM * s) * sy;
+      sctx.save();
+      sctx.globalCompositeOperation = 'destination-out';
+      sctx.fillStyle = 'rgba(0,0,0,1)';
+      sctx.fillRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+      sctx.restore();
+    }
   }
 
   // v9-2e: natural warm point-light glow for each placed card (Luke t2018u). Strictly monotonic
@@ -4072,6 +4187,7 @@
     }
 
     activeBloomFracs[cardId] = 0.03;
+    tlHeroBlooms[cardId] = performance.now(); // v9-2q C5
     syncShroudBlooms(activeBloomFracs);
     syncUi();
     startRevealCamera(slot);

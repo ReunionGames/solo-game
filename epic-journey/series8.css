@@ -3306,3 +3306,16 @@ html.polarity-dark .hand-tray.fan-hand .hand-card.is-front.is-ready {
   opacity: 0.9;
 }
 .map-toggle-note[hidden] { display: none; }
+
+/* v9-2q C4: in the overview the fanned hand sat on top of the period nav and the hint.
+   Lift the overview bar so it ends above the fan (fan top is ~196px above the bottom on desktop,
+   ~144px on iPhone). */
+.overview-bar {
+  bottom: 204px;
+  padding-bottom: 8px;
+}
+@media (max-width: 430px) {
+  .overview-bar {
+    bottom: 152px;
+  }
+}
