@@ -35,9 +35,9 @@
       w: 3060,
       h: 3260,
       files: {
-        hybrid: 'beat-01-02-hybrid-10-4.webp?v=8-12',
-        sepia: 'beat-01-02-sepia-10-2.webp?v=8-12',
-        dark: 'beat-01-02-nocturnal-option-b.webp?v=8-12'
+        hybrid: 'beat-01-02-hybrid-10-4.webp?v=9-3e5',
+        sepia: 'beat-01-02-sepia-10-2.webp?v=9-3e5',
+        dark: 'beat-01-02-nocturnal-option-b.webp?v=9-3e5'
       }
     }
   ];
@@ -1938,7 +1938,7 @@
   // ==================== v9-2 LIVING-MAP PERIOD PACKS (manifest-driven, Periods 1..N) ====================
   // Oholiab production art: art/periods/period-0N/{manifest.json, base tiles, event stamps}.
   // Periods are discovered by probing period-01, period-02, ... so a new Period folder drops in with no code change.
-  const LIVING_ART_V = '?v=9-2l';
+  const LIVING_ART_V = '?v=9-3e5';
   const LIVING_PERIOD_MAX_PROBE = 12;
   const LIVING_THEME_KEYS = { hybrid: 'hybrid-10-4', sepia: 'sepia-10-2', dark: 'nocturnal-option-b' };
   const livingMap = {
@@ -2181,7 +2181,7 @@
   // Layer 2 is revealed only by placed cards: each placed card's own light pool (existing radius)
   // plus a soft r~220 pool on that card's own anchorRect (dual mask). Unplaced cards' anchorRects
   // are punched back to Layer 1 so a neighbour's pool never spoils them.
-  const TL_ART_V = '?v=9-3e2';
+  const TL_ART_V = '?v=9-3e5';
   const TL_DIR = ASSET_BASE + '/two-layer/';
   const TL_SEAL_SRC = ASSET_BASE + '/period-01-two-layer-v1/four-winds-seal.webp' + TL_ART_V;
   const TL_STRIPS = [
@@ -3505,7 +3505,7 @@
   // v9-2i (Luke t2024u/t2025u): seamless full-height scroll handles (unified-scroll-v3), one image per
   // handle and tone. The old cap/shaft/cap sliced handles in scroll-frame-v1 are no longer requested.
   const SCROLL_FRAME_DIR = ASSET_BASE + '/unified-scroll-v3/';
-  const SCROLL_HANDLE_V = '?v=9-2i';
+  const SCROLL_HANDLE_V = '?v=9-3e5';
   const scrollFrame = { imgs: {}, patterns: {}, ready: false };
   const SCROLL_FRAME_FILES = [
     'scroll-handle-left', 'scroll-handle-right',
@@ -3936,7 +3936,7 @@
   }
 
   // ==================== LIVING-LANDSCAPE PILOT LOADER (PART 2 READY) ====================
-  const LIVING_MANIFEST_URL = ASSET_BASE + '/pilot-living-v9-2/living-pilot-manifest.json?v=9-1d';
+  const LIVING_MANIFEST_URL = ASSET_BASE + '/pilot-living-v9-2/living-pilot-manifest.json?v=9-3e5';
   const livingPilot = {
     loaded: false,
     ready: false,
@@ -4115,6 +4115,159 @@
   let labPanelOpen = true;
   let labIO = null;
 
+  // v9-3e5: every Chronicle navigation puts the whole card box just below its header.
+  let labAnchor = null;
+  const LAB_ENTRY_GAP = 12;
+
+  function labNavigation(entry, phase) {
+    const api = window.CK_LAB_REVEAL;
+    if (api && api.navigate) api.navigate(entry, phase);
+  }
+
+  function releaseLabAnchor() {
+    if (!labAnchor) return;
+    const a = labAnchor;
+    labAnchor = null;
+    if (a.observer) a.observer.disconnect();
+    if (a.raf) cancelAnimationFrame(a.raf);
+    a.timers.forEach(clearTimeout);
+  }
+
+  function labEntryTarget(target) {
+    const sc = labScroll;
+    const head = labPanel && labPanel.querySelector('.lab-panel-head');
+    const sr = sc.getBoundingClientRect();
+    const viewTop = sr.top + sc.clientTop;
+    const hr = head ? head.getBoundingClientRect() : null;
+    // The header normally sits above #labScroll. Subtract its live height only
+    // from the point where the header begins, avoiding counting it twice.
+    let visibleTop = hr ? Math.max(viewTop, hr.top + hr.height) : viewTop;
+    visibleTop = Math.max(visibleTop, 0);
+    const inset = visibleTop - viewTop;
+    const offset = target.getBoundingClientRect().top - viewTop + sc.scrollTop;
+    const max = Math.max(0, sc.scrollHeight - sc.clientHeight);
+    return { top: Math.min(max, Math.max(0, offset - inset - LAB_ENTRY_GAP)), margin: inset + LAB_ENTRY_GAP };
+  }
+
+  function applyLabAnchor(force) {
+    const a = labAnchor;
+    if (!a || !labPanelOpen || !labScroll) return;
+    const target = labEntryEls.get(a.id);
+    if (!target || !target.isConnected) return;
+    const sc = labScroll;
+    const current = sc.scrollTop;
+    if (!force && Math.abs(current - a.expected) > 1.5) {
+      // Browser clamping after a layout shrink is still ours to correct.
+      const max = Math.max(0, sc.scrollHeight - sc.clientHeight);
+      if (!(a.expected > max && Math.abs(current - max) <= 1.5)) {
+        releaseLabAnchor();
+        return;
+      }
+    }
+    const calc = labEntryTarget(target);
+    target.style.scrollMarginTop = calc.margin + 'px';
+    if (Math.abs(sc.scrollTop - calc.top) > 0.5 || force) {
+      sc.scrollTo({ top: calc.top, behavior: 'instant' });
+    }
+    a.expected = sc.scrollTop;
+    a.positions.push(sc.scrollTop);
+    if (a.positions.length > 12) a.positions.shift();
+    labNavigation(target, 'sync');
+  }
+
+  function observeLabAnchor() {
+    const a = labAnchor;
+    if (!a || !a.observer) return;
+    a.observer.disconnect();
+    a.observer.observe(labScroll);
+    a.observer.observe(labPanel);
+    const head = labPanel.querySelector('.lab-panel-head');
+    if (head) a.observer.observe(head);
+    labEntryEls.forEach(el => a.observer.observe(el));
+  }
+
+  function scheduleLabAnchor() {
+    const a = labAnchor;
+    if (!a || a.raf) return;
+    a.raf = requestAnimationFrame(() => {
+      a.raf = 0;
+      if (labAnchor === a) applyLabAnchor(false);
+    });
+  }
+
+  function scrollLabToCard(cardId) {
+    const target = labEntryEls.get(cardId);
+    if (!target || !labScroll) return;
+    releaseLabAnchor();
+    labNavigation(target, 'before');
+    const a = { id: cardId, expected: labScroll.scrollTop, positions: [labScroll.scrollTop], raf: 0, timers: [], observer: null };
+    labAnchor = a;
+    applyLabAnchor(true);
+    target.classList.add('is-highlight-pulse');
+    setTimeout(() => target.classList.remove('is-highlight-pulse'), 1400);
+    if ('ResizeObserver' in window) {
+      a.observer = new ResizeObserver(() => { if (labAnchor === a) scheduleLabAnchor(); });
+      observeLabAnchor();
+    }
+    scheduleLabAnchor();
+    [120, 400, 900, 1500].forEach(ms => {
+      a.timers.push(setTimeout(() => { if (labAnchor === a) applyLabAnchor(false); }, ms));
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { if (labAnchor === a) scheduleLabAnchor(); }).catch(() => {});
+    }
+  }
+
+  if (labPanel && labScroll) {
+    // A simple tap (for example, to flip the card) keeps the initial alignment.
+    labPanel.addEventListener('wheel', releaseLabAnchor, { capture: true, passive: true });
+    labPanel.addEventListener('touchmove', releaseLabAnchor, { capture: true, passive: true });
+    labPanel.addEventListener('pointerdown', function (ev) {
+      if (ev.target === labScroll && ev.pointerType !== 'touch') releaseLabAnchor();
+    }, { capture: true, passive: true });
+    document.addEventListener('keydown', function (ev) {
+      if (!labAnchor || !labPanelOpen) return;
+      if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(ev.key)) return;
+      const t = ev.target;
+      if (ev.key === ' ' && t && t.closest && t.closest('button, [role="button"]')) return;
+      releaseLabAnchor();
+    }, { capture: true, passive: true });
+    labScroll.addEventListener('scroll', function () {
+      const a = labAnchor;
+      if (!a) return;
+      const now = labScroll.scrollTop;
+      if (Math.abs(now - a.expected) <= 1.5) return;
+      if (a.positions.some(v => Math.abs(v - now) <= 0.5)) {
+        // A stale event from an earlier correction; recheck on the next frame.
+        scheduleLabAnchor();
+        return;
+      }
+      const max = Math.max(0, labScroll.scrollHeight - labScroll.clientHeight);
+      if (a.expected > max && Math.abs(now - max) <= 1.5) { scheduleLabAnchor(); return; }
+      releaseLabAnchor();
+    }, { passive: true });
+    labScroll.addEventListener('load', scheduleLabAnchor, true);
+    labScroll.addEventListener('error', scheduleLabAnchor, true);
+    labScroll.addEventListener('transitionend', scheduleLabAnchor);
+    window.addEventListener('resize', scheduleLabAnchor);
+    window.addEventListener('load', scheduleLabAnchor);
+    window.addEventListener('pageshow', function (ev) {
+      if (ev.persisted) scheduleLabAnchor();
+    });
+    if (document.fonts && document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', scheduleLabAnchor);
+    }
+    labScroll.addEventListener('ck-chronicle-sweep', function (ev) {
+      const a = labAnchor;
+      if (!a) return;
+      if (ev.detail.phase === 'tracking') {
+        releaseLabAnchor();
+        return;
+      }
+      if (labEntryEls.get(a.id) === ev.detail.zone) applyLabAnchor(false);
+    });
+  }
+
   function setLabPanelOpen(open, scrollToCardId) {
     labPanelOpen = !!open;
     document.body.classList.toggle('lab-open', labPanelOpen);
@@ -4129,15 +4282,11 @@
       syncMapPlates(true);
     }
 
-    if (labPanelOpen && scrollToCardId) {
-      const target = labEntryEls.get(scrollToCardId);
-      if (target) {
-        requestAnimationFrame(() => {
-          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          target.classList.add('is-highlight-pulse');
-          setTimeout(() => target.classList.remove('is-highlight-pulse'), 1400);
-        });
-      }
+    if (!labPanelOpen) {
+      releaseLabAnchor();
+      labNavigation(null, 'before');
+    } else if (scrollToCardId) {
+      scrollLabToCard(scrollToCardId);
     }
     syncLabRevealActives();
   }
@@ -4376,6 +4525,10 @@
     });
 
     labScroll.appendChild(frag);
+    if (labAnchor) {
+      observeLabAnchor();
+      applyLabAnchor(true);
+    }
 
     if (labIO) labIO.disconnect();
     visibleLabIds.clear();
@@ -4532,7 +4685,7 @@
 
   function ensureCardSprite() {
     if (cardSpriteCache.img) return;
-    cardSpriteCache.img = loadDecodedCanvasImg(ASSET_BASE + '/overview-cards-sprite-52.webp?v=8-14', function () {
+    cardSpriteCache.img = loadDecodedCanvasImg(ASSET_BASE + '/overview-cards-sprite-52.webp?v=9-3e5', function () {
       cardSpriteCache.decoded = true;
       scheduleMapRender(); // repaint straight away so the mini cards appear with zero flash
     });
@@ -6352,7 +6505,7 @@
       ev.preventDefault();
       applyAppearance(next);
       const nb = appearanceSeg.querySelector('[data-appearance="' + next + '"]');
-      if (nb) nb.focus();
+      if (nb) nb.focus({ preventScroll: true });
     });
   }
   function onDeviceSchemeChange() {

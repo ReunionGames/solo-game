@@ -1135,6 +1135,20 @@
     }
 
     function cancelOwnFollow(reason) { stopFollow(reason || 'cancelled'); }
+    cancelOwnFollow.matches = entry => entry === zone;
+    cancelOwnFollow.isTracking = () => !!follow && followStatus === 'tracking';
+    cancelOwnFollow.sync = () => {
+      if (!follow || followStatus === 'tracking') return;
+      if (follow.expected === follow.sc.scrollTop) return;
+      follow.programmatic = true;
+      follow.expected = follow.sc.scrollTop;
+      follow.position = follow.sc.scrollTop;
+      follow.positions.push(follow.sc.scrollTop);
+      if (follow.positions.length > 12) follow.positions.shift();
+    };
+    function notifyChronicle(sc, phase) {
+      sc.dispatchEvent(new CustomEvent('ck-chronicle-sweep', { detail: { zone: zone, phase: phase } }));
+    }
 
     function startFollow() {
       stopFollow('restarted');
@@ -1143,6 +1157,7 @@
       followFraction = null;
       const sc = zone.closest('#labScroll');
       const mediaReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (sc) notifyChronicle(sc, 'start');
       if (reduceMotion || mediaReduced) { followStatus = 'reduced-motion'; return; }
       if (!sc || !translationStack || !cardWell) { followStatus = 'none'; return; }
       const view = followView(sc);
@@ -1197,6 +1212,8 @@
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         stopFollow('reduced-motion'); return;
       }
+      if (followStatus !== 'tracking') notifyChronicle(sc, 'layout');
+      if (follow !== f) return;
       const current = sc.scrollTop;
       if (Math.abs(current - f.expected) > 1) { stopFollow('cancelled-scroll'); return; }
 
@@ -1213,12 +1230,14 @@
       // Absolute content position, driven by this frame's wave radius.
       const middle = view.height / 2;
       const desired = current + (waveY - view.top - middle);
-      if (desired <= f.position + 0.01) return; // Wait until the wave reaches the middle; never scroll back up.
+      if (R <= 0) return; // Do not move until the wave itself starts.
+      if (desired <= f.position + 0.01 || waveY <= view.top + middle) return; // Wait until the wave passes the middle; never scroll back up.
 
       const maxScroll = Math.max(0, sc.scrollHeight - sc.clientHeight);
       const bottomScroll = current + toBottom;
       const next = clamp(Math.min(desired, bottomScroll), current, maxScroll);
       if (next > current) {
+        if (followStatus !== 'tracking') notifyChronicle(sc, 'tracking');
         f.programmatic = true;
         sc.scrollTop = next;
         f.position = next;
@@ -1368,5 +1387,16 @@
     };
   }
 
-  window.CK_LAB_REVEAL = { create: createLabReveal };
+  window.CK_LAB_REVEAL = {
+    create: createLabReveal,
+    navigate: function (entry, phase) {
+      const active = activeWaveFollow;
+      if (!active) return;
+      if (phase === 'before') {
+        if (!entry || !active.matches(entry) || active.isTracking()) active('cancelled-navigation');
+      } else if (phase === 'sync' && active.matches(entry)) {
+        active.sync();
+      }
+    }
+  };
 })();

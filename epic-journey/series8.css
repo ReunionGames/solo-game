@@ -2333,6 +2333,7 @@ body:not(.lab-open) .lab-ribbon-tab {
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  overflow-anchor: none;
   padding: 16px 14px calc(env(safe-area-inset-bottom, 0px) + 32px) 14px;
   display: flex;
   flex-direction: column;
@@ -2341,6 +2342,7 @@ body:not(.lab-open) .lab-ribbon-tab {
 
 /* Individual Card Entry inside the Dark Vellum Reveal Lab */
 .lab-entry {
+  scroll-margin-top: 12px;
   flex: 0 0 auto;
   position: relative;
   border-radius: 12px;
@@ -3340,28 +3342,28 @@ html.polarity-dark .hand-tray.fan-hand .hand-card.is-front.is-ready {
   font-style: normal;
   font-weight: 400 900;
   font-display: block;
-  src: url('./fonts/cinzel.woff2?v=9-3e4') format('woff2');
+  src: url('./fonts/cinzel.woff2?v=9-3e5') format('woff2');
 }
 @font-face {
   font-family: 'EB Garamond';
   font-style: normal;
   font-weight: 400 800;
   font-display: block;
-  src: url('./fonts/eb-garamond.woff2?v=9-3e4') format('woff2');
+  src: url('./fonts/eb-garamond.woff2?v=9-3e5') format('woff2');
 }
 @font-face {
   font-family: 'EB Garamond';
   font-style: italic;
   font-weight: 400 800;
   font-display: block;
-  src: url('./fonts/eb-garamond-italic.woff2?v=9-3e4') format('woff2');
+  src: url('./fonts/eb-garamond-italic.woff2?v=9-3e5') format('woff2');
 }
 @font-face {
   font-family: 'Frank Ruhl Libre';
   font-style: normal;
   font-weight: 300 900;
   font-display: block;
-  src: url('./fonts/frank-ruhl-libre.woff2?v=9-3e4') format('woff2');
+  src: url('./fonts/frank-ruhl-libre.woff2?v=9-3e5') format('woff2');
 }
 
 /* ===== v9-3e3: identical px line boxes for English and Hebrew/Greek in every shared block =====
