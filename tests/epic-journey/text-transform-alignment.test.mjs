@@ -21,7 +21,18 @@ for (const dir of ['epic-preview', 'epic-journey']) {
       const marker = name === 'tl-p' ? '<div class="tl tl-p\'' : '<div class="tl ' + name + '">';
       assert.ok(game.includes(marker), name + ' uses a shared block');
     }
-    assert.match(reveal, /Math\.max\(a\.height, b\.height\)/);
+    // v9-3e3: the shared cell is sized to the lower bottom edge of the two languages.
+    assert.match(reveal, /Math\.max\(enRect\.bottom, hbRect\.bottom/);
+    // v9-3e3: lines are no longer spread or centred across the shared cell.
+    assert.doesNotMatch(reveal, /centre a shorter English passage/);
+    // v9-3e3: one explicit px line-height per block type, shared by both languages and their spans.
+    assert.match(css, /\.tl > \.en-line,\s*\.tl > \.hb-line,\s*\.tl > \.en-line \*,\s*\.tl > \.hb-line \* \{\s*line-height:\s*var\(--tl-lh\) !important;/);
+    // v9-3e3: fonts are self-hosted, including the Hebrew serif.
+    assert.match(css, /font-family: 'Frank Ruhl Libre';[\s\S]*?\.\/fonts\/frank-ruhl-libre\.woff2\?v=/);
+    assert.doesNotMatch(html, /fonts\.googleapis\.com/);
+    for (const f of ['frank-ruhl-libre', 'eb-garamond', 'eb-garamond-italic', 'cinzel']) {
+      assert.ok(fs.existsSync(path.join(root, dir, 'fonts', f + '.woff2')), f + ' font file exists');
+    }
     assert.match(reveal, /new ResizeObserver/);
     assert.match(reveal, /loadingdone/);
 

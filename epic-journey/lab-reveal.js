@@ -142,53 +142,61 @@
     return { W: raw.W, H: raw.H, cw: raw.cw, ch: raw.ch, K: { n, o, d2, f, fr, inFade, hb } };
   }
 
-  // v9-3e2: shared translation blocks, based on Reveal Lab slot 2.
+  // v9-3e2/v9-3e3: shared translation blocks, based on Reveal Lab slot 2.
   // Each English block and its Hebrew/Greek counterpart share one grid cell sized
-  // to the taller language. The shorter language's lines are spread across that
-  // same cell, so the sweep crosses matching text. Layout never changes on completion.
+  // to the taller language. v9-3e3: CSS gives both languages the same px line-height,
+  // and the lines are NOT spread or centred any more. Line 1 of each language starts
+  // on the same line box, so line N of one sits on line N of the other whatever the
+  // platform fonts are. Only a whole-block shift corrects font-metric differences.
   const translationControllers = new Map();
   const pendingTranslations = new Set();
   let translationObserver = null;
   let translationFrame = 0;
   let translationWindowWidth = window.innerWidth;
 
-  function translationInfo(el) {
+  function scaleOf(el) {
     const base = el.getBoundingClientRect();
     const rawScale = el.offsetWidth && base.width ? base.width / el.offsetWidth : 1;
-    const k = Math.abs(rawScale - 1) < 0.02 ? 1 : rawScale;
-    const fontSize = parseFloat(getComputedStyle(el).fontSize) || 16;
-    const words = el._translationWords || (el._translationWords = Array.from(el.querySelectorAll('.wd, .hb-ch')));
-    const lines = [];
-    const threshold = Math.max(4, fontSize * 0.45);
-    for (const word of words) {
-      const glyph = word.classList.contains('wd') ? (word.firstElementChild || word) : word;
-      const r = glyph.getBoundingClientRect();
-      if (!r.width && !r.height) continue;
-      const y = (r.top + r.height / 2 - base.top) / k - (word._translationOffset || 0);
-      let line = null;
-      for (let i = lines.length - 1; i >= Math.max(0, lines.length - 3); i--) {
-        if (Math.abs(lines[i].sum / lines[i].words.length - y) <= threshold) {
-          line = lines[i];
-          break;
-        }
-      }
-      if (!line) {
-        line = { sum: 0, words: [] };
-        lines.push(line);
-      }
-      line.sum += y;
-      line.words.push(word);
-    }
-    lines.forEach(line => { line.center = line.sum / line.words.length; });
-    lines.sort((a, b) => a.center - b.center);
-    return { height: base.height / k, lines: lines };
+    return Math.abs(rawScale - 1) < 0.02 ? 1 : rawScale;
   }
 
-  function setTranslationOffset(word, offset) {
-    const value = Math.abs(offset) < 0.05 ? 0 : Math.round(offset * 1000) / 1000;
-    if ((word._translationOffset || 0) === value) return;
-    word._translationOffset = value;
-    word.style.transform = value ? 'translateY(' + value + 'px)' : '';
+  // Top of the first rendered line, from the text itself (Range rects), in the
+  // element's own unscaled px, relative to the shared block's top, with any
+  // whole-block shift removed.
+  function firstLineTop(el, blockTop, k) {
+    const tops = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !node.nodeValue.trim()) continue;
+      if (node.parentElement && node.parentElement.closest('.info-chip-dot')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const rects = range.getClientRects();
+      for (let i = 0; i < rects.length; i++) {
+        if (rects[i].width < 0.5 || rects[i].height < 0.5) continue;
+        tops.push(rects[i].top);
+      }
+    }
+    if (!tops.length) return null;
+    return (Math.min.apply(null, tops) - blockTop) / k - (el._translationShift || 0);
+  }
+
+  function setBlockShift(el, shift) {
+    const value = Math.abs(shift) < 0.05 ? 0 : Math.round(shift * 1000) / 1000;
+    if ((el._translationShift || 0) === value) return;
+    el._translationShift = value;
+    el.style.transform = value ? 'translateY(' + value + 'px)' : '';
+  }
+
+  function clearWordOffsets(el) {
+    const words = el._translationWords || (el._translationWords = Array.from(el.querySelectorAll('.wd, .hb-ch')));
+    for (const word of words) {
+      if (word._translationOffset) {
+        word._translationOffset = 0;
+        word.style.transform = '';
+      }
+    }
   }
 
   function fitTranslationBlocks(controllers) {
@@ -200,46 +208,32 @@
       fitted.push(ctrl);
       for (const p of ctrl.pairs) pairs.push(p);
     }
+    // Reset earlier shifts before measuring.
     for (const p of pairs) {
-      p.a = translationInfo(p.en);
-      p.b = translationInfo(p.hb);
+      clearWordOffsets(p.en);
+      clearWordOffsets(p.hb);
+      setBlockShift(p.en, 0);
+      setBlockShift(p.hb, 0);
+      if (p.block.style.minHeight) p.block.style.minHeight = '';
     }
     for (const p of pairs) {
-      const a = p.a, b = p.b;
-      const height = Math.max(a.height, b.height);
-      p.block.style.minHeight = height.toFixed(3) + 'px';
+      const blockRect = p.block.getBoundingClientRect();
+      const k = scaleOf(p.en);
+      const enTop = firstLineTop(p.en, blockRect.top, k);
+      const hbTop = firstLineTop(p.hb, blockRect.top, k);
+      let enShift = 0, hbShift = 0;
+      if (enTop !== null && hbTop !== null) {
+        // Move the language whose first line sits higher down to the other one.
+        if (enTop < hbTop) enShift = hbTop - enTop;
+        else hbShift = enTop - hbTop;
+      }
+      setBlockShift(p.en, enShift);
+      setBlockShift(p.hb, hbShift);
+      const enRect = p.en.getBoundingClientRect();
+      const hbRect = p.hb.getBoundingClientRect();
+      const height = Math.max(enRect.bottom, hbRect.bottom, blockRect.top) - blockRect.top;
+      p.block.style.minHeight = (height / k).toFixed(3) + 'px';
       p.block.dataset.aligned = 'true';
-
-      const ref = a.height >= b.height ? a : b;
-      const other = ref === a ? b : a;
-      for (const line of ref.lines) {
-        for (const word of line.words) setTranslationOffset(word, 0);
-      }
-      if (!ref.lines.length || !other.lines.length) {
-        for (const line of other.lines) {
-          for (const word of line.words) setTranslationOffset(word, 0);
-        }
-        continue;
-      }
-      const first = ref.lines[0].center;
-      const last = ref.lines[ref.lines.length - 1].center;
-      const n = other.lines.length;
-      other.lines.forEach((line, i) => {
-        let target;
-        if (other === a && a.lines.length !== ref.lines.length) {
-          // Keep the final English reading text at its natural line spacing:
-          // centre a shorter English passage within the taller translated block.
-          target = line.center + (first + last) / 2 - (other.lines[0].center + other.lines[n - 1].center) / 2;
-        } else if (n === 1) {
-          target = (first + last) / 2;
-        } else if (ref.lines.length === 1) {
-          target = line.center + first - (other.lines[0].center + other.lines[n - 1].center) / 2;
-        } else {
-          target = first + (last - first) * i / (n - 1);
-        }
-        const offset = target - line.center;
-        for (const word of line.words) setTranslationOffset(word, offset);
-      });
     }
     for (const ctrl of fitted) {
       ctrl.width = ctrl.stack.clientWidth;
