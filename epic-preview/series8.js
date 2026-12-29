@@ -147,7 +147,7 @@
   // URL params (?spacing=breath|uniform|wide, ?path=caravan|ribbon|straight, ?stickers=off|on) win
   // over localStorage (epic_spacing, epic_path_style, epic_old_stickers) and are saved to it.
   const MAP_TOGGLE_DEFAULTS = { spacing: 'breath', path: 'caravan', stickers: 'off', map: 'new', seal: 'on' };
-  const MAP_TOGGLE_ALLOWED = { spacing: ['breath', 'uniform', 'wide'], path: ['caravan', 'ribbon', 'straight'], stickers: ['off', 'on'], map: ['new', 'current'], seal: ['on', 'off'] };
+  const MAP_TOGGLE_ALLOWED = { spacing: ['breath', 'uniform', 'wide'], path: ['caravan', 'ribbon', 'straight'], stickers: ['off', 'on'], map: ['new', 'heroes', 'current'], seal: ['on', 'off'] };
   const MAP_TOGGLE_KEYS = { spacing: 'epic_spacing', path: 'epic_path_style', stickers: 'epic_old_stickers', map: 'epic_map', seal: 'epic_four_winds_seal' };
   const MAP_TOGGLE_URL = { spacing: 'spacing', path: 'path', stickers: 'stickers', map: 'map', seal: 'seal' };
   const mapToggles = { spacing: 'breath', path: 'caravan', stickers: 'off', map: 'new', seal: 'on' };
@@ -170,7 +170,7 @@
       }
     });
     // v9-2p: the New Two-Layer strips are painted for Tight + Period Breath (315/+70) only.
-    if (mapToggles.spacing !== 'breath' && mapToggles.map === 'new') mapToggles.map = 'current';
+    if (mapToggles.spacing !== 'breath' && (mapToggles.map === 'new' || mapToggles.map === 'heroes')) mapToggles.map = 'current';
   })();
 
   const BASE_SLOT_DX = 400;          // the locked 52-card layout the current map art was painted for
@@ -686,6 +686,7 @@
   function tlUnionFrame(slot, preferredScale) {
     if (!slot || !slot.card || typeof TL_ANCHOR_BY_ID === 'undefined') return null;
     if (!tlWanted()) return null;
+    if (popWanted()) return popCellFrame(slot, preferredScale);
     const a = TL_ANCHOR_BY_ID.get(slot.card.id);
     if (!a) return null;
     const pi = tlPeriodForSlot(slot.slotNum);
@@ -2167,7 +2168,7 @@
   // Layer 2 is revealed only by placed cards: each placed card's own light pool (existing radius)
   // plus a soft r~220 pool on that card's own anchorRect (dual mask). Unplaced cards' anchorRects
   // are punched back to Layer 1 so a neighbour's pool never spoils them.
-  const TL_ART_V = '?v=9-2t';
+  const TL_ART_V = '?v=9-3a';
   const TL_DIR = ASSET_BASE + '/two-layer/';
   const TL_SEAL_SRC = ASSET_BASE + '/period-01-two-layer-v1/four-winds-seal.webp' + TL_ART_V;
   const TL_STRIPS = [
@@ -2197,7 +2198,7 @@
   const tlState = { seal: null, sealLoading: false, scratch: {}, fade: null, animating: false };
 
   function tlSpacingOk() { return mapToggles.spacing === 'breath'; }
-  function tlWanted() { return mapToggles.map === 'new' && tlSpacingOk(); }
+  function tlWanted() { return (mapToggles.map === 'new' || mapToggles.map === 'heroes') && tlSpacingOk(); }
   function tlStripReady(s) { return !!(s.l1 && s.l2) && !s.failed; }
   // Any strip drawn? (used for sticker suppression / debug)
   function twoLayerActive() {
@@ -2226,10 +2227,20 @@
     }
     return img;
   }
+  function tlL2Src(s) {
+    return heroesWanted() ? TL_DIR + 'v9-2t-heroes/p' + s.p + '-layer2.webp' + TL_ART_V
+                          : TL_DIR + 'p' + s.p + '-layer2.webp' + TL_ART_V;
+  }
   function tlEnsureStrip(s) {
+    const wantHero = heroesWanted();
+    if ((s.l1 || s.l2 || s.loading) && s.heroArt !== undefined && s.heroArt !== wantHero) {
+      if (s.loading) return;
+      tlReleaseStrip(s);
+    }
     if (s.loading || s.failed || tlStripReady(s)) return;
     s.loading = true;
-    tlEnsureSeamPatches(s);
+    s.heroArt = wantHero;
+    if (wantHero) tlEnsureSeamPatches(s);
     let pending = 2, bad = false;
     const fin = function () {
       pending--;
@@ -2239,7 +2250,7 @@
       scheduleMapRender();
     };
     tlLoadImg(TL_DIR + 'p' + s.p + '-layer1.webp' + TL_ART_V, function (img) { s.l1 = img; fin(); }, function () { bad = true; fin(); });
-    tlLoadImg(TL_DIR + 'p' + s.p + '-layer2.webp' + TL_ART_V, function (img) { s.l2 = img; fin(); }, function () { bad = true; fin(); });
+    tlLoadImg(tlL2Src(s), function (img) { s.l2 = img; fin(); }, function () { bad = true; fin(); });
   }
   function tlEnsureSeal() {
     if (tlState.seal || tlState.sealLoading) return;
@@ -2628,11 +2639,12 @@
   // v9-2s: restore Layer 2 detail that only one strip has in a seam overlap.
   // Drawn after both strips because the right strip's Layer 1 otherwise covers the left strip's heroes.
   function tlEnsureSeamPatches(s) {
+    if (!heroesWanted()) return;
     for (const pt of TL_SEAM_PATCHES) {
       if (pt.p !== s.p || pt.img || pt.loading || pt.failed) continue;
       pt.loading = true;
       const gen = pt.gen || 0;
-      tlLoadImg(TL_DIR + pt.file + TL_ART_V, function (img) {
+      tlLoadImg(TL_DIR + 'v9-2t-heroes/' + pt.file + TL_ART_V, function (img) {
         if ((pt.gen || 0) !== gen) return;
         pt.loading = false;
         pt.img = img;
@@ -2720,7 +2732,303 @@
     }
   }
 
+  // ==================== v9-3a POPULATED AFTER-MAP: OWNERSHIP CELLS + INK SPREAD ====================
+  // One continuous after layer (Layer 2). The map is split into 52 cells, one per card, by nearest
+  // card ALONG Ezra's route (cell-owner-index.png, 8 world px per texel, borders feathered 70 px).
+  // Placing a card spreads ink outwards from the card's rounded rect, clipped to its own cell, over
+  // ~900 ms, until the whole cell is the after layer. Unplaced cells stay plain. Saved progress
+  // shows placed cells already detailed.
+  const POP_INDEX_SRC = TL_DIR + 'cell-owner-index.png' + TL_ART_V;
+  const POP_STEP = 8;
+  const POP_X0 = 540, POP_Y0 = 340;
+  const POP_SPREAD_MS = 900;
+  const POP_FRONT_SOFT = 70;       // world px soft edge of the spreading front
+  const POP_NOISE_AMP = 110;       // world px irregularity of the front
+  const POP_CARD_HW = 77, POP_CARD_HH = 107.5, POP_CARD_R = 12;
+  const popState = { img: null, loading: false, failed: false, w: 0, h: 0, own: null, oth: null, wt: null,
+                     base: null, baseKey: '', cells: null, maskCanvas: null, maskData: null };
+  const popSpreads = {};           // cardId -> start ms (fresh placements only)
+
+  function popWanted() { return mapToggles.map === 'new' && tlSpacingOk(); }
+  function heroesWanted() { return mapToggles.map === 'heroes' && tlSpacingOk(); }
+
+  function popEnsureIndex() {
+    if (popState.own || popState.loading || popState.failed) return;
+    popState.loading = true;
+    tlLoadImg(POP_INDEX_SRC, function (img) {
+      try {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, w, h).data;
+        const n = w * h;
+        const own = new Uint8Array(n), oth = new Uint8Array(n), wt = new Float32Array(n);
+        const cells = {};
+        for (let i = 0; i < n; i++) {
+          own[i] = px[i * 4];
+          oth[i] = px[i * 4 + 1];
+          wt[i] = px[i * 4 + 2] / 255;
+        }
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const o = own[y * w + x];
+            if (!o) continue;
+            let b = cells[o];
+            if (!b) b = cells[o] = { x0: x, y0: y, x1: x, y1: y };
+            if (x < b.x0) b.x0 = x; if (x > b.x1) b.x1 = x;
+            if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y;
+          }
+        }
+        popState.w = w; popState.h = h;
+        popState.own = own; popState.oth = oth; popState.wt = wt;
+        popState.cells = cells;
+        popState.loading = false;
+        popState.baseKey = '';
+        scheduleMapRender();
+      } catch (e) {
+        popState.loading = false; popState.failed = true;
+      }
+    }, function () { popState.loading = false; popState.failed = true; });
+  }
+
+  function popSlotForN(n) { return CARDS_BY_SLOT.get(n); }
+
+  // Distance from a world point to the outside of the card's rounded rectangle (0 inside).
+  function popCardDist(slot, x, y) {
+    const qx = Math.abs(x - slot.x) - (POP_CARD_HW - POP_CARD_R);
+    const qy = Math.abs(y - slot.y) - (POP_CARD_HH - POP_CARD_R);
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+    return Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - POP_CARD_R * (qx > 0 || qy > 0 ? 0 : 1) + (qx > 0 || qy > 0 ? 0 : 0);
+  }
+
+  function popNoise(x, y, seed) {
+    return Math.sin(x * 0.0041 + seed * 1.7) * Math.sin(y * 0.0037 - seed * 0.9) * 0.55
+         + Math.sin((x + y) * 0.0093 + seed * 2.3) * 0.30
+         + Math.sin((x - y) * 0.0171 - seed * 1.1) * 0.15;
+  }
+
+  function popSpreadProgress(cardId, now) {
+    const t0 = popSpreads[cardId];
+    if (t0 == null) return 1;
+    if (t0 < 0) return 0; // still waiting for the first presented frame
+    if (popState.hold != null) return popState.hold; // proof captures only
+    if (prefersReducedMotion()) { delete popSpreads[cardId]; return 1; }
+    const p = (now - t0) / POP_SPREAD_MS;
+    if (p >= 1) { delete popSpreads[cardId]; return 1; }
+    return Math.max(0, p);
+  }
+
+  // Settled membership: every placed cell fully revealed, with feathered shared borders.
+  function popBuildBase() {
+    const key = state.placed.join(',');
+    if (popState.base && popState.baseKey === key) return popState.base;
+    const n = popState.w * popState.h;
+    const base = popState.base && popState.base.length === n ? popState.base : new Float32Array(n);
+    const placed = new Uint8Array(53);
+    for (let i = 0; i < state.placed.length; i++) {
+      const slot = CARDS_BY_ID.get(state.placed[i]);
+      if (slot) placed[slot.slotNum] = 1;
+    }
+    const own = popState.own, oth = popState.oth, wt = popState.wt;
+    for (let i = 0; i < n; i++) {
+      const a = placed[own[i]];
+      const o = oth[i];
+      if (!o) { base[i] = a; continue; }
+      const b = placed[o];
+      base[i] = a === b ? a : wt[i] * a + (1 - wt[i]) * b;
+    }
+    popState.base = base;
+    popState.baseKey = key;
+    return base;
+  }
+
+  // Returns the low-res reveal mask canvas, or null if nothing is revealed.
+  function popBuildMask() {
+    if (!popState.own) { popEnsureIndex(); return null; }
+    const w = popState.w, h = popState.h;
+    const base = popBuildBase();
+    const now = performance.now();
+    let out = base;
+    const active = [];
+    for (const id of Object.keys(popSpreads)) {
+      if (!state.placed.includes(id)) { delete popSpreads[id]; continue; }
+      const p = popSpreadProgress(id, now);
+      if (p < 1) active.push([id, p]);
+    }
+    if (active.length) {
+      out = new Float32Array(base);
+      const placed = new Uint8Array(53);
+      for (const id of state.placed) { const s = CARDS_BY_ID.get(id); if (s) placed[s.slotNum] = 1; }
+      for (const [id, p] of active) {
+        const slot = CARDS_BY_ID.get(id);
+        if (!slot) continue;
+        const n = slot.slotNum;
+        const cell = popState.cells[n];
+        if (!cell) continue;
+        const ep = 1 - Math.pow(1 - p, 1.6);
+        // Front distance grows from the card edge to past the farthest point of the cell.
+        let maxD = 0;
+        const corners = [[cell.x0, cell.y0], [cell.x1, cell.y0], [cell.x0, cell.y1], [cell.x1, cell.y1]];
+        for (const [cx, cy] of corners) {
+          maxD = Math.max(maxD, popCardDist(slot, POP_X0 + (cx + 0.5) * POP_STEP, POP_Y0 + (cy + 0.5) * POP_STEP));
+        }
+        const reach = maxD + POP_NOISE_AMP + POP_FRONT_SOFT;
+        const front = ep * reach;
+        const x0 = Math.max(0, cell.x0 - 6), x1 = Math.min(w - 1, cell.x1 + 6);
+        const y0 = Math.max(0, cell.y0 - 6), y1 = Math.min(h - 1, cell.y1 + 6);
+        for (let y = y0; y <= y1; y++) {
+          const wy = POP_Y0 + (y + 0.5) * POP_STEP;
+          for (let x = x0; x <= x1; x++) {
+            const i = y * w + x;
+            const o = popState.own[i], q = popState.oth[i];
+            if (o !== n && q !== n) continue;
+            const wx = POP_X0 + (x + 0.5) * POP_STEP;
+            const d = Math.max(0, popCardDist(slot, wx, wy)) + popNoise(wx, wy, n) * POP_NOISE_AMP;
+            let s = (front - d) / POP_FRONT_SOFT + 0.5;
+            s = s <= 0 ? 0 : s >= 1 ? 1 : s * s * (3 - 2 * s);
+            // Membership of this card's cell at this texel (feathered border).
+            let m;
+            if (o === n) m = q ? popState.wt[i] : 1;
+            else m = 1 - popState.wt[i];
+            // Only the part of the texel that belongs to this cell is still spreading;
+            // the neighbour's share keeps its settled value.
+            const settledOther = o === n ? (q && placed[q] ? 1 - m : 0) : (placed[o] ? 1 - m : 0);
+            out[i] = Math.min(1, settledOther + m * s);
+          }
+        }
+      }
+      popState.animating = true;
+    }
+    let any = active.length > 0;
+    if (!any) {
+      for (const id of state.placed) { if (CARDS_BY_ID.get(id)) { any = true; break; } }
+    }
+    if (!any) return null;
+    if (!popState.maskCanvas) {
+      popState.maskCanvas = document.createElement('canvas');
+      popState.maskCanvas.width = w; popState.maskCanvas.height = h;
+      popState.maskData = popState.maskCanvas.getContext('2d').createImageData(w, h);
+    }
+    const data = popState.maskData.data;
+    for (let i = 0; i < out.length; i++) {
+      const v = Math.round(out[i] * 255);
+      data[i * 4] = 255; data[i * 4 + 1] = 255; data[i * 4 + 2] = 255; data[i * 4 + 3] = v;
+    }
+    popState.maskCanvas.getContext('2d').putImageData(popState.maskData, 0, 0);
+    return popState.maskCanvas;
+  }
+
+  function drawPopulatedMap(ctx, vMinX, vMaxX) {
+    const mobile = window.innerWidth <= 820;
+    const drawn = TL_STRIPS.map(tlStripReady);
+    TL_STRIPS.forEach(function (s) {
+      const near = s.x1 >= vMinX - 1800 && s.x0 <= vMaxX + 1800;
+      if (near) tlEnsureStrip(s);
+      else if (mobile && (s.l1 || s.l2) && (s.x1 < vMinX - TL_KEEP_MARGIN || s.x0 > vMaxX + TL_KEEP_MARGIN)) tlReleaseStrip(s);
+    });
+    popEnsureIndex();
+    popState.animating = false;
+    const mask = popBuildMask();
+    let animating = popState.animating;
+    ctx.save();
+    clipToScrollSheet(ctx);
+    for (let i = 0; i < TL_STRIPS.length; i++) {
+      const s = TL_STRIPS[i];
+      if (!tlStripReady(s)) continue;
+      if (s.x1 < vMinX - 50 || s.x0 > vMaxX + 50) continue;
+      const iw = s.l1.naturalWidth, ih = s.l1.naturalHeight;
+      const flags = tlSeamFlags(i, drawn);
+      if (flags.left || flags.right) {
+        const f1 = tlScratch('fade', iw, ih);
+        const g1 = f1.getContext('2d');
+        g1.setTransform(1, 0, 0, 1, 0, 0);
+        g1.globalCompositeOperation = 'source-over';
+        g1.clearRect(0, 0, iw, ih);
+        g1.drawImage(s.l1, 0, 0, iw, ih);
+        tlApplySeams(f1, s, flags);
+        ctx.drawImage(f1, s.x0, TL_Y0, s.w, TL_H);
+      } else {
+        ctx.drawImage(s.l1, 0, 0, iw, ih, s.x0, TL_Y0, s.w, TL_H);
+      }
+      if (!mask) continue;
+      const comp = tlScratch('comp', iw, ih);
+      const c2 = comp.getContext('2d');
+      c2.setTransform(1, 0, 0, 1, 0, 0);
+      c2.globalCompositeOperation = 'source-over';
+      c2.imageSmoothingEnabled = true;
+      c2.imageSmoothingQuality = 'high';
+      c2.clearRect(0, 0, iw, ih);
+      c2.drawImage(s.l2, 0, 0, iw, ih);
+      c2.save();
+      c2.globalCompositeOperation = 'destination-in';
+      // Low-res owner mask, upscaled smoothly so the 70 px feather stays soft.
+      const sx = (s.x0 - POP_X0) / POP_STEP, sy = (TL_Y0 - POP_Y0) / POP_STEP;
+      c2.drawImage(mask, sx, sy, s.w / POP_STEP, TL_H / POP_STEP, 0, 0, iw, ih);
+      c2.restore();
+      tlApplySeams(comp, s, flags);
+      ctx.drawImage(comp, s.x0, TL_Y0, s.w, TL_H);
+    }
+    ctx.restore();
+    if (animating) scheduleMapRender();
+  }
+
+  // Camera: card plus as much of its cell as fits at play zoom; if the cell is large, keep play zoom
+  // and shift toward the cell's centre only as far as the card stays nicely on screen.
+  function popCellFrame(slot, preferredScale) {
+    if (!slot || !popWanted()) return null;
+    if (!popState.own) { popEnsureIndex(); return null; }
+    const cell = popState.cells[slot.slotNum];
+    if (!cell) return null;
+    const mobile = cachedVw <= 430;
+    const pad = 12;
+    const side = mobile ? 12 : 16;
+    let hud = 64;
+    const hEl = document.getElementById('hudTop');
+    if (hEl) {
+      const r = hEl.getBoundingClientRect();
+      if (r.height > 0) hud = Math.max(hud, r.bottom - cachedVpTop);
+    }
+    const dock = cachedVh - (mobile ? 146 : 196);
+    const top = hud + pad;
+    const bottom = Math.max(top + 100, dock - pad);
+    const cx0 = POP_X0 + cell.x0 * POP_STEP, cx1 = POP_X0 + (cell.x1 + 1) * POP_STEP;
+    const cy0 = POP_Y0 + cell.y0 * POP_STEP, cy1 = POP_Y0 + (cell.y1 + 1) * POP_STEP;
+    const cardX0 = slot.x - JUMP_CARD_W / 2, cardX1 = slot.x + JUMP_CARD_W / 2;
+    const cardY0 = slot.y - 112.5, cardY1 = slot.y + JUMP_CARD_H / 2;
+    const x0 = Math.min(cardX0, cx0), x1 = Math.max(cardX1, cx1);
+    const y0 = Math.min(cardY0, cy0), y1 = Math.max(cardY1, cy1);
+    const desired = preferredScale || getPlayScale();
+    const fit = Math.min((cachedVw - 2 * side) / (x1 - x0), (bottom - top) / (y1 - y0));
+    // Don't zoom out past 72% of play zoom just to fit a huge cell; show the card plus its nearest area.
+    const floor = desired * 0.72;
+    let scale, ux, uy;
+    if (fit >= floor) {
+      scale = Math.min(desired, fit);
+      ux = (x0 + x1) / 2; uy = (y0 + y1) / 2;
+    } else {
+      scale = Math.max(getMinScale(), Math.min(desired, Math.max(fit, floor)));
+      const halfW = (cachedVw - 2 * side) / (2 * scale);
+      const halfH = (bottom - top) / (2 * scale);
+      const ccx = (cx0 + cx1) / 2, ccy = (cy0 + cy1) / 2;
+      // Keep the whole card inside the view with a margin.
+      const minUx = cardX1 + 40 - halfW, maxUx = cardX0 - 40 + halfW;
+      const minUy = cardY1 + 40 - halfH, maxUy = cardY0 - 40 + halfH;
+      ux = Math.min(Math.max(ccx, Math.min(minUx, maxUx)), Math.max(minUx, maxUx));
+      uy = Math.min(Math.max(ccy, Math.min(minUy, maxUy)), Math.max(minUy, maxUy));
+      if (minUx > maxUx) ux = slot.x;
+      if (minUy > maxUy) uy = slot.y;
+    }
+    const c = tlHardStop(ux, uy - ((top + bottom) / 2 - cachedVh / 2) / scale, scale);
+    return { x: c.x, y: c.y, scale: scale, ux: ux, uy: uy, zoomed: scale < desired };
+  }
+
   function drawTwoLayerMap(ctx, vMinX, vMaxX) {
+    if (popWanted()) {
+      drawPopulatedMap(ctx, vMinX, vMaxX);
+      return;
+    }
     if (!tlWanted()) {
       // Release decoded strips when the two-layer map is off.
       TL_STRIPS.forEach(function (s) { if (s.l1 || s.l2) tlReleaseStrip(s); });
@@ -4533,7 +4841,11 @@
     }
 
     activeBloomFracs[cardId] = 0.03;
-    tlHeroBlooms[cardId] = performance.now(); // v9-2q C5
+    if (popWanted()) {
+      popSpreads[cardId] = -1; // v9-3a: clock starts once the placement frame has been presented, so a slow placement render doesn't eat the spread
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (popSpreads[cardId] === -1) { popSpreads[cardId] = performance.now(); scheduleMapRender(); } }); });
+    }
+    else tlHeroBlooms[cardId] = performance.now(); // v9-2q C5
     syncShroudBlooms(activeBloomFracs);
     syncUi();
     startRevealCamera(slot);
@@ -4747,11 +5059,11 @@
     if (!MAP_TOGGLE_ALLOWED[kind] || MAP_TOGGLE_ALLOWED[kind].indexOf(value) < 0) return;
     // v9-2p no-stretch guard (was v9-2n, both ways): New Two-Layer only exists at Tight + Period Breath (315/+70).
     let spacingChanged = kind === 'spacing';
-    if (kind === 'spacing' && value !== 'breath' && mapToggles.map === 'new') {
+    if (kind === 'spacing' && value !== 'breath' && (mapToggles.map === 'new' || mapToggles.map === 'heroes')) {
       mapToggles.map = 'current';
       try { localStorage.setItem(MAP_TOGGLE_KEYS.map, 'current'); } catch (e) {}
     }
-    if (kind === 'map' && value === 'new' && mapToggles.spacing !== 'breath') {
+    if (kind === 'map' && (value === 'new' || value === 'heroes') && mapToggles.spacing !== 'breath') {
       mapToggles.spacing = 'breath';
       spacingChanged = true;
       try { localStorage.setItem(MAP_TOGGLE_KEYS.spacing, 'breath'); } catch (e) {}
@@ -6073,6 +6385,8 @@
     cam,
     state,
     glideToSlot,
+    popHold: function (v) { popState.hold = v; scheduleMapRender(); },
+    popDebug: function () { return { spreads: Object.assign({}, popSpreads), own: !!popState.own, failed: popState.failed, baseKey: popState.baseKey, reduced: prefersReducedMotion() }; },
     seamPatches: function () { return TL_SEAM_PATCHES.map(function (pt) { return { file: pt.file, p: pt.p, loaded: !!pt.img, failed: !!pt.failed }; }); },
     getUnionFrame: function (n) { return tlUnionFrame(CARDS_BY_SLOT.get(n)); },
     enterOverview,
