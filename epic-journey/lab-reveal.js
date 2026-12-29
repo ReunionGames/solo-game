@@ -142,6 +142,187 @@
     return { W: raw.W, H: raw.H, cw: raw.cw, ch: raw.ch, K: { n, o, d2, f, fr, inFade, hb } };
   }
 
+  // v9-3e2: shared translation blocks, based on Reveal Lab slot 2.
+  // Each English block and its Hebrew/Greek counterpart share one grid cell sized
+  // to the taller language. The shorter language's lines are spread across that
+  // same cell, so the sweep crosses matching text. Layout never changes on completion.
+  const translationControllers = new Map();
+  const pendingTranslations = new Set();
+  let translationObserver = null;
+  let translationFrame = 0;
+  let translationWindowWidth = window.innerWidth;
+
+  function translationInfo(el) {
+    const base = el.getBoundingClientRect();
+    const rawScale = el.offsetWidth && base.width ? base.width / el.offsetWidth : 1;
+    const k = Math.abs(rawScale - 1) < 0.02 ? 1 : rawScale;
+    const fontSize = parseFloat(getComputedStyle(el).fontSize) || 16;
+    const words = el._translationWords || (el._translationWords = Array.from(el.querySelectorAll('.wd, .hb-ch')));
+    const lines = [];
+    const threshold = Math.max(4, fontSize * 0.45);
+    for (const word of words) {
+      const glyph = word.classList.contains('wd') ? (word.firstElementChild || word) : word;
+      const r = glyph.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      const y = (r.top + r.height / 2 - base.top) / k - (word._translationOffset || 0);
+      let line = null;
+      for (let i = lines.length - 1; i >= Math.max(0, lines.length - 3); i--) {
+        if (Math.abs(lines[i].sum / lines[i].words.length - y) <= threshold) {
+          line = lines[i];
+          break;
+        }
+      }
+      if (!line) {
+        line = { sum: 0, words: [] };
+        lines.push(line);
+      }
+      line.sum += y;
+      line.words.push(word);
+    }
+    lines.forEach(line => { line.center = line.sum / line.words.length; });
+    lines.sort((a, b) => a.center - b.center);
+    return { height: base.height / k, lines: lines };
+  }
+
+  function setTranslationOffset(word, offset) {
+    const value = Math.abs(offset) < 0.05 ? 0 : Math.round(offset * 1000) / 1000;
+    if ((word._translationOffset || 0) === value) return;
+    word._translationOffset = value;
+    word.style.transform = value ? 'translateY(' + value + 'px)' : '';
+  }
+
+  function fitTranslationBlocks(controllers) {
+    const pairs = [];
+    const fitted = [];
+    // Read widths first; a hidden panel is fitted by its ResizeObserver when shown.
+    for (const ctrl of controllers) {
+      if (!ctrl.stack || !ctrl.stack.getBoundingClientRect().width) continue;
+      fitted.push(ctrl);
+      for (const p of ctrl.pairs) pairs.push(p);
+    }
+    for (const p of pairs) {
+      p.a = translationInfo(p.en);
+      p.b = translationInfo(p.hb);
+    }
+    for (const p of pairs) {
+      const a = p.a, b = p.b;
+      const height = Math.max(a.height, b.height);
+      p.block.style.minHeight = height.toFixed(3) + 'px';
+      p.block.dataset.aligned = 'true';
+
+      const ref = a.height >= b.height ? a : b;
+      const other = ref === a ? b : a;
+      for (const line of ref.lines) {
+        for (const word of line.words) setTranslationOffset(word, 0);
+      }
+      if (!ref.lines.length || !other.lines.length) {
+        for (const line of other.lines) {
+          for (const word of line.words) setTranslationOffset(word, 0);
+        }
+        continue;
+      }
+      const first = ref.lines[0].center;
+      const last = ref.lines[ref.lines.length - 1].center;
+      const n = other.lines.length;
+      other.lines.forEach((line, i) => {
+        let target;
+        if (other === a && a.lines.length !== ref.lines.length) {
+          // Keep the final English reading text at its natural line spacing:
+          // centre a shorter English passage within the taller translated block.
+          target = line.center + (first + last) / 2 - (other.lines[0].center + other.lines[n - 1].center) / 2;
+        } else if (n === 1) {
+          target = (first + last) / 2;
+        } else if (ref.lines.length === 1) {
+          target = line.center + first - (other.lines[0].center + other.lines[n - 1].center) / 2;
+        } else {
+          target = first + (last - first) * i / (n - 1);
+        }
+        const offset = target - line.center;
+        for (const word of line.words) setTranslationOffset(word, offset);
+      });
+    }
+    for (const ctrl of fitted) {
+      ctrl.width = ctrl.stack.clientWidth;
+      ctrl.fitted = true;
+      pendingTranslations.delete(ctrl);
+    }
+  }
+
+  function cleanupTranslations() {
+    for (const [stack, ctrl] of translationControllers) {
+      if (!stack.isConnected && ctrl.connectedOnce) {
+        if (translationObserver) translationObserver.unobserve(stack);
+        translationControllers.delete(stack);
+        pendingTranslations.delete(ctrl);
+      } else if (stack.isConnected) {
+        ctrl.connectedOnce = true;
+      }
+    }
+  }
+
+  function flushTranslations() {
+    translationFrame = 0;
+    cleanupTranslations();
+    const list = Array.from(pendingTranslations).filter(ctrl => ctrl.stack && ctrl.stack.isConnected);
+    if (!list.length) return;
+    fitTranslationBlocks(list);
+    for (const ctrl of list) {
+      if (ctrl.fitted) ctrl.remeasure();
+    }
+  }
+
+  function scheduleTranslationFit(ctrl) {
+    if (!ctrl.stack) return;
+    pendingTranslations.add(ctrl);
+    if (!translationFrame) translationFrame = requestAnimationFrame(flushTranslations);
+  }
+
+  function scheduleAllTranslationFits() {
+    cleanupTranslations();
+    translationControllers.forEach(ctrl => scheduleTranslationFit(ctrl));
+  }
+
+  function registerTranslation(ctrl) {
+    if (!ctrl.stack) return;
+    if (!translationObserver) {
+      if ('ResizeObserver' in window) {
+        translationObserver = new ResizeObserver(entries => {
+          for (const entry of entries) {
+            const item = translationControllers.get(entry.target);
+            if (!item) continue;
+            const width = entry.target.clientWidth;
+            if (width && (!item.fitted || width !== item.width)) scheduleTranslationFit(item);
+          }
+        });
+      }
+      const onResize = () => {
+        const width = window.innerWidth;
+        if (width === translationWindowWidth) {
+          // Mobile browser chrome changes only the height; leave the text layout alone.
+          return;
+        }
+        translationWindowWidth = width;
+        scheduleAllTranslationFits();
+      };
+      window.addEventListener('resize', onResize);
+      window.addEventListener('orientationchange', scheduleAllTranslationFits);
+      if (document.fonts) {
+        document.fonts.ready.then(scheduleAllTranslationFits).catch(() => {});
+        if (document.fonts.addEventListener) {
+          document.fonts.addEventListener('loadingdone', scheduleAllTranslationFits);
+        }
+      }
+      if ('MutationObserver' in window) {
+        new MutationObserver(scheduleAllTranslationFits).observe(document.documentElement, {
+          attributes: true, attributeFilter: ['class']
+        });
+      }
+    }
+    cleanupTranslations();
+    translationControllers.set(ctrl.stack, ctrl);
+    if (translationObserver) translationObserver.observe(ctrl.stack);
+  }
+
   function createLabReveal(zone, opts) {
     opts = opts || {};
     const SPEED = opts.speed || 0.325;
@@ -372,7 +553,32 @@
       return Number.isFinite(v) && v > 0 ? v : 10;
     }
 
+    const translationStack = zone.querySelector('.lab-text-stack');
+    const translation = {
+      stack: translationStack,
+      pairs: translationStack ? Array.from(translationStack.querySelectorAll(':scope > .tl')).map(block => ({
+        block: block,
+        en: block.querySelector(':scope > .en-line'),
+        hb: block.querySelector(':scope > .hb-line')
+      })).filter(pair => pair.en && pair.hb) : [],
+      width: 0,
+      fitted: false,
+      connectedOnce: false,
+      remeasure: () => {
+        if (active || state === 'sweeping') measure();
+        else measured = false;
+      }
+    };
+    let fittingTranslation = false;
+
     function measure() {
+      if (translation.stack && !fittingTranslation &&
+          (!translation.fitted || pendingTranslations.has(translation) ||
+           translation.width !== translation.stack.clientWidth)) {
+        fittingTranslation = true;
+        try { fitTranslationBlocks([translation]); }
+        finally { fittingTranslation = false; }
+      }
       measureOnce();
       const before = padX + '|' + padTop;
       measureOnce();
@@ -964,6 +1170,8 @@
     }
 
     buildText();
+    registerTranslation(translation);
+    scheduleTranslationFit(translation);
     if (active) {
       fxCanvas.style.display = '';
       measure();
@@ -972,7 +1180,7 @@
       fxCanvas.style.display = 'none';
     }
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { if (measured) measure(); }).catch(() => {});
+      document.fonts.ready.then(() => { scheduleTranslationFit(translation); }).catch(() => {});
     }
 
     return {

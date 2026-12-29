@@ -1282,6 +1282,9 @@ html, body {
 
 .tl {
   display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
   width: 100%;
   align-items: start;
 }
@@ -1289,7 +1292,18 @@ html, body {
 .tl > .en-line,
 .tl > .hb-line {
   grid-area: 1 / 1;
+  justify-self: stretch;
+  min-width: 0;
   margin: 0;
+}
+
+/* Both languages share the same starting edge in every reveal state.
+   lab-reveal.js sizes the cell to the taller language and aligns the lines inside it. */
+.lab-entry .lab-text-stack > .tl > .en-line,
+.lab-entry .lab-text-stack > .tl > .hb-line {
+  align-self: start;
+  margin: 0;
+  transition: none;
 }
 
 .hb-line {
