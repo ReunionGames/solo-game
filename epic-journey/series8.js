@@ -2170,7 +2170,7 @@
   // Layer 2 is revealed only by placed cards: each placed card's own light pool (existing radius)
   // plus a soft r~220 pool on that card's own anchorRect (dual mask). Unplaced cards' anchorRects
   // are punched back to Layer 1 so a neighbour's pool never spoils them.
-  const TL_ART_V = '?v=9-3c';
+  const TL_ART_V = '?v=9-3d';
   const TL_DIR = ASSET_BASE + '/two-layer/';
   const TL_SEAL_SRC = ASSET_BASE + '/period-01-two-layer-v1/four-winds-seal.webp' + TL_ART_V;
   const TL_STRIPS = [
@@ -2231,7 +2231,7 @@
   }
   function tlL2Src(s) {
     return heroesWanted() ? TL_DIR + 'v9-2t-heroes/p' + s.p + '-layer2.webp' + TL_ART_V
-                          : TL_DIR + 'p' + s.p + '-layer2.webp' + TL_ART_V;
+                          : TL_DIR + 'p' + s.p + '-ink.webp' + TL_ART_V;
   }
   function tlEnsureStrip(s) {
     const wantHero = heroesWanted();
@@ -2962,7 +2962,66 @@
 
   function popCacheScale() { return 0.5; }
 
+  // v9-3d: low-zoom emphasis. Play zoom keeps the v9-3c ink unchanged. A few discrete levels
+  // (with hysteresis) avoid repainting the cached strips on every frame of a zoom gesture.
+  let popLowZoom = 0;
+  const POP_LOW_LEVELS = [0, 0.5, 1];
+  function popUpdateLowZoom() {
+    const s = cam.scale;
+    const start = 0.36, end = Math.max(getOverviewScale(), 0.08);
+    let t = (Math.log(start) - Math.log(Math.max(s, 0.001))) / (Math.log(start) - Math.log(end));
+    t = t <= 0 ? 0 : t >= 1 ? 1 : t;
+    const cur = POP_LOW_LEVELS.indexOf(popLowZoom);
+    let target = Math.round(t * 2);
+    if (t === 0) target = 0;
+    else if (t === 1) target = 2;
+    else if (cur >= 0 && Math.abs(t * 2 - cur) < 0.65) target = cur;
+    popLowZoom = POP_LOW_LEVELS[target];
+  }
+
+  // Small cached density map: a warm sepia wash around clusters of ink, built once per loaded strip.
+  function popInkWash(s) {
+    if (s.popWash && s.popWashSrc === s.l2) return s.popWash;
+    const iw = s.l2.naturalWidth, ih = s.l2.naturalHeight;
+    // Downsample in steps so the browser averages the fine ink instead of point-sampling it.
+    let w = iw, h = ih, src = s.l2;
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d', { willReadFrequently: true });
+    while (w > iw / 16 + 1) {
+      const nw = Math.max(Math.ceil(iw / 16), Math.ceil(w / 4));
+      const nh = Math.max(Math.ceil(ih / 16), Math.ceil(h / 4));
+      const n = document.createElement('canvas');
+      n.width = nw; n.height = nh;
+      const ng = n.getContext('2d', { willReadFrequently: true });
+      ng.imageSmoothingEnabled = true; ng.imageSmoothingQuality = 'high';
+      ng.drawImage(src, 0, 0, w, h, 0, 0, nw, nh);
+      if (src !== s.l2) { src.width = 0; src.height = 0; }
+      src = n; w = nw; h = nh;
+    }
+    c.width = w; c.height = h;
+    const im = src.getContext('2d').getImageData(0, 0, w, h);
+    const d = im.data;
+    const a = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] / 255;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let sum = 0, count = 0;
+        for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++)
+          for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) { sum += a[yy * w + xx]; count++; }
+        const i = (y * w + x) * 4;
+        d[i] = 104; d[i + 1] = 70; d[i + 2] = 34;
+        d[i + 3] = Math.round(Math.min(0.38, sum / count * 2.8) * 255);
+      }
+    }
+    g.putImageData(im, 0, 0);
+    src.width = 0; src.height = 0;
+    if (s.popWash) { s.popWash.width = 0; s.popWash.height = 0; }
+    s.popWash = c; s.popWashSrc = s.l2;
+    return c;
+  }
+
   function popReleaseCache(s) {
+    if (!s.l2 && s.popWash) { s.popWash.width = 0; s.popWash.height = 0; s.popWash = null; s.popWashSrc = null; }
     if (s.popCache) { s.popCache.width = 0; s.popCache.height = 0; s.popCache = null; }
     s.popKey = null; s.popL1 = null; s.popL2 = null;
   }
@@ -3014,7 +3073,33 @@
       t2.imageSmoothingEnabled = true;
       t2.imageSmoothingQuality = 'high';
       t2.clearRect(x0, y0, x1 - x0, y1 - y0);
-      t2.drawImage(s.l2, x0 * iw / cw, y0 * ih / ch, (x1 - x0) * iw / cw, (y1 - y0) * ih / ch, x0, y0, x1 - x0, y1 - y0);
+      const inkArgs = [s.l2, x0 * iw / cw, y0 * ih / ch, (x1 - x0) * iw / cw, (y1 - y0) * ih / ch, x0, y0, x1 - x0, y1 - y0];
+      t2.drawImage(...inkArgs);
+      if (popLowZoom > 0) {
+        // v9-3d: at low zoom strengthen the ink (up to 2x) and lay a soft warm wash around the marks.
+        // The wash follows ink density, so empty sky and cell borders stay invisible.
+        // Both are baked into the cache and use the same feathered cell mask below.
+        t2.globalCompositeOperation = 'lighter';
+        t2.globalAlpha = popLowZoom;
+        t2.drawImage(...inkArgs);
+        t2.globalAlpha = 1;
+        t2.globalCompositeOperation = 'destination-over';
+        // Slightly broader strokes keep sub-pixel marks legible in the overview.
+        t2.save();
+        t2.beginPath(); t2.rect(x0, y0, x1 - x0, y1 - y0); t2.clip();
+        t2.globalAlpha = 0.8 * popLowZoom;
+        t2.translate(1.25, 1.0);
+        t2.drawImage(...inkArgs);
+        t2.translate(-2.5, -2.0);
+        t2.drawImage(...inkArgs);
+        t2.restore();
+        const wash = popInkWash(s);
+        t2.globalAlpha = popLowZoom;
+        t2.drawImage(wash, x0 * wash.width / cw, y0 * wash.height / ch,
+          (x1 - x0) * wash.width / cw, (y1 - y0) * wash.height / ch, x0, y0, x1 - x0, y1 - y0);
+        t2.globalAlpha = 1;
+        t2.globalCompositeOperation = 'source-over';
+      }
       t2.save();
       t2.beginPath(); t2.rect(x0, y0, x1 - x0, y1 - y0); t2.clip();
       t2.globalCompositeOperation = 'destination-in';
@@ -3097,6 +3182,8 @@
     const animating = active.length > 0;
     const placedKey = popPlacedKey();
     const scale = popCacheScale();
+    popUpdateLowZoom();
+    const lowZoom = state.placed.length ? popLowZoom : 0;
     let mask = null, maskBuilt = false;
     function getMask() {
       if (!maskBuilt) { mask = popBuildMask(); maskBuilt = true; }
@@ -3118,7 +3205,7 @@
       }
       const flags = tlSeamFlags(i, drawn);
       const prevS = i > 0 ? TL_STRIPS[i - 1] : null;
-      const key = placedKey + '|' + (popState.own ? 1 : 0) + '|' + (flags.left ? 1 : 0) + (flags.right ? 1 : 0) + '|' + (s.heroArt ? 'h' : 'p')
+      const key = placedKey + '|z' + lowZoom + '|' + (popState.own ? 1 : 0) + '|' + (flags.left ? 1 : 0) + (flags.right ? 1 : 0) + '|' + (s.heroArt ? 'h' : 'p')
         + '|' + (prevS ? (prevS.popKey || '') + (prevS.popCache ? '#' + prevS.popGen : '') : '');
       const srcChanged = s.popL1 !== s.l1 || s.popL2 !== s.l2;
       if (s.popKey !== key || srcChanged) {
