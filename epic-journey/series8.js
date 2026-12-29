@@ -421,12 +421,23 @@
   // Active when window.EPIC_PREVIEW_FILL_ALL === true (set only in epic-preview/index.html) or ?all=1;
   // ?empty=1 always turns it off. All 52 cards are placed in memory only, so the player's saved
   // progress is untouched until they explicitly press Reset.
+  // v9-3e1: once the player has saved normal progress (Reset, or play with ?empty=1), reloads keep it.
+  // This also honours resets saved before this fix. An explicit ?all=1 still shows every card.
+  function hasSavedNormalProgress() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return false;
+      const s = JSON.parse(raw);
+      return !!s && typeof s === 'object' && !Array.isArray(s) && (s.fillAllReset === true || Array.isArray(s.placed));
+    } catch (e) { return false; }
+  }
   function previewFillAllRequested() {
     let q = null;
     try { q = new URLSearchParams(window.location.search); } catch (e) {}
     if (q && q.get('empty') === '1') return false;
     if (q && q.get('all') === '1') return true;
-    return window.EPIC_PREVIEW_FILL_ALL === true;
+    if (window.EPIC_PREVIEW_FILL_ALL !== true) return false;
+    return !hasSavedNormalProgress();
   }
   const previewFillAll = previewFillAllRequested();
   if (previewFillAll) {
@@ -2170,7 +2181,7 @@
   // Layer 2 is revealed only by placed cards: each placed card's own light pool (existing radius)
   // plus a soft r~220 pool on that card's own anchorRect (dual mask). Unplaced cards' anchorRects
   // are punched back to Layer 1 so a neighbour's pool never spoils them.
-  const TL_ART_V = '?v=9-3e';
+  const TL_ART_V = '?v=9-3e1';
   const TL_DIR = ASSET_BASE + '/two-layer/';
   const TL_SEAL_SRC = ASSET_BASE + '/period-01-two-layer-v1/four-winds-seal.webp' + TL_ART_V;
   const TL_STRIPS = [
@@ -6393,6 +6404,8 @@
     const keepPol = state.polarity;
     const fresh = defaultState();
     fresh.polarity = keepPol; // appearanceMode is kept separately (its own localStorage key)
+    fresh.fillAllReset = true; // persist the decision to leave fill-all mode across reloads and later saves
+    try { localStorage.removeItem(STATE_KEY); } catch (e) {} // discard the previous placements before writing fresh progress
     Object.keys(state).forEach(k => { delete state[k]; });
     Object.assign(state, fresh);
     clearTimeout(fanHoldTimer);
@@ -6401,6 +6414,18 @@
     closeFanInspect();
     syncHandQueue();
     saveState();
+    // Remove ?all=1 so reloading the same address cannot put every card back.
+    try {
+      const u = new URL(window.location.href);
+      const saved = hasSavedNormalProgress();
+      const changed = u.searchParams.has('all') || (!saved && u.searchParams.get('empty') !== '1');
+      if (changed) {
+        u.searchParams.delete('all');
+        if (!saved) u.searchParams.set('empty', '1'); // storage unavailable: keep this address empty too
+        window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+      }
+    } catch (e) {}
+    window.EPIC_PREVIEW_FILL_ALL = false;
     Object.keys(activeBloomFracs).forEach(k => { delete activeBloomFracs[k]; });
     Object.keys(activeMapReveals).forEach(k => {
       if (activeMapReveals[k] && activeMapReveals[k].rafId) cancelAnimationFrame(activeMapReveals[k].rafId);
@@ -6627,6 +6652,10 @@
 
   if (previewFillAll) setLabPanelOpen(false); // v9-2j: show the full illuminated scroll straight away
   else setLabPanelOpen(true, getReadyCards()[0] || '1-2');
+  // iPhone back/forward cache: don't restore an old filled page after a reset.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && previewFillAllActive && !previewFillAllRequested()) window.location.reload();
+  });
 
   window.addEventListener('resize', () => {
     refreshViewportSize();
