@@ -317,6 +317,8 @@
     if (translationObserver) translationObserver.observe(ctrl.stack);
   }
 
+  let activeWaveFollow = null;
+
   function createLabReveal(zone, opts) {
     opts = opts || {};
     const SPEED = opts.speed || 0.325;
@@ -1019,6 +1021,7 @@
         updateBadges();
 
         drawFront(R, clock, Math.max(frontFade, poolA));
+        if (e >= 0) updateFollow(R);
 
         if (p < 1 && e > 0 && !reduceMotion && Math.random() < 0.85) {
           const [ex, ey] = pointOnOffsetCard(Math.max(0, R), Math.random());
@@ -1044,6 +1047,7 @@
           if (pocketEl) pocketEl.style.opacity = '';
           zone.classList.remove('is-revealing');
           zone.classList.add('is-placed', 'is-lab-lit');
+          stopFollow('ended');
         }
       }
 
@@ -1099,6 +1103,138 @@
     function pause() { setActive(false); }
     function resume() { setActive(true); }
 
+    // v9-3e4: follow the descending wave inside the Chronicle panel only.
+    let follow = null;
+    let followStatus = 'idle';
+    let followWaveY = null;
+    let followFraction = null;
+
+    function followView(sc) {
+      const r = sc.getBoundingClientRect();
+      const top = Math.max(0, r.top + sc.clientTop);
+      const bottom = Math.min(window.innerHeight, r.top + sc.clientTop + sc.clientHeight);
+      return { top: top, bottom: bottom, height: Math.max(0, bottom - top) };
+    }
+
+    function waveYFor(R) {
+      const card = cardWell.getBoundingClientRect();
+      const sc = cardWell.offsetHeight ? card.height / cardWell.offsetHeight : 1;
+      const k = Math.abs(sc - 1) < 0.05 ? 1 : (sc || 1);
+      return card.bottom + Math.max(0, R) * k;
+    }
+
+    function stopFollow(reason) {
+      if (!follow) return;
+      const f = follow;
+      follow = null;
+      followStatus = reason;
+      for (const [type, fn] of f.listeners) f.target.removeEventListener(type, fn, true);
+      f.removeKey();
+      f.sc.removeEventListener('scroll', f.onScroll);
+      if (activeWaveFollow === cancelOwnFollow) activeWaveFollow = null;
+    }
+
+    function cancelOwnFollow(reason) { stopFollow(reason || 'cancelled'); }
+
+    function startFollow() {
+      stopFollow('restarted');
+      if (activeWaveFollow) activeWaveFollow('cancelled-other');
+      followWaveY = null;
+      followFraction = null;
+      const sc = zone.closest('#labScroll');
+      const mediaReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion || mediaReduced) { followStatus = 'reduced-motion'; return; }
+      if (!sc || !translationStack || !cardWell) { followStatus = 'none'; return; }
+      const view = followView(sc);
+      const text = translationStack.getBoundingClientRect();
+      if (!view.height || !text.height || sc.scrollHeight - sc.clientHeight <= 1) { followStatus = 'none'; return; }
+      // The whole text is already visible: nothing to follow.
+      if (text.bottom <= view.bottom + 1) { followStatus = 'fits'; return; }
+
+      const f = {
+        sc: sc,
+        target: zone.closest('#labPanel') || sc,
+        listeners: [],
+        programmatic: false,
+        expected: sc.scrollTop,
+        position: sc.scrollTop,
+        positions: [sc.scrollTop]
+      };
+      follow = f;
+      followStatus = 'waiting';
+      activeWaveFollow = cancelOwnFollow;
+
+      const cancel = ev => {
+        if (ev.type === 'keydown') {
+          if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(ev.key)) return;
+        }
+        stopFollow('cancelled-' + ev.type);
+      };
+      for (const type of ['touchstart', 'touchmove', 'wheel', 'pointerdown', 'keydown']) {
+        // Keyboard input can land on the body, so bind keys to the document below.
+        if (type === 'keydown') continue;
+        f.target.addEventListener(type, cancel, { capture: true, passive: true });
+        f.listeners.push([type, cancel]);
+      }
+      document.addEventListener('keydown', cancel, { capture: true, passive: true });
+      f.removeKey = () => document.removeEventListener('keydown', cancel, true);
+
+      f.onScroll = () => {
+        if (follow !== f) return;
+        const now = sc.scrollTop;
+        if (f.programmatic && f.positions.some(v => Math.abs(v - now) <= 1)) return;
+        if (Math.abs(now - f.expected) < 0.5) return;
+        stopFollow('cancelled-scroll');
+      };
+      sc.addEventListener('scroll', f.onScroll, { passive: true });
+    }
+
+    function updateFollow(R) {
+      if (!follow) return;
+      const f = follow;
+      const sc = f.sc;
+      if (!zone.isConnected) { stopFollow('cancelled'); return; }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        stopFollow('reduced-motion'); return;
+      }
+      const current = sc.scrollTop;
+      if (Math.abs(current - f.expected) > 1) { stopFollow('cancelled-scroll'); return; }
+
+      const view = followView(sc);
+      if (!view.height) { stopFollow('cancelled'); return; }
+      const text = translationStack.getBoundingClientRect();
+      const waveY = waveYFor(R);
+      followWaveY = waveY;
+      followFraction = (waveY - view.top) / view.height;
+
+      const toBottom = text.bottom + 12 - view.bottom; // Leave a little room below the last line.
+      if (toBottom <= 1) { stopFollow('bottom'); return; }
+
+      // Absolute content position, driven by this frame's wave radius.
+      const middle = view.height / 2;
+      const desired = current + (waveY - view.top - middle);
+      if (desired <= f.position + 0.01) return; // Wait until the wave reaches the middle; never scroll back up.
+
+      const maxScroll = Math.max(0, sc.scrollHeight - sc.clientHeight);
+      const bottomScroll = current + toBottom;
+      const next = clamp(Math.min(desired, bottomScroll), current, maxScroll);
+      if (next > current) {
+        f.programmatic = true;
+        sc.scrollTop = next;
+        f.position = next;
+        f.expected = sc.scrollTop;
+        f.positions.push(sc.scrollTop);
+        if (f.positions.length > 8) f.positions.shift();
+        followStatus = 'tracking';
+      }
+      const after = followView(sc);
+      const moved = sc.scrollTop - current;
+      followWaveY = waveY - moved;
+      followFraction = (followWaveY - after.top) / after.height;
+      if (next >= bottomScroll - 1) stopFollow('bottom');
+      else if (next >= maxScroll - 0.5) stopFollow('limit');
+    }
+
     function trigger() {
       active = true;
       fxCanvas.style.display = '';
@@ -1116,10 +1252,12 @@
       zone.classList.remove('is-lab-lit');
       if (pocketEl) pocketEl.style.opacity = '0';
       spawnMotes();
+      startFollow();
       ensureLoop();
     }
 
     function setInstantLit() {
+      stopFollow('ended');
       state = 'lit';
       litDone = true;
       t0 = performance.now() - 10000;
@@ -1139,6 +1277,7 @@
     }
 
     function reset() {
+      stopFollow('reset');
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       state = 'waiting';
       litDone = false;
@@ -1197,7 +1336,34 @@
         enBurn: chars.filter(c => c.state === 'burn' || c.state === 'hot').length,
         hbUnlit: hchars.filter(c => c.state === 'unlit').length,
         hbLit: hchars.filter(c => c.state === 'lit').length,
-        settledGlow
+        settledGlow,
+        follow: (function () {
+          const sc = zone.closest('#labScroll');
+          if (!sc || !translationStack || !cardWell) return null;
+          const view = followView(sc);
+          const now = performance.now();
+          const e = (now - t0 - WAVE_START) * SPEED;
+          const q = clamp(e / SWEEP_MS, 0, 1);
+          const eased = 0.25 * q + 0.75 * (q * q * (3 - 2 * q));
+          let R = eased * textEnd;
+          if (e > SWEEP_MS) {
+            const tq = clamp((e - SWEEP_MS) / TAIL_MS, 0, 1);
+            R = textEnd + (maxR - textEnd) * (1 - Math.pow(1 - tq, 1.6));
+          }
+          const y = waveYFor(state === 'waiting' ? 0 : R);
+          return {
+            status: followStatus,
+            tracking: !!follow,
+            waveY: y,
+            waveFraction: view.height ? (y - view.top) / view.height : null,
+            panelTop: view.top,
+            panelBottom: view.bottom,
+            scrollTop: sc.scrollTop,
+            maxScroll: Math.max(0, sc.scrollHeight - sc.clientHeight),
+            textBottom: translationStack.getBoundingClientRect().bottom,
+            textBottomVisible: translationStack.getBoundingClientRect().bottom <= view.bottom + 1.5
+          };
+        })()
       })
     };
   }
