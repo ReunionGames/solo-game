@@ -3342,28 +3342,28 @@ html.polarity-dark .hand-tray.fan-hand .hand-card.is-front.is-ready {
   font-style: normal;
   font-weight: 400 900;
   font-display: block;
-  src: url('./fonts/cinzel.woff2?v=9-3o') format('woff2');
+  src: url('./fonts/cinzel.woff2?v=9-3p') format('woff2');
 }
 @font-face {
   font-family: 'EB Garamond';
   font-style: normal;
   font-weight: 400 800;
   font-display: block;
-  src: url('./fonts/eb-garamond.woff2?v=9-3o') format('woff2');
+  src: url('./fonts/eb-garamond.woff2?v=9-3p') format('woff2');
 }
 @font-face {
   font-family: 'EB Garamond';
   font-style: italic;
   font-weight: 400 800;
   font-display: block;
-  src: url('./fonts/eb-garamond-italic.woff2?v=9-3o') format('woff2');
+  src: url('./fonts/eb-garamond-italic.woff2?v=9-3p') format('woff2');
 }
 @font-face {
   font-family: 'Frank Ruhl Libre';
   font-style: normal;
   font-weight: 300 900;
   font-display: block;
-  src: url('./fonts/frank-ruhl-libre.woff2?v=9-3o') format('woff2');
+  src: url('./fonts/frank-ruhl-libre.woff2?v=9-3p') format('woff2');
 }
 
 /* ===== v9-3e3: identical px line boxes for English and Hebrew/Greek in every shared block =====
