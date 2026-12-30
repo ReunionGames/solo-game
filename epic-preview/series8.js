@@ -35,9 +35,9 @@
       w: 3060,
       h: 3260,
       files: {
-        hybrid: 'beat-01-02-hybrid-10-4.webp?v=9-3q',
-        sepia: 'beat-01-02-sepia-10-2.webp?v=9-3q',
-        dark: 'beat-01-02-nocturnal-option-b.webp?v=9-3q'
+        hybrid: 'beat-01-02-hybrid-10-4.webp?v=9-3q1',
+        sepia: 'beat-01-02-sepia-10-2.webp?v=9-3q1',
+        dark: 'beat-01-02-nocturnal-option-b.webp?v=9-3q1'
       }
     }
   ];
@@ -1939,7 +1939,7 @@
   // ==================== v9-2 LIVING-MAP PERIOD PACKS (manifest-driven, Periods 1..N) ====================
   // Oholiab production art: art/periods/period-0N/{manifest.json, base tiles, event stamps}.
   // Periods are discovered by probing period-01, period-02, ... so a new Period folder drops in with no code change.
-  const LIVING_ART_V = '?v=9-3q';
+  const LIVING_ART_V = '?v=9-3q1';
   const LIVING_PERIOD_MAX_PROBE = 12;
   const LIVING_THEME_KEYS = { hybrid: 'hybrid-10-4', sepia: 'sepia-10-2', dark: 'nocturnal-option-b' };
   const livingMap = {
@@ -2182,7 +2182,7 @@
   // Layer 2 is revealed only by placed cards: each placed card's own light pool (existing radius)
   // plus a soft r~220 pool on that card's own anchorRect (dual mask). Unplaced cards' anchorRects
   // are punched back to Layer 1 so a neighbour's pool never spoils them.
-  const TL_ART_V = '?v=9-3q';
+  const TL_ART_V = '?v=9-3q1';
   const TL_DIR = ASSET_BASE + '/two-layer/';
   const TL_SEAL_SRC = ASSET_BASE + '/period-01-two-layer-v1/four-winds-seal.webp' + TL_ART_V;
   const TL_STRIPS = [
@@ -2949,6 +2949,7 @@
       }
     }
     if (rx1 > rx0 && ry1 > ry0) popState.maskCanvas.getContext('2d').putImageData(popState.maskData, 0, 0, rx0, ry0, rx1 - rx0, ry1 - ry0);
+    popState.trailRev = (popState.trailRev || 0) + 1;
     popState.maskValid = true;
     popState.maskPlacedKey = state.placed.join(',');
     return popState.maskCanvas;
@@ -3033,6 +3034,13 @@
   }
 
   function popReleaseCache(s) {
+    if (!s.l2) {
+      s.threadDensity = null; s.threadDensitySrc = null;
+      for (let j = 0; j < threadSegments.length; j++) {
+        const tr = threadSegments[j].trail;
+        if (tr && tr.strips.indexOf(s) >= 0) { tr.srcs = []; tr.densityReady = false; }
+      }
+    }
     if (!s.l2 && s.popWash) { s.popWash.width = 0; s.popWash.height = 0; s.popWash = null; s.popWashSrc = null; }
     if (s.popCache) { s.popCache.width = 0; s.popCache.height = 0; s.popCache = null; }
     s.popKey = null; s.popL1 = null; s.popL2 = null;
@@ -3506,7 +3514,7 @@
   // v9-2i (Luke t2024u/t2025u): seamless full-height scroll handles (unified-scroll-v3), one image per
   // handle and tone. The old cap/shaft/cap sliced handles in scroll-frame-v1 are no longer requested.
   const SCROLL_FRAME_DIR = ASSET_BASE + '/unified-scroll-v3/';
-  const SCROLL_HANDLE_V = '?v=9-3q';
+  const SCROLL_HANDLE_V = '?v=9-3q1';
   const scrollFrame = { imgs: {}, patterns: {}, ready: false };
   const SCROLL_FRAME_FILES = [
     'scroll-handle-left', 'scroll-handle-right',
@@ -3818,6 +3826,266 @@
   // v9-2m Path Style: 'caravan' = fine dashed reed-pen trail; 'ribbon' = continuous hand-drawn hairline
   // warming into a luminous antique-gold ribbon. Warmth follows the placed endpoints:
   // 0 = quiet ~35% sepia, 0.5 = one end placed, 1 = both ends placed (strongest glow).
+  // v9-3q1: on the populated two-layer map, fade the route trail only where revealed L2 ink is dense.
+  // Density along each trail is sampled once per loaded strip; the baked map cache stays unchanged.
+  // Other map modes, and trail segments over open land, use the original drawing path.
+  function threadSmooth(v, lo, hi) {
+    const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function threadDensityMap(s) {
+    if (s.threadDensity && s.threadDensitySrc === s.l2) return s.threadDensity;
+    const iw = s.l2.naturalWidth, ih = s.l2.naturalHeight;
+    // Image pixels are 2 world px; reduce to about 16 world px per sample in averaging steps.
+    let w = iw, h = ih, src = s.l2;
+    const tw = Math.max(1, Math.ceil(iw / 8)), th = Math.max(1, Math.ceil(ih / 8));
+    while (w > tw || h > th) {
+      const nw = Math.max(tw, Math.ceil(w / 4)), nh = Math.max(th, Math.ceil(h / 4));
+      const n = document.createElement('canvas');
+      n.width = nw; n.height = nh;
+      const ng = n.getContext('2d', { willReadFrequently: true });
+      ng.imageSmoothingEnabled = true; ng.imageSmoothingQuality = 'high';
+      ng.drawImage(src, 0, 0, w, h, 0, 0, nw, nh);
+      if (src !== s.l2) { src.width = 0; src.height = 0; }
+      src = n; w = nw; h = nh;
+    }
+    const im = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    const a = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let sum = 0, count = 0;
+        for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++)
+          for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) {
+            sum += im[(yy * w + xx) * 4 + 3]; count++;
+          }
+        a[y * w + x] = Math.round(sum / count);
+      }
+    }
+    src.width = 0; src.height = 0;
+    s.threadDensity = { w: w, h: h, a: a };
+    s.threadDensitySrc = s.l2;
+    return s.threadDensity;
+  }
+
+  function threadSampleDensity(s, x, y) {
+    const d = threadDensityMap(s);
+    const fx = (x - s.x0) / s.w * d.w - 0.5, fy = (y - TL_Y0) / TL_H * d.h - 0.5;
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+    function at(xx, yy) {
+      if (xx < 0 || yy < 0 || xx >= d.w || yy >= d.h) return 0;
+      return d.a[yy * d.w + xx] / 255;
+    }
+    return (at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty)
+         + (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty;
+  }
+
+  function threadGeometry(sg) {
+    if (sg.trail) return sg.trail;
+    const pts = sg.pts, px = [pts[0][0]], py = [pts[0][1]], pd = [0];
+    function add(x, y) {
+      const n = px.length - 1, d = Math.hypot(x - px[n], y - py[n]);
+      if (d < 0.0001) return;
+      px.push(x); py.push(y); pd.push(pd[n] + d);
+    }
+    let cx = pts[0][0], cy = pts[0][1];
+    for (let k = 1; k < pts.length - 1; k++) {
+      const qx = pts[k][0], qy = pts[k][1];
+      const ex = (pts[k][0] + pts[k + 1][0]) / 2, ey = (pts[k][1] + pts[k + 1][1]) / 2;
+      for (let j = 1; j <= 8; j++) {
+        const t = j / 8, u = 1 - t;
+        add(u * u * cx + 2 * u * t * qx + t * t * ex, u * u * cy + 2 * u * t * qy + t * t * ey);
+      }
+      cx = ex; cy = ey;
+    }
+    add(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+    const len = pd[pd.length - 1];
+    const count = Math.max(1, Math.ceil(len / 6));
+    const tr = { px: px, py: py, pd: pd, len: len, step: len / count, count: count,
+                 x: new Float32Array(count + 1), y: new Float32Array(count + 1),
+                 density: new Float32Array(count + 1), cell: new Int32Array(count + 1),
+                 raw: new Float32Array(count + 1), fade: new Float32Array(count + 1),
+                 strips: [], srcs: [], densityReady: false, ink: [], rev: -1, placedKey: '', any: false };
+    TL_STRIPS.forEach(function (s) {
+      let minX = Infinity, maxX = -Infinity;
+      for (let k = 0; k < px.length; k++) { if (px[k] < minX) minX = px[k]; if (px[k] > maxX) maxX = px[k]; }
+      if (s.x1 >= minX && s.x0 <= maxX) tr.strips.push(s);
+    });
+    for (let k = 0; k <= count; k++) {
+      const p = threadPoint(tr, k * tr.step);
+      tr.x[k] = p[0]; tr.y[k] = p[1];
+    }
+    sg.trail = tr;
+    return tr;
+  }
+
+  function threadIndex(tr, d) {
+    let lo = 0, hi = tr.pd.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (tr.pd[mid] <= d) lo = mid; else hi = mid;
+    }
+    return lo;
+  }
+  function threadPoint(tr, d) {
+    if (tr.px.length < 2) return [tr.px[0], tr.py[0]];
+    d = Math.max(0, Math.min(tr.len, d));
+    const i = threadIndex(tr, d);
+    const t = (d - tr.pd[i]) / (tr.pd[i + 1] - tr.pd[i]);
+    return [tr.px[i] + (tr.px[i + 1] - tr.px[i]) * t, tr.py[i] + (tr.py[i + 1] - tr.py[i]) * t];
+  }
+
+  function threadFade(sg) {
+    if (!popWanted() || !state.placed.length || !popState.own || !popState.maskData ||
+        popState.maskPlacedKey !== state.placed.join(',')) return null;
+    const tr = threadGeometry(sg);
+    let changed = !tr.densityReady;
+    for (let i = 0; i < tr.strips.length; i++) {
+      const s = tr.strips[i], src = tlStripReady(s) ? s.l2 : null;
+      if (tr.srcs[i] !== src) changed = true;
+    }
+    if (changed) {
+      tr.ink = [];
+      for (let i = 0; i < tr.strips.length; i++) {
+        const s = tr.strips[i];
+        tr.srcs[i] = tlStripReady(s) ? s.l2 : null;
+      }
+      for (let k = 0; k <= tr.count; k++) {
+        const x = tr.x[k], y = tr.y[k];
+        let density = 0;
+        for (let i = 0; i < tr.strips.length; i++) {
+          const s = tr.strips[i];
+          if (!tr.srcs[i] || x < s.x0 || x > s.x1 || y < TL_Y0 || y > TL_Y0 + TL_H) continue;
+          const d = threadSampleDensity(s, x, y);
+          if (s.p > 1 && x < s.x0 + TL_OVERLAP) {
+            const f = (x - s.x0) / TL_OVERLAP;
+            density = density * (1 - f) + d * f;
+          } else density = d;
+        }
+        tr.density[k] = density;
+        const ix = Math.floor((x - POP_X0) / POP_STEP), iy = Math.floor((y - POP_Y0) / POP_STEP);
+        tr.cell[k] = ix >= 0 && iy >= 0 && ix < popState.w && iy < popState.h ? iy * popState.w + ix : -1;
+        if (density > 0.025 && tr.cell[k] >= 0) tr.ink.push(k);
+      }
+      tr.densityReady = true;
+      tr.rev = -1;
+    }
+    if (!tr.ink.length) return null;
+    const rev = popState.trailRev || 0, key = state.placed.join(',');
+    if (tr.rev === rev && tr.placedKey === key) return tr.any ? tr : null;
+    const data = popState.maskData.data, raw = tr.raw;
+    raw.fill(0);
+    for (let j = 0; j < tr.ink.length; j++) {
+      const k = tr.ink[j];
+      raw[k] = threadSmooth(tr.density[k] * data[tr.cell[k] * 4 + 3] / 255, 0.025, 0.095);
+    }
+    // Bridge small gaps between the lines of one scene, then soften the transition back to open land.
+    const n = tr.count;
+    const close = Math.max(1, Math.round(18 / (tr.step || 6)));
+    const dil = new Float32Array(n + 1);
+    for (let k = 0; k <= n; k++) {
+      let m = 0;
+      for (let j = Math.max(0, k - close); j <= Math.min(n, k + close); j++) if (raw[j] > m) m = raw[j];
+      dil[k] = m;
+    }
+    const closed = new Float32Array(n + 1);
+    for (let k = 0; k <= n; k++) {
+      let m = 1;
+      for (let j = Math.max(0, k - close); j <= Math.min(n, k + close); j++) if (dil[j] < m) m = dil[j];
+      closed[k] = Math.max(raw[k], m);
+    }
+    let any = false;
+    for (let k = 0; k <= n; k++) {
+      let m = closed[k];
+      for (let j = 1; j <= 2; j++) {
+        const a = Math.max(0, k - j), b = Math.min(n, k + j);
+        m = Math.max(m, closed[a] * (1 - j * 0.2), closed[b] * (1 - j * 0.2));
+      }
+      const f = m < 0.015 ? 0 : m > 0.97 ? 1 : m;
+      tr.fade[k] = f;
+      if (f > 0) any = true;
+    }
+    tr.any = any; tr.rev = rev; tr.placedKey = key;
+    tr.paths = null;
+    return any ? tr : null;
+  }
+
+  function threadAlphaAt(tr, d) {
+    if (!tr.len) return 1 - tr.fade[0];
+    const f = Math.max(0, Math.min(tr.count, d / tr.step));
+    const i = Math.min(tr.count, Math.floor(f)), j = Math.min(tr.count, i + 1);
+    return 1 - (tr.fade[i] + (tr.fade[j] - tr.fade[i]) * (f - i));
+  }
+
+  function threadAddSlice(path, tr, a, b) {
+    const p = threadPoint(tr, a), q = threadPoint(tr, b);
+    path.moveTo(p[0], p[1]);
+    for (let i = threadIndex(tr, a) + 1; i < tr.pd.length && tr.pd[i] < b; i++) path.lineTo(tr.px[i], tr.py[i]);
+    path.lineTo(q[0], q[1]);
+  }
+
+  function strokeFadedThread(ctx, tr, dashed) {
+    const name = dashed ? 'caravan' : 'ribbon';
+    if (!tr.paths) tr.paths = {};
+    if (!tr.paths[name]) {
+      const groups = [];
+      function group(level) {
+        if (!groups[level]) groups[level] = new Path2D();
+        return groups[level];
+      }
+      // Group neighbouring pieces with the same opacity into continuous paths.
+      let runLevel = -1, runStart = 0, runEnd = 0;
+      function flush() {
+        if (runLevel > 0 && runEnd > runStart) threadAddSlice(group(runLevel), tr, runStart, runEnd);
+        runLevel = -1;
+      }
+      function piece(a, b) {
+        let alpha = threadAlphaAt(tr, (a + b) / 2);
+        const a0 = threadAlphaAt(tr, a), a1 = threadAlphaAt(tr, b);
+        alpha = (a0 + 2 * alpha + a1) / 4;
+        let level = Math.round(Math.max(0, alpha) * 10);
+        if (alpha === 1) level = 10;
+        if (level === runLevel && Math.abs(runEnd - a) < 0.0001) { runEnd = b; return; }
+        flush();
+        runLevel = level; runStart = a; runEnd = b;
+      }
+      function interval(a, b) {
+        let uniform = true;
+        const base = threadAlphaAt(tr, a);
+        for (let d = a; d < b; d += 3) {
+          if (Math.abs(threadAlphaAt(tr, d) - base) > 0.0001) { uniform = false; break; }
+        }
+        if (uniform && Math.abs(threadAlphaAt(tr, b) - base) < 0.0001) { piece(a, b); return; }
+        const parts = Math.max(1, Math.ceil((b - a) / 4));
+        for (let j = 0; j < parts; j++) piece(a + (b - a) * j / parts, a + (b - a) * (j + 1) / parts);
+      }
+      if (dashed) {
+        // Same 16-on, 13-off pattern and starting phase as the original dashed path.
+        for (let a = 0; a < tr.len; a += 29) {
+          interval(a, Math.min(tr.len, a + 16));
+          flush();
+        }
+      } else {
+        interval(0, tr.len);
+        flush();
+      }
+      tr.paths[name] = groups;
+    }
+    const groups = tr.paths[name], alpha = ctx.globalAlpha;
+    const dash = ctx.getLineDash();
+    ctx.setLineDash([]);
+    try {
+      for (let level = 1; level <= 10; level++) {
+        if (!groups[level]) continue;
+        ctx.globalAlpha = alpha * level / 10;
+        ctx.stroke(groups[level]);
+      }
+    } finally {
+      ctx.globalAlpha = alpha;
+      ctx.setLineDash(dash);
+    }
+  }
+
   function drawWigglyThread(ctx, vMinX, vMaxX, isDark, style) {
     const placed = state.placed;
     ctx.save();
@@ -3829,24 +4097,29 @@
       const pa = placed.includes(sg.a.card.id) ? 1 : 0;
       const pb = placed.includes(sg.b.card.id) ? 1 : 0;
       const warm = (pa + pb) / 2;
+      const faded = threadFade(sg);
+      function strokeTrail() {
+        if (faded) strokeFadedThread(ctx, faded, style === 'caravan');
+        else ctx.stroke(sg.wig);
+      }
       if (style === 'caravan') {
         ctx.setLineDash([16, 13]);
         if (warm > 0) {
           ctx.strokeStyle = 'rgba(217, 167, 74, ' + (0.22 + 0.26 * warm).toFixed(3) + ')';
           ctx.lineWidth = 9 + 5 * warm;
-          ctx.stroke(sg.wig);
+          strokeTrail();
         }
         if (warm >= 1) ctx.strokeStyle = '#D9A74A';
         else if (warm > 0) ctx.strokeStyle = 'rgba(168, 124, 58, 0.78)';
         else ctx.strokeStyle = isDark ? 'rgba(168, 132, 84, 0.40)' : 'rgba(90, 59, 34, 0.35)';
         ctx.lineWidth = warm >= 1 ? 5 : 4;
-        ctx.stroke(sg.wig);
+        strokeTrail();
         ctx.setLineDash([]);
       } else {
         if (warm > 0) {
           ctx.strokeStyle = 'rgba(226, 178, 82, ' + (0.16 + 0.30 * warm).toFixed(3) + ')';
           ctx.lineWidth = 8 + 12 * warm;
-          ctx.stroke(sg.wig);
+          strokeTrail();
         }
         if (warm >= 1) {
           ctx.strokeStyle = 'rgba(243, 211, 122, 0.96)';
@@ -3858,7 +4131,7 @@
           ctx.strokeStyle = isDark ? 'rgba(176, 140, 90, 0.46)' : 'rgba(96, 64, 36, 0.50)';
           ctx.lineWidth = 2.6;
         }
-        ctx.stroke(sg.wig);
+        strokeTrail();
       }
       if (sg.periodCross) {
         // tiny cartographic milestone knot at each Period crossing
@@ -3866,6 +4139,14 @@
         ctx.save();
         ctx.translate(sg.midX, sg.midY);
         ctx.rotate(Math.PI / 4);
+        if (faded) {
+          let best = 0, bestD = Infinity;
+          for (let k = 0; k <= faded.count; k++) {
+            const d = Math.hypot(faded.x[k] - sg.midX, faded.y[k] - sg.midY);
+            if (d < bestD) { bestD = d; best = k; }
+          }
+          ctx.globalAlpha *= 1 - faded.fade[best];
+        }
         ctx.beginPath();
         ctx.rect(-r, -r, r * 2, r * 2);
         ctx.fillStyle = warm >= 1 ? '#D9A74A' : (isDark ? 'rgba(176, 140, 90, 0.55)' : 'rgba(90, 59, 34, 0.55)');
@@ -3937,7 +4218,7 @@
   }
 
   // ==================== LIVING-LANDSCAPE PILOT LOADER (PART 2 READY) ====================
-  const LIVING_MANIFEST_URL = ASSET_BASE + '/pilot-living-v9-2/living-pilot-manifest.json?v=9-3q';
+  const LIVING_MANIFEST_URL = ASSET_BASE + '/pilot-living-v9-2/living-pilot-manifest.json?v=9-3q1';
   const livingPilot = {
     loaded: false,
     ready: false,
@@ -4686,7 +4967,7 @@
 
   function ensureCardSprite() {
     if (cardSpriteCache.img) return;
-    cardSpriteCache.img = loadDecodedCanvasImg(ASSET_BASE + '/overview-cards-sprite-52.webp?v=9-3q', function () {
+    cardSpriteCache.img = loadDecodedCanvasImg(ASSET_BASE + '/overview-cards-sprite-52.webp?v=9-3q1', function () {
       cardSpriteCache.decoded = true;
       scheduleMapRender(); // repaint straight away so the mini cards appear with zero flash
     });
