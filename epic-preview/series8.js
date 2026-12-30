@@ -1503,8 +1503,14 @@
     const u = new URL(src, new URL(base, document.baseURI));
     return u.href;
   }
+  const V2_ASSET_VERSION = '9-3yv4';
+  function v2VersionedUrl(base, src, version) {
+    const u = new URL(v2Url(base, src));
+    u.searchParams.set('v', version || V2_ASSET_VERSION);
+    return u.href;
+  }
   function v2Fetch(name) {
-    return fetch('./art/v2/' + name, { cache: 'no-cache' }).then(function (r) {
+    return fetch('./art/v2/' + name + '?v=' + encodeURIComponent(V2_ASSET_VERSION), { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error(name + ': HTTP ' + r.status);
       return r.json();
     });
@@ -1541,14 +1547,12 @@
       const base = './art/v2/tiles-manifest.json';
       v2.tiles = m.tiles.map(function (t) {
         const src = t.file || t.src;
-        let url = v2Url(base, src);
-        if (m.version) url += (url.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(m.version);
+        const url = v2VersionedUrl(base, src, m.version || V2_ASSET_VERSION);
         return { t: t, url: url, img: null, ready: false, failed: false };
       });
       if (m.overview) {
         v2.overview = { img: null, ready: false };
-        let url = v2Url(base, m.overview);
-        if (m.version) url += (url.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(m.version);
+        const url = v2VersionedUrl(base, m.overview, m.version || V2_ASSET_VERSION);
         v2Image(v2.overview, url);
       }
       v2.loadedTiles = true;
@@ -1572,7 +1576,8 @@
         const rec = { sp: sp, slot: slot, img: null, ready: false, failed: false,
                       layer_role: sp.layer_role || 'permanent',
                       easter_egg: sp.easter_egg === undefined ? false : sp.easter_egg };
-        if (sp.src) rec.url = v2Url('./art/v2/sprites-manifest.json', sp.src);
+        if (sp.src) rec.url = v2VersionedUrl('./art/v2/sprites-manifest.json', sp.src,
+          sp.version || (!Array.isArray(m) && m.assetVersion) || V2_ASSET_VERSION);
         v2.sprites.push(rec);
       });
       const order = { accent: 0, cluster: 1, hero: 2 };

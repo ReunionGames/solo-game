@@ -6,13 +6,26 @@
     {
       "id": "ark-ararat",
       "cardId": 5,
-      "worldX": 2320,
-      "worldY": 3672,
-      "w": 160,
-      "h": 100,
+      "worldX": 2080,
+      "worldY": 3804,
+      "w": 216,
+      "h": 154,
       "src": "ark-ararat.webp",
       "label": "Noah's Ark (Ararat)",
       "kind": "hero",
+      "layer_role": "permanent",
+      "easter_egg": false
+    },
+    {
+      "id": "noah-altar",
+      "cardId": 5,
+      "worldX": 2364,
+      "worldY": 3666,
+      "w": 108,
+      "h": 100,
+      "src": "noah-altar.webp",
+      "label": "Noah's altar",
+      "kind": "cluster",
       "layer_role": "permanent",
       "easter_egg": false
     },
@@ -29,5 +42,6 @@
       "layer_role": "affliction",
       "easter_egg": false
     }
-  ]
+  ],
+  "assetVersion": "step3-iter2"
 }
