@@ -1,1 +1,33 @@
-{"sprites": []}
+{
+  "version": 1,
+  "coordinateSystem": "World pixels; worldX and worldY are the top-left corner.",
+  "resolution": 2,
+  "sprites": [
+    {
+      "id": "ark-ararat",
+      "cardId": 5,
+      "worldX": 2320,
+      "worldY": 3672,
+      "w": 160,
+      "h": 100,
+      "src": "ark-ararat.webp",
+      "label": "Noah's Ark (Ararat)",
+      "kind": "hero",
+      "layer_role": "permanent",
+      "easter_egg": false
+    },
+    {
+      "id": "flood-storm-waves",
+      "cardId": 5,
+      "worldX": 1960,
+      "worldY": 4160,
+      "w": 400,
+      "h": 250,
+      "src": "flood-storm-waves.webp",
+      "label": "Flood waves and rain",
+      "kind": "accent",
+      "layer_role": "affliction",
+      "easter_egg": false
+    }
+  ]
+}

@@ -707,6 +707,10 @@
   // Frame a card together with its landmark, between the top HUD and the hand dock.
   // Zoom changes only for this card, and only when the union does not fit.
   function tlUnionFrame(slot, preferredScale) {
+    if (V2) {
+      const spriteFrame = v2SpriteFrame(slot, preferredScale);
+      if (spriteFrame) return spriteFrame;
+    }
     if (!slot || !slot.card || typeof TL_ANCHOR_BY_ID === 'undefined') return null;
     if (!tlWanted()) return null;
     if (popWanted()) return popCellFrame(slot, preferredScale);
@@ -990,6 +994,7 @@
   }
 
   function setHandTrayReveal(tucked, restoring) {
+    if (V2 && tucked && revealCam.active && revealCam.unionFrame && revealCam.unionFrame.v2) tucked = false;
     handTray.classList.toggle('is-reveal-tucked', !!tucked);
     handTray.classList.toggle('is-reveal-restoring', !!restoring);
     revealCam.trayTucked = !!tucked;
@@ -1556,17 +1561,22 @@
         let slot = CARDS_BY_ID.get(String(sp.cardId));
         if (!slot && typeof sp.cardId === 'number') slot = CARDS_BY_SLOT.get(sp.cardId);
         if (!slot || ![sp.worldX, sp.worldY, sp.w, sp.h].every(Number.isFinite) || sp.w <= 0 || sp.h <= 0 ||
-            (sp.kind !== 'hero' && sp.kind !== 'cluster')) {
+            !['hero', 'cluster', 'accent'].includes(sp.kind) ||
+            (sp.layer_role !== undefined && sp.layer_role !== 'permanent' && sp.layer_role !== 'affliction') ||
+            (sp.easter_egg !== undefined && sp.easter_egg !== null &&
+             typeof sp.easter_egg !== 'boolean' && typeof sp.easter_egg !== 'string')) {
           v2Error(new Error('Invalid v2 sprite: ' + sp.id));
           return;
         }
-        const rec = { sp: sp, slot: slot, img: null, ready: false, failed: false };
+        // Keep the original manifest entry, including layer_role and easter_egg, for later layers.
+        const rec = { sp: sp, slot: slot, img: null, ready: false, failed: false,
+                      layer_role: sp.layer_role || 'permanent',
+                      easter_egg: sp.easter_egg === undefined ? false : sp.easter_egg };
         if (sp.src) rec.url = v2Url('./art/v2/sprites-manifest.json', sp.src);
         v2.sprites.push(rec);
       });
-      v2.sprites.sort(function (a, b) {
-        return (a.sp.kind === b.sp.kind) ? 0 : (a.sp.kind === 'cluster' ? -1 : 1);
-      });
+      const order = { accent: 0, cluster: 1, hero: 2 };
+      v2.sprites.sort(function (a, b) { return order[a.sp.kind] - order[b.sp.kind]; });
       v2.loadedSprites = true;
       scheduleMapRender();
     }).catch(v2Error);
@@ -1621,6 +1631,46 @@
     popState.baseKey = '';
   }
 
+  // v2 only: frame the placed card and all of its sprites between the HUD and the open hand.
+  function v2SpriteFrame(slot, preferredScale) {
+    if (!V2 || !slot) return null;
+    const list = v2.sprites.filter(function (r) { return r.slot === slot; });
+    if (!list.length) return null;
+    let x0 = slot.x - JUMP_CARD_W / 2, x1 = slot.x + JUMP_CARD_W / 2;
+    let y0 = slot.y - 112.5, y1 = slot.y - 112.5 + JUMP_CARD_H;
+    for (const r of list) {
+      const p = r.sp;
+      x0 = Math.min(x0, p.worldX); x1 = Math.max(x1, p.worldX + p.w);
+      y0 = Math.min(y0, p.worldY); y1 = Math.max(y1, p.worldY + p.h);
+    }
+    const mobile = cachedVw <= 430;
+    const side = mobile ? 12 : 16;
+    let hud = 64;
+    const hEl = document.getElementById('hudTop');
+    if (hEl) {
+      const r = hEl.getBoundingClientRect();
+      if (r.height > 0) hud = Math.max(hud, r.bottom - cachedVpTop);
+    }
+    const top = hud + 12;
+    let dock = cachedVh - (mobile ? 146 : 196);
+    if (handTray && !handTray.hidden) {
+      const cards = handTray.querySelectorAll('.hand-card');
+      cards.forEach(function (el) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < cachedVpTop + cachedVh) {
+          dock = Math.min(dock, r.top - cachedVpTop);
+        }
+      });
+    }
+    const bottom = Math.max(top + 100, dock - 12);
+    const fit = Math.min((cachedVw - 2 * side) / (x1 - x0), (bottom - top) / (y1 - y0));
+    const desired = preferredScale || getPlayScale();
+    const scale = Math.max(getMinScale(), Math.min(desired, fit));
+    const ux = (x0 + x1) / 2, uy = (y0 + y1) / 2;
+    const c = tlHardStop(ux, uy - ((top + bottom) / 2 - cachedVh / 2) / scale, scale);
+    return { x: c.x, y: c.y, scale: scale, ux: ux, uy: uy, zoomed: scale < desired, v2: true };
+  }
+
   function v2Release(rec) {
     if (rec.img) { rec.img.onload = null; rec.img.onerror = null; rec.img.src = ''; }
     rec.img = null; rec.ready = false;
@@ -1671,6 +1721,12 @@
       }
     }
 
+    // Preload nearby transparent sprites without revealing them, so the first light wave is complete.
+    for (const r of v2.sprites) {
+      const p = r.sp;
+      if (r.url && !r.img && !r.failed && p.worldX < vMaxX + 512 && p.worldX + p.w > vMinX - 512 &&
+          p.worldY < vMaxY + 512 && p.worldY + p.h > vMinY - 512) v2Image(r, r.url);
+    }
     const placed = new Set(state.placed);
     const sprites = v2.sprites.filter(function (r) {
       const p = r.sp;
@@ -1775,6 +1831,12 @@
     ctx.textBaseline = 'middle';
     function label(text, x, y) {
       const w = ctx.measureText(text).width + 10 / s;
+      // Keep debug labels for on-screen anchors fully inside the viewport.
+      const sx = x * s + tx;
+      if (sx >= 0 && sx <= cachedVw && w * s + 8 <= cachedVw) {
+        const clamped = Math.max(w * s / 2 + 4, Math.min(cachedVw - w * s / 2 - 4, sx));
+        x = (clamped - tx) / s;
+      }
       ctx.fillStyle = 'rgba(255,248,230,0.92)';
       ctx.fillRect(x - w / 2, y - 10 / s, w, 20 / s);
       ctx.fillStyle = '#3c2819';
