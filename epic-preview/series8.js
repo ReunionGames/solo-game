@@ -35,9 +35,9 @@
       w: 3060,
       h: 3260,
       files: {
-        hybrid: 'beat-01-02-hybrid-10-4.webp?v=9-3q2',
-        sepia: 'beat-01-02-sepia-10-2.webp?v=9-3q2',
-        dark: 'beat-01-02-nocturnal-option-b.webp?v=9-3q2'
+        hybrid: 'beat-01-02-hybrid-10-4.webp?v=9-3r',
+        sepia: 'beat-01-02-sepia-10-2.webp?v=9-3r',
+        dark: 'beat-01-02-nocturnal-option-b.webp?v=9-3r'
       }
     }
   ];
@@ -1939,7 +1939,7 @@
   // ==================== v9-2 LIVING-MAP PERIOD PACKS (manifest-driven, Periods 1..N) ====================
   // Oholiab production art: art/periods/period-0N/{manifest.json, base tiles, event stamps}.
   // Periods are discovered by probing period-01, period-02, ... so a new Period folder drops in with no code change.
-  const LIVING_ART_V = '?v=9-3q2';
+  const LIVING_ART_V = '?v=9-3r';
   const LIVING_PERIOD_MAX_PROBE = 12;
   const LIVING_THEME_KEYS = { hybrid: 'hybrid-10-4', sepia: 'sepia-10-2', dark: 'nocturnal-option-b' };
   const livingMap = {
@@ -2182,7 +2182,7 @@
   // Layer 2 is revealed only by placed cards: each placed card's own light pool (existing radius)
   // plus a soft r~220 pool on that card's own anchorRect (dual mask). Unplaced cards' anchorRects
   // are punched back to Layer 1 so a neighbour's pool never spoils them.
-  const TL_ART_V = '?v=9-3q2';
+  const TL_ART_V = '?v=9-3r';
   const TL_DIR = ASSET_BASE + '/two-layer/';
   const TL_SEAL_SRC = ASSET_BASE + '/period-01-two-layer-v1/four-winds-seal.webp' + TL_ART_V;
   const TL_STRIPS = [
@@ -3514,7 +3514,7 @@
   // v9-2i (Luke t2024u/t2025u): seamless full-height scroll handles (unified-scroll-v3), one image per
   // handle and tone. The old cap/shaft/cap sliced handles in scroll-frame-v1 are no longer requested.
   const SCROLL_FRAME_DIR = ASSET_BASE + '/unified-scroll-v3/';
-  const SCROLL_HANDLE_V = '?v=9-3q2';
+  const SCROLL_HANDLE_V = '?v=9-3r';
   const scrollFrame = { imgs: {}, patterns: {}, ready: false };
   const SCROLL_FRAME_FILES = [
     'scroll-handle-left', 'scroll-handle-right',
@@ -4218,7 +4218,7 @@
   }
 
   // ==================== LIVING-LANDSCAPE PILOT LOADER (PART 2 READY) ====================
-  const LIVING_MANIFEST_URL = ASSET_BASE + '/pilot-living-v9-2/living-pilot-manifest.json?v=9-3q2';
+  const LIVING_MANIFEST_URL = ASSET_BASE + '/pilot-living-v9-2/living-pilot-manifest.json?v=9-3r';
   const livingPilot = {
     loaded: false,
     ready: false,
@@ -4967,7 +4967,7 @@
 
   function ensureCardSprite() {
     if (cardSpriteCache.img) return;
-    cardSpriteCache.img = loadDecodedCanvasImg(ASSET_BASE + '/overview-cards-sprite-52.webp?v=9-3q2', function () {
+    cardSpriteCache.img = loadDecodedCanvasImg(ASSET_BASE + '/overview-cards-sprite-52.webp?v=9-3r', function () {
       cardSpriteCache.decoded = true;
       scheduleMapRender(); // repaint straight away so the mini cards appear with zero flash
     });
