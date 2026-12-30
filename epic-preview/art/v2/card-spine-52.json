@@ -1,0 +1,1077 @@
+{
+  "version": 1,
+  "coordinateSystem": "World pixels; origin top-left; smaller worldY = higher elevation. Rectangles are {x,y,w,h} from the top-left corner.",
+  "SLOT_DX": 315,
+  "slotX0": 1200,
+  "periodBreathPx": 0,
+  "worldX0": 0,
+  "worldY0": 0,
+  "worldW": 18465,
+  "worldH": 5800,
+  "tileSize": 1024,
+  "cols": 19,
+  "rows": 6,
+  "halfScaleTileGrid": {
+    "scale": 0.5,
+    "cols": 10,
+    "rows": 3
+  },
+  "scroll": {
+    "left": 540,
+    "top": 340,
+    "right": 17925,
+    "bottom": 5460
+  },
+  "haloDefinition": "Displayed card rectangle expanded by 28 world px (quiet halo) + 40 world px clearance on every side.",
+  "cards": [
+    {
+      "n": 1,
+      "id": "1-1",
+      "title": "God's Plan to Create a Holy Family",
+      "elevation": 92,
+      "worldX": 1200,
+      "worldY": 1537,
+      "cardRect": {
+        "x": 1123.0,
+        "y": 1424.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 1055.0,
+        "y": 1356.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 2,
+      "id": "1-2",
+      "title": "Creation of Heavens and Earth",
+      "elevation": 92,
+      "worldX": 1515,
+      "worldY": 1537,
+      "cardRect": {
+        "x": 1438.0,
+        "y": 1424.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 1370.0,
+        "y": 1356.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 3,
+      "id": "1-3",
+      "title": "The Fall and the Promise",
+      "elevation": 58,
+      "worldX": 1830,
+      "worldY": 2543,
+      "cardRect": {
+        "x": 1753.0,
+        "y": 2430.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 1685.0,
+        "y": 2362.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 4,
+      "id": "1-4",
+      "title": "The Sons of God Rebel",
+      "elevation": 30,
+      "worldX": 2145,
+      "worldY": 3372,
+      "cardRect": {
+        "x": 2068.0,
+        "y": 3259.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 2000.0,
+        "y": 3191.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 5,
+      "id": "1-5",
+      "title": "The Flood and Noah's Ark",
+      "elevation": 10,
+      "worldX": 2460,
+      "worldY": 3964,
+      "cardRect": {
+        "x": 2383.0,
+        "y": 3851.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 2315.0,
+        "y": 3783.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 6,
+      "id": "1-6",
+      "title": "The Tower of Babel",
+      "elevation": 17,
+      "worldX": 2775,
+      "worldY": 3757,
+      "cardRect": {
+        "x": 2698.0,
+        "y": 3644.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 2630.0,
+        "y": 3576.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 7,
+      "id": "1-7",
+      "title": "The Call of Abram",
+      "elevation": 34,
+      "worldX": 3090,
+      "worldY": 3254,
+      "cardRect": {
+        "x": 3013.0,
+        "y": 3141.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 2945.0,
+        "y": 3073.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 8,
+      "id": "1-8",
+      "title": "The Sacrifice of Isaac",
+      "elevation": 42,
+      "worldX": 3405,
+      "worldY": 3017,
+      "cardRect": {
+        "x": 3328.0,
+        "y": 2904.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 3260.0,
+        "y": 2836.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 9,
+      "id": "1-9",
+      "title": "Jacob Steals the Blessing",
+      "elevation": 35,
+      "worldX": 3720,
+      "worldY": 3224,
+      "cardRect": {
+        "x": 3643.0,
+        "y": 3111.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 3575.0,
+        "y": 3043.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 10,
+      "id": "1-10",
+      "title": "Joseph Rules Egypt",
+      "elevation": 44,
+      "worldX": 4035,
+      "worldY": 2958,
+      "cardRect": {
+        "x": 3958.0,
+        "y": 2845.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 3890.0,
+        "y": 2777.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 11,
+      "id": "2-1",
+      "title": "The Plagues and Passover",
+      "elevation": 48,
+      "worldX": 4350,
+      "worldY": 2839,
+      "cardRect": {
+        "x": 4273.0,
+        "y": 2726.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 4205.0,
+        "y": 2658.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 12,
+      "id": "2-2",
+      "title": "Moses Parts the Sea",
+      "elevation": 58,
+      "worldX": 4665,
+      "worldY": 2543,
+      "cardRect": {
+        "x": 4588.0,
+        "y": 2430.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 4520.0,
+        "y": 2362.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 13,
+      "id": "2-3",
+      "title": "Ten Commandments and Golden Calf",
+      "elevation": 52,
+      "worldX": 4980,
+      "worldY": 2721,
+      "cardRect": {
+        "x": 4903.0,
+        "y": 2608.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 4835.0,
+        "y": 2540.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 14,
+      "id": "2-4",
+      "title": "The Tabernacle and the Ark",
+      "elevation": 65,
+      "worldX": 5295,
+      "worldY": 2336,
+      "cardRect": {
+        "x": 5218.0,
+        "y": 2223.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 5150.0,
+        "y": 2155.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 15,
+      "id": "2-5",
+      "title": "12 Spies and Israel's Rebellion",
+      "elevation": 36,
+      "worldX": 5610,
+      "worldY": 3194,
+      "cardRect": {
+        "x": 5533.0,
+        "y": 3081.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 5465.0,
+        "y": 3013.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 16,
+      "id": "2-6",
+      "title": "Entering the Promised Land",
+      "elevation": 56,
+      "worldX": 5925,
+      "worldY": 2602,
+      "cardRect": {
+        "x": 5848.0,
+        "y": 2489.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 5780.0,
+        "y": 2421.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 17,
+      "id": "3-1",
+      "title": "The Fall of Jericho",
+      "elevation": 60,
+      "worldX": 6240,
+      "worldY": 2484,
+      "cardRect": {
+        "x": 6163.0,
+        "y": 2371.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 6095.0,
+        "y": 2303.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 18,
+      "id": "3-2",
+      "title": "Gideon and the 300 Defeat Midian",
+      "elevation": 44,
+      "worldX": 6555,
+      "worldY": 2958,
+      "cardRect": {
+        "x": 6478.0,
+        "y": 2845.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 6410.0,
+        "y": 2777.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 19,
+      "id": "3-3",
+      "title": "Samson Destroys Dagon's Temple",
+      "elevation": 34,
+      "worldX": 6870,
+      "worldY": 3254,
+      "cardRect": {
+        "x": 6793.0,
+        "y": 3141.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 6725.0,
+        "y": 3073.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 20,
+      "id": "3-4",
+      "title": "Boaz Redeems Ruth",
+      "elevation": 46,
+      "worldX": 7185,
+      "worldY": 2898,
+      "cardRect": {
+        "x": 7108.0,
+        "y": 2785.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 7040.0,
+        "y": 2717.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 21,
+      "id": "3-5",
+      "title": "God Calls Samuel in the Tabernacle",
+      "elevation": 52,
+      "worldX": 7500,
+      "worldY": 2721,
+      "cardRect": {
+        "x": 7423.0,
+        "y": 2608.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 7355.0,
+        "y": 2540.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 22,
+      "id": "4-1",
+      "title": "Saul Becomes King",
+      "elevation": 50,
+      "worldX": 7815,
+      "worldY": 2780,
+      "cardRect": {
+        "x": 7738.0,
+        "y": 2667.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 7670.0,
+        "y": 2599.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 23,
+      "id": "4-2",
+      "title": "David Defeats Goliath",
+      "elevation": 62,
+      "worldX": 8130,
+      "worldY": 2425,
+      "cardRect": {
+        "x": 8053.0,
+        "y": 2312.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 7985.0,
+        "y": 2244.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 24,
+      "id": "4-3",
+      "title": "God's Promise to King David",
+      "elevation": 70,
+      "worldX": 8445,
+      "worldY": 2188,
+      "cardRect": {
+        "x": 8368.0,
+        "y": 2075.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 8300.0,
+        "y": 2007.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 25,
+      "id": "4-4",
+      "title": "King Solomon Builds the Temple",
+      "elevation": 72,
+      "worldX": 8760,
+      "worldY": 2129,
+      "cardRect": {
+        "x": 8683.0,
+        "y": 2016.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 8615.0,
+        "y": 1948.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 26,
+      "id": "4-5",
+      "title": "The Kingdom Splits in Two",
+      "elevation": 46,
+      "worldX": 9075,
+      "worldY": 2898,
+      "cardRect": {
+        "x": 8998.0,
+        "y": 2785.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 8930.0,
+        "y": 2717.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 27,
+      "id": "4-6",
+      "title": "Jonah Sent to Nineveh",
+      "elevation": 42,
+      "worldX": 9390,
+      "worldY": 3017,
+      "cardRect": {
+        "x": 9313.0,
+        "y": 2904.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 9245.0,
+        "y": 2836.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 28,
+      "id": "4-7",
+      "title": "Israel Exiled by Assyria",
+      "elevation": 26,
+      "worldX": 9705,
+      "worldY": 3490,
+      "cardRect": {
+        "x": 9628.0,
+        "y": 3377.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 9560.0,
+        "y": 3309.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 29,
+      "id": "5-1",
+      "title": "Babylon Exiles Judah's Elites",
+      "elevation": 20,
+      "worldX": 10020,
+      "worldY": 3668,
+      "cardRect": {
+        "x": 9943.0,
+        "y": 3555.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 9875.0,
+        "y": 3487.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 30,
+      "id": "5-2",
+      "title": "The Walls and Temple Destroyed",
+      "elevation": 15,
+      "worldX": 10335,
+      "worldY": 3816,
+      "cardRect": {
+        "x": 10258.0,
+        "y": 3703.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 10190.0,
+        "y": 3635.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 31,
+      "id": "5-3",
+      "title": "The Golden Statue and Fiery Furnace",
+      "elevation": 24,
+      "worldX": 10650,
+      "worldY": 3550,
+      "cardRect": {
+        "x": 10573.0,
+        "y": 3437.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 10505.0,
+        "y": 3369.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 32,
+      "id": "5-4",
+      "title": "Daniel in the Lions' Den",
+      "elevation": 28,
+      "worldX": 10965,
+      "worldY": 3431,
+      "cardRect": {
+        "x": 10888.0,
+        "y": 3318.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 10820.0,
+        "y": 3250.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 33,
+      "id": "5-5",
+      "title": "Cyrus Decrees the Jews Can Return",
+      "elevation": 42,
+      "worldX": 11280,
+      "worldY": 3017,
+      "cardRect": {
+        "x": 11203.0,
+        "y": 2904.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 11135.0,
+        "y": 2836.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 34,
+      "id": "5-6",
+      "title": "Zerubbabel Rebuilds the Temple",
+      "elevation": 50,
+      "worldX": 11595,
+      "worldY": 2780,
+      "cardRect": {
+        "x": 11518.0,
+        "y": 2667.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 11450.0,
+        "y": 2599.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 35,
+      "id": "5-7",
+      "title": "Esther Becomes Queen",
+      "elevation": 46,
+      "worldX": 11910,
+      "worldY": 2898,
+      "cardRect": {
+        "x": 11833.0,
+        "y": 2785.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 11765.0,
+        "y": 2717.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 36,
+      "id": "5-8",
+      "title": "Nehemiah Rebuilds the Walls",
+      "elevation": 54,
+      "worldX": 12225,
+      "worldY": 2662,
+      "cardRect": {
+        "x": 12148.0,
+        "y": 2549.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 12080.0,
+        "y": 2481.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 37,
+      "id": "6-1",
+      "title": "Jesus Born in Bethlehem",
+      "elevation": 76,
+      "worldX": 12540,
+      "worldY": 2010,
+      "cardRect": {
+        "x": 12463.0,
+        "y": 1897.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 12395.0,
+        "y": 1829.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 38,
+      "id": "6-2",
+      "title": "Jesus Baptised by John",
+      "elevation": 78,
+      "worldX": 12855,
+      "worldY": 1951,
+      "cardRect": {
+        "x": 12778.0,
+        "y": 1838.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 12710.0,
+        "y": 1770.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 39,
+      "id": "6-3",
+      "title": "Jesus Tempted in the Wilderness",
+      "elevation": 73,
+      "worldX": 13170,
+      "worldY": 2099,
+      "cardRect": {
+        "x": 13093.0,
+        "y": 1986.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 13025.0,
+        "y": 1918.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 40,
+      "id": "6-4",
+      "title": "Jesus Chooses 12 Disciples",
+      "elevation": 79,
+      "worldX": 13485,
+      "worldY": 1922,
+      "cardRect": {
+        "x": 13408.0,
+        "y": 1809.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 13340.0,
+        "y": 1741.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 41,
+      "id": "6-5",
+      "title": "Jesus Enters Jerusalem (Palm Sunday)",
+      "elevation": 81,
+      "worldX": 13800,
+      "worldY": 1862,
+      "cardRect": {
+        "x": 13723.0,
+        "y": 1749.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 13655.0,
+        "y": 1681.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 42,
+      "id": "6-6",
+      "title": "Jesus and Disciples' Last Supper",
+      "elevation": 72,
+      "worldX": 14115,
+      "worldY": 2129,
+      "cardRect": {
+        "x": 14038.0,
+        "y": 2016.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 13970.0,
+        "y": 1948.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 43,
+      "id": "6-7",
+      "title": "Jesus Crucifixion and Resurrection",
+      "elevation": 82,
+      "worldX": 14430,
+      "worldY": 1833,
+      "cardRect": {
+        "x": 14353.0,
+        "y": 1720.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 14285.0,
+        "y": 1652.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 44,
+      "id": "6-8",
+      "title": "Jesus Great Commission and Ascension",
+      "elevation": 84,
+      "worldX": 14745,
+      "worldY": 1774,
+      "cardRect": {
+        "x": 14668.0,
+        "y": 1661.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 14600.0,
+        "y": 1593.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 45,
+      "id": "7-1",
+      "title": "Holy Spirit Given at Pentecost",
+      "elevation": 84,
+      "worldX": 15060,
+      "worldY": 1774,
+      "cardRect": {
+        "x": 14983.0,
+        "y": 1661.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 14915.0,
+        "y": 1593.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 46,
+      "id": "7-2",
+      "title": "Stephen Stoned and Church Scattered",
+      "elevation": 74,
+      "worldX": 15375,
+      "worldY": 2070,
+      "cardRect": {
+        "x": 15298.0,
+        "y": 1957.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 15230.0,
+        "y": 1889.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 47,
+      "id": "7-3",
+      "title": "Jesus Converts Paul",
+      "elevation": 80,
+      "worldX": 15690,
+      "worldY": 1892,
+      "cardRect": {
+        "x": 15613.0,
+        "y": 1779.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 15545.0,
+        "y": 1711.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 48,
+      "id": "7-4",
+      "title": "Cornelius the First Gentile Convert",
+      "elevation": 82,
+      "worldX": 16005,
+      "worldY": 1833,
+      "cardRect": {
+        "x": 15928.0,
+        "y": 1720.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 15860.0,
+        "y": 1652.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 49,
+      "id": "7-5",
+      "title": "The Council of Jerusalem",
+      "elevation": 83,
+      "worldX": 16320,
+      "worldY": 1803,
+      "cardRect": {
+        "x": 16243.0,
+        "y": 1690.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 16175.0,
+        "y": 1622.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 50,
+      "id": "7-6",
+      "title": "Jesus Visits John on Patmos",
+      "elevation": 81,
+      "worldX": 16635,
+      "worldY": 1862,
+      "cardRect": {
+        "x": 16558.0,
+        "y": 1749.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 16490.0,
+        "y": 1681.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 51,
+      "id": "7-7",
+      "title": "Jesus' Return and the Resurrection",
+      "elevation": 86,
+      "worldX": 16950,
+      "worldY": 1714,
+      "cardRect": {
+        "x": 16873.0,
+        "y": 1601.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 16805.0,
+        "y": 1533.5,
+        "w": 290,
+        "h": 351
+      }
+    },
+    {
+      "n": 52,
+      "id": "7-8",
+      "title": "The New Jerusalem",
+      "elevation": 100,
+      "worldX": 17265,
+      "worldY": 1300,
+      "cardRect": {
+        "x": 17188.0,
+        "y": 1187.5,
+        "w": 154,
+        "h": 215
+      },
+      "halo40Rect": {
+        "x": 17120.0,
+        "y": 1119.5,
+        "w": 290,
+        "h": 351
+      }
+    }
+  ],
+  "checks": {
+    "pass": true,
+    "uniformSpacing": true,
+    "52Above1And2": true,
+    "1And2Above3To51": true,
+    "5DeepestTrough": true,
+    "rising5To6To7": true,
+    "cardsInsideWorld": true
+  }
+}

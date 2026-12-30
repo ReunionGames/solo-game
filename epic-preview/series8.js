@@ -14,6 +14,9 @@
 
   'use strict';
 
+  const V2_QUERY = new URLSearchParams(window.location.search);
+  const V2 = V2_QUERY.get('v2') === '1';
+  const V2_LABELS = V2 && V2_QUERY.get('labels') === '1';
   const DATA = window.CK_EPIC_JOURNEY_DATA;
   const TRANS = window.CK_EPIC_TRANSLATIONS || {};
   if (!DATA || !DATA.CARDS) {
@@ -166,9 +169,16 @@
       if (k === 'map' && !(u && MAP_TOGGLE_ALLOWED[k].indexOf(u) >= 0) && q) u = q.get('p1map');
       if (u && MAP_TOGGLE_ALLOWED[k].indexOf(u) >= 0) {
         mapToggles[k] = u;
-        try { localStorage.setItem(MAP_TOGGLE_KEYS[k], u); } catch (e) {}
+        if (!V2) { try { localStorage.setItem(MAP_TOGGLE_KEYS[k], u); } catch (e) {} }
       }
     });
+    if (V2) {
+      // Opt-in mode is isolated from the saved default map preferences.
+      mapToggles.spacing = 'uniform';
+      mapToggles.map = 'new';
+      mapToggles.stickers = 'off';
+      return;
+    }
     // v9-2p: the New Two-Layer strips are painted for Tight + Period Breath (315/+70) only.
     if (mapToggles.spacing !== 'breath' && (mapToggles.map === 'new' || mapToggles.map === 'heroes')) mapToggles.map = 'current';
   })();
@@ -182,6 +192,7 @@
 
   function oldSlotX(slotNum) { return SLOT_X0 + (slotNum - 1) * BASE_SLOT_DX; }
   function slotXFor(mode, idx) {
+    if (V2) return SLOT_X0 + idx * 315;
     if (mode === 'wide') return SLOT_X0 + idx * BASE_SLOT_DX;
     let x = SLOT_X0 + idx * 315;
     if (mode === 'breath') {
@@ -213,6 +224,7 @@
     return oldSlotX(i + 1) + f * BASE_SLOT_DX;
   }
   function applySpacingLayout(mode) {
+    if (V2) mode = 'uniform';
     SLOT_DX = mode === 'wide' ? BASE_SLOT_DX : 315;
     SLOTS.forEach(function (slot) { slot.x = slotXFor(mode, slot.idx); });
     const lastX = SLOTS[SLOTS.length - 1].x;
@@ -261,7 +273,7 @@
   }
 
   // ==================== PERSISTENT PREVIEW STATE (v9-1: 4-STATE LAB + LIVING MAP) ====================
-  const STATE_KEY = 'ckEpicSeries9PreviewV1';
+  const STATE_KEY = V2 ? 'ckEpicSeries9PreviewV2' : 'ckEpicSeries9PreviewV1';
   const PILOT_EARNED_IDS = ['1-2', '1-3', '1-5', '1-6']; // #2 Creation, #3 The Fall, #5 Noah's Ark, #6 Tower of Babel
   const LAB_PILOT_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // Period 1 (#1-#10)
   const defaultState = () => ({
@@ -1476,6 +1488,309 @@
     ctx.restore();
   }
 
+  // ==================== OPT-IN v2: CONTINUOUS TILED MAP (?v2=1) ====================
+  // Loaded only in v2 mode. Coordinates are world pixels; sprite x/y is the top-left corner.
+  const v2 = { started: false, tilesManifest: null, tiles: [], sprites: [], loadedTiles: false,
+               loadedSprites: false, overview: null, errors: [], layer: null, labelsDrawn: 0,
+               tilesDrawn: 0, spritesDrawn: 0 };
+
+  function v2Url(base, src) {
+    const u = new URL(src, new URL(base, document.baseURI));
+    return u.href;
+  }
+  function v2Fetch(name) {
+    return fetch('./art/v2/' + name, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(name + ': HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function v2Error(e) {
+    v2.errors.push(String(e && e.message || e));
+    console.error('Epic Journey v2:', e);
+  }
+  function v2Image(rec, url) {
+    const img = new Image();
+    rec.img = img;
+    rec.ready = false;
+    img.decoding = 'async';
+    img.onload = function () {
+      if (rec.img !== img) return;
+      rec.ready = true;
+      scheduleMapRender();
+    };
+    img.onerror = function () {
+      if (rec.img !== img) return;
+      rec.failed = true;
+      v2Error(new Error('Could not load ' + url));
+    };
+    img.src = url;
+  }
+  function v2Start() {
+    if (!V2 || v2.started) return;
+    v2.started = true;
+    v2Fetch('tiles-manifest.json').then(function (m) {
+      if (!m || m.tileSize !== 1024 || !Array.isArray(m.tiles) || !(m.scale === 1 || m.scale === 0.5)) {
+        throw new Error('Invalid v2 tiles manifest');
+      }
+      v2.tilesManifest = m;
+      const base = './art/v2/tiles-manifest.json';
+      v2.tiles = m.tiles.map(function (t) {
+        const src = t.file || t.src;
+        let url = v2Url(base, src);
+        if (m.version) url += (url.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(m.version);
+        return { t: t, url: url, img: null, ready: false, failed: false };
+      });
+      if (m.overview) {
+        v2.overview = { img: null, ready: false };
+        let url = v2Url(base, m.overview);
+        if (m.version) url += (url.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(m.version);
+        v2Image(v2.overview, url);
+      }
+      v2.loadedTiles = true;
+      scheduleMapRender();
+    }).catch(v2Error);
+    v2Fetch('sprites-manifest.json').then(function (m) {
+      const list = Array.isArray(m) ? m : m && m.sprites;
+      if (!Array.isArray(list)) throw new Error('Invalid v2 sprites manifest');
+      list.forEach(function (sp) {
+        let slot = CARDS_BY_ID.get(String(sp.cardId));
+        if (!slot && typeof sp.cardId === 'number') slot = CARDS_BY_SLOT.get(sp.cardId);
+        if (!slot || ![sp.worldX, sp.worldY, sp.w, sp.h].every(Number.isFinite) || sp.w <= 0 || sp.h <= 0 ||
+            (sp.kind !== 'hero' && sp.kind !== 'cluster')) {
+          v2Error(new Error('Invalid v2 sprite: ' + sp.id));
+          return;
+        }
+        const rec = { sp: sp, slot: slot, img: null, ready: false, failed: false };
+        if (sp.src) rec.url = v2Url('./art/v2/sprites-manifest.json', sp.src);
+        v2.sprites.push(rec);
+      });
+      v2.sprites.sort(function (a, b) {
+        return (a.sp.kind === b.sp.kind) ? 0 : (a.sp.kind === 'cluster' ? -1 : 1);
+      });
+      v2.loadedSprites = true;
+      scheduleMapRender();
+    }).catch(v2Error);
+  }
+
+  // Rebuild ownership for the uniform layout; the saved legacy index uses the old Period gaps.
+  // The resulting index feeds the existing popBuildMask() light-wave and reveal animation.
+  function v2BuildOwnerIndex() {
+    const w = Math.ceil((WORLD_W - POP_X0) / POP_STEP);
+    const h = Math.ceil((WORLD_H - POP_Y0) / POP_STEP);
+    const own = new Uint8Array(w * h);
+    const cells = {};
+    const sx = SLOTS.map(function (s) { return s.x; });
+    const sy = SLOTS.map(function (s) { return s.y; });
+    for (let y = 0; y < h; y++) {
+      const wy = POP_Y0 + (y + .5) * POP_STEP;
+      let best = 0;
+      for (let x = 0; x < w; x++) {
+        const wx = POP_X0 + (x + .5) * POP_STEP;
+        // Search outward from the card nearest in x; stop when x distance alone exceeds best.
+        let seed = Math.round((wx - SLOT_X0) / 315);
+        seed = Math.max(0, Math.min(SLOTS.length - 1, seed));
+        best = seed;
+        let bd = (wx - sx[seed]) * (wx - sx[seed]) + (wy - sy[seed]) * (wy - sy[seed]);
+        for (let j = seed - 1; j >= 0; j--) {
+          const dx = wx - sx[j];
+          if (dx * dx > bd) continue;
+          const d = dx * dx + (wy - sy[j]) * (wy - sy[j]);
+          if (d < bd || (d === bd && j < best)) { bd = d; best = j; }
+        }
+        for (let j = seed + 1; j < SLOTS.length; j++) {
+          const dx = wx - sx[j];
+          if (dx * dx > bd) continue;
+          const d = dx * dx + (wy - sy[j]) * (wy - sy[j]);
+          if (d < bd) { bd = d; best = j; }
+        }
+        const n = SLOTS[best].slotNum;
+        own[y * w + x] = n;
+        let c = cells[n];
+        if (!c) c = cells[n] = { x0: x, y0: y, x1: x, y1: y };
+        if (x < c.x0) c.x0 = x;
+        if (x > c.x1) c.x1 = x;
+        if (y < c.y0) c.y0 = y;
+        if (y > c.y1) c.y1 = y;
+      }
+    }
+    popState.w = w; popState.h = h;
+    popState.own = own;
+    popState.oth = new Uint8Array(w * h);
+    popState.wt = new Float32Array(w * h);
+    popState.cells = cells;
+    popState.baseKey = '';
+  }
+
+  function v2Release(rec) {
+    if (rec.img) { rec.img.onload = null; rec.img.onerror = null; rec.img.src = ''; }
+    rec.img = null; rec.ready = false;
+  }
+
+  function drawV2Map(ctx, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY) {
+    v2Start();
+    popEnsureIndex();
+    ctx.save();
+    clipToScrollSheet(ctx);
+    ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+    v2.tilesDrawn = 0;
+    v2.spritesDrawn = 0;
+    const m = v2.tilesManifest;
+    if (m) {
+      const overviewReady = v2.overview && v2.overview.ready;
+      if (overviewReady) {
+        ctx.drawImage(v2.overview.img, m.worldX0, m.worldY0, m.worldW, m.worldH);
+      }
+      const useOverview = overviewReady && s * canvasDpr <= (v2.overview.img.naturalWidth / m.worldW) * 1.15;
+      const margin = m.tileSize / m.scale;
+      for (const rec of v2.tiles) {
+        const t = rec.t;
+        const visible = t.worldX < vMaxX && t.worldX + t.worldW > vMinX &&
+                        t.worldY < vMaxY && t.worldY + t.worldH > vMinY;
+        if (!useOverview && visible) {
+          if (!rec.img && !rec.failed) v2Image(rec, rec.url);
+          if (rec.ready) {
+            // Adjacent tiles share snapped device-pixel boundaries: no gaps and no overlapping draw.
+            const x0 = Math.round((t.worldX * s + tx) * canvasDpr);
+            const y0 = Math.round((t.worldY * s + ty) * canvasDpr);
+            const x1 = Math.round(((t.worldX + t.worldW) * s + tx) * canvasDpr);
+            const y1 = Math.round(((t.worldY + t.worldH) * s + ty) * canvasDpr);
+            if (x1 > x0 && y1 > y0) {
+              ctx.save();
+              ctx.setTransform(1, 0, 0, 1, 0, 0);
+              ctx.drawImage(rec.img, 0, 0, t.worldW * m.scale, t.worldH * m.scale,
+                            x0, y0, x1 - x0, y1 - y0);
+              ctx.restore();
+              v2.tilesDrawn++;
+            }
+          }
+        } else if (rec.img && (useOverview ||
+                   t.worldX > vMaxX + margin || t.worldX + t.worldW < vMinX - margin ||
+                   t.worldY > vMaxY + margin || t.worldY + t.worldH < vMinY - margin)) {
+          v2Release(rec);
+        }
+      }
+    }
+
+    const placed = new Set(state.placed);
+    const sprites = v2.sprites.filter(function (r) {
+      const p = r.sp;
+      return placed.has(r.slot.card.id) && p.worldX < vMaxX && p.worldX + p.w > vMinX &&
+             p.worldY < vMaxY && p.worldY + p.h > vMinY;
+    });
+    if (sprites.length) {
+      // Reuse the settled mask; rebuild only when placement or the reveal changes.
+      const maskKey = state.placed.join(',');
+      let mask;
+      if (!Object.keys(popSpreads).length && !v2.maskWasAnimating &&
+          popState.maskValid && popState.maskPlacedKey === maskKey) {
+        mask = popState.maskCanvas;
+      } else {
+        mask = popBuildMask();
+      }
+      v2.maskWasAnimating = Object.keys(popSpreads).length > 0;
+      if (mask) {
+        if (!v2.layer) v2.layer = document.createElement('canvas');
+        const layer = v2.layer;
+        if (layer.width !== mapCanvas.width || layer.height !== mapCanvas.height) {
+          layer.width = mapCanvas.width; layer.height = mapCanvas.height;
+        }
+        const g = layer.getContext('2d');
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = 'source-over';
+        g.clearRect(0, 0, layer.width, layer.height);
+        g.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+        for (const r of sprites) {
+          const p = r.sp;
+          if (r.url && !r.img && !r.failed) v2Image(r, r.url);
+          if (r.ready) {
+            g.drawImage(r.img, p.worldX, p.worldY, p.w, p.h);
+            v2.spritesDrawn++;
+          } else if (!r.url) {
+            // Text-free placeholder silhouette until an SVG/image is supplied.
+            g.fillStyle = 'rgba(83,57,34,0.78)';
+            g.strokeStyle = 'rgba(83,57,34,0.78)';
+            g.beginPath();
+            if (p.kind === 'cluster') {
+              g.setLineDash([8, 6]);
+              g.lineWidth = 2;
+              g.ellipse(p.worldX + p.w / 2, p.worldY + p.h / 2, p.w / 2, p.h / 2, 0, 0, Math.PI * 2);
+              g.stroke();
+              g.setLineDash([]);
+            } else {
+              g.moveTo(p.worldX, p.worldY + p.h);
+              g.lineTo(p.worldX + p.w * .15, p.worldY + p.h * .35);
+              g.lineTo(p.worldX + p.w * .5, p.worldY);
+              g.lineTo(p.worldX + p.w * .85, p.worldY + p.h * .35);
+              g.lineTo(p.worldX + p.w, p.worldY + p.h);
+              g.closePath();
+              g.fill();
+            }
+            v2.spritesDrawn++;
+          }
+        }
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = 'destination-in';
+        g.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+        g.drawImage(mask, POP_X0, POP_Y0, popState.w * POP_STEP, popState.h * POP_STEP);
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        // Clear any sprite pixels outside the ownership grid itself.
+        g.globalCompositeOperation = 'destination-in';
+        const mx0 = Math.max(0, Math.min(layer.width, (POP_X0 * s + tx) * canvasDpr));
+        const my0 = Math.max(0, Math.min(layer.height, (POP_Y0 * s + ty) * canvasDpr));
+        const mx1 = Math.max(mx0, Math.min(layer.width, ((POP_X0 + popState.w * POP_STEP) * s + tx) * canvasDpr));
+        const my1 = Math.max(my0, Math.min(layer.height, ((POP_Y0 + popState.h * POP_STEP) * s + ty) * canvasDpr));
+        g.clearRect(0, 0, layer.width, my0);
+        g.clearRect(0, my1, layer.width, layer.height - my1);
+        g.clearRect(0, my0, mx0, my1 - my0);
+        g.clearRect(mx1, my0, layer.width - mx1, my1 - my0);
+        g.globalCompositeOperation = 'source-over';
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(layer, 0, 0);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    // Advance reveal clocks even when no sprite is currently visible.
+    if (Object.keys(popSpreads).length && !sprites.length) {
+      popActiveSpreads(performance.now());
+      v2.maskWasAnimating = true;
+    }
+    if (Object.keys(popSpreads).length) scheduleMapRender();
+  }
+
+  function v2MaskAt(x, y) {
+    if (!popState.maskData) return 0;
+    const ix = Math.floor((x - POP_X0) / POP_STEP), iy = Math.floor((y - POP_Y0) / POP_STEP);
+    if (ix < 0 || iy < 0 || ix >= popState.w || iy >= popState.h) return 0;
+    return popState.maskData.data[(iy * popState.w + ix) * 4 + 3];
+  }
+
+  function drawV2Labels(ctx, s, tx, ty) {
+    v2.labelsDrawn = 0;
+    if (!V2 || !V2_LABELS) return;
+    ctx.save();
+    ctx.font = '600 ' + (13 / s) + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    function label(text, x, y) {
+      const w = ctx.measureText(text).width + 10 / s;
+      ctx.fillStyle = 'rgba(255,248,230,0.92)';
+      ctx.fillRect(x - w / 2, y - 10 / s, w, 20 / s);
+      ctx.fillStyle = '#3c2819';
+      ctx.fillText(text, x, y);
+      v2.labelsDrawn++;
+    }
+    for (const slot of SLOTS) label('#' + slot.slotNum + ' ' + slot.card.title, slot.x, slot.y + 135);
+    for (const r of v2.sprites) {
+      const p = r.sp;
+      if (state.placed.includes(r.slot.card.id) && v2MaskAt(p.worldX + p.w / 2, p.worldY + p.h / 2) > 0) {
+        label(String(p.label || p.id), p.worldX + p.w / 2, p.worldY - 12 / s);
+      }
+    }
+    ctx.restore();
+  }
+
   function renderMapCanvas() {
     if (!mapCtx || !mapCanvas.width || !mapCanvas.height) return;
     mapDirty = false;
@@ -1528,6 +1843,9 @@
     // v9-2i (Luke t2025u close-up): the inner parchment hairline rule is removed so the flat
     // parchment sheet runs clean right up to the rolled cylinders at both scroll ends.
 
+    if (V2) {
+      drawV2Map(ctx, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY);
+    } else {
     // ---- PASS 2: Map Artwork (3-Tier LOD with zero flash) ----
     let needOverviewFallback = currentLodTier === 3;
     if (!needOverviewFallback) {
@@ -1723,6 +2041,8 @@
       }
     }
 
+    }
+
     // ---- PASS 3: v9-2d Unified Room-Darkness Lightmap (scroll + desk share one room shadow) ----
     // Built on the low-res shroud canvas; composited later, after the deckled edges and handles,
     // so the whole scroll frame sits in the same room darkness. Placed-card blooms and the
@@ -1737,6 +2057,7 @@
     ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
 
     // Period headers & subtle divider ticks (frustum-culled)
+    if (!V2) {
     ctx.save();
     ctx.font = '700 112px Cinzel, Georgia, serif';
     ctx.textAlign = 'center';
@@ -1758,6 +2079,8 @@
       }
     }
     ctx.restore();
+
+    }
 
     drawFourWindsSeal(ctx);
 
@@ -1821,6 +2144,11 @@
       }
     }
 
+
+    if (V2 && V2_LABELS) {
+      ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+      drawV2Labels(ctx, s, tx, ty);
+    }
 
     // Tier 3 Overview crisp mini-card markers along the thread (ZERO HTML Story Zones needed!)
     if (currentLodTier === 3) {
@@ -2010,6 +2338,7 @@
   }
 
   function initLivingMapLoader() {
+    if (V2) return;
     if (typeof fetch !== 'function') return;
     // Preferred: art/periods/index.json lists the finished Period folders (no 404 probing).
     fetch(ASSET_BASE + '/periods/index.json' + LIVING_ART_V)
@@ -2212,10 +2541,11 @@
   const tlState = { seal: null, sealLoading: false, scratch: {}, fade: null, animating: false };
 
   function tlSpacingOk() { return mapToggles.spacing === 'breath'; }
-  function tlWanted() { return (mapToggles.map === 'new' || mapToggles.map === 'heroes') && tlSpacingOk(); }
+  function tlWanted() { return V2 || ((mapToggles.map === 'new' || mapToggles.map === 'heroes') && tlSpacingOk()); }
   function tlStripReady(s) { return !!(s.l1 && s.l2) && !s.failed; }
   // Any strip drawn? (used for sticker suppression / debug)
   function twoLayerActive() {
+    if (V2) return true;
     return tlWanted() && TL_STRIPS.some(tlStripReady);
   }
   function tlPeriodForSlot(n) {
@@ -2246,6 +2576,7 @@
                           : TL_DIR + 'p' + s.p + '-ink.webp' + TL_ART_V;
   }
   function tlEnsureStrip(s) {
+    if (V2) return;
     const wantHero = heroesWanted();
     if ((s.l1 || s.l2 || s.loading) && s.heroArt !== undefined && s.heroArt !== wantHero) {
       if (s.loading) return;
@@ -2754,7 +3085,7 @@
   // ~900 ms, until the whole cell is the after layer. Unplaced cells stay plain. Saved progress
   // shows placed cells already detailed.
   const POP_INDEX_SRC = TL_DIR + 'cell-owner-index.png' + TL_ART_V;
-  const POP_STEP = 8;
+  const POP_STEP = V2 ? 16 : 8;
   const POP_X0 = 540, POP_Y0 = 340;
   const POP_SPREAD_MS = 900;
   const POP_FRONT_SOFT = 70;       // world px soft edge of the spreading front
@@ -2764,11 +3095,12 @@
                      base: null, baseKey: '', cells: null, maskCanvas: null, maskData: null };
   const popSpreads = {};           // cardId -> start ms (fresh placements only)
 
-  function popWanted() { return mapToggles.map === 'new' && tlSpacingOk(); }
+  function popWanted() { return V2 || (mapToggles.map === 'new' && tlSpacingOk()); }
   function heroesWanted() { return mapToggles.map === 'heroes' && tlSpacingOk(); }
 
   function popEnsureIndex() {
     if (popState.own || popState.loading || popState.failed) return;
+    if (V2) { v2BuildOwnerIndex(); return; }
     popState.loading = true;
     tlLoadImg(POP_INDEX_SRC, function (img) {
       try {
@@ -3133,6 +3465,39 @@
     const flags = tlSeamFlags(i, drawn);
     if (flags.left) popBakeLeftSeam(s, i, x0, x1);
     if (flags.right) popSeamCache(c, s, { left: false, right: true }, x0, x1);
+  }
+
+  // Fade the right edge into parchment only when the neighbouring right strip failed to load.
+  function popSeamCache(c, s, flags, x0, x1) {
+    if (!flags.right) return;
+    const w = c.width, h = c.height;
+    const edge = w - w * (TL_OVERLAP / s.w);
+    const a = Math.max(0, Math.floor(x0), Math.floor(edge));
+    const b = Math.min(w, Math.ceil(x1));
+    if (b <= a) return;
+    const t = tlScratch('popSeamRight', w, h);
+    const t2 = t.getContext('2d');
+    t2.setTransform(1, 0, 0, 1, 0, 0);
+    t2.globalCompositeOperation = 'source-over';
+    t2.clearRect(a, 0, b - a, h);
+    t2.drawImage(c, a, 0, b - a, h, a, 0, b - a, h);
+    t2.save();
+    t2.beginPath(); t2.rect(a, 0, b - a, h); t2.clip();
+    t2.globalCompositeOperation = 'destination-in';
+    const grad = t2.createLinearGradient(edge, 0, w, 0);
+    grad.addColorStop(0, 'rgba(0,0,0,1)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    t2.fillStyle = grad;
+    t2.fillRect(a, 0, b - a, h);
+    t2.restore();
+    const g = c.getContext('2d');
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#E5D1A9';
+    g.fillRect(a, 0, b - a, h);
+    g.drawImage(t, a, 0, b - a, h, a, 0, b - a, h);
+    g.restore();
   }
 
   // v9-3c: bake the left seam crossfade into this strip's cache as opaque pixels:
@@ -5030,6 +5395,7 @@
   }
 
   function syncMapPlates(force) {
+    if (V2) return;
     const theme = activeArtTheme();
     const s = Math.max(0.02, cam.scale);
     if (!force && lastPlateSyncTier === currentLodTier && lastPlateSyncTheme === theme &&
@@ -5776,6 +6142,10 @@
     });
   }
   function setMapToggle(kind, value) {
+    if (V2) {
+      if (kind === 'spacing' || kind === 'map') return;
+      if (!MAP_TOGGLE_ALLOWED[kind] || MAP_TOGGLE_ALLOWED[kind].indexOf(value) < 0) return;
+    }
     if (!MAP_TOGGLE_ALLOWED[kind] || MAP_TOGGLE_ALLOWED[kind].indexOf(value) < 0) return;
     // v9-2p no-stretch guard (was v9-2n, both ways): New Two-Layer only exists at Tight + Period Breath (315/+70).
     let spacingChanged = kind === 'spacing';
@@ -5793,7 +6163,7 @@
     const wasOverview = cam.overviewMode;
     const oldX400 = spacingChanged ? unmapArtX(oldCamX) : 0;
     mapToggles[kind] = value;
-    try { localStorage.setItem(MAP_TOGGLE_KEYS[kind], value); } catch (e) {}
+    if (!V2) { try { localStorage.setItem(MAP_TOGGLE_KEYS[kind], value); } catch (e) {} }
     if (spacingChanged) {
       applySpacingLayout(value);
       refreshLivingArtLayout();
@@ -7120,6 +7490,17 @@
 
   // Expose tiny debug/test hook for verification scripts
   window.__ckSeries8 = {
+    v2Debug: function (x, y) {
+      let owner = 0;
+      if (V2 && popState.own && Number.isFinite(x) && Number.isFinite(y)) {
+        const ix = Math.floor((x - POP_X0) / POP_STEP), iy = Math.floor((y - POP_Y0) / POP_STEP);
+        if (ix >= 0 && iy >= 0 && ix < popState.w && iy < popState.h) owner = popState.own[iy * popState.w + ix];
+      }
+      return { enabled: V2, started: v2.started, labels: V2_LABELS, loadedTiles: v2.loadedTiles,
+        loadedSprites: v2.loadedSprites, tilesDrawn: v2.tilesDrawn, spritesDrawn: v2.spritesDrawn,
+        labelsDrawn: v2.labelsDrawn, errors: v2.errors.slice(), owner: owner,
+        mask: V2 && Number.isFinite(x) && Number.isFinite(y) ? v2MaskAt(x, y) : 0 };
+    },
     cam,
     state,
     glideToSlot,
