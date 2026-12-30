@@ -41,7 +41,33 @@
       "kind": "accent",
       "layer_role": "affliction",
       "easter_egg": false
+    },
+    {
+      "id": "babel-city-tower",
+      "cardId": 6,
+      "worldX": 2944,
+      "worldY": 3734,
+      "w": 320,
+      "h": 224,
+      "src": "babel-city-tower.webp",
+      "label": "Babel: walled city and unfinished tower",
+      "kind": "hero",
+      "layer_role": "permanent",
+      "easter_egg": false
+    },
+    {
+      "id": "babel-scattering-groups",
+      "cardId": 6,
+      "worldX": 2990,
+      "worldY": 3960,
+      "w": 480,
+      "h": 120,
+      "src": "babel-scattering-groups.webp",
+      "label": "Families scattering from Babel",
+      "kind": "cluster",
+      "layer_role": "permanent",
+      "easter_egg": false
     }
   ],
-  "assetVersion": "step3-iter2"
+  "assetVersion": "step5-babel"
 }

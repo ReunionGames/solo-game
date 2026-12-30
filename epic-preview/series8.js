@@ -1503,7 +1503,7 @@
     const u = new URL(src, new URL(base, document.baseURI));
     return u.href;
   }
-  const V2_ASSET_VERSION = '9-3yv4';
+  const V2_ASSET_VERSION = '9-3yv5';
   function v2VersionedUrl(base, src, version) {
     const u = new URL(v2Url(base, src));
     u.searchParams.set('v', version || V2_ASSET_VERSION);
