@@ -221,6 +221,22 @@ html.pb-locked #app{visibility:hidden}
  #startToggles .srow{justify-content:space-between;box-sizing:border-box;min-height:44px;padding:0}
  #startToggles .srow:last-child{border-bottom:0}
  #startToggles .srow .sl.wide{flex:1;font-size:16px}
+ @media (max-height:740px){
+  #startOv{bottom:calc(var(--dock-h,110px) + 4px);gap:4px;padding:4px 10px;justify-content:safe center;overflow:auto;box-sizing:border-box}
+  #startOv>*{flex:none}
+  #startOv h1{font-size:24px;line-height:1.1}
+  #startOv p.ck-deck-note{font-size:13px;line-height:1.15}
+  #startOv .lead{font-size:14px;line-height:1.2}
+  #playBtn{min-height:44px;margin-top:0;padding-top:2px;padding-bottom:2px;font-size:21px}
+  #picks{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 7px;margin-top:0}
+  #picks .pk-lab{font-size:11px;letter-spacing:0;text-align:left}
+  #picks .pk{min-height:44px;padding-left:5px;padding-right:5px}
+  #picks .pk.spd{max-width:none;flex:1}
+  #startToggles,#pickNote{grid-column:1/-1}
+  #startToggles{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:0;padding:0;border:0;background:none}
+  #startToggles .srow{min-height:48px;padding:3px 7px;gap:5px;border:1.5px solid rgba(237,179,68,.5);border-radius:10px;background:rgba(26,8,7,.82);box-sizing:border-box}
+  #startToggles .srow .sl.wide{font-size:14px;line-height:1.1}
+ }
 </style>
 <body>
 <div id="pbLock" hidden role="dialog" aria-modal="true" aria-labelledby="pbLockTitle"><div class="panel">
@@ -508,6 +524,7 @@ function layout(){
  const dockH=dk.offsetHeight||90;
  bottomY=Math.max(140,stageH-dockH);
  const W=st.clientWidth||360,mob=window.innerWidth<700;
+ document.documentElement.style.setProperty('--dock-h',(dockH+8)+'px');
  const colW=W/3;
  const cwFromW=Math.floor(colW-(mob?10:26));
  const cwFromH=Math.floor(bottomY*(mob?.30:.34)*600/838);
