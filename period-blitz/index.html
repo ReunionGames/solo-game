@@ -217,6 +217,10 @@ html.pb-locked #app{visibility:hidden}
  @media (max-width:420px){#hud{padding:6px 8px 4px;gap:4px}.hs .v{font-size:18px}#gear{width:34px;height:34px;font-size:17px}}
  @media (max-height:700px){#startOv h1{font-size:clamp(24px,7vw,36px)}#startOv .lead{font-size:14px}.pk img{width:22px;height:31px}#playBtn{min-height:46px;font-size:21px}}
 
+ #startToggles{width:min(100%,340px);box-sizing:border-box;padding:0 12px;margin-top:2px;border-radius:10px;border:1.5px solid rgba(237,179,68,.5);background:rgba(26,8,7,.82);text-align:left}
+ #startToggles .srow{justify-content:space-between;box-sizing:border-box;min-height:44px;padding:0}
+ #startToggles .srow:last-child{border-bottom:0}
+ #startToggles .srow .sl.wide{flex:1;font-size:16px}
 </style>
 <body>
 <div id="pbLock" hidden role="dialog" aria-modal="true" aria-labelledby="pbLockTitle"><div class="panel">
@@ -264,6 +268,10 @@ html.pb-locked #app{visibility:hidden}
      <button type="button" class="pk spd" data-speed="medium" aria-pressed="false">Medium</button>
      <button type="button" class="pk spd" data-speed="fast" aria-pressed="false">Fast</button>
     </div>
+    <div id="startToggles">
+     <div class="srow"><span class="sl wide" id="pen-lab">+2 s per mistake</span><button type="button" class="tog" id="pen-tog" role="switch" aria-checked="false" aria-labelledby="pen-lab"></button></div>
+     <div class="srow"><span class="sl wide" id="noc-lab">Next card on clear</span><button type="button" class="tog" id="noc-tog" role="switch" aria-checked="false" aria-labelledby="noc-lab"></button></div>
+    </div>
     <span id="pickNote"></span>
    </div>
    <span class="cue">Or tap any colour to start</span>
@@ -281,8 +289,6 @@ html.pb-locked #app{visibility:hidden}
  <div class="srow"><span class="sl" id="sfx-lab">Sounds</span><button type="button" class="tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sounds volume"></div>
  <div class="srow"><span class="sl" id="mus-lab">Music</span><button type="button" class="tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div>
  <div class="srow"><span class="sl" id="pop-lab">Streak pop-ups</span><button type="button" class="tog" id="pop-tog" role="switch" aria-checked="true" aria-labelledby="pop-lab"></button></div>
- <div class="srow"><span class="sl wide" id="pen-lab">+2 s per mistake</span><button type="button" class="tog" id="pen-tog" role="switch" aria-checked="false" aria-labelledby="pen-lab"></button></div>
- <div class="srow"><span class="sl wide" id="noc-lab">Next card on clear</span><button type="button" class="tog" id="noc-tog" role="switch" aria-checked="false" aria-labelledby="noc-lab"></button></div>
  <div class="srow"><span class="sl" id="pts-lab">Points pop-ups</span><button type="button" class="tog" id="pts-tog" role="switch" aria-checked="false" aria-labelledby="pts-lab"></button></div>
  <button type="button" class="pbtn pri" id="resume">Return to game</button>
  <div class="quit-row"><button type="button" class="pbtn sec" id="quitgame">Quit game</button></div>
@@ -742,6 +748,8 @@ function newGame(){
  $('#end').hidden=true;$('#startOv').hidden=false;
  $('#prompt').textContent='Tap any colour to start';
  clearVerdict();$('#pops').innerHTML='';
+ $('#pen-tog').setAttribute('aria-checked',String(penaltyOn));
+ $('#noc-tog').setAttribute('aria-checked',String(nextOnClear));
  hud();layout();preloadAhead();
 }
 function startPlay(){
