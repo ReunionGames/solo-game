@@ -1926,8 +1926,9 @@
 
 
   // ---- v2 marks engine: per-card marks, no Voronoi clipping of the detail layer ----
-  const MARK_SPEED = 900;
-  const MARK_FADE_MS = 350;
+  // Luke 31 Dec t2241u: match the Chronicle lab reveal pace (lab SWEEP_MS 1850 at SPEED 0.325 = ~5.7 s)
+  const MARK_SWEEP_MS = Math.round(1850 / 0.325);
+  const MARK_FADE_MS = 600;
   const MARK_RIM_MS = 520;
   const MARK_REACH_PAD = 80;
   const MARK_EASE = 2.15;
@@ -2093,7 +2094,7 @@
 
   function startMarkWave(slot) {
     const reach = markReachFor(slot);
-    const duration = Math.max(280, reach / MARK_SPEED * 1000);
+    const duration = MARK_SWEEP_MS;
     const cardId = slot.card.id;
     markWaves[cardId] = { t0: -1, slot: slot, reach: reach, duration: duration };
     markPulses[cardId] = performance.now();
