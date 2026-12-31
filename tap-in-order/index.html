@@ -105,19 +105,74 @@ body.timedmode #tbar{display:block}
 .face img{display:block;width:calc(100% + 2px);height:calc(100% + 2px);margin:-1px;object-fit:cover;transition:opacity .12s}
 .face img.imgwait{opacity:0}
 
-/* Compact bottom-edge carved brass medallion seal (1–8, never covers title/art) */
+/* Big selection medallions: A green (default), B brass.
+   Picture cards: title band ends at about 36.5% of the card height.
+   Nudge below the centre only as far as needed to keep that band clear. */
 .seal{
-  position:absolute;left:50%;bottom:calc(var(--seal) * -0.40);transform:translateX(-50%);
-  width:var(--seal);height:var(--seal);
-  background:url("assets/seal-brass.webp") center/contain no-repeat;
+  --num:clamp(56px,calc(var(--cw) * .42),96px);
+  --rim:2px;
+  position:absolute;left:50%;bottom:auto;
+  top:max(50%,calc(36.8% + var(--num) / 2 + 4px));
+  transform:translate(-50%,-50%);
+  width:var(--num);height:var(--num);border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  font-family:'Cinzel',serif;font-weight:700;font-size:calc(var(--seal) * 0.48);line-height:1;
-  color:#FFFDF6;text-shadow:0 1px 2px rgba(24,7,5,.95);
+  font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-weight:800;
+  font-size:calc(var(--num) * .55);line-height:1;
+  font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1;
+  color:#fff;text-shadow:0 1px 2px rgba(20,12,6,.95),0 0 3px rgba(20,12,6,.8);
+  background:radial-gradient(circle at 38% 32%,#5fd18f 0%,#2EAD66 60%,#1f7d48 100%);
+  border:var(--rim) solid #bdf0cf;
+  outline:3px solid #260D0C;outline-offset:0;
+  box-shadow:0 4px 12px rgba(0,0,0,.7);
   pointer-events:none;z-index:5;
   animation:sealPress .16s cubic-bezier(.2,.8,.3,1) both;
 }
-@keyframes sealPress{0%{opacity:0;transform:translateX(-50%) scale(1.16)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes sealPress{0%{opacity:0;transform:translate(-50%,-50%) scale(.9)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.seal.tick{
+  border-color:#EDB344;--rim:clamp(5px,calc(var(--num) * .07),7px);
+  background-clip:padding-box;
+  box-shadow:0 0 10px rgba(237,179,68,.85),0 4px 12px rgba(0,0,0,.7);
+}
+.seal.cross{
+  background:radial-gradient(circle at 38% 32%,#f07a70 0%,#D94343 60%,#9c2626 100%);
+  color:#fff;border-color:#ffc9c2;
+}
+html[data-nums="b"] .seal{
+  background:radial-gradient(circle at 38% 32%,#E8CB8A 0%,#C49A48 45%,#8F6829 100%);
+  border-color:#6B1A1A;--rim:clamp(5px,calc(var(--num) * .07),7px);
+  color:#FFF4DA;font-family:'Cinzel',serif;font-weight:700;
+  text-shadow:0 1px 2px #260D0C,0 0 2px #260D0C,0 0 4px #260D0C;
+}
+html[data-nums="b"] .seal.tick{
+  background:radial-gradient(circle at 38% 32%,#4F9A86 0%,#2F7464 60%,#1D5147 100%);
+  border-color:#E8CB8A;color:#FFF4DA;
+}
+html[data-nums="b"] .seal.cross{
+  background:radial-gradient(circle at 38% 32%,#A33A3A 0%,#7A1F24 60%,#4D1116 100%);
+  border-color:#E8CB8A;color:#FFF4DA;
+}
+.seal-mark{
+  position:absolute;left:calc(var(--num) * .73 - var(--rim));top:calc(var(--num) * .05 - var(--rim));
+  width:calc(var(--num) * .45);height:calc(var(--num) * .45);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:2px solid #FBE8B4;outline:2px solid #260D0C;
+  background:radial-gradient(circle at 38% 32%,#3DBB72 0%,#238F50 65%,#176B3B 100%);
+  color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  font-weight:800;font-size:calc(var(--num) * .32);line-height:1;
+  text-shadow:0 1px 1px rgba(0,0,0,.65);box-shadow:0 2px 5px rgba(0,0,0,.65);
+}
+.seal.tick .seal-mark::before{content:"\2713"}
+.seal.cross .seal-mark::before{content:"\2715"}
+.seal.cross .seal-mark{background:radial-gradient(circle at 38% 32%,#C93434 0%,#A52222 65%,#7C1717 100%)}
+html[data-nums="b"] .seal.tick .seal-mark{background:radial-gradient(circle at 38% 32%,#397F6E 0%,#27675A 65%,#1B4C43 100%);color:#FFF4DA}
+html[data-nums="b"] .seal.cross .seal-mark{background:radial-gradient(circle at 38% 32%,#8E2C31 0%,#6B1A1A 65%,#4D1116 100%);color:#FFF4DA}
 .seal.ord{filter:drop-shadow(0 0 6px rgba(237,179,68,.75))}
+@media (prefers-reduced-motion:reduce){.seal{animation:none}}
+#nums-tog{
+  flex:none;min-width:100px;min-height:34px;padding:4px 12px;border-radius:4px;
+  border:1px solid #9c6f2a;background:#2e100e;color:#F6EFE2;
+  font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:16px;cursor:pointer;
+}
 
 /* Points pop-ups (Timed only) */
 #ptsfx{position:fixed;inset:0;z-index:43;pointer-events:none;overflow:visible}
@@ -462,6 +517,7 @@ body.timedmode #tbar{display:block}
     <div class="srow"><span class="sl" id="sfx-lab">Sound effects</span><button type="button" class="tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sound effects volume"></div>
     <div class="srow"><span class="sl" id="mus-lab">Music</span><button type="button" class="tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div>
     <div class="srow"><span class="sl" id="pts-lab">Points pop-ups</span><button type="button" class="tog" id="pts-tog" role="switch" aria-checked="true" aria-labelledby="pts-lab"></button></div>
+    <div class="srow"><span class="sl" id="nums-lab">Selection numbers</span><button type="button" id="nums-tog" aria-label="Selection numbers: Green. Switch to Brass.">Green</button></div>
     <div class="set-btns">
       <button type="button" class="pbtn sec" id="howToBtn">How to play</button>
       <button type="button" class="pbtn pri" id="resume">Return to game</button>
@@ -516,6 +572,7 @@ const K={
   gp:TEST?'ckTapInOrderGamesTest':'ckTapInOrderGames',
   cl:TEST?'ckTapInOrderClearedTest':'ckTapInOrderCleared',
   pts:'ckTapInOrderPointPops',
+  nums:'ckTapInOrderNumberStyle',
   mute:'ckEnduranceMute',vol:'ckConquestVolume',mus:'ckConquestMusic',mvol:'ckConquestMusicVol',
   clock:TEST?'ckTapInOrderClockTest':'ckTapInOrderClock',
   mode:TEST?'ckTapInOrderModeTest':'ckTapInOrderMode',
@@ -1060,10 +1117,18 @@ function resetSlotVisual(s){
   s.cardEl.classList.remove('picked','gone','sweep','settleShake');
   clearSeal(s);s.num=0;s.state='red';
 }
-function setSeal(s,txt,ord){
+function markSeal(s,correct){
+  const b=s.cardEl.querySelector('.seal');if(!b)return;
+  b.classList.remove('tick','cross');b.classList.add(correct?'tick':'cross');
+  const old=b.querySelector('.seal-mark');if(old)old.remove();
+  const m=document.createElement('span');m.className='seal-mark';m.setAttribute('aria-hidden','true');
+  b.appendChild(m);
+}
+function setSeal(s,txt,ord,correct){
   clearSeal(s);
   const b=document.createElement('span');b.className='seal'+(ord?' ord':'');b.textContent=txt;
   s.cardEl.appendChild(b);
+  if(typeof correct==='boolean')markSeal(s,correct);
 }
 function clearSeal(s){const b=s.cardEl.querySelector('.seal');if(b)b.remove()}
 
@@ -1189,6 +1254,7 @@ async function evaluateHand(){
     if(tappedSlots[k].card.n!==sortedSlots[k].card.n){firstMissIdx=k;break}
   }
   handsPlayed++;
+  tappedSlots.forEach((s,k)=>markSeal(s,s.card.n===sortedSlots[k].card.n));
 
   if(firstMissIdx===-1){
     /* CLEAN HAND! */
@@ -1267,7 +1333,7 @@ async function evaluateHand(){
     await sleep(230);if(g!==gen)return;
     /* Show true order 1..H brass seals with 90ms stagger */
     for(let k=0;k<sortedSlots.length;k++){
-      setSeal(sortedSlots[k],String(k+1),true);
+      setSeal(sortedSlots[k],String(k+1),true,tappedSlots[k].card.n===sortedSlots[k].card.n);
       await sleep(90);if(g!==gen)return;
     }
     /* Show Qohelet single-pivotal-pair learning plaque */
@@ -1299,7 +1365,7 @@ async function evaluateHand(){
   /* Timed Easy: snappy reveal of true order, then next hand */
   slots.forEach(s=>{s.cardEl.classList.remove('picked');clearSeal(s);s.cardEl.querySelector('.flip').classList.add('flipped');s.state='front'});
   flipClick();
-  sortedSlots.forEach((s,k)=>setSeal(s,String(k+1),true));
+  sortedSlots.forEach((s,k)=>setSeal(s,String(k+1),true,tappedSlots[k].card.n===sortedSlots[k].card.n));
   await sleep(1100);if(g!==gen)return;
   playParchmentBrush();
   slots.forEach(s=>s.cardEl.classList.add('sweep'));
@@ -1567,6 +1633,27 @@ $('#tutGo').onclick=()=>{unlockAudio();closeTut()};
 $('#tutOv').addEventListener('click',e=>{if(e.target===$('#tutOv'))closeTut()});
 
 /* ================= SETTINGS, TOAST, ZOOM, NAV ================= */
+/* ================= SELECTION NUMBER STYLE ================= */
+const NUMS_Q=new URLSearchParams(location.search).get('nums');
+let numsStyle=(NUMS_Q==='a'||NUMS_Q==='b')?NUMS_Q:(lsGet(K.nums)==='b'?'b':'a');
+function applyNumsStyle(){
+  document.documentElement.dataset.nums=numsStyle;
+  const b=$('#nums-tog');
+  const name=numsStyle==='b'?'Brass':'Green',other=numsStyle==='b'?'Green':'Brass';
+  b.textContent=name;
+  b.setAttribute('aria-label','Selection numbers: '+name+'. Switch to '+other+'.');
+  b.title='Switch to '+other.toLowerCase()+' selection numbers';
+}
+$('#nums-tog').onclick=()=>{
+  unlockAudio();numsStyle=numsStyle==='b'?'a':'b';lsSet(K.nums,numsStyle);applyNumsStyle();
+  /* Keep an explicit preview link in step with the player's later choice */
+  try{
+    const u=new URL(location.href);
+    if(u.searchParams.has('nums')){u.searchParams.set('nums',numsStyle);history.replaceState(history.state,'',u.href)}
+  }catch(e){}
+};
+applyNumsStyle();
+
 function syncSettingsUI(){
   $('#sfx-tog').setAttribute('aria-checked',sfxOn?'true':'false');
   $('#volr').value=String(sfxVol);
