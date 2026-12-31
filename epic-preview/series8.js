@@ -1256,8 +1256,8 @@
   // v2: route #4 -> #5 around the west and south of Ararat's Ark, altar, family and flocks.
   // #5 -> #6 leaves the east side of #5 and rises into #6 from below.
   const V2_TRAIL_WAYPOINTS = {
-    4: [[2105, 3474], [2040, 3545], [2018, 3650], [2025, 3780], [2038, 3910],
-        [2070, 3995], [2130, 4043], [2215, 4063], [2300, 4063], [2370, 4035], [2410, 4005]],
+    // Luke 31 Dec t2242u: #4 -> #5 runs straight down the right of the Ark, between Ark and altar.
+    4: [[2190, 3478], [2290, 3510], [2375, 3560], [2420, 3640], [2428, 3740], [2436, 3840], [2448, 3910]],
     5: [[2537, 3985], [2608, 3992], [2685, 3980], [2745, 3945], [2775, 3870]]
   };
   function v2TrailCurves(a, b) {
