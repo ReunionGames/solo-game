@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Period Catch</title>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--lea1:#260D0C;--lea2:#3E1514;--gold:#EDB344;--gold2:#F6D58A;--ivory:#F7EEDC;--rx:4.7619047619%;--ry:3.4090909091%;--cw:166px;--sel:#074298;--sel-glow:rgba(7,66,152,.72)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -160,6 +160,68 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 @keyframes hardSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(90deg)}}
 .flip:not(.flipped) .face.pic{visibility:hidden;opacity:0}
 .flip.flipped .face.pic{visibility:visible;opacity:1}
+
+/* Start screen: same framed layout and choices as Tap in Order */
+#modeOv{z-index:55;padding:10px;background:rgba(16,5,4,.68)}
+#modeOv .mpanel{position:relative;container-type:inline-size;width:min(100%,430px);max-height:calc(var(--vh,100dvh) - 16px);background-color:#1E0A09;background-image:url("../tap-in-order/assets/panel-frame.webp");background-position:center;background-size:100% 100%;background-repeat:no-repeat;border:0;border-radius:0;box-shadow:0 20px 50px rgba(0,0,0,.78);padding:76px 62px 76px;gap:8px;align-items:center;overflow-y:auto;overscroll-behavior:contain;text-align:center}
+#modeOv #modeTitle{margin:0;font-family:'Cinzel',serif;font-weight:700;font-size:clamp(19px,5.2vw,24px);letter-spacing:.08em;color:var(--gold2);text-shadow:0 1px 3px rgba(0,0,0,.75)}
+#modeOv .ck-deck-note{margin:0;font-size:clamp(13px,3.4vw,15px);color:#DFCCA8;line-height:1.2}
+#modeOv .mhow{margin:0;font-size:clamp(13.5px,3.5vw,15.5px);font-style:italic;font-weight:400;color:#F6EFE2;line-height:1.25}
+#modeOv .msub,#modeOv .hlab{margin:0;font-family:'Cinzel',serif;font-weight:600;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#C9A463}
+#modeOv .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+#modeOv .mbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 8px 7px;border:2px solid #9c6f2a;border-radius:5px;background:linear-gradient(180deg,rgba(18,5,4,.5),rgba(10,3,2,.25)),linear-gradient(180deg,#2a0d0c 0%,#1b0706 100%);box-shadow:inset 0 1px 0 rgba(240,206,130,.42),inset 0 -2px 0 rgba(52,28,6,.75),inset 0 4px 10px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.45)}
+#modeOv .mbtn:hover,#modeOv .mbtn:focus-visible{border-color:#d2a14a;outline:none;transform:none}
+#modeOv .mbtn.cur,#modeOv .mbtn.cur:hover{border-color:#F0BE59;box-shadow:inset 0 1px 0 rgba(255,232,170,.6),inset 0 -2px 0 rgba(60,32,8,.7),0 0 14px rgba(214,160,70,.42)}
+#modeOv .mbtn:disabled{cursor:default}
+#modeOv .mshot{width:min(100%,86px);max-height:none;aspect-ratio:600/838;border:0;border-radius:var(--rx)/var(--ry);overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.6);isolation:isolate}
+#modeOv .mlab{font-family:'Cinzel',serif;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);line-height:1.1;margin:0}
+#modeOv .mcap{font-size:13px;color:#DFCCA8;line-height:1.1}
+.hwrap{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+#modeOv #diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+#modeOv .db{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:42px;padding:4px 2px;border-radius:4px;border:1.5px solid #8a6126;background:linear-gradient(180deg,#250b0a,#180605);color:#e6d6b8;cursor:pointer;font-family:'Cinzel',serif;font-weight:700;font-size:13px;line-height:1.1}
+#modeOv .db[data-locked='1']{flex-direction:row;gap:4px;opacity:.58;border-style:dashed;color:#bba684}
+#modeOv .db .ck-lock-ico{margin-right:0}
+#modeOv .db[aria-pressed="true"]{border-color:#F0BE59;background:linear-gradient(180deg,#f4dc9a 0%,#d7a74d 45%,#a57428 100%);color:#260D0C;box-shadow:0 0 10px rgba(237,179,68,.35)}
+#modeOv .db:disabled{cursor:default;opacity:.42}
+.hhint{margin:0;display:flex;flex-direction:column;gap:1px;font-size:12.5px;font-style:italic;color:#F3D388;line-height:1.2;text-align:center}
+.hhint:empty{display:none}
+#startBtn{position:relative;isolation:isolate;flex:none;width:min(100%,240px);min-height:48px;margin-top:4px;padding:10px 24px;font-family:'Cinzel',serif;font-weight:700;font-size:clamp(14px,3.8vw,16px);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border:0;border-radius:0;background-color:#C9902B;background-image:url("../tap-in-order/assets/btn-gold.webp");background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#FFFDF6;text-shadow:0 0 3px rgba(255,248,220,1),0 0 8px rgba(255,214,110,.95),0 0 18px rgba(255,190,60,.8),0 1px 2px rgba(40,14,2,.95)}
+#startBtn::before{content:"";position:absolute;inset:16% 9%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(48,16,2,.62) 0%,rgba(58,22,4,.46) 45%,rgba(70,30,6,.18) 72%,rgba(70,30,6,0) 100%);pointer-events:none}
+#startPortal{margin-top:0;padding:4px 10px;background:none;border:0;font-family:'EB Garamond',Georgia,serif;font-size:15.5px;color:#E5D6BC;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:400px){#modeOv .mpanel{padding:72px 50px 72px}}
+@media(max-height:760px){
+ #modeOv .mpanel{gap:4px;padding:64px 50px 64px}
+ #modeOv .mshot{width:min(100%,54px)}
+ #modeOv .mbtn{padding:5px 6px 4px;gap:2px}
+ #modeOv .db{min-height:32px}
+ #startBtn{min-height:40px;margin-top:1px;padding:7px 24px}
+}
+@media(max-height:540px){
+ #modeOv{padding:4px 8px}
+ #modeOv .mpanel{gap:3px;padding:52px 48px 52px}
+ #modeOv .mshot{width:min(100%,40px)}
+ #modeOv .mhow,#modeOv .ck-deck-note{font-size:12px}
+ #startPortal{padding:0 10px;font-size:13px}
+}
+
+/* Wrong-answer reveal */
+#missReveal{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:rgba(12,3,2,.74);cursor:pointer;touch-action:manipulation;--reveal-w:min(60vw,340px,calc((var(--vh,100dvh) - 150px) * .716))}
+#missReveal.grace{background:transparent;gap:0}
+#missReveal.grace #missCaption{visibility:hidden}
+#missSlot{position:relative;flex:none;width:var(--reveal-w);height:calc(var(--reveal-w) * 838 / 600);transform-origin:center center}
+#missReveal.grace #missSlot{display:none}
+#missSlot #fcard{left:0;top:0;width:100%;height:100%;margin:0;transform:none!important;cursor:pointer}
+#missSlot #fcard .mover{transform:none;opacity:1;transition:none}
+#missSlot #fcard .face{box-shadow:0 16px 42px rgba(0,0,0,.75),0 0 0 4px #D94343,0 0 28px rgba(217,67,67,.55)}
+#missCountdown{position:absolute;left:12px;right:12px;bottom:8px;height:4px;z-index:5;border-radius:99px;overflow:hidden;background:#260D0C;box-shadow:0 0 0 1px rgba(38,13,12,.9);pointer-events:none}
+#missCountdown i{display:block;width:100%;height:100%;background:#F0BE59;transform:scaleX(1);transform-origin:left center}
+#missCaption{flex:none;margin:0;max-width:calc(100vw - 32px);padding:6px 18px 7px;border-radius:12px;background:#F7EEDC;color:var(--miss-color);font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(22px,6.1vw,30px);line-height:1.2;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#missCaption small{font-size:.58em;font-weight:600;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){
+ #missReveal #missSlot{animation:none!important}
+ #missSlot #cflip{transition:none!important}
+}
+
 </style>
 <script src="../journey-milestone.js"></script>
 </head>
@@ -174,11 +236,6 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
  </header>
 
  <div id="ctrl">
-  <div id="diffs" role="group" aria-label="Speed">
-   <button type="button" class="db" data-d="1" aria-pressed="true">Slow</button>
-   <button type="button" class="db" data-d="2" aria-pressed="false">Medium</button>
-   <button type="button" class="db" data-d="3" aria-pressed="false">Fast</button>
-  </div>
   <div id="sub">
    <span id="prompt">Tap any colour or card to start</span>
    <span class="pill" id="prog">0 / 52</span>
@@ -233,6 +290,7 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
  <button type="button" class="pbtn pri" id="playNext" hidden>Play Medium &rarr;</button>
  <div id="endNudge" hidden></div>
  <button type="button" class="pbtn pri" id="again">Play Again</button>
+ <button type="button" class="pbtn sec" id="changeOptions">Change options</button>
  <button type="button" class="pbtn sec" id="portal">Back to dashboard</button>
 </div></div>
 
@@ -243,17 +301,33 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
  <p class="msub">Choose your mode</p>
  <div class="mgrid">
   <button type="button" class="mbtn" id="pickEasy" data-mode="easy">
-   <span class="mshot"><img src="./preview-easy.webp" alt="Period Catch in Easy mode with picture clues" draggable="false"></span>
+   <span class="mshot"><img src="../discovery/cards/mystery/2-2-moses-parts-the-sea.webp" alt="Period Catch in Easy mode with picture clues" draggable="false"></span>
    <span class="mlab">Easy</span>
    <span class="mcap">Picture clues</span>
   </button>
   <button type="button" class="mbtn" id="pickHard" data-mode="hard">
-   <span class="mshot"><img src="./preview-hard.webp" alt="Period Catch in Hard mode with red card backs" draggable="false"></span>
+   <span class="mshot"><img src="./cards-title/2-2-moses-parts-the-sea.webp" alt="Period Catch in Hard mode with red card backs" draggable="false"></span>
    <span class="mlab">Hard</span>
    <span class="mcap">Descriptions</span>
   </button>
  </div>
+ <div class="hwrap">
+  <span class="hlab">Speed</span>
+  <div id="diffs" role="group" aria-label="Speed">
+   <button type="button" class="db" data-d="1" aria-pressed="true">Slow</button>
+   <button type="button" class="db" data-d="2" aria-pressed="false">Medium</button>
+   <button type="button" class="db" data-d="3" aria-pressed="false">Fast</button>
+  </div>
+  <div class="hhint" id="speedHint" aria-live="polite"></div>
+ </div>
+ <button type="button" class="pbtn pri" id="startBtn">Play</button>
+ <button type="button" id="startPortal">Back to Games</button>
 </div></div>
+
+<div id="missReveal" hidden role="status" aria-label="Missed card reveal">
+ <div id="missSlot"><div id="missCountdown" aria-hidden="true"><i></i></div></div>
+ <p id="missCaption" aria-live="polite"></p>
+</div>
 
 <script>
 const DECK=[{"id":"1-1","n":1,"period":1,"title":"God's Plan to Create a Holy Family","verse":"Ephesians 1:4-5","front":"../discovery/cards/front/1-1-gods-plan-to-create-a-holy-family.webp","back":"./cards-title/1-1-gods-plan-to-create-a-holy-family.webp"},{"id":"1-2","n":2,"period":1,"title":"Creation of Heavens and Earth","verse":"Genesis 1","front":"../discovery/cards/front/1-2-creation-of-heavens-and-earth.webp","back":"./cards-title/1-2-creation-of-heavens-and-earth.webp"},{"id":"1-3","n":3,"period":1,"title":"The Fall and the Promise","verse":"Genesis 3","front":"../discovery/cards/front/1-3-the-fall-and-the-promise.webp","back":"./cards-title/1-3-the-fall-and-the-promise.webp"},{"id":"1-4","n":4,"period":1,"title":"The Sons of God Rebel","verse":"Genesis 6:1-7","front":"../discovery/cards/front/1-4-the-sons-of-god-rebel.webp","back":"./cards-title/1-4-the-sons-of-god-rebel.webp"},{"id":"1-5","n":5,"period":1,"title":"The Flood and Noah's Ark","verse":"Genesis 6-8","front":"../discovery/cards/front/1-5-the-flood-and-noahs-ark.webp","back":"./cards-title/1-5-the-flood-and-noahs-ark.webp"},{"id":"1-6","n":6,"period":1,"title":"The Tower of Babel","verse":"Genesis 11, Deut 32:7-8","front":"../discovery/cards/front/1-6-the-tower-of-babel.webp","back":"./cards-title/1-6-the-tower-of-babel.webp"},{"id":"1-7","n":7,"period":1,"title":"The Call of Abram","verse":"Genesis 12,15,17","front":"../discovery/cards/front/1-7-the-call-of-abram.webp","back":"./cards-title/1-7-the-call-of-abram.webp"},{"id":"1-8","n":8,"period":1,"title":"The Sacrifice of Isaac","verse":"Genesis 22","front":"../discovery/cards/front/1-8-the-sacrifice-of-isaac.webp","back":"./cards-title/1-8-the-sacrifice-of-isaac.webp"},{"id":"1-9","n":9,"period":1,"title":"Jacob Steals the Blessing","verse":"Genesis 27","front":"../discovery/cards/front/1-9-jacob-steals-the-blessing.webp","back":"./cards-title/1-9-jacob-steals-the-blessing.webp"},{"id":"1-10","n":10,"period":1,"title":"Joseph Rules Egypt","verse":"Genesis 37, 39-41","front":"../discovery/cards/front/1-10-joseph-rules-egypt.webp","back":"./cards-title/1-10-joseph-rules-egypt.webp"},{"id":"2-1","n":11,"period":2,"title":"The Plagues and Passover","verse":"Exodus 7-12","front":"../discovery/cards/front/2-1-the-plagues-and-passover.webp","back":"./cards-title/2-1-the-plagues-and-passover.webp"},{"id":"2-2","n":12,"period":2,"title":"Moses Parts the Sea","verse":"Exodus 13-14","front":"../discovery/cards/front/2-2-moses-parts-the-sea.webp","back":"./cards-title/2-2-moses-parts-the-sea.webp"},{"id":"2-3","n":13,"period":2,"title":"Ten Commandments and Golden Calf","verse":"Exodus 19-20, 32","front":"../discovery/cards/front/2-3-ten-commandments-and-golden-calf.webp","back":"./cards-title/2-3-ten-commandments-and-golden-calf.webp"},{"id":"2-4","n":14,"period":2,"title":"The Tabernacle and the Ark","verse":"Exodus 35-40","front":"../discovery/cards/front/2-4-the-tabernacle-and-the-ark.webp","back":"./cards-title/2-4-the-tabernacle-and-the-ark.webp"},{"id":"2-5","n":15,"period":2,"title":"12 Spies and Israel's Rebellion","verse":"Numbers 13-14","front":"../discovery/cards/front/2-5-12-spies-and-israels-rebellion.webp","back":"./cards-title/2-5-12-spies-and-israels-rebellion.webp"},{"id":"2-6","n":16,"period":2,"title":"Entering the Promised Land","verse":"Joshua 1-4","front":"../discovery/cards/front/2-6-entering-the-promised-land.webp","back":"./cards-title/2-6-entering-the-promised-land.webp"},{"id":"3-1","n":17,"period":3,"title":"The Fall of Jericho","verse":"Joshua 5-6","front":"../discovery/cards/front/3-1-the-fall-of-jericho.webp","back":"./cards-title/3-1-the-fall-of-jericho.webp"},{"id":"3-2","n":18,"period":3,"title":"Gideon and the 300 Defeat Midian","verse":"Judges 6-7","front":"../discovery/cards/front/3-2-gideon-and-the-300-defeat-midian.webp","back":"./cards-title/3-2-gideon-and-the-300-defeat-midian.webp"},{"id":"3-3","n":19,"period":3,"title":"Samson Destroys Dagon's Temple","verse":"Judges 13-16","front":"../discovery/cards/front/3-3-samson-destroys-dagons-temple.webp","back":"./cards-title/3-3-samson-destroys-dagons-temple.webp"},{"id":"3-4","n":20,"period":3,"title":"Boaz Redeems Ruth","verse":"Ruth 1-4","front":"../discovery/cards/front/3-4-boaz-redeems-ruth.webp","back":"./cards-title/3-4-boaz-redeems-ruth.webp"},{"id":"3-5","n":21,"period":3,"title":"God Calls Samuel in the Tabernacle","verse":"1 Samuel 1-3","front":"../discovery/cards/front/3-5-god-calls-samuel-in-the-tabernacle.webp","back":"./cards-title/3-5-god-calls-samuel-in-the-tabernacle.webp"},{"id":"4-1","n":22,"period":4,"title":"Saul Becomes King","verse":"1 Samuel 8-11","front":"../discovery/cards/front/4-1-saul-becomes-king.webp","back":"./cards-title/4-1-saul-becomes-king.webp"},{"id":"4-2","n":23,"period":4,"title":"David Defeats Goliath","verse":"1 Samuel 17","front":"../discovery/cards/front/4-2-david-defeats-goliath.webp","back":"./cards-title/4-2-david-defeats-goliath.webp"},{"id":"4-3","n":24,"period":4,"title":"God's Promise to King David","verse":"2 Samuel 7","front":"../discovery/cards/front/4-3-gods-promise-to-king-david.webp","back":"./cards-title/4-3-gods-promise-to-king-david.webp"},{"id":"4-4","n":25,"period":4,"title":"King Solomon Builds the Temple","verse":"1 Kings 5-8","front":"../discovery/cards/front/4-4-king-solomon-builds-the-temple.webp","back":"./cards-title/4-4-king-solomon-builds-the-temple.webp"},{"id":"4-5","n":26,"period":4,"title":"The Kingdom Splits in Two","verse":"1 Kings 11-12","front":"../discovery/cards/front/4-5-the-kingdom-splits-in-two.webp","back":"./cards-title/4-5-the-kingdom-splits-in-two.webp"},{"id":"4-6","n":27,"period":4,"title":"Jonah Sent to Nineveh","verse":"Jonah 1-4","front":"../discovery/cards/front/4-6-jonah-sent-to-nineveh.webp","back":"./cards-title/4-6-jonah-sent-to-nineveh.webp"},{"id":"4-7","n":28,"period":4,"title":"Israel Exiled by Assyria","verse":"2 Kings 17","front":"../discovery/cards/front/4-7-israel-exiled-by-assyria.webp","back":"./cards-title/4-7-israel-exiled-by-assyria.webp"},{"id":"5-1","n":29,"period":5,"title":"Babylon Exiles Judah's Elites","verse":"2 Kings 24","front":"../discovery/cards/front/5-1-babylon-exiles-judahs-elites.webp","back":"./cards-title/5-1-babylon-exiles-judahs-elites.webp"},{"id":"5-2","n":30,"period":5,"title":"The Walls and Temple Destroyed","verse":"2 Kings 25","front":"../discovery/cards/front/5-2-the-walls-and-temple-destroyed.webp","back":"./cards-title/5-2-the-walls-and-temple-destroyed.webp"},{"id":"5-3","n":31,"period":5,"title":"The Golden Statue and Fiery Furnace","verse":"Daniel 3","front":"../discovery/cards/front/5-3-the-golden-statue-and-fiery-furnace.webp","back":"./cards-title/5-3-the-golden-statue-and-fiery-furnace.webp"},{"id":"5-4","n":32,"period":5,"title":"Daniel in the Lions' Den","verse":"Daniel 6","front":"../discovery/cards/front/5-4-daniel-in-the-lions-den.webp","back":"./cards-title/5-4-daniel-in-the-lions-den.webp"},{"id":"5-5","n":33,"period":5,"title":"Cyrus Decrees the Jews Can Return","verse":"Ezra 1-4","front":"../discovery/cards/front/5-5-cyrus-decrees-the-jews-can-return.webp","back":"./cards-title/5-5-cyrus-decrees-the-jews-can-return.webp"},{"id":"5-6","n":34,"period":5,"title":"Zerubbabel Rebuilds the Temple","verse":"Ezra 5-6","front":"../discovery/cards/front/5-6-zerubbabel-rebuilds-the-temple.webp","back":"./cards-title/5-6-zerubbabel-rebuilds-the-temple.webp"},{"id":"5-7","n":35,"period":5,"title":"Esther Becomes Queen","verse":"Esther 1-8","front":"../discovery/cards/front/5-7-esther-becomes-queen.webp","back":"./cards-title/5-7-esther-becomes-queen.webp"},{"id":"5-8","n":36,"period":5,"title":"Nehemiah Rebuilds the Walls","verse":"Nehemiah 1-6","front":"../discovery/cards/front/5-8-nehemiah-rebuilds-the-walls.webp","back":"./cards-title/5-8-nehemiah-rebuilds-the-walls.webp"},{"id":"6-1","n":37,"period":6,"title":"Jesus Born in Bethlehem","verse":"Mt 1-2, Lk 1-2","front":"../discovery/cards/front/6-1-jesus-born-in-bethlehem.webp","back":"./cards-title/6-1-jesus-born-in-bethlehem.webp"},{"id":"6-2","n":38,"period":6,"title":"Jesus Baptised by John","verse":"Mt 3, Mk 1, Lk 3, Jn 1","front":"../discovery/cards/front/6-2-jesus-baptised-by-john.webp","back":"./cards-title/6-2-jesus-baptised-by-john.webp"},{"id":"6-3","n":39,"period":6,"title":"Jesus Tempted in the Wilderness","verse":"Mt 4, Mk 1, Lk 4","front":"../discovery/cards/front/6-3-jesus-tempted-in-the-wilderness.webp","back":"./cards-title/6-3-jesus-tempted-in-the-wilderness.webp"},{"id":"6-4","n":40,"period":6,"title":"Jesus Chooses 12 Disciples","verse":"Mt 10, Mk 3, Lk 6","front":"../discovery/cards/front/6-4-jesus-chooses-12-disciples.webp","back":"./cards-title/6-4-jesus-chooses-12-disciples.webp"},{"id":"6-5","n":41,"period":6,"title":"Jesus Enters Jerusalem (Palm Sunday)","verse":"Mt 21, Mk 11, Lk 19, Jn 12","front":"../discovery/cards/front/6-5-jesus-enters-jerusalem-palm-sunday.webp","back":"./cards-title/6-5-jesus-enters-jerusalem-palm-sunday.webp"},{"id":"6-6","n":42,"period":6,"title":"Jesus and Disciples' Last Supper","verse":"Mt 26, Mk 14, Lk 22","front":"../discovery/cards/front/6-6-jesus-and-disciples-last-supper.webp","back":"./cards-title/6-6-jesus-and-disciples-last-supper.webp"},{"id":"6-7","n":43,"period":6,"title":"Jesus Crucifixion and Resurrection","verse":"Mt 27+, Mk 15+, Lk 23+, Jn 19+","front":"../discovery/cards/front/6-7-jesus-crucifixion-and-resurrection.webp","back":"./cards-title/6-7-jesus-crucifixion-and-resurrection.webp"},{"id":"6-8","n":44,"period":6,"title":"Jesus Great Commission and Ascension","verse":"Matthew 28, Acts 1","front":"../discovery/cards/front/6-8-jesus-great-commission-and-ascension.webp","back":"./cards-title/6-8-jesus-great-commission-and-ascension.webp"},{"id":"7-1","n":45,"period":7,"title":"Holy Spirit Given at Pentecost","verse":"Acts 2","front":"../discovery/cards/front/7-1-holy-spirit-given-at-pentecost.webp","back":"./cards-title/7-1-holy-spirit-given-at-pentecost.webp"},{"id":"7-2","n":46,"period":7,"title":"Stephen Stoned and Church Scattered","verse":"Acts 6-8","front":"../discovery/cards/front/7-2-stephen-stoned-and-church-scattered.webp","back":"./cards-title/7-2-stephen-stoned-and-church-scattered.webp"},{"id":"7-3","n":47,"period":7,"title":"Jesus Converts Paul","verse":"Acts 9","front":"../discovery/cards/front/7-3-jesus-converts-paul.webp","back":"./cards-title/7-3-jesus-converts-paul.webp"},{"id":"7-4","n":48,"period":7,"title":"Cornelius the First Gentile Convert","verse":"Acts 10-11","front":"../discovery/cards/front/7-4-cornelius-the-first-gentile-convert.webp","back":"./cards-title/7-4-cornelius-the-first-gentile-convert.webp"},{"id":"7-5","n":49,"period":7,"title":"The Council of Jerusalem","verse":"Acts 15","front":"../discovery/cards/front/7-5-the-council-of-jerusalem.webp","back":"./cards-title/7-5-the-council-of-jerusalem.webp"},{"id":"7-6","n":50,"period":7,"title":"Jesus Visits John on Patmos","verse":"Revelation 1, 22","front":"../discovery/cards/front/7-6-jesus-visits-john-on-patmos.webp","back":"./cards-title/7-6-jesus-visits-john-on-patmos.webp"},{"id":"7-7","n":51,"period":7,"title":"Jesus' Return and the Resurrection","verse":"Matt 24, Dan 12, Rev 21","front":"../discovery/cards/front/7-7-jesus-return-and-the-resurrection.webp","back":"./cards-title/7-7-jesus-return-and-the-resurrection.webp"},{"id":"7-8","n":52,"period":7,"title":"The New Jerusalem","verse":"Revelation 21-22","front":"../discovery/cards/front/7-8-the-new-jerusalem.webp","back":"./cards-title/7-8-the-new-jerusalem.webp"}];
@@ -418,6 +492,7 @@ PERIODS.forEach(p=>{
 });
 
 function selectPeriod(p,fromUser){
+ if(fromUser&&missStage)return;
  p=clamp(Math.round(p),1,7);
  const changed=p!==selectedPeriod;
  selectedPeriod=p;
@@ -447,7 +522,7 @@ function periodFromX(clientX){
  return clamp(Math.floor(((clientX-r.left)/r.width)*7)+1,1,7);
 }
 padsEl.addEventListener('pointerdown',e=>{
- if(settingsOpen||chooserOpen||phase==='over')return;
+ if(settingsOpen||chooserOpen||phase==='over'||missStage)return;
  padDragging=true;
  try{padsEl.setPointerCapture(e.pointerId)}catch(err){}
  selectPeriod(periodFromX(e.clientX),true);
@@ -455,7 +530,7 @@ padsEl.addEventListener('pointerdown',e=>{
  if(phase==='fall')holdDrop=true;
 });
 padsEl.addEventListener('pointermove',e=>{
- if(!padDragging||settingsOpen||chooserOpen||phase==='over')return;
+ if(!padDragging||settingsOpen||chooserOpen||phase==='over'||missStage)return;
  selectPeriod(periodFromX(e.clientX),true);
 });
 const endDrag=()=>{padDragging=false;holdDrop=false;holdBlocked=false;holdPointer=null};
@@ -550,6 +625,16 @@ function renderDiffs(){
   b.setAttribute('aria-disabled',locked?'true':'false');
   b.disabled=hasPickedMode&&diffInPlay()&&!locked;
  });
+ const hints=$('#speedHint');
+ if(hints){
+  hints.textContent='';
+  const add=t=>{const row=document.createElement('span');row.textContent=t;hints.appendChild(row)};
+  if(!fcHardOpen())add('Hard: '+(window.ckCollection?window.ckCollection.gateHint('periodCatchHard'):'Hit a streak of 10 on Easy to unlock Hard mode'));
+  for(const d of [2,3])if(d>unlockedDiff){
+   const nodeId=d===2?'periodCatchMedium':'periodCatchFast';
+   add(DIFFS[d].name+': '+((window.ckCollection&&window.ckCollection.gateHint(nodeId))||DIFFS[d].req));
+  }
+ }
 }
 function lockDiffs(on){document.querySelectorAll('.db').forEach(b=>{b.disabled=!!on})}
 
@@ -652,7 +737,7 @@ function beginFall(){
 }
 
 function triggerFastDrop(){
- if(settingsOpen||chooserOpen||phase==='over')return;
+ if(settingsOpen||chooserOpen||phase==='over'||missStage)return;
  unlockAudio();
  if(phase==='ready'){beginFall();return}
  if(phase==='fall'&&!fastDropping){fastDropping=true}
@@ -703,6 +788,128 @@ function guardStreakPopup(){
  g.__hardGuard=true;window.cotkStreakPopup=g;
 }
 guardStreakPopup();
+
+/* ---------- missed-card reveal: the game stays frozen until the reveal and grace end ---------- */
+let missStage=null,missEndWait=null,missAnim=null,missClickUntil=0;
+const missKeys=new Set(),missPointers=new Set(),missLog=[];
+const missHome=document.createComment('falling card home');
+$('#arena').insertBefore(missHome,$('#fcard'));
+function markMiss(type){
+ if(TEST){missLog.push({type,t:+performance.now().toFixed(1),cardY:+cardY.toFixed(1),card:card?card.n:null,deckLeft:deck.length});if(missLog.length>100)missLog.shift()}
+}
+function waitMiss(ms,myGen,progress){
+ return new Promise(resolve=>{
+  let elapsed=0,last=performance.now(),done=false,timer=0,raf=0;
+  const end=()=>{
+   if(done)return;done=true;
+   clearTimeout(timer);cancelAnimationFrame(raf);
+   if(missEndWait===end)missEndWait=null;
+   resolve();
+  };
+  missEndWait=end;
+  const update=()=>{
+   if(done)return;
+   clearTimeout(timer);cancelAnimationFrame(raf);
+   if(myGen!==gen){end();return}
+   const now=performance.now();
+   if(!settingsOpen&&!pageHidden)elapsed+=now-last;
+   last=now;
+   if(progress)progress(clamp(elapsed/ms,0,1));
+   if(elapsed>=ms){end();return}
+   timer=setTimeout(update,Math.min(40,Math.max(1,ms-elapsed)));
+   raf=requestAnimationFrame(update);
+  };
+  update();
+ });
+}
+function showMissReveal(c,pInfo){
+ const fc=$('#fcard'),ov=$('#missReveal'),slot=$('#missSlot');
+ const from=fc.getBoundingClientRect();
+ const cap=$('#missCaption');
+ cap.textContent='';
+ const small=document.createElement('small');
+ small.textContent='Period '+pInfo.id;
+ cap.append(document.createTextNode(pInfo.name+' · '),small);
+ cap.style.setProperty('--miss-color',pInfo.hex);
+ cap.dataset.period=String(pInfo.id);
+ $('#missCountdown i').style.transform='scaleX(1)';
+ ov.classList.remove('grace');ov.hidden=false;
+ slot.prepend(fc);
+ void $('#cflip').offsetWidth;
+ $('#cflip').classList.add('flipped');
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduced&&slot.animate){
+  const to=slot.getBoundingClientRect();
+  const dx=(from.left+from.width/2)-(to.left+to.width/2);
+  const dy=(from.top+from.height/2)-(to.top+to.height/2);
+  missAnim=slot.animate([
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+(from.width/Math.max(1,to.width))+')'},
+   {transform:'none'}
+  ],{duration:320,easing:'cubic-bezier(.2,.8,.3,1)'});
+ }
+ missStage='reveal';
+ markMiss('reveal');
+}
+function restoreMissCard(){
+ if(missAnim){missAnim.cancel();missAnim=null}
+ const fc=$('#fcard');
+ fc.className='empty';
+ if(fc.previousSibling!==missHome)missHome.parentNode.insertBefore(fc,missHome.nextSibling);
+}
+function clearMissReveal(){
+ if(!missStage)return;
+ restoreMissCard();
+ missStage=null;
+ if(missEndWait)missEndWait();
+ $('#missReveal').hidden=true;
+ $('#missReveal').classList.remove('grace');
+}
+function dismissMissReveal(){
+ if(missStage==='reveal'&&missEndWait)missEndWait();
+}
+window.addEventListener('pointerdown',e=>{
+ if(!missStage){missClickUntil=0;return}
+ e.preventDefault();e.stopImmediatePropagation();
+ unlockAudio();
+ missPointers.add(e.pointerId);
+ missClickUntil=Infinity;
+ dismissMissReveal();
+},true);
+const releaseMissPointer=e=>{
+ if(missPointers.has(e.pointerId)){
+  missPointers.delete(e.pointerId);
+  missClickUntil=performance.now()+700;
+  if(missStage)e.stopImmediatePropagation();
+ }
+};
+window.addEventListener('pointerup',releaseMissPointer,true);
+window.addEventListener('pointercancel',releaseMissPointer,true);
+for(const type of ['touchstart','touchend']){
+ window.addEventListener(type,e=>{
+  if(missStage||performance.now()<missClickUntil){if(e.cancelable)e.preventDefault()}
+ },{capture:true,passive:false});
+}
+window.addEventListener('click',e=>{
+ if(!missStage&&performance.now()>=missClickUntil)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ missClickUntil=0;
+ if(e.detail===0)dismissMissReveal();
+},true);
+window.addEventListener('keydown',e=>{
+ const key=e.code||e.key;
+ const answer=/^[1-7]$/.test(e.key);
+ const gameKey=answer||['ArrowLeft','ArrowRight','ArrowDown',' ','Enter','Escape'].includes(e.key);
+ if(missStage&&gameKey){
+  e.preventDefault();e.stopImmediatePropagation();
+  missKeys.add(key);
+  if(!e.repeat)dismissMissReveal();
+  return;
+ }
+ if(e.repeat&&missKeys.has(key)){e.preventDefault();e.stopImmediatePropagation();return}
+ missKeys.delete(key);
+},true);
+window.addEventListener('keyup',e=>missKeys.delete(e.code||e.key),true);
+window.addEventListener('blur',()=>{missKeys.clear();missPointers.clear();if(missClickUntil===Infinity)missClickUntil=0});
 
 /* ---------- resolve match vs miss at catch line ---------- */
 async function resolveAtCatch(){
@@ -765,7 +972,7 @@ async function resolveAtCatch(){
   await sleep(160);if(myGen!==gen)return;
   if(resolved>=52||!deck.length)finish();else spawnCard(false);
  }else{
-  /* MISS: stays red-side up, brief crimson shake, slides BEHIND the colour bar off-screen */
+  /* MISS: brief crimson shake, then flip and enlarge the card to show the correct period */
   missed++;
   hardSet(c.id,true);
   streak=0;
@@ -775,26 +982,26 @@ async function resolveAtCatch(){
   lowThud();
   flashCatch('flash-no');
   const pInfo=PERIODS[c.period-1];
-  showVerdict('It was '+pInfo.id+' · '+pInfo.name,'no',1650);{const v=$('#verdict');v.classList.add('pc');v.style.setProperty('--vc',pInfo.hex);v.style.setProperty('--vcg',pInfo.glow);v.dataset.period=pInfo.id}
+  missStage='shake';
+  padDragging=false;holdDrop=false;
+  markMiss('shake');
   fc.classList.add('wrong','shake');
-  await sleep(210);if(myGen!==gen)return;
+  await waitMiss(210,myGen);if(myGen!==gen)return;
   fc.classList.remove('shake');
-  /* smoothly slide behind #dock off-screen */
-  const startY=cardY,endY=stageH+24,slideMs=340,t0=performance.now();
-  await new Promise(res=>{
-   function step(now){
-    if(myGen!==gen){res();return}
-    const p=clamp((now-t0)/slideMs,0,1);
-    cardY=startY+(endY-startY)*(p*p);
-    drawCardPos();
-    if(p<1)requestAnimationFrame(step);else res();
-   }
-   requestAnimationFrame(step);
-  });
+  showMissReveal(c,pInfo);
+  const revealMs=({1:2500,2:2100,3:1800})[diffId]||2500;
+  await waitMiss(revealMs,myGen,p=>{$('#missCountdown i').style.transform='scaleX('+(1-p)+')'});
   if(myGen!==gen)return;
-  fc.className='empty';
-  await sleep(150);if(myGen!==gen)return;
-  if(lives<=0||resolved>=52||!deck.length)finish();else spawnCard(false);
+  restoreMissCard();
+  missStage='grace';
+  $('#missReveal').classList.add('grace');
+  markMiss('grace');
+  await waitMiss(400,myGen);if(myGen!==gen)return;
+  clearMissReveal();
+  lastFrame=performance.now();
+  markMiss('resume');
+  if(lives<=0||resolved>=52||!deck.length){diffLockUI();finish()}
+  else{spawnCard(false);markMiss('spawn')}
  }
 }
 
@@ -825,7 +1032,7 @@ requestAnimationFrame(tick);
 function newGame(requestedDiff){setTimeout(diffLockUI,0);
  if(requestedDiff&&DIFFS[requestedDiff]&&requestedDiff<=unlockedDiff)diffId=requestedDiff;
  if(diffId>unlockedDiff)diffId=unlockedDiff;
- bsSync();gen++;
+ bsSync();gen++;clearMissReveal();
  const d=DIFFS[diffId];
  const _res=window.ckCollection?window.ckCollection.filterDeck(DECK,(window.ckCollection&&window.ckCollection.THRESHOLDS.periodCatch)||9):{deck:DECK.slice(),ownedCount:DECK.length};
  deck=shuffle(_res.deck.slice());
@@ -849,6 +1056,7 @@ function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row
 function nbClear(){nbRow('eHigh',false);nbRow('eBest',false)}
 function finish(){setTimeout(diffLockUI,0);
  if(phase==='over')return;
+ clearMissReveal();
  phase='over';
  chokeCatch();choke('dial');
  games++;lsSet(K.g,games);
@@ -927,6 +1135,7 @@ document.querySelectorAll('.db').forEach(b=>b.addEventListener('click',()=>{
  const d=+b.dataset.d;
  if(d>unlockedDiff){const nodeId=d===2?'periodCatchMedium':(d===3?'periodCatchFast':'periodCatch');if(window.ckCollection&&window.ckCollection.showLockTooltip)window.ckCollection.showLockTooltip(b,window.ckCollection.lockTooltipText(nodeId));else showVerdict(DIFFS[d].req,'hint',2200);return}
  if(d===diffId)return;
+ if(phase==='over'){diffId=d;renderDiffs();hud();return}
  newGame(d);
 }));
 
@@ -961,7 +1170,7 @@ $('#again').onclick=()=>{unlockAudio();newGame(diffId)};
 
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(chooserOpen&&hasPickedMode)closeChooser();else if(settingsOpen)closeSettings();return}
+ if(e.key==='Escape'){if(chooserOpen&&hasPickedMode)dismissChooser();else if(settingsOpen)closeSettings();return}
  if(settingsOpen||chooserOpen||phase==='over')return;
  if(e.key>='1'&&e.key<='7'){e.preventDefault();selectPeriod(+e.key,true);return}
  if(e.key==='ArrowLeft'){e.preventDefault();selectPeriod(selectedPeriod-1,true);return}
@@ -975,10 +1184,12 @@ function updateModeUI(){
  const hardOpen=fcHardOpen();
  if(!hardOpen&&cardMode==='hard')cardMode='easy';
  $('#modeBadge').textContent=cardMode==='easy'?'Easy':'Hard';
- $('#pickEasy').classList.toggle('cur',hasPickedMode&&cardMode==='easy');
+ $('#pickEasy').classList.toggle('cur',cardMode==='easy');
+ $('#pickEasy').setAttribute('aria-pressed',cardMode==='easy'?'true':'false');
  const ph=$('#pickHard');
  if(ph){
-  ph.classList.toggle('cur',hasPickedMode&&hardOpen&&cardMode==='hard');
+  ph.classList.toggle('cur',hardOpen&&cardMode==='hard');
+  ph.setAttribute('aria-pressed',hardOpen&&cardMode==='hard'?'true':'false');
   ph.classList.toggle('ck-lock-tile',!hardOpen);
   ph.setAttribute('aria-disabled',hardOpen?'false':'true');
   ph.title=hardOpen?'Hard mode':(window.ckCollection?window.ckCollection.lockTooltipText('periodCatchHard'):'Hit a streak of 10 on Easy to unlock Hard mode');
@@ -987,22 +1198,47 @@ function updateModeUI(){
   else if(hardOpen&&pad)pad.remove();
  }
 }
-function openChooser(){const dn=$('#deckNote');if(dn&&window.ckCollection)dn.textContent='Playing with the '+window.ckCollection.ownedCount()+' unlocked cards in your collection';if(hasPickedMode&&diffInPlay())return;chooserOpen=true;updateModeUI();$('#modeOv').hidden=false}
+function openChooser(){const dn=$('#deckNote');if(dn&&window.ckCollection)dn.textContent='Playing with the '+window.ckCollection.ownedCount()+' unlocked cards in your collection';if(hasPickedMode&&diffInPlay())return;chooserOpen=true;updateModeUI();renderDiffs();$('#modeOv').hidden=false}
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;if(window.ckCollection&&window.ckCollection.hideLockTooltip)window.ckCollection.hideLockTooltip();lastFrame=performance.now();$('#modeOv').hidden=true}
 function chooseMode(m){
  if(m==='hard'&&!fcHardOpen()){
   if(window.ckCollection&&window.ckCollection.showLockTooltip)window.ckCollection.showLockTooltip($('#pickHard'),window.ckCollection.lockTooltipText('periodCatchHard'));
   return;
  }
- if(hasPickedMode&&diffInPlay())return;unlockAudio();const changed=m!==cardMode;cardMode=m;bsSync();hud();const first=!hasPickedMode;hasPickedMode=true;updateModeUI();closeChooser();if(first||phase==='over'){newGame(diffId)}else if(changed&&card){$('#fcard').classList.toggle('easy',cardMode==='easy');setCardImg('imgBack',cardBackSrc(card),card.title);cardImgTok++}
+ if(hasPickedMode&&diffInPlay())return;
+ unlockAudio();
+ const changed=m!==cardMode;
+ cardMode=m;bsSync();hud();
+ if(phase!=='over'&&changed&&card){$('#fcard').classList.toggle('easy',cardMode==='easy');setCardImg('imgBack',cardBackSrc(card),card.title);cardImgTok++}
+ updateModeUI();
+}
+function startChosenGame(){
+ if(hasPickedMode&&diffInPlay())return;
+ unlockAudio();
+ const fresh=!hasPickedMode||phase==='over'||!card;
+ hasPickedMode=true;
+ if(fresh)newGame(diffId);
+ updateModeUI();
+ closeChooser();
+ beginFall();
 }
 
 function diffInPlay(){return phase==='fall'||phase==='resolve'}
-function diffLockUI(){const lock=hasPickedMode&&diffInPlay();const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode';document.querySelectorAll('.db').forEach(x=>{x.disabled=lock})}
-$('#modeBadge').onclick=()=>openChooser();
+function diffLockUI(){
+ const lock=hasPickedMode&&diffInPlay();
+ const b=$('#modeBadge');b.classList.toggle('diffLocked',lock);b.setAttribute('aria-disabled',lock?'true':'false');
+ b.title=lock?'Mode is locked until this game ends':'Switch Easy or Hard mode';
+ document.querySelectorAll('.db').forEach(x=>{x.disabled=lock});
+ document.querySelectorAll('#modeOv .mbtn').forEach(x=>{x.disabled=lock});
+}
+function dismissChooser(){closeChooser();if(phase==='over')$('#end').hidden=false}
+$('#modeBadge').onclick=()=>{if(phase==='over'){$('#end').hidden=true}openChooser()};
+$('#changeOptions').onclick=()=>{if(diffInPlay())return;$('#end').hidden=true;openChooser()};
 $('#pickEasy').onclick=()=>chooseMode('easy');
 $('#pickHard').onclick=()=>chooseMode('hard');
-$('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)closeChooser()});
+$('#startBtn').onclick=startChosenGame;
+$('#startPortal').onclick=goPortal;
+$('#modeOv').addEventListener('click',e=>{if(e.target===$('#modeOv')&&hasPickedMode)dismissChooser()});
 if(TEST)window.__fc={
  state:()=>({phase,cardMode,chooserOpen,started,diffId,unlockedDiff,selectedPeriod,score,highScore,streak,runBest,bestStreak,games,lives,maxLives,matched,missed,resolved,deckLeft:deck.length,card:card?{id:card.id,n:card.n,period:card.period,title:card.title}:null,cardY:+cardY.toFixed(1),cardW,cardH,catchY,stageH,settingsOpen,bestCelebrated,pageHidden,fastDropping,holdDrop,holdBlocked}),
  setDeck:nums=>{const by=n=>DECK.find(c=>c.n===n);deck=nums.map(by).filter(Boolean);deckTotal=deck.length;spawnCard(!started)},
@@ -1016,7 +1252,9 @@ if(TEST)window.__fc={
  sounds:()=>sndLog.slice(),
  hard:()=>({list:hardList(),map:hardMap(),shown:hardShown.slice()}),
  audioState:()=>actx?actx.state:null,
- newGame,finish
+ newGame,finish,
+ miss:()=>({stage:missStage,events:missLog.slice()}),
+ periods:()=>PERIODS.map(p=>({...p}))
 };
 
 if(window.ckCollection&&!window.ckCollection.isUnlocked('periodCatch')){
