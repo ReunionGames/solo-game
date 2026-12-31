@@ -1503,7 +1503,7 @@
     const u = new URL(src, new URL(base, document.baseURI));
     return u.href;
   }
-  const V2_ASSET_VERSION = '9-3yv5';
+  const V2_ASSET_VERSION = '9-3yv6';
   function v2VersionedUrl(base, src, version) {
     const u = new URL(v2Url(base, src));
     u.searchParams.set('v', version || V2_ASSET_VERSION);
@@ -1565,7 +1565,6 @@
         let slot = CARDS_BY_ID.get(String(sp.cardId));
         if (!slot && typeof sp.cardId === 'number') slot = CARDS_BY_SLOT.get(sp.cardId);
         if (!slot || ![sp.worldX, sp.worldY, sp.w, sp.h].every(Number.isFinite) || sp.w <= 0 || sp.h <= 0 ||
-            !['hero', 'cluster', 'accent'].includes(sp.kind) ||
             (sp.layer_role !== undefined && sp.layer_role !== 'permanent' && sp.layer_role !== 'affliction') ||
             (sp.easter_egg !== undefined && sp.easter_egg !== null &&
              typeof sp.easter_egg !== 'boolean' && typeof sp.easter_egg !== 'string')) {
@@ -1580,8 +1579,11 @@
           sp.version || (!Array.isArray(m) && m.assetVersion) || V2_ASSET_VERSION);
         v2.sprites.push(rec);
       });
-      const order = { accent: 0, cluster: 1, hero: 2 };
-      v2.sprites.sort(function (a, b) { return order[a.sp.kind] - order[b.sp.kind]; });
+      // Unknown kinds render as regular sprites through the same reveal mask.
+      // Affliction and Easter-egg tags are metadata only until later reveal stages.
+      const order = new Map([['accent', 0], ['cluster', 1], ['hero', 2]]);
+      const rank = function (r) { return order.has(r.sp.kind) ? order.get(r.sp.kind) : 1; };
+      v2.sprites.sort(function (a, b) { return rank(a) - rank(b); });
       v2.loadedSprites = true;
       scheduleMapRender();
     }).catch(v2Error);
