@@ -20,10 +20,10 @@
       "cardId": 5,
       "src": "ark.png",
       "worldX": 2098,
-      "worldY": 3516,
+      "worldY": 3548,
       "w": 258,
-      "h": 154,
-      "z": 3664,
+      "h": 78,
+      "z": 3620,
       "nearestPt": {
         "x": 2460,
         "y": 3964
@@ -37,8 +37,8 @@
       "worldX": 2107,
       "worldY": 3685,
       "w": 166,
-      "h": 71,
-      "z": 3745,
+      "h": 59,
+      "z": 3737,
       "nearestPt": {
         "x": 2460,
         "y": 3964
@@ -52,8 +52,8 @@
       "worldX": 2438,
       "worldY": 3684,
       "w": 178,
-      "h": 75,
-      "z": 3757,
+      "h": 73,
+      "z": 3755,
       "nearestPt": {
         "x": 2460,
         "y": 3964
@@ -82,8 +82,8 @@
       "worldX": 2197,
       "worldY": 3757,
       "w": 118,
-      "h": 61,
-      "z": 3808,
+      "h": 74,
+      "z": 3823,
       "nearestPt": {
         "x": 2460,
         "y": 3964
@@ -97,28 +97,13 @@
       "worldX": 2065,
       "worldY": 3805,
       "w": 142,
-      "h": 63,
-      "z": 3862,
+      "h": 60,
+      "z": 3858,
       "nearestPt": {
         "x": 2460,
         "y": 3964
       },
       "zOrder": 6
-    },
-    {
-      "markId": "babel-city",
-      "cardId": 6,
-      "src": "babel-city.png",
-      "worldX": 2986,
-      "worldY": 3668,
-      "w": 564,
-      "h": 289,
-      "z": 3945,
-      "nearestPt": {
-        "x": 2775,
-        "y": 3757
-      },
-      "zOrder": 7
     },
     {
       "markId": "animals-sheep-goats",
@@ -127,13 +112,13 @@
       "worldX": 2135,
       "worldY": 3887,
       "w": 152,
-      "h": 72,
-      "z": 3953,
+      "h": 67,
+      "z": 3946,
       "nearestPt": {
         "x": 2460,
         "y": 3964
       },
-      "zOrder": 8
+      "zOrder": 7
     },
     {
       "markId": "babel-group-1",
@@ -141,14 +126,14 @@
       "src": "babel-group-1.png",
       "worldX": 3098,
       "worldY": 3994,
-      "w": 104,
-      "h": 59,
-      "z": 4046,
+      "w": 58,
+      "h": 58,
+      "z": 4048,
       "nearestPt": {
         "x": 2775,
         "y": 3757
       },
-      "zOrder": 9
+      "zOrder": 8
     },
     {
       "markId": "babel-group-3",
@@ -156,14 +141,14 @@
       "src": "babel-group-3.png",
       "worldX": 3432,
       "worldY": 3998,
-      "w": 100,
-      "h": 62,
-      "z": 4056,
+      "w": 36,
+      "h": 59,
+      "z": 4054,
       "nearestPt": {
         "x": 2775,
         "y": 3757
       },
-      "zOrder": 10
+      "zOrder": 9
     },
     {
       "markId": "babel-group-2",
@@ -171,9 +156,24 @@
       "src": "babel-group-2.png",
       "worldX": 3240,
       "worldY": 4018,
-      "w": 118,
-      "h": 45,
-      "z": 4059,
+      "w": 36,
+      "h": 55,
+      "z": 4070,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 10
+    },
+    {
+      "markId": "babel-city",
+      "cardId": 6,
+      "src": "babel-city.png",
+      "worldX": 2986,
+      "worldY": 3668,
+      "w": 564,
+      "h": 422,
+      "z": 4076,
       "nearestPt": {
         "x": 2775,
         "y": 3757
@@ -186,9 +186,9 @@
       "src": "babel-group-6.png",
       "worldX": 3546,
       "worldY": 4074,
-      "w": 106,
-      "h": 64,
-      "z": 4133,
+      "w": 42,
+      "h": 56,
+      "z": 4127,
       "nearestPt": {
         "x": 2775,
         "y": 3757
@@ -201,9 +201,9 @@
       "src": "babel-group-5.png",
       "worldX": 3342,
       "worldY": 4102,
-      "w": 104,
-      "h": 58,
-      "z": 4153,
+      "w": 54,
+      "h": 57,
+      "z": 4156,
       "nearestPt": {
         "x": 2775,
         "y": 3757
@@ -211,5 +211,5 @@
       "zOrder": 13
     }
   ],
-  "version": "9-3yw3"
+  "version": "9-3yw4"
 }
