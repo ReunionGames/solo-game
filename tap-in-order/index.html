@@ -262,6 +262,35 @@ body.timedmode #tbar{display:block}
 .srow input[type=range]{width:92px;accent-color:#EDB344}
 .set-btns{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin-top:12px}
 
+
+/* Tap in Order Timed score breakdown + leaderboard (31 Dec 2026, Luke t2257u / t2265u) */
+.tbd{width:100%;margin:8px 0 2px;font-family:'EB Garamond',Georgia,serif;color:#F6EFE2;font-variant-numeric:lining-nums tabular-nums}
+.tbd[hidden],.tlb[hidden]{display:none}
+.tbd h3,.tlb h3{margin:0 0 4px;font-family:'Cinzel',serif;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#E9C77A}
+.tbd table{width:100%;border-collapse:collapse}
+.tbd td{padding:2px 0;font-size:15.5px;line-height:1.25;text-align:left;color:#EADCC2;border-bottom:1px dotted rgba(237,179,68,.18)}
+.tbd td.p{text-align:right;color:#F6EFE2;font-weight:600;white-space:nowrap;padding-left:8px}
+.tbd tr.tot td{border-bottom:0;border-top:1px solid rgba(237,179,68,.45);padding-top:4px;font-family:'Cinzel',serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#F6D58A}
+.tbd tr.tot td.p{font-family:'EB Garamond',Georgia,serif;font-size:19px;letter-spacing:0}
+.tstats{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 10px;margin-top:6px;font-size:13.5px;line-height:1.3;color:#D9C7A6}
+.tstats span b{color:#F6EFE2;font-weight:600}
+.tstats .tearn{flex-basis:100%;color:#F6D58A}
+.tlb{width:100%;margin-top:10px;padding-top:8px;border-top:1px solid rgba(237,179,68,.22);font-family:'EB Garamond',Georgia,serif;color:#F6EFE2;font-variant-numeric:lining-nums tabular-nums}
+.tlb .tabs{display:flex;justify-content:center;gap:4px;margin:4px 0}
+.tlb .tabs button{font-family:'Cinzel',serif;font-weight:600;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#E5D6BC;background:rgba(20,7,6,.6);border:1px solid rgba(201,144,43,.5);border-radius:4px;padding:4px 8px;cursor:pointer;min-height:28px}
+.tlb .tabs button[aria-pressed="true"]{background:linear-gradient(180deg,#EFC262,#C9902B);color:#260D0C;border-color:#F3D388}
+.tlb table{width:100%;border-collapse:collapse;margin-top:4px}
+.tlb td,.tlb th{padding:3px 4px;font-size:15px;line-height:1.25;text-align:left;border-bottom:1px solid rgba(237,179,68,.12)}
+.tlb th{font-family:'Cinzel',serif;font-weight:600;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#C9A463}
+.tlb td.r{width:26px;color:#C9A463;text-align:right}
+.tlb td.n{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlb td.s{text-align:right;font-weight:600}
+.tlb td.t{text-align:right;color:#D9C7A6;white-space:nowrap}
+.tlb tr.me td{background:rgba(237,179,68,.18);color:#F6D58A;box-shadow:inset 2px 0 0 #EDB344}
+.tlb .you{margin-top:6px;font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#F6D58A}
+.tlb .msg{margin:6px 0 0;font-size:14.5px;font-style:italic;color:#E5D6BC}
+.tlb .msg a{color:#F6D58A}
+.tlb .note{margin:4px 0 0;font-size:12px;color:#B9A684}
 /* End screen (1 hero + 2 secondary) */
 #endMsg{margin:4px 0 6px;font-style:italic;color:#e6d6b8;font-size:15.5px;line-height:1.25}
 #endPerf{margin:0 0 4px;font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--gold2)}
@@ -514,6 +543,8 @@ body.timedmode #tbar{display:block}
       <div class="escol"><span class="ek" id="eSec1Lab">Hands played</span><b id="eSec1Val">0</b></div>
       <div class="escol"><span class="ek" id="eSec2Lab">Best streak</span><b id="eSec2Val">0</b></div>
     </div>
+    <div class="tbd" id="tBreak" hidden></div>
+    <div class="tlb" id="tLb" hidden></div>
     <div id="endNudge"></div>
     <button type="button" class="pbtn pri" id="again">Play Again</button>
     <button type="button" class="elink" id="portal">Back to Games</button>
@@ -803,6 +834,8 @@ if(!handUnlocked(N))N=3;
 
 let slots=[],taps=[],phase='idle',gen=0;
 let score=0,streak=0,runBest=0,runCleanHands=0,cleanRun=0,handsPlayed=0,timedMisses=0,perfectAwarded=false;
+/* Timed score breakdown parts (31 Dec 2026): cards in order + streak bonus + clean hands + perfect run + Hard extra = score */
+let bdCards=0,bdStreak=0,bdClean=0,bdCleanN=0,bdPerfect=0,bdHard=0,timeEarned=0,firstTapAt=0,runStartAt=0,runEndAt=0,lastTimedRun=null;
 let timeLeft=TIMED_START,timerStarted=false,clockLast=0,lastTickSec=null;
 let settingsOpen=false,chooserOpen=false,tutOpen=false,hasStartedOnce=false;
 let highScore=num(K.hs);
@@ -1207,6 +1240,7 @@ function onTap(s){
     playSealStamp();
     return;
   }
+  if(!firstTapAt&&!isFree())firstTapAt=performance.now();
   taps.push(s.i);s.num=taps.length;
   s.cardEl.classList.add('picked');
   setSeal(s,String(s.num));
@@ -1255,18 +1289,22 @@ async function evaluateHand(){
         streak++;if(streak>runBest)runBest=streak;
         if(streak>bestStreak){bestStreak=streak;bsSave(bestStreak);bsOverall(bestStreak)}
         const tapPts=Math.round((10+Math.min(20,2*streak))*hm*dm);
+        /* Breakdown: split this card's points into base (10), streak bonus, and the Hard extra, keeping the same rounding so the parts add up exactly */
+        const sb=Math.min(20,2*streak),easyFull=Math.round((10+sb)*hm),easyBase=Math.round(10*hm);
+        bdCards+=easyBase;bdStreak+=easyFull-easyBase;bdHard+=tapPts-easyFull;
         handPts+=tapPts;
-        timeLeft=Math.min(TIMED_CAP,timeLeft+1.5);
+        const tb=timeLeft;timeLeft=Math.min(TIMED_CAP,timeLeft+1.5);timeEarned+=timeLeft-tb;
         timedSeenSet.add(tappedSlots[k].card.id);
       }
       const cleanBonus=25*N;
       handPts+=cleanBonus;
+      bdClean+=cleanBonus;bdCleanN++;
       score+=handPts;
       const tAdd=CLEAN_TIME[N]||3;
-      timeLeft=Math.min(TIMED_CAP,timeLeft+tAdd);
+      const tc=timeLeft;timeLeft=Math.min(TIMED_CAP,timeLeft+tAdd);timeEarned+=timeLeft-tc;
       let perfLine=null;
       if(!perfectAwarded&&timedMisses===0&&timedSeenSet.size>=activeDeck.length){
-        perfectAwarded=true;score+=100;perfLine=['Perfect run +100','gold'];
+        perfectAwarded=true;score+=100;bdPerfect+=100;perfLine=['Perfect run +100','gold'];
       }
       playCleanBloom();
       flashTime('+'+(1.5*N+tAdd).toFixed(1).replace(/.0$/,'')+'s',false);
@@ -1394,6 +1432,7 @@ function newGame(){
   refreshActiveDeck();
   if(!handUnlocked(N))N=3;
   score=0;streak=0;runBest=0;runCleanHands=0;cleanRun=0;handsPlayed=0;timedMisses=0;perfectAwarded=false;
+  bdCards=0;bdStreak=0;bdClean=0;bdCleanN=0;bdPerfect=0;bdHard=0;timeEarned=0;firstTapAt=0;runStartAt=performance.now();runEndAt=0;lastTimedRun=null;
   timeLeft=TIMED_START;timerStarted=false;lastTickSec=null;clockLast=0;
   bestStreak=bsRead();
   unseenQueue=shuffle(activeDeck.slice());seenCards=[];
@@ -1420,6 +1459,7 @@ function finish(){
     ?'All 52 cards in your collection — the full timeline!'
     :'All '+totalOwned+' unlocked cards in your collection so far (of 52).';
 
+  $('#tBreak').hidden=true;$('#tLb').hidden=true;
   if(free){
     $('#endTitle').textContent='Deck Complete';
     $('#endPerf').hidden=true;
@@ -1448,6 +1488,8 @@ function finish(){
     $('#eSec2Lab').closest('.escol').hidden=false;
     $('#eSec2Lab').textContent='Best streak';
     $('#eSec2Val').textContent=String(runBest);
+    runEndAt=performance.now();
+    timedFinish();
   }
 
   /* Next Milestone bar — NEVER show "unlock Timed mode" when Timed is active or already unlocked! */
@@ -1644,6 +1686,159 @@ function openZoom(s){
 }
 $('#zoom').onclick=()=>{$('#zoom').hidden=true;clockLast=performance.now()};
 
+
+/* ================= TIMED SCORE BREAKDOWN, DEVICE BESTS & LEADERBOARD (31 Dec 2026, Luke t2257u / t2265u) ================= */
+const TIO_API='https://cotk-game-api.chronicles-kingdom.workers.dev';
+const TIO_SIZES=[3,4,6,8];
+const LB_PEND=TEST?'ckTapInOrderLbPendingTest':'ckTapInOrderLbPending';
+function devBestKey(n,m){return 'ckTapInOrderTimedBest_'+n+'_'+m+(TEST?'Test':'')}
+function devBestRead(n,m){try{const o=JSON.parse(lsGet(devBestKey(n,m))||'null');return o&&Number.isFinite(+o.score)?o:null}catch(e){return null}}
+function fmtSecs(ms){const t=Math.max(0,ms)/1000;return t>=60?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):t.toFixed(1)+'s'}
+function fmtPts(n){return Number(n).toLocaleString('en-GB')}
+function tioAcct(){try{const t=JSON.parse(localStorage.getItem('ckAcctV1')||'null');return t&&typeof t==='object'?t:null}catch(e){return null}}
+function tioBearer(){const t=tioAcct();if(!t)return null;return t.device||t.access||null}
+function loginHref(){return '../auth-spike/?next='+encodeURIComponent(location.pathname+location.search)}
+
+function breakdownHTML(r){
+  const b=r.bd,rows=[];
+  rows.push(['Cards in order',b.cards]);
+  rows.push(['Streak bonus',b.streak]);
+  rows.push(['Clean hands'+(b.cleanN?' '+b.cleanN+' &times; '+fmtPts(25*r.size):''),b.clean]);
+  if(b.perfect)rows.push(['Perfect run',b.perfect]);
+  if(r.mode==='hard')rows.push(['Hard &times;1.5',b.hard]);
+  const sum=b.cards+b.streak+b.clean+b.perfect+(r.mode==='hard'?b.hard:0);
+  const acc=r.hands?Math.round(100*r.clean/r.hands):0;
+  const more=r.avgHandMs>0?Math.round(r.timeEarnedMs/r.avgHandMs):0;
+  return '<h3>How your score was made</h3><table>'+
+    rows.map(x=>'<tr><td>'+x[0]+'</td><td class="p">'+fmtPts(x[1])+'</td></tr>').join('')+
+    '<tr class="tot"><td>Total</td><td class="p" id="tbdTotal">'+fmtPts(r.score)+'</td></tr></table>'+
+    '<div class="tstats"><span>Hands cleared <b>'+r.clean+'</b></span><span>Misses <b>'+r.misses+'</b></span><span>Accuracy <b>'+acc+'%</b></span>'+
+    '<span>Longest streak <b>'+r.longest+'</b></span><span>Time survived <b>'+fmtSecs(r.survivedMs)+'</b></span>'+
+    '<span class="tearn">Time earned <b>+'+Math.round(r.timeEarnedMs/1000)+' s</b> (&asymp; '+more+' more hand'+(more===1?'':'s')+')</span></div>'+
+    (sum===r.score?'':'<!-- breakdown mismatch -->');
+}
+
+function timedFinish(){
+  const size=N,mode=cardMode==='hard'?'hard':'easy';
+  const survivedMs=Math.max(0,Math.round(runEndAt-runStartAt));
+  const playMs=firstTapAt?Math.max(0,Math.round(runEndAt-firstTapAt)):survivedMs;
+  const r={size,mode,score,clean:runCleanHands,hands:handsPlayed,misses:timedMisses,longest:runBest,
+    survivedMs,playMs,timeEarnedMs:Math.round(timeEarned*1000),avgHandMs:handsPlayed?survivedMs/handsPlayed:0,
+    bd:{cards:bdCards,streak:bdStreak,clean:bdClean,cleanN:bdCleanN,perfect:bdPerfect,hard:bdHard},test:TEST,at:Date.now()};
+  r.bdSum=r.bd.cards+r.bd.streak+r.bd.clean+r.bd.perfect+(mode==='hard'?r.bd.hard:0);
+  lastTimedRun=r;
+  /* Device best per hand size x Easy/Hard: higher score wins; equal scores go to the shorter play time */
+  const prev=devBestRead(size,mode);
+  r.devNewBest=!prev||r.score>prev.score||(r.score===prev.score&&r.playMs<prev.playMs);
+  if(r.devNewBest&&r.score>0)lsSet(devBestKey(size,mode),JSON.stringify({score:r.score,playMs:r.playMs,at:r.at}));
+  r.devBest=devBestRead(size,mode);
+  const bd=$('#tBreak');bd.innerHTML=breakdownHTML(r);bd.hidden=false;
+  if(r.devBest){
+    const bl=$('#eBestLine');
+    const tag=size+' cards &middot; '+(mode==='hard'?'Hard':'Easy');
+    if(r.devNewBest&&r.score>0)bl.innerHTML='<span class="nbadge">&#10022; New Best</span> <span style="font-size:13.5px">'+tag+'</span>';
+    else bl.innerHTML='Best ('+tag+'): '+fmtPts(r.devBest.score)+(prev&&highScore>r.devBest.score?'':'');
+    bl.hidden=false;
+  }
+  lbStart(r);
+}
+
+/* ---- online leaderboard ---- */
+let lbView=null,lbRun=null,lbSeq=0;
+function pendRead(){try{const a=JSON.parse(lsGet(LB_PEND)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function pendWrite(a){lsSet(LB_PEND,JSON.stringify(a.slice(-8)))}
+function pendAdd(r){const a=pendRead().filter(x=>!(x.size===r.size&&x.mode===r.mode&&!!x.test===!!r.test));a.push({size:r.size,mode:r.mode,score:r.score,playMs:r.playMs,hands:r.hands,misses:r.misses,clean:r.clean,test:!!r.test});pendWrite(a)}
+async function lbPost(p){
+  const tok=tioBearer();if(!tok)return {status:401,held:true};
+  try{
+    const res=await fetch(TIO_API+'/tap-in-order/score'+(p.test?'?test=1':''),{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
+      body:JSON.stringify({size:p.size,mode:p.mode,score:p.score,playMs:p.playMs,hands:p.hands,misses:p.misses,clean:p.clean,test:!!p.test})});
+    let j=null;try{j=await res.json()}catch(e){}
+    return {status:res.status,body:j};
+  }catch(e){return {status:0}}
+}
+async function lbFlushPending(){
+  const a=pendRead();if(!a.length||!tioBearer())return [];
+  const left=[],done=[];
+  for(const p of a){const x=await lbPost(p);if(x.status===401||x.status===0)left.push(p);else done.push({p,status:x.status,body:x.body})}
+  pendWrite(left);return done;
+}
+async function lbFetch(size,mode,test){
+  const tok=tioBearer();
+  const res=await fetch(TIO_API+'/tap-in-order/leaderboard?size='+size+'&mode='+mode+(test?'&test=1':''),{headers:tok?{Authorization:'Bearer '+tok}:{}});
+  if(res.status===401&&tok){return await (await fetch(TIO_API+'/tap-in-order/leaderboard?size='+size+'&mode='+mode+(test?'&test=1':''))).json()}
+  return await res.json();
+}
+function lbShell(){
+  const v=lbView;
+  return '<h3>Leaderboard &middot; Timed</h3>'+
+    '<div class="tabs" role="group" aria-label="Hand size">'+TIO_SIZES.map(n=>'<button type="button" data-lbs="'+n+'" aria-pressed="'+(v.size===n)+'">'+n+' cards</button>').join('')+'</div>'+
+    '<div class="tabs" role="group" aria-label="Difficulty"><button type="button" data-lbm="easy" aria-pressed="'+(v.mode==='easy')+'">Easy</button><button type="button" data-lbm="hard" aria-pressed="'+(v.mode==='hard')+'">Hard</button></div>'+
+    '<div id="lbBody"><p class="msg">Loading&hellip;</p></div>';
+}
+function lbRender(d,state){
+  const body=$('#lbBody');if(!body)return;
+  const v=lbView,run=lbRun;
+  const onRunBoard=run&&v.size===run.size&&v.mode===run.mode;
+  let h='';
+  const me=d&&d.me;
+  const top=(d&&d.top)||[];
+  if(top.length){
+    h+='<table><tr><th class="r">#</th><th>Nickname</th><th class="s">Score</th><th class="t">Time</th></tr>';
+    let meInTop=false;
+    top.forEach(t=>{
+      const mine=!!(me&&me.listed&&me.rank===t.rank);
+      if(mine)meInTop=true;
+      h+='<tr'+(mine?' class="me"':'')+'><td class="r">'+t.rank+'</td><td class="n">'+escH(t.nickname||'Player')+(mine?' (you)':'')+'</td><td class="s">'+fmtPts(t.score)+'</td><td class="t">'+fmtSecs(t.playMs)+'</td></tr>';
+    });
+    if(me&&me.listed&&!meInTop){
+      h+='<tr><td colspan="4" style="text-align:center;color:#B9A684">&hellip;</td></tr><tr class="me"><td class="r">'+me.rank+'</td><td class="n">'+escH(me.nickname||'Player')+' (you)</td><td class="s">'+fmtPts(me.score)+'</td><td class="t">'+fmtSecs(me.playMs)+'</td></tr>';
+    }
+    h+='</table>';
+  }else if(d){
+    h+='<p class="msg">No scores on this board yet. Be the first!</p>';
+  }
+  if(state==='held'){
+    h+='<p class="msg">Log in to put this on the leaderboard. <a href="'+loginHref()+'">Log in</a></p>';
+  }else if(state==='error'){
+    h+='<p class="msg">The leaderboard could not be loaded just now.</p>';
+  }else if(me&&me.listed){
+    h+='<div class="you">You: #'+me.rank+' of '+me.total+'</div>';
+  }else if(d&&!d.signedIn){
+    h+='<p class="msg">Log in to put this on the leaderboard. <a href="'+loginHref()+'">Log in</a></p>';
+  }
+  if(onRunBoard&&run&&run.submit&&run.submit.status&&run.submit.status!==200&&run.submit.status!==401){
+    h+='<p class="note">This run was not added to the leaderboard.</p>';
+  }
+  if(TEST)h+='<p class="note">Test run: shown on the test board only.</p>';
+  body.innerHTML=h;
+}
+async function lbShow(size,mode){
+  lbView={size,mode};
+  const box=$('#tLb');box.hidden=false;box.innerHTML=lbShell();
+  box.querySelectorAll('[data-lbs]').forEach(b=>b.onclick=()=>lbShow(+b.dataset.lbs,lbView.mode));
+  box.querySelectorAll('[data-lbm]').forEach(b=>b.onclick=()=>lbShow(lbView.size,b.dataset.lbm));
+  const seq=++lbSeq;
+  try{const d=await lbFetch(size,mode,TEST);if(seq!==lbSeq)return;lbRender(d,lbRun&&lbRun.held&&size===lbRun.size&&mode===lbRun.mode?'held':null)}
+  catch(e){if(seq===lbSeq)lbRender(null,'error')}
+}
+async function lbStart(run){
+  lbRun=run;run.held=false;run.submit=null;
+  lbView={size:run.size,mode:run.mode};
+  const box=$('#tLb');box.hidden=false;box.innerHTML=lbShell();
+  if(!tioBearer()){
+    pendAdd(run);run.held=true;
+  }else{
+    await lbFlushPending();
+    run.submit=await lbPost(run);
+    if(run.submit.status===401){pendAdd(run);run.held=true}
+  }
+  if(lbRun!==run)return;
+  await lbShow(run.size,run.mode);
+}
+/* A held score from a logged-out / expired session goes up after login, on the next load */
+if(pendRead().length&&tioBearer()){setTimeout(()=>{lbFlushPending()},1500)}
+
 /* ================= TEST HOOKS (?test=1) ================= */
 if(TEST){
   window.__tio={
@@ -1651,6 +1846,7 @@ if(TEST){
       phase,cardMode,clockMode,pickClock,N,score,streak,runBest,runCleanHands,handsPlayed,
       timeLeft:+timeLeft.toFixed(2),timerStarted,settingsOpen,chooserOpen,tutOpen,
       unseenLeft:unseenQueue.length,taps:taps.slice(),highScore,bestStreak,
+      timedRun:lastTimedRun,pendingLb:pendRead(),
       learnVisible:!$('#learnPlaque').hidden,
       slots:slots.map(s=>({i:s.i,id:s.card?s.card.id:null,n:s.card?s.card.n:null,num:s.num,st:s.state,seal:(s.cardEl.querySelector('.seal')||{}).textContent||null}))
     }),
