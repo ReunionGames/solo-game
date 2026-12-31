@@ -19,7 +19,9 @@
   const V2_LABELS = V2 && V2_QUERY.get('labels') === '1';
   const V2_CELLS = V2 && V2_QUERY.get('cells') === '1';
   const V2_PAINT = V2 && V2_QUERY.get('paint') === '1';
-  const V2_AB = V2 && (V2_QUERY.get('paint') === 'a' || V2_QUERY.get('paint') === 'b') ? V2_QUERY.get('paint') : '';
+  // v2 defaults to Luke's chosen A marks when no paint option is given.
+  const V2_AB = !V2 ? '' : (!V2_QUERY.has('paint') ? 'a' :
+    ((V2_QUERY.get('paint') === 'a' || V2_QUERY.get('paint') === 'b') ? V2_QUERY.get('paint') : ''));
   const V2_AB_READY = { a: true, b: true }; // Oholiab A cutouts and B cluster masks
   const DATA = window.CK_EPIC_JOURNEY_DATA;
   const TRANS = window.CK_EPIC_TRANSLATIONS || {};
@@ -1251,14 +1253,48 @@
     const u = 1 - t;
     return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
   }
+  // v2: route #4 -> #5 around the west and south of Ararat's Ark, altar, family and flocks.
+  // #5 -> #6 leaves the east side of #5 and rises into #6 from below.
+  const V2_TRAIL_WAYPOINTS = {
+    4: [[2105, 3474], [2040, 3545], [2018, 3650], [2025, 3780], [2038, 3910],
+        [2070, 3995], [2130, 4043], [2215, 4063], [2300, 4063], [2370, 4035], [2410, 4005]],
+    5: [[2537, 3985], [2608, 3992], [2685, 3980], [2745, 3945], [2775, 3870]]
+  };
+  function v2TrailCurves(a, b) {
+    if (!V2 || b.slotNum !== a.slotNum + 1) return null;
+    const pts = V2_TRAIL_WAYPOINTS[a.slotNum];
+    if (!pts) return null;
+    const w = [[a.x, a.y]].concat(pts.map(function (p) { return [p[0], p[1]]; }), [[b.x, b.y]]);
+    const out = [];
+    function knot(p, q) { return Math.max(0.001, Math.sqrt(Math.hypot(q[0] - p[0], q[1] - p[1]))); }
+    for (let i = 0; i < w.length - 1; i++) {
+      const p1 = w[i], p2 = w[i + 1];
+      const p0 = i > 0 ? w[i - 1] : [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]];
+      const p3 = i + 2 < w.length ? w[i + 2] : [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]];
+      const t0 = 0, t1 = knot(p0, p1), t2 = t1 + knot(p1, p2), t3 = t2 + knot(p2, p3);
+      const c1 = [], c2 = [];
+      for (let j = 0; j < 2; j++) {
+        const m1 = (p1[j] - p0[j]) / (t1 - t0) - (p2[j] - p0[j]) / (t2 - t0) + (p2[j] - p1[j]) / (t2 - t1);
+        const m2 = (p2[j] - p1[j]) / (t2 - t1) - (p3[j] - p1[j]) / (t3 - t1) + (p3[j] - p2[j]) / (t3 - t2);
+        c1.push(p1[j] + m1 * (t2 - t1) / 3);
+        c2.push(p2[j] - m2 * (t2 - t1) / 3);
+      }
+      out.push([p1, c1, c2, p2]);
+    }
+    return out;
+  }
+
   function buildThreadSegments() {
     threadSegments = [];
     for (let i = 0; i < SLOTS.length - 1; i++) {
       const a = SLOTS[i], b = SLOTS[i + 1];
       const dx = b.x - a.x, dy = b.y - a.y;
       const dip = SPLINE_DIPS.find(function (d) { return d.betweenSlots[0] === a.slotNum && d.betweenSlots[1] === b.slotNum; });
-      const curves = [];
-      if (dip) {
+      const rerouted = v2TrailCurves(a, b);
+      const curves = rerouted || [];
+      if (rerouted) {
+        // Smooth curve through the v2 waypoints.
+      } else if (dip) {
         const mx = (a.x + b.x) / 2;
         const my = elevationToY(dip.troughElevation);
         const w = Math.min(0.30, 0.16 * (dip.dxMultiplier || 1));
@@ -1281,11 +1317,19 @@
       const amp = (30 + rnd() * 12) * (dip ? 0.6 : 1) * 1.8; // v9-2n: ~1.8x stronger wiggle
       const waves2 = 2.6 + rnd() * 1.2;
       const phase2 = rnd() * Math.PI * 2;
-      const N = 48;
+      const N = rerouted ? 24 * rerouted.length : 48;
       const wig = new Path2D();
       const pts = [];
       for (let k = 0; k <= N; k++) {
         const t = k / N;
+        if (rerouted) {
+          const ciR = Math.min(rerouted.length - 1, Math.floor(k / 24));
+          const ltR = (k - ciR * 24) / 24;
+          const cR = rerouted[ciR];
+          pts.push([bezPt(cR[0][0], cR[1][0], cR[2][0], cR[3][0], ltR),
+                    bezPt(cR[0][1], cR[1][1], cR[2][1], cR[3][1], ltR)]);
+          continue;
+        }
         const ci = curves.length === 2 ? (t < 0.5 ? 0 : 1) : 0;
         const lt = curves.length === 2 ? (t < 0.5 ? t * 2 : (t - 0.5) * 2) : t;
         const c = curves[ci];
@@ -1307,7 +1351,9 @@
       threadSegments.push({
         a: a, b: b, straight: straight, base: base, wig: wig, pts: pts,
         periodCross: PERIOD_BOUNDARY_AFTER.indexOf(a.slotNum) >= 0,
-        midX: mid[0], midY: mid[1], minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x)
+        midX: mid[0], midY: mid[1],
+        minX: rerouted ? Math.min.apply(null, pts.map(function (p) { return p[0]; })) : Math.min(a.x, b.x),
+        maxX: rerouted ? Math.max.apply(null, pts.map(function (p) { return p[0]; })) : Math.max(a.x, b.x)
       });
     }
   }
@@ -1321,6 +1367,13 @@
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const dip = SPLINE_DIPS.find(function (d) { return d.betweenSlots[0] === a.slotNum && d.betweenSlots[1] === b.slotNum; });
+      const rerouted = v2TrailCurves(a, b);
+      if (rerouted) {
+        rerouted.forEach(function (c) {
+          threadD += ' C ' + c[1][0].toFixed(1) + ' ' + c[1][1].toFixed(1) + ', ' + c[2][0].toFixed(1) + ' ' + c[2][1].toFixed(1) + ', ' + c[3][0].toFixed(1) + ' ' + c[3][1].toFixed(1);
+        });
+        continue;
+      }
       if (dip) {
         // Inter-slot ravine: the thread dips to the trough elevation midway, with a flat bottom whose
         // width follows dxMultiplier (1.45 = wider Golgotha ravine). Slot x positions stay on the 400px grid.
@@ -1536,7 +1589,7 @@
     const u = new URL(src, new URL(base, document.baseURI));
     return u.href;
   }
-  const V2_ASSET_VERSION = '9-3yv8';
+  const V2_ASSET_VERSION = '9-3yv9';
   function v2VersionedUrl(base, src, version) {
     const u = new URL(v2Url(base, src));
     u.searchParams.set('v', version || V2_ASSET_VERSION);
@@ -7295,7 +7348,11 @@
       const src = flipped ? card.front : (card.back || card.front);
       el.innerHTML = '<img src="' + escapeHtml(src) + '" alt="' + (flipped ? escapeHtml(card.title) : 'Red card back') + '" draggable="false">';
       if (isFront) attachFrontCardPointer(el, slot);
-      else attachBackCardTap(el, it.qi);
+      else {
+        attachBackCardTap(el, it.qi);
+        // The next ready v2 card can be dragged before the hand finishes sliding forward.
+        if (V2 && fanHoldActive && it.qi === 0 && flipped) attachFrontCardPointer(el, slot, true);
+      }
       handCards.appendChild(el);
 
       if (slideFrom && slideFrom.has(card.id)) {
@@ -7368,66 +7425,141 @@
     el.addEventListener('pointercancel', function () { pid = null; });
   }
 
-  function attachFrontCardPointer(el, slot) {
-    let startX = 0, startY = 0, dragging = false, pid = null, threshold = 10;
+  let activeCardDrag = null;
+
+  function attachFrontCardPointer(el, slot, keepBackTap) {
+    let startX = 0, startY = 0, lastX = 0, lastY = 0, dragging = false, pid = null, threshold = 10;
     let hoveredZone = null;
     let blockedUnflipped = false;
+    let frame = 0;
+    let slotCache = [];
+    let cacheKey = '';
 
-    el.addEventListener('pointerdown', function (ev) {
-      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
-      ev.stopPropagation();
-      pid = ev.pointerId;
-      startX = ev.clientX;
-      startY = ev.clientY;
-      dragging = false;
-      threshold = ev.pointerType === 'touch' ? 14 : 10;
-      try { el.setPointerCapture(pid); } catch (e) {}
-    });
+    function cameraKey() {
+      return cam.x + ',' + cam.y + ',' + cam.scale + ',' + cachedVpLeft + ',' + cachedVpTop + ',' + cachedVw + ',' + cachedVh;
+    }
 
-    el.addEventListener('pointermove', function (ev) {
+    function readSlots(force) {
+      const key = cameraKey();
+      if (!force && key === cacheKey && slotCache.length) return slotCache;
+      slotCache = [];
+      const placed = new Set(state.placed);
+      const earned = new Set(state.earned);
+      for (let i = 0; i < SLOTS.length; i++) {
+        const s = SLOTS[i], id = s.card.id;
+        if (placed.has(id)) continue;
+        if (id !== slot.card.id && !earned.has(id)) continue;
+        const zone = zoneEls.get(id);
+        const well = zone && zone.querySelector('.card-well');
+        if (!well) continue;
+        const r = well.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) slotCache.push({ id: id, zone: zone, rect: r });
+      }
+      cacheKey = key;
+      return slotCache;
+    }
+
+    function positionGhost() {
+      dragGhost.style.left = '0px';
+      dragGhost.style.top = '0px';
+      dragGhost.style.transform = 'translate3d(' + lastX + 'px,' + lastY + 'px,0) translate(-50%,-50%) rotate(-2deg)';
+    }
+
+    function chooseDropSlot(force) {
+      const d = dragGhost.getBoundingClientRect();
+      let best = null, bestArea = 0;
+      readSlots(force).forEach(function (c) {
+        const r = c.rect;
+        const w = Math.min(d.right, r.right) - Math.max(d.left, r.left);
+        const h = Math.min(d.bottom, r.bottom) - Math.max(d.top, r.top);
+        if (w <= 0 || h <= 0) return;
+        const area = w * h;
+        if (area > bestArea || (area === bestArea && c.id === slot.card.id)) {
+          best = c;
+          bestArea = area;
+        }
+      });
+      return best;
+    }
+
+    function setHover(zone) {
+      if (hoveredZone === zone) return;
+      if (hoveredZone) hoveredZone.classList.remove('is-drop-target', 'is-drop-hover');
+      hoveredZone = zone;
+      if (hoveredZone) hoveredZone.classList.add('is-drop-target', 'is-drop-hover');
+    }
+
+    function paintDrag() {
+      frame = 0;
+      if (pid === null || !dragging || blockedUnflipped) return;
+      positionGhost();
+      const chosen = chooseDropSlot(false);
+      setHover(chosen && chosen.id === slot.card.id ? chosen.zone : null);
+    }
+
+    function beginDrag() {
+      dragging = true;
+      blockedUnflipped = getCardState(slot.card.id) !== 'flipped_unplaced';
+      if (!blockedUnflipped) {
+        el.classList.add('is-dragging');
+        if (dragGhostImg.getAttribute('src') !== slot.card.front) dragGhostImg.src = slot.card.front;
+        dragGhost.hidden = false;
+        dragGhost.style.willChange = 'transform';
+      } else {
+        el.classList.add('is-snap-nudge');
+      }
+    }
+
+    function cleanup() {
+      window.removeEventListener('pointermove', onMove, true);
+      window.removeEventListener('pointerup', finishDrag, true);
+      window.removeEventListener('pointercancel', finishDrag, true);
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      const oldPid = pid;
+      pid = null;
+      if (activeCardDrag === controller) activeCardDrag = null;
+      el.classList.remove('is-dragging');
+      el.classList.remove('is-snap-nudge');
+      setHover(null);
+      dragGhost.hidden = true;
+      dragGhost.style.willChange = '';
+      try { if (oldPid !== null && el.hasPointerCapture(oldPid)) el.releasePointerCapture(oldPid); } catch (e) {}
+    }
+
+    function onMove(ev) {
       if (pid !== ev.pointerId) return;
+      lastX = ev.clientX;
+      lastY = ev.clientY;
       const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-      if (!dragging && dist >= threshold) {
-        dragging = true;
-        blockedUnflipped = getCardState(slot.card.id) !== 'flipped_unplaced';
-        if (!blockedUnflipped) {
-          el.classList.add('is-dragging');
-          dragGhostImg.src = slot.card.front;
-          dragGhost.hidden = false;
-        } else {
-          el.classList.add('is-snap-nudge');
-        }
-      }
+      if (!dragging && dist >= threshold) beginDrag();
       if (!dragging || blockedUnflipped) return;
-
-      dragGhost.style.left = ev.clientX + 'px';
-      dragGhost.style.top = ev.clientY + 'px';
-
-      const targetZone = zoneEls.get(slot.card.id);
-      if (targetZone) {
-        const r = targetZone.querySelector('.card-well').getBoundingClientRect();
-        const cx = r.left + r.width * 0.5;
-        const cy = r.top + r.height * 0.5;
-        const hit = Math.hypot(ev.clientX - cx, ev.clientY - cy) < Math.max(115, r.width * 1.15);
-        if (hit && hoveredZone !== targetZone) {
-          if (hoveredZone) hoveredZone.classList.remove('is-drop-target');
-          targetZone.classList.add('is-drop-target');
-          hoveredZone = targetZone;
-        } else if (!hit && hoveredZone) {
-          hoveredZone.classList.remove('is-drop-target');
-          hoveredZone = null;
-        }
-      }
-    });
+      if (ev.cancelable) ev.preventDefault();
+      if (!frame) frame = requestAnimationFrame(paintDrag);
+    }
 
     function finishDrag(ev) {
       if (pid !== ev.pointerId) return;
-      pid = null;
-      el.classList.remove('is-dragging');
-      el.classList.remove('is-snap-nudge');
-      dragGhost.hidden = true;
+      if (ev.type === 'pointercancel') {
+        cleanup();
+        blockedUnflipped = false;
+        dragging = false;
+        return;
+      }
+      lastX = ev.clientX;
+      lastY = ev.clientY;
+      if (!dragging && Math.hypot(lastX - startX, lastY - startY) >= threshold) beginDrag();
+
+      let droppedOnTarget = false;
+      if (dragging && !blockedUnflipped) {
+        positionGhost();
+        const chosen = chooseDropSlot(true);
+        droppedOnTarget = !!chosen && chosen.id === slot.card.id;
+      }
+      cleanup();
 
       if (!dragging) {
+        if (keepBackTap) return; // The back-card handler opens the inspector for a tap.
         // Tap on the front card: glide the map to its slot + open Chronicle straight to it. NEVER places.
         navigateFromFrontCard(slot.card.id);
         return;
@@ -7441,17 +7573,6 @@
         return;
       }
 
-      const targetZone = zoneEls.get(slot.card.id);
-      let droppedOnTarget = false;
-      if (targetZone) {
-        const r = targetZone.querySelector('.card-well').getBoundingClientRect();
-        const cx = r.left + r.width * 0.5;
-        const cy = r.top + r.height * 0.5;
-        droppedOnTarget = Math.hypot(ev.clientX - cx, ev.clientY - cy) < Math.max(125, r.width * 1.25);
-        targetZone.classList.remove('is-drop-target');
-      }
-      hoveredZone = null;
-
       if (droppedOnTarget && state.handQueue[0] === slot.card.id) {
         placeCard(slot.card.id);
       } else {
@@ -7460,8 +7581,27 @@
       }
     }
 
-    el.addEventListener('pointerup', finishDrag);
-    el.addEventListener('pointercancel', finishDrag);
+    const controller = { cancel: function () { cleanup(); dragging = false; } };
+
+    el.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      ev.stopPropagation();
+      if (activeCardDrag && activeCardDrag !== controller) activeCardDrag.cancel();
+      if (pid !== null) cleanup();
+      pid = ev.pointerId;
+      startX = lastX = ev.clientX;
+      startY = lastY = ev.clientY;
+      dragging = false;
+      blockedUnflipped = false;
+      cacheKey = '';
+      threshold = ev.pointerType === 'touch' ? 14 : 10;
+      activeCardDrag = controller;
+      // Window listeners survive a rebuild of the hand while the card is being dragged.
+      window.addEventListener('pointermove', onMove, { capture: true, passive: false });
+      window.addEventListener('pointerup', finishDrag, true);
+      window.addEventListener('pointercancel', finishDrag, true);
+      try { el.setPointerCapture(pid); } catch (e) {}
+    });
   }
 
   // ==================== BACK-CARD INSPECT LIGHTBOX (read-only, zero Place button) ====================
