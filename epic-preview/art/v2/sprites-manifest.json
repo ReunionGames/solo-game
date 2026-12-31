@@ -97,13 +97,39 @@
     {
       "id": "eden-garden",
       "cardId": 2,
-      "worldX": 1825,
-      "worldY": 1623,
-      "w": 320,
-      "h": 210,
+      "worldX": 1770,
+      "worldY": 1620,
+      "w": 380,
+      "h": 250,
       "src": "eden-garden.webp",
       "label": "Garden of Eden and the Tree of Life",
       "kind": "hero",
+      "layer_role": "permanent",
+      "easter_egg": false
+    },
+    {
+      "id": "eden-north-orchard",
+      "cardId": 2,
+      "worldX": 1760,
+      "worldY": 1375,
+      "w": 230,
+      "h": 95,
+      "src": "eden-north-orchard.webp",
+      "label": "Orchard on the upper ridge of Eden",
+      "kind": "cluster",
+      "layer_role": "permanent",
+      "easter_egg": false
+    },
+    {
+      "id": "eden-western-meadow",
+      "cardId": 2,
+      "worldX": 1380,
+      "worldY": 1755,
+      "w": 190,
+      "h": 195,
+      "src": "eden-western-meadow.webp",
+      "label": "Western orchards and grazing meadows of Eden",
+      "kind": "cluster",
       "layer_role": "permanent",
       "easter_egg": false
     },
@@ -199,5 +225,5 @@
       "easter_egg": true
     }
   ],
-  "assetVersion": "step6-b1"
+  "assetVersion": "step6-eden"
 }

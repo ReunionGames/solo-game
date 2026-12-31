@@ -17,6 +17,8 @@
   const V2_QUERY = new URLSearchParams(window.location.search);
   const V2 = V2_QUERY.get('v2') === '1';
   const V2_LABELS = V2 && V2_QUERY.get('labels') === '1';
+  const V2_CELLS = V2 && V2_QUERY.get('cells') === '1';
+  const V2_PAINT = V2 && V2_QUERY.get('paint') === '1';
   const DATA = window.CK_EPIC_JOURNEY_DATA;
   const TRANS = window.CK_EPIC_TRANSLATIONS || {};
   if (!DATA || !DATA.CARDS) {
@@ -443,7 +445,23 @@
       return !!s && typeof s === 'object' && !Array.isArray(s) && (s.fillAllReset === true || Array.isArray(s.placed));
     } catch (e) { return false; }
   }
+
+  // Opt-in temporary preview hand: hand=4-7, hand=1,2,5, or a combination such as hand=1,3-5.
+  const previewHandNumbers = (function () {
+    if (!V2 || V2_QUERY.get('all') === '1' || !V2_QUERY.has('hand')) return null;
+    const raw = V2_QUERY.get('hand') || '';
+    const result = [];
+    for (const part of raw.split(',')) {
+      const match = /^\s*(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*$/.exec(part);
+      if (!match) return null;
+      const a = Number(match[1]), b = match[2] === undefined ? a : Number(match[2]);
+      if (a < 1 || b > 52 || a > 52 || b < 1 || a > b) return null;
+      for (let n = a; n <= b; n++) if (!result.includes(n)) result.push(n);
+    }
+    return result.length ? result : null;
+  })();
   function previewFillAllRequested() {
+    if (previewHandNumbers) return false;
     let q = null;
     try { q = new URLSearchParams(window.location.search); } catch (e) {}
     if (q && q.get('empty') === '1') return false;
@@ -460,6 +478,18 @@
     state.dockCardId = null;
     state.hand = [];
     state.handQueue = [];
+    state.journalUnlocked = true;
+    previewFillAllActive = true;
+  }
+  if (previewHandNumbers) {
+    const ids = previewHandNumbers.map(function (n) { return CARDS_BY_SLOT.get(n).card.id; });
+    state.earned = ids.slice();
+    state.flipped = ids.slice(); // Ready to drag onto the map immediately.
+    state.placed = [];
+    state.handQueue = ids.slice();
+    state.hand = ids.slice();
+    state.dockCardId = ids[0];
+    state.activeSlotNum = previewHandNumbers[0];
     state.journalUnlocked = true;
     previewFillAllActive = true;
   }
@@ -1503,7 +1533,7 @@
     const u = new URL(src, new URL(base, document.baseURI));
     return u.href;
   }
-  const V2_ASSET_VERSION = '9-3yv6';
+  const V2_ASSET_VERSION = '9-3yv7';
   function v2VersionedUrl(base, src, version) {
     const u = new URL(v2Url(base, src));
     u.searchParams.set('v', version || V2_ASSET_VERSION);
@@ -1577,6 +1607,7 @@
                       easter_egg: sp.easter_egg === undefined ? false : sp.easter_egg };
         if (sp.src) rec.url = v2VersionedUrl('./art/v2/sprites-manifest.json', sp.src,
           sp.version || (!Array.isArray(m) && m.assetVersion) || V2_ASSET_VERSION);
+        if (V2_PAINT && (slot.slotNum === 5 || slot.slotNum === 6)) rec.hiddenByPaint = true;
         v2.sprites.push(rec);
       });
       // Unknown kinds render as regular sprites through the same reveal mask.
@@ -1683,6 +1714,163 @@
     rec.img = null; rec.ready = false;
   }
 
+  // Opt-in painted calibration patch. Base tiles remain underneath; only revealed #5/#6 cells show it.
+  function v2StartPaint() {
+    if (!V2_PAINT || v2.paint) return;
+    const paint = v2.paint = { manifest: null, tiles: [], layer: null, drawn: 0 };
+    v2Fetch('paint/patch-tiles-manifest.json').then(function (m) {
+      if (!m || !m.worldBounds || !Array.isArray(m.replacedTiles)) throw new Error('Invalid painted patch manifest');
+      paint.manifest = m;
+      scheduleMapRender();
+    }).catch(v2Error);
+  }
+
+  function v2PaintSetup(paint, base) {
+    if (paint.configured) return;
+    const m = paint.manifest;
+    const urlBase = './art/v2/paint/patch-tiles-manifest.json';
+    const matches = m.tileScale === base.scale && m.tileSize === base.tileSize &&
+      m.replacedTiles.length > 0 && m.replacedTiles.every(function (t) {
+        return base.tiles.some(function (b) {
+          return b.col === t.col && b.row === t.row && b.worldX === t.worldX && b.worldY === t.worldY &&
+                 b.worldW === t.worldW && b.worldH === t.worldH;
+        });
+      });
+    if (matches) {
+      paint.tiles = m.replacedTiles.map(function (t) {
+        return { t: t, url: v2VersionedUrl(urlBase, t.file, m.version), img: null, ready: false };
+      });
+    } else {
+      if (!m.worldOverlay) throw new Error('Painted patch grid differs and no world overlay is available');
+      const b = m.worldBounds;
+      paint.tiles = [{ t: { worldX: b.x, worldY: b.y, worldW: b.w, worldH: b.h },
+        url: v2VersionedUrl(urlBase, m.worldOverlay, m.version), img: null, ready: false, world: true }];
+    }
+    paint.matches = matches;
+    paint.configured = true;
+  }
+
+  // Merge adjacent revealed cells so their shared boundary does not leave a clipping seam.
+  function v2PaintOutline(numbers) {
+    const cells = v2BuildCellOverlay();
+    const key = function (p) { return Math.round(p[0] * 100) + ',' + Math.round(p[1] * 100); };
+    const edges = new Map();
+    numbers.forEach(function (n) {
+      const poly = cells[n - 1].poly;
+      poly.forEach(function (a, i) {
+        const b = poly[(i + 1) % poly.length];
+        if (key(a) === key(b)) return;
+        const k = [key(a), key(b)].sort().join('|');
+        if (edges.has(k)) edges.delete(k);
+        else edges.set(k, [a, b]);
+      });
+    });
+    return Array.from(edges.values());
+  }
+
+  function drawV2Paint(ctx, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY) {
+    if (!V2_PAINT) return false;
+    v2StartPaint();
+    const paint = v2.paint;
+    paint.drawn = 0;
+    if (!paint.manifest || !v2.tilesManifest) return false;
+    if (!paint.configured) {
+      try { v2PaintSetup(paint, v2.tilesManifest); }
+      catch (e) { paint.configured = true; v2Error(e); }
+    }
+    const b = paint.manifest.worldBounds;
+    if (!(b.x < vMaxX && b.x + b.w > vMinX && b.y < vMaxY && b.y + b.h > vMinY)) return false;
+    // Preload the visible patch tiles before placement so the first reveal is complete.
+    const visible = paint.tiles.filter(function (r) {
+      const t = r.t;
+      return t.worldX < vMaxX && t.worldX + t.worldW > vMinX &&
+             t.worldY < vMaxY && t.worldY + t.worldH > vMinY;
+    });
+    visible.forEach(function (r) { if (!r.img && !r.failed) v2Image(r, r.url); });
+    const numbers = [5, 6].filter(function (n) { return state.placed.includes(CARDS_BY_SLOT.get(n).card.id); });
+    if (!numbers.length || !visible.some(function (r) { return r.ready; })) return false;
+
+    const maskKey = state.placed.join(',');
+    const mask = (!Object.keys(popSpreads).length && !v2.maskWasAnimating &&
+                  popState.maskValid && popState.maskPlacedKey === maskKey)
+      ? popState.maskCanvas : popBuildMask();
+    if (!mask) return false;
+    if (!paint.layer) paint.layer = document.createElement('canvas');
+    const layer = paint.layer;
+    if (layer.width !== mapCanvas.width || layer.height !== mapCanvas.height) {
+      layer.width = mapCanvas.width; layer.height = mapCanvas.height;
+    }
+    const g = layer.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, layer.width, layer.height);
+    g.save();
+    g.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+    g.beginPath();
+    g.rect(b.x, b.y, b.w, b.h);
+    g.clip();
+
+    const outlineKey = numbers.join(',');
+    if (!paint.outline || paint.outlineKey !== outlineKey) {
+      paint.outline = v2PaintOutline(numbers);
+      paint.outlineKey = outlineKey;
+    }
+    g.beginPath();
+    const remaining = paint.outline.slice();
+    while (remaining.length) {
+      const first = remaining.shift();
+      g.moveTo(first[0][0], first[0][1]);
+      g.lineTo(first[1][0], first[1][1]);
+      let end = first[1];
+      while (remaining.length) {
+        const i = remaining.findIndex(function (e) { return Math.hypot(e[0][0] - end[0], e[0][1] - end[1]) < .02; });
+        if (i < 0) break;
+        const e = remaining.splice(i, 1)[0];
+        g.lineTo(e[1][0], e[1][1]);
+        end = e[1];
+      }
+      g.closePath();
+    }
+    g.clip();
+    visible.forEach(function (r) {
+      if (!r.ready) return;
+      const t = r.t;
+      const x0 = Math.round((t.worldX * s + tx) * canvasDpr);
+      const y0 = Math.round((t.worldY * s + ty) * canvasDpr);
+      const x1 = Math.round(((t.worldX + t.worldW) * s + tx) * canvasDpr);
+      const y1 = Math.round(((t.worldY + t.worldH) * s + ty) * canvasDpr);
+      if (x1 <= x0 || y1 <= y0) return;
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      if (r.world) g.drawImage(r.img, x0, y0, x1 - x0, y1 - y0);
+      else g.drawImage(r.img, 0, 0, t.worldW * paint.manifest.tileScale, t.worldH * paint.manifest.tileScale,
+                       x0, y0, x1 - x0, y1 - y0);
+      g.restore();
+      paint.drawn++;
+    });
+    g.restore();
+
+    g.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(mask, POP_X0, POP_Y0, popState.w * POP_STEP, popState.h * POP_STEP);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const mx0 = Math.max(0, Math.min(layer.width, (POP_X0 * s + tx) * canvasDpr));
+    const my0 = Math.max(0, Math.min(layer.height, (POP_Y0 * s + ty) * canvasDpr));
+    const mx1 = Math.max(mx0, Math.min(layer.width, ((POP_X0 + popState.w * POP_STEP) * s + tx) * canvasDpr));
+    const my1 = Math.max(my0, Math.min(layer.height, ((POP_Y0 + popState.h * POP_STEP) * s + ty) * canvasDpr));
+    g.clearRect(0, 0, layer.width, my0);
+    g.clearRect(0, my1, layer.width, layer.height - my1);
+    g.clearRect(0, my0, mx0, my1 - my0);
+    g.clearRect(mx1, my0, layer.width - mx1, my1 - my0);
+    g.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+    v2.maskWasAnimating = Object.keys(popSpreads).length > 0;
+    return true;
+  }
+
   function drawV2Map(ctx, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY) {
     v2Start();
     popEnsureIndex();
@@ -1728,8 +1916,11 @@
       }
     }
 
+    const paintDrawn = V2_PAINT && drawV2Paint(ctx, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY);
+
     // Preload nearby transparent sprites without revealing them, so the first light wave is complete.
     for (const r of v2.sprites) {
+      if (r.hiddenByPaint) continue;
       const p = r.sp;
       if (r.url && !r.img && !r.failed && p.worldX < vMaxX + 512 && p.worldX + p.w > vMinX - 512 &&
           p.worldY < vMaxY + 512 && p.worldY + p.h > vMinY - 512) v2Image(r, r.url);
@@ -1737,7 +1928,7 @@
     const placed = new Set(state.placed);
     const sprites = v2.sprites.filter(function (r) {
       const p = r.sp;
-      return placed.has(r.slot.card.id) && p.worldX < vMaxX && p.worldX + p.w > vMinX &&
+      return !r.hiddenByPaint && placed.has(r.slot.card.id) && p.worldX < vMaxX && p.worldX + p.w > vMinX &&
              p.worldY < vMaxY && p.worldY + p.h > vMinY;
     });
     if (sprites.length) {
@@ -1815,7 +2006,7 @@
     }
     ctx.restore();
     // Advance reveal clocks even when no sprite is currently visible.
-    if (Object.keys(popSpreads).length && !sprites.length) {
+    if (!paintDrawn && Object.keys(popSpreads).length && !sprites.length) {
       popActiveSpreads(performance.now());
       v2.maskWasAnimating = true;
     }
@@ -1827,6 +2018,272 @@
     const ix = Math.floor((x - POP_X0) / POP_STEP), iy = Math.floor((y - POP_Y0) / POP_STEP);
     if (ix < 0 || iy < 0 || ix >= popState.w || iy >= popState.h) return 0;
     return popState.maskData.data[(iy * popState.w + ix) * 4 + 3];
+  }
+
+
+  // ---- Opt-in reveal-cell borders: ?v2=1&cells=1 ----
+  // These are the exact half-plane boundaries of the nearest-card cells sampled by v2BuildOwnerIndex().
+  function v2CellPolygonContains(poly, x, y) {
+    let sign = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const cross = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+      if (Math.abs(cross) < 1e-6) continue;
+      const next = cross > 0 ? 1 : -1;
+      if (sign && next !== sign) return false;
+      sign = next;
+    }
+    return true;
+  }
+
+  function v2BuildCellOverlay() {
+    if (v2.cellOverlay) return v2.cellOverlay;
+    const left = SCROLL_LEFT, right = SCROLL_RIGHT, top = SCROLL_TOP, bottom = SCROLL_BOTTOM;
+    const cells = SLOTS.map(function (slot) {
+      let poly = [[left, top], [right, top], [right, bottom], [left, bottom]];
+      const neighbours = [];
+      for (const other of SLOTS) {
+        if (other === slot || !poly.length) continue;
+        const ax = other.x - slot.x, ay = other.y - slot.y;
+        const limit = (other.x * other.x + other.y * other.y - slot.x * slot.x - slot.y * slot.y) / 2;
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i], b = poly[(i + 1) % poly.length];
+          const da = a[0] * ax + a[1] * ay - limit;
+          const db = b[0] * ax + b[1] * ay - limit;
+          if (da <= 0) out.push(a);
+          if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
+            const t = da / (da - db);
+            out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+          }
+        }
+        poly = out;
+      }
+      for (const other of SLOTS) {
+        if (other === slot) continue;
+        const ax = other.x - slot.x, ay = other.y - slot.y;
+        const limit = (other.x * other.x + other.y * other.y - slot.x * slot.x - slot.y * slot.y) / 2;
+        const len = Math.hypot(ax, ay);
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i], b = poly[(i + 1) % poly.length];
+          if (Math.hypot(a[0] - b[0], a[1] - b[1]) < .01) continue;
+          if (Math.abs(a[0] * ax + a[1] * ay - limit) / len < .05 &&
+              Math.abs(b[0] * ax + b[1] * ay - limit) / len < .05) {
+            neighbours.push(other.slotNum);
+            break;
+          }
+        }
+      }
+      let area = 0, cx = 0, cy = 0;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const cross = a[0] * b[1] - b[0] * a[1];
+        area += cross;
+        cx += (a[0] + b[0]) * cross;
+        cy += (a[1] + b[1]) * cross;
+      }
+      cx = Math.abs(area) > 1e-6 ? cx / (3 * area) : slot.x;
+      cy = Math.abs(area) > 1e-6 ? cy / (3 * area) : slot.y;
+      return { n: slot.slotNum, slot: slot, poly: poly, neighbours: neighbours, cx: cx, cy: cy };
+    });
+    const palette = ['#C62828', '#1565C0', '#7B1FA2', '#00796B', '#E65100', '#C2185B', '#3949AB'];
+    const assigned = new Map();
+    cells.forEach(function (cell) {
+      const used = new Set(cell.neighbours.filter(function (n) { return assigned.has(n); }).map(function (n) { return assigned.get(n); }));
+      let index = (cell.n - 1) % palette.length;
+      for (let k = 0; k < palette.length; k++) {
+        const candidate = (index + k) % palette.length;
+        if (!used.has(candidate)) { index = candidate; break; }
+      }
+      assigned.set(cell.n, index);
+      cell.color = palette[index];
+    });
+    // Draw each shared edge once, preserving a solid 3 CSS px coloured border.
+    cells.forEach(function (cell) {
+      cell.edges = [];
+      cell.poly.forEach(function (a, i) {
+        const b = cell.poly[(i + 1) % cell.poly.length];
+        if (Math.hypot(a[0] - b[0], a[1] - b[1]) < .01) return;
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        const earlier = cell.neighbours.some(function (n) {
+          if (n >= cell.n) return false;
+          const o = cells[n - 1].slot;
+          const da = (a[0] - o.x) ** 2 + (a[1] - o.y) ** 2 - (a[0] - cell.slot.x) ** 2 - (a[1] - cell.slot.y) ** 2;
+          const db = (b[0] - o.x) ** 2 + (b[1] - o.y) ** 2 - (b[0] - cell.slot.x) ** 2 - (b[1] - cell.slot.y) ** 2;
+          const dm = (mx - o.x) ** 2 + (my - o.y) ** 2 - (mx - cell.slot.x) ** 2 - (my - cell.slot.y) ** 2;
+          const tolerance = 2 * Math.hypot(o.x - cell.slot.x, o.y - cell.slot.y) * .1;
+          return Math.abs(da) < tolerance && Math.abs(db) < tolerance && Math.abs(dm) < tolerance;
+        });
+        if (!earlier) cell.edges.push([a, b]);
+      });
+    });
+    v2.cellOverlay = cells;
+    return cells;
+  }
+
+  function v2CellTagPosition(cell, s, tx, ty, occupied, view) {
+    const slot = cell.slot;
+    const xs = cell.poly.map(function (p) { return p[0]; });
+    const ys = cell.poly.map(function (p) { return p[1]; });
+    const minX = Math.max(Math.min.apply(null, xs), (view.left - tx) / s);
+    const maxX = Math.min(Math.max.apply(null, xs), (view.right - tx) / s);
+    const minY = Math.max(Math.min.apply(null, ys), (view.top - ty) / s);
+    const maxY = Math.min(Math.max.apply(null, ys), (view.bottom - ty) / s);
+    if (minX >= maxX || minY >= maxY) return null;
+
+    function blocked(sx, sy, w, h) {
+      if (sx - w / 2 < view.left || sx + w / 2 > view.right ||
+          sy - h / 2 < view.top || sy + h / 2 > view.bottom) return true;
+      return view.ui.some(function (r) {
+        return sx + w / 2 > r[0] && sx - w / 2 < r[2] && sy + h / 2 > r[1] && sy - h / 2 < r[3];
+      });
+    }
+
+    const baseW = String(cell.n).length > 1 ? 27 : 22;
+    const sizes = s < .16 ? [1, .78, .62] : [1];
+    for (const size of sizes) {
+      const w = Math.round(baseW * size), h = Math.round(20 * size);
+      const hw = w / (2 * s), hh = h / (2 * s);
+      const gapY = (h / 2 + 7) / s, gapX = (w / 2 + 7) / s;
+      const cx = cell.cx, cy = cell.cy;
+      const centreVisible = !blocked(cx * s + tx, cy * s + ty, w, h);
+      const candidates = [[cx, cy]];
+      const besideCard = [
+        [slot.x, slot.y + 102.5 + gapY],
+        [slot.x, slot.y - 112.5 - gapY],
+        [slot.x - 77 - gapX, slot.y - 5],
+        [slot.x + 77 + gapX, slot.y - 5]
+      ];
+      if (!centreVisible) candidates.unshift.apply(candidates, besideCard);
+      else candidates.push.apply(candidates, besideCard);
+
+      const alternatives = [];
+      for (let iy = 0; iy < 11; iy++) {
+        for (let ix = 0; ix < 9; ix++) {
+          alternatives.push([minX + (ix + .5) / 9 * (maxX - minX), minY + (iy + .5) / 11 * (maxY - minY)]);
+        }
+      }
+      const targetX = centreVisible ? cx : (minX + maxX) / 2;
+      const targetY = centreVisible ? cy : (minY + maxY) / 2;
+      alternatives.sort(function (a, b) {
+        return Math.hypot(a[0] - targetX, a[1] - targetY) - Math.hypot(b[0] - targetX, b[1] - targetY);
+      });
+      candidates.push.apply(candidates, alternatives);
+
+      for (let pass = 0; pass < 2; pass++) {
+        for (const p of candidates) {
+          const x = p[0], y = p[1], sx = x * s + tx, sy = y * s + ty;
+          if (blocked(sx, sy, w, h)) continue;
+          const inside = [[-1,-1],[1,-1],[1,1],[-1,1]].every(function (q) {
+            return v2CellPolygonContains(cell.poly, x + q[0] * (hw + 2 / s), y + q[1] * (hh + 2 / s));
+          });
+          if (!inside) continue;
+          if (SLOTS.some(function (o) {
+            return Math.abs(x - o.x) < 77 + hw + 3 / s && Math.abs(y - (o.y - 5)) < 107.5 + hh + 3 / s;
+          })) continue;
+          if (occupied.some(function (o) {
+            return Math.abs(o.x - sx) < (o.w + w) / 2 + 2 && Math.abs(o.y - sy) < (o.h + h) / 2 + 2;
+          })) continue;
+          if (pass === 0 && view.sprites.some(function (p) {
+            return Math.abs(x - (p.worldX + p.w / 2)) < p.w / 2 + hw &&
+                   Math.abs(y - (p.worldY + p.h / 2)) < p.h / 2 + hh;
+          })) continue;
+          return { x: x, y: y, sx: sx, sy: sy, w: w, h: h, size: size };
+        }
+      }
+    }
+    return null;
+  }
+
+  function drawV2Cells(ctx, s, tx, ty) {
+    if (!V2 || !V2_CELLS) return;
+    const cells = v2BuildCellOverlay();
+    // Map CSS coordinates to the canvas backing store so borders stay 3 CSS px at every zoom.
+    const rect = mapCanvas.getBoundingClientRect();
+    const dx = rect.width ? mapCanvas.width / rect.width : canvasDpr;
+    const dy = rect.height ? mapCanvas.height / rect.height : canvasDpr;
+    ctx.save();
+    ctx.setTransform(dx, 0, 0, dy, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'transparent';
+    ctx.setLineDash([]);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    function visible(cell) {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      cell.poly.forEach(function (p) {
+        const x = p[0] * s + tx, y = p[1] * s + ty;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      });
+      return x1 >= -4 && x0 <= cachedVw + 4 && y1 >= -4 && y0 <= cachedVh + 4;
+    }
+    const shown = cells.filter(visible);
+
+    function strokeEdges(backing) {
+      shown.forEach(function (cell) {
+        ctx.beginPath();
+        cell.edges.forEach(function (e) {
+          ctx.moveTo(e[0][0] * s + tx, e[0][1] * s + ty);
+          ctx.lineTo(e[1][0] * s + tx, e[1][1] * s + ty);
+        });
+        ctx.strokeStyle = backing || cell.color;
+        ctx.lineWidth = backing ? 5 : 3;
+        ctx.stroke();
+      });
+    }
+    strokeEdges('rgba(255,248,230,0.8)');
+    strokeEdges(null);
+
+    const view = { left: 3, top: 3, right: cachedVw - 3, bottom: cachedVh - 3, ui: [], sprites: [] };
+    const uiElements = [document.getElementById('hudTop')];
+    if (overviewBar && !overviewBar.hidden) uiElements.push(overviewBar);
+    const more = document.getElementById('moreReadyPill');
+    if (more && !more.hidden) uiElements.push(more);
+    function addUi(el) {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return;
+      const box = [r.left - rect.left - 3, r.top - rect.top - 3, r.right - rect.left + 3, r.bottom - rect.top + 3];
+      if (box[2] <= 0 || box[3] <= 0 || box[0] >= cachedVw || box[1] >= cachedVh) return;
+      view.ui.push(box);
+    }
+    uiElements.forEach(addUi);
+    if (handTray && !handTray.hidden) {
+      handCards.querySelectorAll('.hand-card').forEach(addUi);
+      if (fanMorePill) addUi(fanMorePill);
+    }
+    if (labPanelOpen) addUi(labPanel);
+    view.sprites = v2.sprites.filter(function (r) { return !r.hiddenByPaint && state.placed.includes(r.slot.card.id); })
+      .map(function (r) { return r.sp; });
+
+    const occupied = [];
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    shown.forEach(function (cell) {
+      const tag = v2CellTagPosition(cell, s, tx, ty, occupied, view);
+      if (!tag) return;
+      occupied.push({ x: tag.sx, y: tag.sy, w: tag.w, h: tag.h, n: cell.n, worldX: tag.x, worldY: tag.y });
+      const x = tag.sx - tag.w / 2, y = tag.sy - tag.h / 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, tag.w, tag.h, 5 * tag.size);
+      else ctx.rect(x, y, tag.w, tag.h);
+      ctx.fillStyle = cell.color;
+      ctx.fill();
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = '#FFF8E6';
+      ctx.stroke();
+      ctx.font = '700 ' + Math.max(8, Math.round(12 * tag.size)) + 'px sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(String(cell.n), tag.sx, tag.sy + .5);
+    });
+    v2.cellTags = occupied;
+    ctx.restore();
   }
 
   function drawV2Labels(ctx, s, tx, ty) {
@@ -1853,7 +2310,7 @@
     for (const slot of SLOTS) label('#' + slot.slotNum + ' ' + slot.card.title, slot.x, slot.y + 135);
     for (const r of v2.sprites) {
       const p = r.sp;
-      if (state.placed.includes(r.slot.card.id) && v2MaskAt(p.worldX + p.w / 2, p.worldY + p.h / 2) > 0) {
+      if (!r.hiddenByPaint && state.placed.includes(r.slot.card.id) && v2MaskAt(p.worldX + p.w / 2, p.worldY + p.h / 2) > 0) {
         label(String(p.label || p.id), p.worldX + p.w / 2, p.worldY - 12 / s);
       }
     }
@@ -2213,6 +2670,11 @@
       }
     }
 
+
+    if (V2 && V2_CELLS) {
+      drawV2Cells(ctx, s, tx, ty);
+      ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+    }
 
     if (V2 && V2_LABELS) {
       ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
@@ -7306,9 +7768,10 @@
     try {
       const u = new URL(window.location.href);
       const saved = hasSavedNormalProgress();
-      const changed = u.searchParams.has('all') || (!saved && u.searchParams.get('empty') !== '1');
+      const changed = u.searchParams.has('all') || !!previewHandNumbers || (!saved && u.searchParams.get('empty') !== '1');
       if (changed) {
         u.searchParams.delete('all');
+        if (previewHandNumbers) u.searchParams.delete('hand');
         if (!saved) u.searchParams.set('empty', '1'); // storage unavailable: keep this address empty too
         window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
       }
@@ -7538,7 +8001,25 @@
   }
   }
 
-  if (previewFillAll) setLabPanelOpen(false); // v9-2j: show the full illuminated scroll straight away
+  function focusPreviewHand(n) {
+    const slot = CARDS_BY_SLOT.get(n);
+    if (!slot) return;
+    stopCameraAnim();
+    const mobile = cachedVw <= 430;
+    const scale = Math.max(getMinScale(), getPlayScale());
+    const top = 72;
+    const bottom = cachedVh - (mobile ? 154 : 196);
+    cam.scale = scale;
+    cam.x = slot.x;
+    cam.y = slot.y - ((top + Math.max(top + 100, bottom)) / 2 - cachedVh / 2) / scale;
+    state.activeSlotNum = n;
+    clampCamera();
+    applyCamera();
+  }
+  if (previewHandNumbers) {
+    setLabPanelOpen(false);
+    focusPreviewHand(previewHandNumbers[0]);
+  } else if (previewFillAll) setLabPanelOpen(false); // v9-2j: show the full illuminated scroll straight away
   else setLabPanelOpen(true, getReadyCards()[0] || '1-2');
   // iPhone back/forward cache: don't restore an old filled page after a reset.
   window.addEventListener('pageshow', function (e) {

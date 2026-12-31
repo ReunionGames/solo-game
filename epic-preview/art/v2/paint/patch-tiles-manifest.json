@@ -1,0 +1,65 @@
+{
+  "patchId": "step7-patch-5-6",
+  "version": "step7-paint5-6",
+  "cardsCovered": [
+    5,
+    6
+  ],
+  "worldBounds": {
+    "x": 1720,
+    "y": 3385,
+    "w": 2160,
+    "h": 1215,
+    "x1": 3880,
+    "y1": 4600
+  },
+  "tileScale": 0.5,
+  "tileSize": 1024,
+  "replacedTiles": [
+    {
+      "col": 0,
+      "row": 1,
+      "file": "tile_c0_r1.webp",
+      "worldX": 0.0,
+      "worldY": 2048.0,
+      "worldW": 2048.0,
+      "worldH": 2048.0,
+      "pixelW": 1024,
+      "pixelH": 1024
+    },
+    {
+      "col": 0,
+      "row": 2,
+      "file": "tile_c0_r2.webp",
+      "worldX": 0.0,
+      "worldY": 4096.0,
+      "worldW": 2048.0,
+      "worldH": 1704.0,
+      "pixelW": 1024,
+      "pixelH": 1024
+    },
+    {
+      "col": 1,
+      "row": 1,
+      "file": "tile_c1_r1.webp",
+      "worldX": 2048.0,
+      "worldY": 2048.0,
+      "worldW": 2048.0,
+      "worldH": 2048.0,
+      "pixelW": 1024,
+      "pixelH": 1024
+    },
+    {
+      "col": 1,
+      "row": 2,
+      "file": "tile_c1_r2.webp",
+      "worldX": 2048.0,
+      "worldY": 4096.0,
+      "worldW": 2048.0,
+      "worldH": 1704.0,
+      "pixelW": 1024,
+      "pixelH": 1024
+    }
+  ],
+  "worldOverlay": "step7-patch-5-6-world.webp"
+}
