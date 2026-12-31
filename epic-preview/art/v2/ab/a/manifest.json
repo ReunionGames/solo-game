@@ -1,0 +1,244 @@
+{
+  "marks": [
+    {
+      "markId": "birds",
+      "cardId": 5,
+      "src": "birds.png",
+      "worldX": 2255,
+      "worldY": 3588,
+      "w": 128,
+      "h": 60,
+      "z": 3639,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 0
+    },
+    {
+      "markId": "right-edge-tower",
+      "cardId": 6,
+      "src": "right-edge-tower.png",
+      "worldX": 3817,
+      "worldY": 3644,
+      "w": 63,
+      "h": 111,
+      "z": 3752,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 1
+    },
+    {
+      "markId": "noah-family",
+      "cardId": 5,
+      "src": "noah-family.png",
+      "worldX": 2451,
+      "worldY": 3650,
+      "w": 154,
+      "h": 127,
+      "z": 3774,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 2
+    },
+    {
+      "markId": "altar-smoke",
+      "cardId": 5,
+      "src": "altar-smoke.png",
+      "worldX": 2479,
+      "worldY": 3503,
+      "w": 98,
+      "h": 275,
+      "z": 3775,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 3
+    },
+    {
+      "markId": "ark",
+      "cardId": 5,
+      "src": "ark.png",
+      "worldX": 2106,
+      "worldY": 3590,
+      "w": 298,
+      "h": 229,
+      "z": 3816,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 4
+    },
+    {
+      "markId": "sheep-upper",
+      "cardId": 5,
+      "src": "sheep-upper.png",
+      "worldX": 2181,
+      "worldY": 3816,
+      "w": 121,
+      "h": 96,
+      "z": 3903,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 5
+    },
+    {
+      "markId": "sheep-left",
+      "cardId": 5,
+      "src": "sheep-left.png",
+      "worldX": 2113,
+      "worldY": 3856,
+      "w": 156,
+      "h": 102,
+      "z": 3950,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 6
+    },
+    {
+      "markId": "babel-city",
+      "cardId": 6,
+      "src": "babel-city.png",
+      "worldX": 2986,
+      "worldY": 3650,
+      "w": 564,
+      "h": 347,
+      "z": 3991,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 7
+    },
+    {
+      "markId": "sheep-lower",
+      "cardId": 5,
+      "src": "sheep-lower.png",
+      "worldX": 2168,
+      "worldY": 3848,
+      "w": 157,
+      "h": 170,
+      "z": 4015,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 8
+    },
+    {
+      "markId": "babel-group-1",
+      "cardId": 6,
+      "src": "babel-group-1.png",
+      "worldX": 3426,
+      "worldY": 3986,
+      "w": 113,
+      "h": 70,
+      "z": 4053,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 9
+    },
+    {
+      "markId": "babel-group-2",
+      "cardId": 6,
+      "src": "babel-group-2.png",
+      "worldX": 3608,
+      "worldY": 4020,
+      "w": 139,
+      "h": 74,
+      "z": 4091,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 10
+    },
+    {
+      "markId": "babel-group-3",
+      "cardId": 6,
+      "src": "babel-group-3.png",
+      "worldX": 3307,
+      "worldY": 4006,
+      "w": 75,
+      "h": 91,
+      "z": 4094,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 11
+    },
+    {
+      "markId": "babel-group-4",
+      "cardId": 6,
+      "src": "babel-group-4.png",
+      "worldX": 3067,
+      "worldY": 4002,
+      "w": 169,
+      "h": 132,
+      "z": 4131,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 12
+    },
+    {
+      "markId": "babel-group-5",
+      "cardId": 6,
+      "src": "babel-group-5.png",
+      "worldX": 3473,
+      "worldY": 4069,
+      "w": 164,
+      "h": 92,
+      "z": 4158,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 13
+    },
+    {
+      "markId": "babel-group-6",
+      "cardId": 6,
+      "src": "babel-group-6.png",
+      "worldX": 3172,
+      "worldY": 4069,
+      "w": 115,
+      "h": 99,
+      "z": 4165,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 14
+    },
+    {
+      "markId": "babel-group-7",
+      "cardId": 6,
+      "src": "babel-group-7.png",
+      "worldX": 3348,
+      "worldY": 4091,
+      "w": 99,
+      "h": 79,
+      "z": 4167,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 15
+    }
+  ]
+}

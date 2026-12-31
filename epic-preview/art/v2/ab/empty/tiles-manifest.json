@@ -1,0 +1,78 @@
+{
+  "patchId": "step7-ab-5-6-empty",
+  "cardsCovered": [
+    5,
+    6
+  ],
+  "worldBounds": {
+    "x": 1720,
+    "y": 3385,
+    "w": 2160,
+    "h": 1215,
+    "x1": 3880,
+    "y1": 4600
+  },
+  "featherPxWorld": {
+    "x": 165,
+    "y": 145
+  },
+  "tileScale": 0.5,
+  "tileSize": 1024,
+  "colourMatch": "same saved params as step7 full patch",
+  "worldPng": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/empty-patch-world.png",
+  "worldWebp": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/empty-patch-world.webp",
+  "replacedTiles": [
+    {
+      "col": 0,
+      "row": 1,
+      "file": "tile_c0_r1.webp",
+      "worldX": 0.0,
+      "worldY": 2048.0,
+      "worldW": 2048.0,
+      "worldH": 2048.0,
+      "pixelW": 1024,
+      "pixelH": 1024,
+      "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c0_r1.webp",
+      "bytes": 43588
+    },
+    {
+      "col": 0,
+      "row": 2,
+      "file": "tile_c0_r2.webp",
+      "worldX": 0.0,
+      "worldY": 4096.0,
+      "worldW": 2048.0,
+      "worldH": 1704.0,
+      "pixelW": 1024,
+      "pixelH": 1024,
+      "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c0_r2.webp",
+      "bytes": 15796
+    },
+    {
+      "col": 1,
+      "row": 1,
+      "file": "tile_c1_r1.webp",
+      "worldX": 2048.0,
+      "worldY": 2048.0,
+      "worldW": 2048.0,
+      "worldH": 2048.0,
+      "pixelW": 1024,
+      "pixelH": 1024,
+      "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c1_r1.webp",
+      "bytes": 109760
+    },
+    {
+      "col": 1,
+      "row": 2,
+      "file": "tile_c1_r2.webp",
+      "worldX": 2048.0,
+      "worldY": 4096.0,
+      "worldW": 2048.0,
+      "worldH": 1704.0,
+      "pixelW": 1024,
+      "pixelH": 1024,
+      "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c1_r2.webp",
+      "bytes": 82040
+    }
+  ]
+}

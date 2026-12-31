@@ -1,0 +1,42 @@
+{
+  "marks": [
+    {
+      "markId": "cluster-5",
+      "cardId": 5,
+      "src": "cluster-5.png",
+      "worldX": 2062,
+      "worldY": 3460,
+      "w": 589,
+      "h": 605,
+      "z": 4015,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      }
+    },
+    {
+      "markId": "cluster-6",
+      "cardId": 6,
+      "src": "cluster-6.png",
+      "worldX": 2940,
+      "worldY": 3600,
+      "w": 940,
+      "h": 612,
+      "z": 4167,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      }
+    }
+  ],
+  "full": {
+    "src": "full/full-patch-world.png",
+    "webp": "full/full-patch-world.webp",
+    "worldX": 1720,
+    "worldY": 3385,
+    "w": 2160,
+    "h": 1215,
+    "note": "Full painted #5-#6 patch, including the feather alpha in the PNG. Same placement as the step7 patch."
+  },
+  "composite": "Start from the empty-land tiles. For each B mark, in z order, blend the full painting over the current canvas using the mark's greyscale mask as alpha: out = canvas*(1-mask) + full*mask. Masks may overlap. The PNG patch carries the same edge feather as the step7 patch, so outside the feather the sketch remains."
+}

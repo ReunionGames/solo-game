@@ -19,6 +19,8 @@
   const V2_LABELS = V2 && V2_QUERY.get('labels') === '1';
   const V2_CELLS = V2 && V2_QUERY.get('cells') === '1';
   const V2_PAINT = V2 && V2_QUERY.get('paint') === '1';
+  const V2_AB = V2 && (V2_QUERY.get('paint') === 'a' || V2_QUERY.get('paint') === 'b') ? V2_QUERY.get('paint') : '';
+  const V2_AB_READY = { a: true, b: true }; // Oholiab A cutouts and B cluster masks
   const DATA = window.CK_EPIC_JOURNEY_DATA;
   const TRANS = window.CK_EPIC_TRANSLATIONS || {};
   if (!DATA || !DATA.CARDS) {
@@ -687,6 +689,7 @@
   }
 
   function stopCameraAnim() {
+    if (typeof cancelMarkCamera === 'function') cancelMarkCamera();
     if (cam.animId) {
       cancelAnimationFrame(cam.animId);
       cam.animId = 0;
@@ -1525,7 +1528,7 @@
 
   // ==================== OPT-IN v2: CONTINUOUS TILED MAP (?v2=1) ====================
   // Loaded only in v2 mode. Coordinates are world pixels; sprite x/y is the top-left corner.
-  const v2 = { started: false, tilesManifest: null, tiles: [], sprites: [], loadedTiles: false,
+  const v2 = { abEmptyPending: !!(V2_AB && V2_AB_READY[V2_AB]), started: false, tilesManifest: null, tiles: [], sprites: [], marks: [], loadedTiles: false,
                loadedSprites: false, overview: null, errors: [], layer: null, labelsDrawn: 0,
                tilesDrawn: 0, spritesDrawn: 0 };
 
@@ -1533,7 +1536,7 @@
     const u = new URL(src, new URL(base, document.baseURI));
     return u.href;
   }
-  const V2_ASSET_VERSION = '9-3yv7';
+  const V2_ASSET_VERSION = '9-3yv8';
   function v2VersionedUrl(base, src, version) {
     const u = new URL(v2Url(base, src));
     u.searchParams.set('v', version || V2_ASSET_VERSION);
@@ -1586,6 +1589,7 @@
         v2Image(v2.overview, url);
       }
       v2.loadedTiles = true;
+      applyAbEmptyTiles();
       scheduleMapRender();
     }).catch(v2Error);
     v2Fetch('sprites-manifest.json').then(function (m) {
@@ -1602,20 +1606,16 @@
           return;
         }
         // Keep the original manifest entry, including layer_role and easter_egg, for later layers.
-        const rec = { sp: sp, slot: slot, img: null, ready: false, failed: false,
-                      layer_role: sp.layer_role || 'permanent',
-                      easter_egg: sp.easter_egg === undefined ? false : sp.easter_egg };
-        if (sp.src) rec.url = v2VersionedUrl('./art/v2/sprites-manifest.json', sp.src,
-          sp.version || (!Array.isArray(m) && m.assetVersion) || V2_ASSET_VERSION);
-        if (V2_PAINT && (slot.slotNum === 5 || slot.slotNum === 6)) rec.hiddenByPaint = true;
-        v2.sprites.push(rec);
+        const url = sp.src ? v2VersionedUrl('./art/v2/sprites-manifest.json', sp.src,
+          sp.version || (!Array.isArray(m) && m.assetVersion) || V2_ASSET_VERSION) : null;
+        const rec = markFromSprite(sp, slot, url);
+        v2.marks.push(rec);
       });
       // Unknown kinds render as regular sprites through the same reveal mask.
       // Affliction and Easter-egg tags are metadata only until later reveal stages.
-      const order = new Map([['accent', 0], ['cluster', 1], ['hero', 2]]);
-      const rank = function (r) { return order.has(r.sp.kind) ? order.get(r.sp.kind) : 1; };
-      v2.sprites.sort(function (a, b) { return rank(a) - rank(b); });
+      markSort();
       v2.loadedSprites = true;
+      if (V2_AB) v2StartAb();
       scheduleMapRender();
     }).catch(v2Error);
   }
@@ -1871,6 +1871,535 @@
     return true;
   }
 
+
+  // ---- v2 marks engine: per-card marks, no Voronoi clipping of the detail layer ----
+  const MARK_SPEED = 900;
+  const MARK_FADE_MS = 350;
+  const MARK_RIM_MS = 520;
+  const MARK_REACH_PAD = 80;
+  const MARK_EASE = 2.15;
+  const markWaves = {};
+  const markPulses = {};
+  let markCam = null;
+
+  function markCardDist(slot, x, y) {
+    return Math.max(0, popCardDist(slot, x, y));
+  }
+
+  function markNearestPoint(slot, m) {
+    const x0 = m.worldX, y0 = m.worldY, x1 = m.worldX + m.w, y1 = m.worldY + m.h;
+    let best = null, bd = Infinity;
+    function consider(x, y) {
+      const d = markCardDist(slot, x, y);
+      if (d < bd) { bd = d; best = { x: x, y: y }; }
+    }
+    consider(Math.max(x0, Math.min(x1, slot.x)), Math.max(y0, Math.min(y1, slot.y)));
+    for (let i = 0; i <= 8; i++) {
+      const fx = x0 + (x1 - x0) * i / 8;
+      const fy = y0 + (y1 - y0) * i / 8;
+      consider(fx, y0); consider(fx, y1); consider(x0, fy); consider(x1, fy);
+    }
+    return { pt: best, dist: bd };
+  }
+
+  function markFarthestDist(slot, m) {
+    let far = 0;
+    const xs = [m.worldX, m.worldX + m.w], ys = [m.worldY, m.worldY + m.h];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) far = Math.max(far, markCardDist(slot, xs[i], ys[j]));
+    for (let i = 1; i < 6; i++) {
+      const fx = m.worldX + m.w * i / 6, fy = m.worldY + m.h * i / 6;
+      far = Math.max(far, markCardDist(slot, fx, m.worldY), markCardDist(slot, fx, m.worldY + m.h));
+      far = Math.max(far, markCardDist(slot, m.worldX, fy), markCardDist(slot, m.worldX + m.w, fy));
+    }
+    return far;
+  }
+
+  function markSlotForCard(cardId) {
+    let slot = CARDS_BY_ID.get(String(cardId));
+    if (!slot && typeof cardId === 'number') slot = CARDS_BY_SLOT.get(cardId);
+    if (!slot && /^\d+$/.test(String(cardId))) slot = CARDS_BY_SLOT.get(Number(cardId));
+    return slot || null;
+  }
+
+  function markDerive(rec) {
+    const near = markNearestPoint(rec.slot, rec);
+    rec.nearestPt = near.pt;
+    rec.revealAt = near.dist;
+    rec.farDist = markFarthestDist(rec.slot, rec);
+    if (!Number.isFinite(rec.z)) rec.z = rec.worldY + rec.h;
+  }
+
+  function markSort() {
+    v2.marks.sort(function (a, b) {
+      if (a.z !== b.z) return a.z - b.z;
+      if (a.cardNum !== b.cardNum) return a.cardNum - b.cardNum;
+      return String(a.markId).localeCompare(String(b.markId));
+    });
+    v2.sprites = v2.marks;
+  }
+
+  function markFromSprite(sp, slot, url) {
+    const rec = {
+      markId: sp.id, cardId: slot.card.id, cardNum: slot.slotNum, slot: slot,
+      src: sp.src || null, worldX: sp.worldX, worldY: sp.worldY, w: sp.w, h: sp.h,
+      z: sp.worldY + sp.h, kind: sp.kind, sp: sp,
+      img: null, ready: false, failed: false, url: url || null,
+      layer_role: sp.layer_role || 'permanent',
+      easter_egg: sp.easter_egg === undefined ? false : sp.easter_egg
+    };
+    markDerive(rec);
+    return rec;
+  }
+
+  function markFromEntry(m, baseUrl, version) {
+    const slot = markSlotForCard(m.cardId);
+    if (!slot || !m.src || ![m.worldX, m.worldY, m.w, m.h].every(Number.isFinite) || m.w <= 0 || m.h <= 0) {
+      v2Error(new Error('Invalid v2 mark: ' + (m && (m.markId || m.id))));
+      return null;
+    }
+    const rec = {
+      markId: m.markId || m.id, cardId: slot.card.id, cardNum: slot.slotNum, slot: slot,
+      src: m.src, worldX: m.worldX, worldY: m.worldY, w: m.w, h: m.h,
+      z: Number.isFinite(Number(m.z)) ? Number(m.z) : m.worldY + m.h,
+      kind: m.kind || 'cluster',
+      sp: { id: m.markId || m.id, cardId: slot.slotNum, worldX: m.worldX, worldY: m.worldY, w: m.w, h: m.h,
+            kind: m.kind || 'cluster', src: m.src, label: m.label || m.markId || m.id },
+      img: null, ready: false, failed: false,
+      url: v2VersionedUrl(baseUrl, m.src, m.version || version || V2_ASSET_VERSION),
+      layer_role: m.layer_role || 'permanent',
+      easter_egg: m.easter_egg === undefined ? false : m.easter_egg
+    };
+    markDerive(rec);
+    return rec;
+  }
+
+  function markReachFor(slot) {
+    let far = 0, any = false;
+    for (const m of v2.marks) {
+      if (m.slot !== slot) continue;
+      any = true;
+      far = Math.max(far, m.farDist);
+    }
+    return (any ? far : 240) + MARK_REACH_PAD;
+  }
+
+  function markWaveEase(p) {
+    p = Math.max(0, Math.min(1, p));
+    return 1 - Math.pow(1 - p, MARK_EASE);
+  }
+
+  function markWaveFront(wave, now) {
+    if (!wave) return Infinity;
+    if (wave.t0 < 0) return 0;
+    const p = (now - wave.t0) / wave.duration;
+    if (p >= 1) return wave.reach;
+    return wave.reach * markWaveEase(p);
+  }
+
+  function markTimeAtFront(wave, dist) {
+    const start = wave.t0 < 0 ? performance.now() : wave.t0;
+    if (dist <= 0) return start;
+    const e = Math.max(0, Math.min(0.999999, dist / Math.max(1, wave.reach)));
+    const p = 1 - Math.pow(1 - e, 1 / MARK_EASE);
+    return start + p * wave.duration;
+  }
+
+  function markAlpha(rec, now) {
+    if (!state.placed.includes(rec.cardId)) return 0;
+    const wave = markWaves[rec.cardId];
+    if (!wave || prefersReducedMotion()) return 1;
+    if (markWaveFront(wave, now) + 0.01 < rec.revealAt) return 0;
+    return Math.max(0, Math.min(1, (now - markTimeAtFront(wave, rec.revealAt)) / MARK_FADE_MS));
+  }
+
+  function markRim(rec, now) {
+    if (!state.placed.includes(rec.cardId)) return 0;
+    const wave = markWaves[rec.cardId];
+    if (!wave || prefersReducedMotion()) return 0;
+    if (markWaveFront(wave, now) + 0.01 < rec.revealAt) return 0;
+    const t = (now - markTimeAtFront(wave, rec.revealAt)) / MARK_RIM_MS;
+    if (t < 0 || t >= 1) return 0;
+    return Math.sin(Math.PI * t);
+  }
+
+  function markWavesActive(now) {
+    let active = false;
+    Object.keys(markWaves).forEach(function (id) {
+      const w = markWaves[id];
+      if (!state.placed.includes(id)) { delete markWaves[id]; return; }
+      if (w.t0 < 0) { active = true; return; }
+      if (now >= w.t0 + w.duration + MARK_FADE_MS + MARK_RIM_MS) delete markWaves[id];
+      else active = true;
+    });
+    Object.keys(markPulses).forEach(function (id) {
+      if (now - markPulses[id] > 700) delete markPulses[id];
+      else active = true;
+    });
+    return active;
+  }
+
+  function startMarkWave(slot) {
+    const reach = markReachFor(slot);
+    const duration = Math.max(280, reach / MARK_SPEED * 1000);
+    const cardId = slot.card.id;
+    markWaves[cardId] = { t0: -1, slot: slot, reach: reach, duration: duration };
+    markPulses[cardId] = performance.now();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        const w = markWaves[cardId];
+        if (w && w.t0 < 0) w.t0 = performance.now();
+        scheduleMapRender();
+      });
+    });
+    if (activeMapReveals[cardId] && activeMapReveals[cardId].rafId) cancelAnimationFrame(activeMapReveals[cardId].rafId);
+    const rec = { cx: slot.x, cy: slot.y + WAVE_CARD_CY_OFF, r: 4, p: 0, rafId: 0, cardId: cardId, shape: null };
+    rec.shape = waveShapeAt(slot, 0, 4);
+    activeMapReveals[cardId] = rec;
+    const t0 = performance.now();
+    function tick(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const ep = markWaveEase(p);
+      rec.p = p;
+      rec.r = Math.max(4, ep * reach);
+      rec.shape = waveShapeAt(slot, Math.min(1, ep), Math.max(rec.r, 4));
+      scheduleMapRender();
+      if (p < 1) rec.rafId = requestAnimationFrame(tick);
+      else {
+        delete activeMapReveals[cardId];
+        scheduleMapRender();
+      }
+    }
+    rec.rafId = requestAnimationFrame(tick);
+    scheduleMapRender();
+  }
+
+  function markVisibleRect() {
+    const mobile = cachedVw <= 430;
+    let hud = 64;
+    const hEl = document.getElementById('hudTop');
+    if (hEl) {
+      const r = hEl.getBoundingClientRect();
+      if (r.height > 0) hud = Math.max(hud, r.bottom - cachedVpTop);
+    }
+    let dock = cachedVh - (mobile ? 146 : 196);
+    if (handTray && !handTray.hidden) {
+      handTray.querySelectorAll('.hand-card').forEach(function (el) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < cachedVpTop + cachedVh) dock = Math.min(dock, r.top - cachedVpTop);
+      });
+    }
+    return { left: 8, top: hud + 8, right: cachedVw - 8, bottom: Math.max(hud + 80, dock - 8) };
+  }
+
+  function marksOffscreen(slot) {
+    const view = markVisibleRect();
+    const s = cam.scale;
+    const tx = cachedVw * 0.5 - cam.x * s;
+    const ty = cachedVh * 0.5 - cam.y * s;
+    const mine = v2.marks.filter(function (m) { return m.slot === slot; });
+    if (!mine.length) return false;
+    return mine.some(function (m) {
+      const x0 = m.worldX * s + tx, y0 = m.worldY * s + ty;
+      const x1 = (m.worldX + m.w) * s + tx, y1 = (m.worldY + m.h) * s + ty;
+      return x0 < view.left - 1 || y0 < view.top - 1 || x1 > view.right + 1 || y1 > view.bottom + 1;
+    });
+  }
+
+  function markFrame(slot) {
+    const mine = v2.marks.filter(function (m) { return m.slot === slot; });
+    let x0 = slot.x - JUMP_CARD_W / 2, x1 = slot.x + JUMP_CARD_W / 2;
+    let y0 = slot.y - 112.5, y1 = slot.y + 102.5;
+    mine.forEach(function (m) {
+      x0 = Math.min(x0, m.worldX); x1 = Math.max(x1, m.worldX + m.w);
+      y0 = Math.min(y0, m.worldY); y1 = Math.max(y1, m.worldY + m.h);
+    });
+    const view = markVisibleRect();
+    const fit = Math.min((view.right - view.left - 16) / Math.max(1, x1 - x0),
+                         (view.bottom - view.top - 16) / Math.max(1, y1 - y0));
+    const scale = Math.max(getMinScale(), Math.min(cam.scale, fit));
+    const ux = (x0 + x1) / 2, uy = (y0 + y1) / 2;
+    const cy = uy - ((view.top + view.bottom) / 2 - cachedVh / 2) / scale;
+    const c = tlHardStop(ux, cy, scale);
+    return { x: c.x, y: c.y, scale: scale };
+  }
+
+  function cancelMarkCamera() {
+    if (!markCam) return;
+    if (markCam.raf) cancelAnimationFrame(markCam.raf);
+    markCam = null;
+    v2.markCamCancelled = (v2.markCamCancelled || 0) + 1;
+  }
+
+  function startMarkCamera(slot) {
+    cancelMarkCamera();
+    v2.markCamLast = { card: slot.slotNum, offscreen: marksOffscreen(slot), started: false };
+    if (!v2.markCamLast.offscreen || prefersReducedMotion()) {
+      v2.markCamSkipped = (v2.markCamSkipped || 0) + 1;
+      return;
+    }
+    const target = markFrame(slot);
+    const from = { x: cam.x, y: cam.y, scale: cam.scale };
+    const t0 = performance.now();
+    markCam = { raf: 0, slot: slot };
+    v2.markCamLast.started = true;
+    v2.markCamStarted = (v2.markCamStarted || 0) + 1;
+    function step(now) {
+      if (!markCam) return;
+      const p = Math.min(1, (now - t0) / 780);
+      const ep = easeInOutCubic(p);
+      cam.x = from.x + (target.x - from.x) * ep;
+      cam.y = from.y + (target.y - from.y) * ep;
+      cam.scale = Math.exp(Math.log(from.scale) + (Math.log(target.scale) - Math.log(from.scale)) * ep);
+      clampCamera();
+      applyCamera();
+      if (p < 1) markCam.raf = requestAnimationFrame(step);
+      else markCam = null;
+    }
+    markCam.raf = requestAnimationFrame(step);
+  }
+
+  function drawMarkPulses(ctx, s, tx, ty) {
+    const now = performance.now();
+    const ids = Object.keys(markPulses);
+    if (!ids.length) return;
+    ctx.save();
+    ctx.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
+    ids.forEach(function (id) {
+      const slot = CARDS_BY_ID.get(id);
+      if (!slot) return;
+      const t = Math.max(0, Math.min(1, (now - markPulses[id]) / 620));
+      const a = (1 - t) * 0.9;
+      const grow = 4 + t * 26;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 214, 120, ' + a.toFixed(3) + ')';
+      ctx.lineWidth = Math.max(3, 6 / Math.max(s, 0.15));
+      ctx.shadowColor = 'rgba(255, 196, 80, ' + (a * 0.9).toFixed(3) + ')';
+      ctx.shadowBlur = 16;
+      const x = slot.x - 77 - grow, y = slot.y - 112.5 - grow;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, 154 + grow * 2, 215 + grow * 2, 12);
+      else ctx.rect(x, y, 154 + grow * 2, 215 + grow * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  function drawMarksEngine(ctx, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY) {
+    const now = performance.now();
+    const animating = markWavesActive(now);
+    for (const r of v2.marks) {
+      if (r.url && !r.img && !r.failed && r.worldX < vMaxX + 512 && r.worldX + r.w > vMinX - 512 &&
+          r.worldY < vMaxY + 512 && r.worldY + r.h > vMinY - 512) v2Image(r, r.url);
+    }
+    const placed = new Set(state.placed);
+    const live = v2.marks.filter(function (m) { return placed.has(m.cardId); });
+    v2.spritesDrawn = 0;
+    if (!live.length) {
+      if (animating) scheduleMapRender();
+      return;
+    }
+    const tiles = (v2.tilesManifest && v2.tilesManifest.tiles) || [];
+    const bake = Math.max(0.2, Math.min(2, s * canvasDpr));
+    const placedKey = state.placed.slice().sort().join(',');
+    if (!v2.markTiles) v2.markTiles = new Map();
+    const visibleTiles = tiles.filter(function (t) {
+      return t.worldX < vMaxX && t.worldX + t.worldW > vMinX && t.worldY < vMaxY && t.worldY + t.worldH > vMinY;
+    });
+
+    visibleTiles.forEach(function (t) {
+      const key = t.col + ',' + t.row;
+      let cache = v2.markTiles.get(key);
+      const readyKey = live.filter(function (m) {
+        return m.worldX < t.worldX + t.worldW && m.worldX + m.w > t.worldX &&
+               m.worldY < t.worldY + t.worldH && m.worldY + m.h > t.worldY;
+      }).map(function (m) { return m.markId + ':' + (m.ready ? 1 : 0) + (m.composite === 'b' ? ':' + (v2.abFull && v2.abFull.ready ? 1 : 0) : ''); }).join('|');
+      const cacheKey = placedKey + '|' + bake.toFixed(3) + '|' + readyKey;
+      if (!cache || cache.key !== cacheKey || animating) {
+        if (!cache) {
+          cache = { canvas: document.createElement('canvas') };
+          v2.markTiles.set(key, cache);
+        }
+        const cw = Math.max(1, Math.round(t.worldW * bake));
+        const ch = Math.max(1, Math.round(t.worldH * bake));
+        if (cache.canvas.width !== cw || cache.canvas.height !== ch) {
+          cache.canvas.width = cw;
+          cache.canvas.height = ch;
+        }
+        const g = cache.canvas.getContext('2d');
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'source-over';
+        g.clearRect(0, 0, cw, ch);
+        g.save();
+        g.setTransform(bake, 0, 0, bake, -t.worldX * bake, -t.worldY * bake);
+        g.beginPath();
+        g.rect(t.worldX, t.worldY, t.worldW, t.worldH);
+        g.clip();
+        live.forEach(function (m) {
+          if (m.worldX >= t.worldX + t.worldW || m.worldX + m.w <= t.worldX ||
+              m.worldY >= t.worldY + t.worldH || m.worldY + m.h <= t.worldY) return;
+          const alpha = animating ? markAlpha(m, now) : 1;
+          if (alpha <= 0.001) return;
+          const rim = animating ? markRim(m, now) : 0;
+          if (m.url && !m.img && !m.failed) v2Image(m, m.url);
+          if (!(m.ready && m.img)) return;
+          if (m.composite === 'b') {
+            const piece = markBPiece(m);
+            if (!piece) return;
+            g.save();
+            g.globalAlpha = alpha;
+            if (rim > 0.02) {
+              g.shadowColor = 'rgba(255, 186, 72, ' + (0.95 * rim).toFixed(3) + ')';
+              g.shadowBlur = 22 * bake;
+            }
+            g.drawImage(piece, m.worldX, m.worldY, m.w, m.h);
+            g.restore();
+            v2.spritesDrawn++;
+            return;
+          }
+          g.save();
+          g.globalAlpha = alpha;
+          if (rim > 0.02) {
+            g.shadowColor = 'rgba(255, 186, 72, ' + (0.95 * rim).toFixed(3) + ')';
+            g.shadowBlur = 22 * bake;
+          }
+          g.drawImage(m.img, m.worldX, m.worldY, m.w, m.h);
+          g.restore();
+          v2.spritesDrawn++;
+        });
+        g.restore();
+        cache.key = animating ? null : cacheKey;
+      }
+      const x0 = Math.round((t.worldX * s + tx) * canvasDpr);
+      const y0 = Math.round((t.worldY * s + ty) * canvasDpr);
+      const x1 = Math.round(((t.worldX + t.worldW) * s + tx) * canvasDpr);
+      const y1 = Math.round(((t.worldY + t.worldH) * s + ty) * canvasDpr);
+      if (x1 > x0 && y1 > y0 && cache.canvas.width) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(cache.canvas, 0, 0, cache.canvas.width, cache.canvas.height, x0, y0, x1 - x0, y1 - y0);
+        ctx.restore();
+      }
+    });
+    if (animating) scheduleMapRender();
+  }
+
+
+  // B cluster masks: out = canvas*(1-mask) + full*mask, using the full painting's feather alpha.
+  function markMaskCanvas(img) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth || img.width;
+    c.height = img.naturalHeight || img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height);
+    let alphaVaries = false;
+    for (let i = 3; i < d.data.length; i += 4) {
+      if (d.data[i] !== 255) { alphaVaries = true; break; }
+    }
+    for (let i = 0; i < d.data.length; i += 4) {
+      const mask = alphaVaries ? d.data[i + 3] : d.data[i];
+      d.data[i] = 255; d.data[i + 1] = 255; d.data[i + 2] = 255; d.data[i + 3] = mask;
+    }
+    g.putImageData(d, 0, 0);
+    return c;
+  }
+
+  function markBPiece(m) {
+    const full = v2.abFull;
+    if (!full || !full.ready || !full.img || !(m.ready && m.img)) return null;
+    if (m.piece && m.pieceFull === full.img && m.pieceMask === m.img) return m.piece;
+    if (!m.maskCanvas || m.maskSrc !== m.img) {
+      m.maskCanvas = markMaskCanvas(m.img);
+      m.maskSrc = m.img;
+    }
+    const c = document.createElement('canvas');
+    c.width = m.maskCanvas.width;
+    c.height = m.maskCanvas.height;
+    const g = c.getContext('2d');
+    const fb = full.bounds;
+    const sx = (m.worldX - fb.x) / fb.w * (full.img.naturalWidth || full.img.width);
+    const sy = (m.worldY - fb.y) / fb.h * (full.img.naturalHeight || full.img.height);
+    const sw = m.w / fb.w * (full.img.naturalWidth || full.img.width);
+    const sh = m.h / fb.h * (full.img.naturalHeight || full.img.height);
+    g.drawImage(full.img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(m.maskCanvas, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'source-over';
+    m.piece = c;
+    m.pieceFull = full.img;
+    m.pieceMask = m.img;
+    return c;
+  }
+
+  function v2StartAb() {
+    if (!V2_AB || !V2_AB_READY[V2_AB] || v2.abStarted) return;
+    v2.abStarted = true;
+    v2.abEmptyPending = true;
+    const mode = V2_AB;
+    fetch('./art/v2/ab/empty/tiles-manifest.json?v=' + encodeURIComponent(V2_ASSET_VERSION), { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('ab empty manifest: HTTP ' + r.status); return r.json(); })
+      .then(function (m) {
+        v2.abEmpty = m;
+        applyAbEmptyTiles();
+        v2.abEmptyPending = false;
+        if (m.worldWebp || m.worldOverlay) {
+          v2.abEmptyWorld = { img: null, ready: false, failed: false };
+          const src = m.worldOverlay || 'empty-patch-world.webp';
+          v2Image(v2.abEmptyWorld, v2VersionedUrl('./art/v2/ab/empty/tiles-manifest.json', src, m.version || 'step7-ab'));
+        }
+        scheduleMapRender();
+      })
+      .catch(function (err) { v2.abEmptyPending = false; v2Error(err); });
+    const markBase = './art/v2/ab/' + mode + '/';
+    fetch(markBase + 'manifest.json?v=' + encodeURIComponent(V2_ASSET_VERSION), { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('ab marks manifest: HTTP ' + r.status); return r.json(); })
+      .then(function (m) {
+        const list = Array.isArray(m) ? m : (m.marks || []);
+        if (!Array.isArray(list)) throw new Error('Invalid A/B marks manifest');
+        const version = (!Array.isArray(m) && (m.version || m.assetVersion)) || 'step7-ab';
+        const added = [];
+        list.forEach(function (entry) {
+          const rec = markFromEntry(entry, markBase + 'manifest.json', version);
+          if (rec) added.push(rec);
+        });
+        if (mode === 'b' && !Array.isArray(m) && m.full) {
+          added.forEach(function (rec) { rec.composite = 'b'; });
+          const fb = m.full;
+          v2.abFull = { img: null, ready: false, failed: false,
+            bounds: { x: fb.worldX, y: fb.worldY, w: fb.w, h: fb.h } };
+          const fullSrc = fb.src || fb.webp;
+          v2Image(v2.abFull, v2VersionedUrl(markBase + 'manifest.json', fullSrc, version));
+        }
+        v2.marks = v2.marks.filter(function (r) { return r.cardNum !== 5 && r.cardNum !== 6; }).concat(added);
+        markSort();
+        v2.abMarksReady = true;
+        if (v2.markTiles) v2.markTiles.clear();
+        scheduleMapRender();
+      }).catch(v2Error);
+  }
+
+  function applyAbEmptyTiles() {
+    const m = v2.abEmpty;
+    if (!m || !v2.tiles.length) return;
+    const list = m.tiles || m.replacedTiles || [];
+    const base = './art/v2/ab/empty/manifest.json';
+    list.forEach(function (t) {
+      const rec = v2.tiles.find(function (q) {
+        return (Number.isFinite(t.col) && Number.isFinite(t.row) && t.col === q.t.col && t.row === q.t.row) ||
+               (t.file && (q.t.file === t.file || q.t.src === t.file));
+      });
+      if (!rec) return;
+      let src = t.file || t.src;
+      if (!src) return;
+      if (src.indexOf('/') < 0) src = 'tiles/' + src;
+      rec.url = v2VersionedUrl(base, src, t.version || m.version || m.assetVersion || 'step7-ab');
+      if (rec.img) v2Release(rec);
+      rec.failed = false;
+    });
+  }
+
   function drawV2Map(ctx, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY) {
     v2Start();
     popEnsureIndex();
@@ -1892,7 +2421,7 @@
         const visible = t.worldX < vMaxX && t.worldX + t.worldW > vMinX &&
                         t.worldY < vMaxY && t.worldY + t.worldH > vMinY;
         if (!useOverview && visible) {
-          if (!rec.img && !rec.failed) v2Image(rec, rec.url);
+          if (!rec.img && !rec.failed && !(V2_AB && v2.abEmptyPending)) v2Image(rec, rec.url);
           if (rec.ready) {
             // Adjacent tiles share snapped device-pixel boundaries: no gaps and no overlapping draw.
             const x0 = Math.round((t.worldX * s + tx) * canvasDpr);
@@ -1916,101 +2445,17 @@
       }
     }
 
-    const paintDrawn = V2_PAINT && drawV2Paint(ctx, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY);
+    if (V2_AB && v2.abEmpty && v2.abEmptyWorld && v2.abEmptyWorld.ready && v2.abEmpty.worldBounds) {
+      const b = v2.abEmpty.worldBounds;
+      if (b.x < vMaxX && b.x + b.w > vMinX && b.y < vMaxY && b.y + b.h > vMinY) {
+        ctx.drawImage(v2.abEmptyWorld.img, b.x, b.y, b.w, b.h);
+      }
+    }
+    drawMarksEngine(ctx, s, tx, ty, vMinX, vMaxX, vMinY, vMaxY);
+    drawMarkPulses(ctx, s, tx, ty);
 
-    // Preload nearby transparent sprites without revealing them, so the first light wave is complete.
-    for (const r of v2.sprites) {
-      if (r.hiddenByPaint) continue;
-      const p = r.sp;
-      if (r.url && !r.img && !r.failed && p.worldX < vMaxX + 512 && p.worldX + p.w > vMinX - 512 &&
-          p.worldY < vMaxY + 512 && p.worldY + p.h > vMinY - 512) v2Image(r, r.url);
-    }
-    const placed = new Set(state.placed);
-    const sprites = v2.sprites.filter(function (r) {
-      const p = r.sp;
-      return !r.hiddenByPaint && placed.has(r.slot.card.id) && p.worldX < vMaxX && p.worldX + p.w > vMinX &&
-             p.worldY < vMaxY && p.worldY + p.h > vMinY;
-    });
-    if (sprites.length) {
-      // Reuse the settled mask; rebuild only when placement or the reveal changes.
-      const maskKey = state.placed.join(',');
-      let mask;
-      if (!Object.keys(popSpreads).length && !v2.maskWasAnimating &&
-          popState.maskValid && popState.maskPlacedKey === maskKey) {
-        mask = popState.maskCanvas;
-      } else {
-        mask = popBuildMask();
-      }
-      v2.maskWasAnimating = Object.keys(popSpreads).length > 0;
-      if (mask) {
-        if (!v2.layer) v2.layer = document.createElement('canvas');
-        const layer = v2.layer;
-        if (layer.width !== mapCanvas.width || layer.height !== mapCanvas.height) {
-          layer.width = mapCanvas.width; layer.height = mapCanvas.height;
-        }
-        const g = layer.getContext('2d');
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.globalCompositeOperation = 'source-over';
-        g.clearRect(0, 0, layer.width, layer.height);
-        g.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
-        for (const r of sprites) {
-          const p = r.sp;
-          if (r.url && !r.img && !r.failed) v2Image(r, r.url);
-          if (r.ready) {
-            g.drawImage(r.img, p.worldX, p.worldY, p.w, p.h);
-            v2.spritesDrawn++;
-          } else if (!r.url) {
-            // Text-free placeholder silhouette until an SVG/image is supplied.
-            g.fillStyle = 'rgba(83,57,34,0.78)';
-            g.strokeStyle = 'rgba(83,57,34,0.78)';
-            g.beginPath();
-            if (p.kind === 'cluster') {
-              g.setLineDash([8, 6]);
-              g.lineWidth = 2;
-              g.ellipse(p.worldX + p.w / 2, p.worldY + p.h / 2, p.w / 2, p.h / 2, 0, 0, Math.PI * 2);
-              g.stroke();
-              g.setLineDash([]);
-            } else {
-              g.moveTo(p.worldX, p.worldY + p.h);
-              g.lineTo(p.worldX + p.w * .15, p.worldY + p.h * .35);
-              g.lineTo(p.worldX + p.w * .5, p.worldY);
-              g.lineTo(p.worldX + p.w * .85, p.worldY + p.h * .35);
-              g.lineTo(p.worldX + p.w, p.worldY + p.h);
-              g.closePath();
-              g.fill();
-            }
-            v2.spritesDrawn++;
-          }
-        }
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.globalCompositeOperation = 'destination-in';
-        g.setTransform(canvasDpr * s, 0, 0, canvasDpr * s, canvasDpr * tx, canvasDpr * ty);
-        g.drawImage(mask, POP_X0, POP_Y0, popState.w * POP_STEP, popState.h * POP_STEP);
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        // Clear any sprite pixels outside the ownership grid itself.
-        g.globalCompositeOperation = 'destination-in';
-        const mx0 = Math.max(0, Math.min(layer.width, (POP_X0 * s + tx) * canvasDpr));
-        const my0 = Math.max(0, Math.min(layer.height, (POP_Y0 * s + ty) * canvasDpr));
-        const mx1 = Math.max(mx0, Math.min(layer.width, ((POP_X0 + popState.w * POP_STEP) * s + tx) * canvasDpr));
-        const my1 = Math.max(my0, Math.min(layer.height, ((POP_Y0 + popState.h * POP_STEP) * s + ty) * canvasDpr));
-        g.clearRect(0, 0, layer.width, my0);
-        g.clearRect(0, my1, layer.width, layer.height - my1);
-        g.clearRect(0, my0, mx0, my1 - my0);
-        g.clearRect(mx1, my0, layer.width - mx1, my1 - my0);
-        g.globalCompositeOperation = 'source-over';
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(layer, 0, 0);
-        ctx.restore();
-      }
-    }
     ctx.restore();
     // Advance reveal clocks even when no sprite is currently visible.
-    if (!paintDrawn && Object.keys(popSpreads).length && !sprites.length) {
-      popActiveSpreads(performance.now());
-      v2.maskWasAnimating = true;
-    }
-    if (Object.keys(popSpreads).length) scheduleMapRender();
   }
 
   function v2MaskAt(x, y) {
@@ -6197,8 +6642,9 @@
       const r = Math.max(1, Math.round(lightRadiusWorld * frac));
       const rev = activeMapReveals[cardId];
       const shape = (bloomOverrides && rev && rev.shape && frac < 1) ? rev.shape : null;
-      blooms.push({ cx: shape ? shape.cx : slot.x, cy: shape ? shape.cy : slot.y + 65, r: r, shape: shape, frac: frac });
+      blooms.push({ cx: shape ? shape.cx : slot.x, cy: shape ? shape.cy : slot.y + 65, r: r, shape: shape, frac: frac, n: slot.slotNum });
     });
+    if (V2) blooms.sort(function (a, b) { return a.n - b.n; });
     currentBlooms = blooms;
     scheduleMapRender();
 
@@ -6458,15 +6904,18 @@
     }
 
     activeBloomFracs[cardId] = 0.03;
-    if (popWanted()) {
+    if (V2) {
+      startMarkWave(slot);
+    } else if (popWanted()) {
       popSpreads[cardId] = -1; // v9-3a: clock starts once the placement frame has been presented, so a slow placement render doesn't eat the spread
       requestAnimationFrame(function () { requestAnimationFrame(function () { if (popSpreads[cardId] === -1) { popSpreads[cardId] = performance.now(); scheduleMapRender(); } }); });
     }
     else tlHeroBlooms[cardId] = performance.now(); // v9-2q C5
     syncShroudBlooms(activeBloomFracs);
     syncUi();
-    startRevealCamera(slot);
-    if (!revealCam.active) {
+    if (V2) startMarkCamera(slot);
+    else startRevealCamera(slot);
+    if (!V2 && !revealCam.active) {
       const union = tlUnionFrame(slot);
       if (union) {
         stopCameraAnim();
@@ -6480,7 +6929,13 @@
         setTimeout(function () { tlMobileAnchorLift(slot, true); }, 900); // still camera / reduced motion, Current map
       }
     }
-    runMapBloomReveal(slot, function () {
+    if (V2) {
+      const remaining = getReadyCards().length;
+      if (remaining > 0 && moreReadyPill && moreReadyText && !state.dockCardId) {
+        moreReadyText.textContent = remaining + ' more ready in Chronicle →';
+        moreReadyPill.hidden = labPanelOpen;
+      }
+    } else runMapBloomReveal(slot, function () {
       const remaining = getReadyCards().length;
       if (remaining > 0 && moreReadyPill && moreReadyText && !state.dockCardId) {
         moreReadyText.textContent = remaining + ' more ready in Chronicle →';
