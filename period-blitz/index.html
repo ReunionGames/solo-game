@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Period Blitz</title>
+<!-- pb-difficulty-v1 -->
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--lea1:#260D0C;--lea2:#3E1514;--gold:#EDB344;--gold2:#F6D58A;--ivory:#F7EEDC;--rx:4.7619047619%;--ry:3.4090909091%;--cw:166px;--sel:#074298;--sel-glow:rgba(7,66,152,.72)}
@@ -187,6 +188,35 @@ body{background:radial-gradient(ellipse at 50% 30%,var(--lea2) 0%,var(--lea1) 70
 #pbLock p{margin:6px 0 12px;font-size:18px;color:var(--ivory);line-height:1.3}
 #pbLock a.pbtn{text-decoration:none;display:flex;align-items:center;justify-content:center}
 html.pb-locked #app{visibility:hidden}
+ /* ===== Period Blitz difficulty levels (31 Dec 2026, Luke t2245u): Pictures / Titles only, Slow / Medium / Fast, stopwatch ===== */
+ #clock{position:relative}
+ #clock .v{font-variant-numeric:tabular-nums}
+ #penFlash{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:18px;color:#ff6b5e;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;pointer-events:none;opacity:0;z-index:20}
+ #penFlash.show{animation:penflash 1.1s ease-out forwards}
+ @keyframes penflash{0%{opacity:0;transform:translate(-50%,-4px)}15%{opacity:1;transform:translate(-50%,0)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,8px)}}
+ #startOv{gap:6px;overflow:auto;justify-content:safe center}
+ #startOv .lead{font-size:clamp(14px,3.8vw,18px)}
+ #playBtn{width:min(78%,300px);min-height:52px;margin-top:4px;font-family:'Fredoka',sans-serif;font-size:24px;letter-spacing:.02em;box-shadow:0 4px 16px rgba(0,0,0,.55),0 0 18px rgba(237,179,68,.35)}
+ #picks{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,420px);margin-top:4px}
+ .pk-lab{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#d9bf8a;line-height:1}
+ .pk-row{display:flex;gap:8px;justify-content:center;width:100%}
+ .pk{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;border-radius:10px;border:1.5px solid rgba(237,179,68,.5);background:rgba(26,8,7,.82);color:#e6d6b8;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:4px 10px}
+ .pk img{width:26px;height:36px;object-fit:cover;border-radius:3px;border:1px solid rgba(237,179,68,.45);display:block;flex:none}
+ .pk[aria-pressed="true"]{background:var(--gold);color:#3a1208;border-color:var(--gold2);box-shadow:0 0 10px rgba(237,179,68,.45)}
+ .pk.spd{flex:1;max-width:120px;padding:4px 6px}
+ .pk:disabled{cursor:default;opacity:.5}
+ .pk[aria-pressed="true"]:disabled{opacity:.8}
+ #pickNote{font-size:12px;color:#d9bf8a;font-style:italic;min-height:0}
+ #pickNote:empty{display:none}
+ #startOv .cue{font-size:13px}
+ .srow .sl.wide{flex:0 0 150px}
+ #eTimeRow{white-space:normal;justify-content:center}
+ #eTimeRow>span:first-child{display:none}
+ #eTimeRow b{font-size:16px;text-align:center;line-height:1.3}
+ @media (max-width:420px){#eTimeRow b{font-size:15px}}
+ @media (max-width:420px){#hud{padding:6px 8px 4px;gap:4px}.hs .v{font-size:18px}#gear{width:34px;height:34px;font-size:17px}}
+ @media (max-height:700px){#startOv h1{font-size:clamp(24px,7vw,36px)}#startOv .lead{font-size:14px}.pk img{width:22px;height:31px}#playBtn{min-height:46px;font-size:21px}}
+
 </style>
 <body>
 <div id="pbLock" hidden role="dialog" aria-modal="true" aria-labelledby="pbLockTitle"><div class="panel">
@@ -202,6 +232,7 @@ html.pb-locked #app{visibility:hidden}
   <div class="hs"><span class="k">Score</span><span class="v" id="score">0</span></div>
   <div class="hs" id="stk"><span class="k">Streak &middot; Best</span><span class="v"><span id="streak">0</span> <small>&middot; <span id="best">0</span></small></span></div>
   <div class="hs"><span class="k">Lives</span><span class="v" id="lives" aria-label="Lives remaining"></span></div>
+  <div class="hs" id="clock"><span class="k">Time</span><span class="v" id="time">0:00</span><span id="penFlash" aria-hidden="true">+2s</span></div>
   <div class="hud-r"><button type="button" id="gear" aria-label="Settings">&#9881;</button></div>
  </header>
  <div id="ctrl">
@@ -219,8 +250,23 @@ html.pb-locked #app{visibility:hidden}
   <div id="startOv">
    <h1>Period Blitz</h1>
    <p class="ck-deck-note" id="deckNote"></p>
-   <p>Cards keep falling in three columns. Tap the period colour of the glowing card &mdash; always the lowest one on the board.</p>
-   <span class="cue">Tap any colour to start</span>
+   <p class="lead">Cards keep falling in three columns. Tap the period colour of the glowing card &mdash; always the lowest one on the board.</p>
+   <button type="button" class="pbtn pri" id="playBtn">Play</button>
+   <div id="picks">
+    <span class="pk-lab">Cards</span>
+    <div class="pk-row" role="group" aria-label="Cards">
+     <button type="button" class="pk" data-cards="pictures" aria-pressed="true"><img id="thumbPic" alt=""><span>Pictures (easier)</span></button>
+     <button type="button" class="pk" data-cards="titles" aria-pressed="false"><img id="thumbTit" alt=""><span>Titles only (harder)</span></button>
+    </div>
+    <span class="pk-lab">Speed</span>
+    <div class="pk-row" role="group" aria-label="Speed">
+     <button type="button" class="pk spd" data-speed="slow" aria-pressed="true">Slow</button>
+     <button type="button" class="pk spd" data-speed="medium" aria-pressed="false">Medium</button>
+     <button type="button" class="pk spd" data-speed="fast" aria-pressed="false">Fast</button>
+    </div>
+    <span id="pickNote"></span>
+   </div>
+   <span class="cue">Or tap any colour to start</span>
   </div>
   <div id="dock">
    <div id="catchline"></div>
@@ -235,6 +281,8 @@ html.pb-locked #app{visibility:hidden}
  <div class="srow"><span class="sl" id="sfx-lab">Sounds</span><button type="button" class="tog" id="sfx-tog" role="switch" aria-checked="true" aria-labelledby="sfx-lab"></button><input id="volr" type="range" min="0" max="100" step="1" value="100" aria-label="Sounds volume"></div>
  <div class="srow"><span class="sl" id="mus-lab">Music</span><button type="button" class="tog" id="mus-tog" role="switch" aria-checked="true" aria-labelledby="mus-lab"></button><input id="musr" type="range" min="0" max="100" step="1" value="100" aria-label="Music volume"></div>
  <div class="srow"><span class="sl" id="pop-lab">Streak pop-ups</span><button type="button" class="tog" id="pop-tog" role="switch" aria-checked="true" aria-labelledby="pop-lab"></button></div>
+ <div class="srow"><span class="sl wide" id="pen-lab">+2 s per mistake</span><button type="button" class="tog" id="pen-tog" role="switch" aria-checked="false" aria-labelledby="pen-lab"></button></div>
+ <div class="srow"><span class="sl wide" id="noc-lab">Next card on clear</span><button type="button" class="tog" id="noc-tog" role="switch" aria-checked="false" aria-labelledby="noc-lab"></button></div>
  <div class="srow"><span class="sl" id="pts-lab">Points pop-ups</span><button type="button" class="tog" id="pts-tog" role="switch" aria-checked="false" aria-labelledby="pts-lab"></button></div>
  <button type="button" class="pbtn pri" id="resume">Return to game</button>
  <div class="quit-row"><button type="button" class="pbtn sec" id="quitgame">Quit game</button></div>
@@ -244,6 +292,7 @@ html.pb-locked #app{visibility:hidden}
  <h2 id="endTitle">Out of Lives!</h2>
  <div id="badgeWrap"></div>
  <p id="endMsg"></p>
+ <div class="erow" id="eTimeRow"><span>Time</span><b id="eTime"></b></div>
  <div class="erow"><span>Score</span><b id="eScore">0</b></div>
  <div class="erow"><span>High score</span><span class="ev"><span class="nbadge" hidden>NEW BEST</span><b id="eHigh">0</b></span></div>
  <div class="erow"><span>Best streak this game</span><b id="eRun">0</b></div>
@@ -372,6 +421,40 @@ let highScore=num(K.hs),bestStreak=num(K.bs),games=num(K.g);
 let bestAtStart=bestStreak,bestCelebrated=false,newBestStreakThisRun=false;
 let cardW=100,cardH=140,bottomY=420,stageH=500,colX=[0,0,0],fallSpeed=60,gap=10;
 
+/* ---------- difficulty levels (31 Dec 2026, Luke t2245u) ----------
+   Cards: Pictures (easier) = Period Catch face-up mystery art; Titles only (harder) = today's heading backs.
+   Speed: Slow = today's fall and spawn pace; Medium x1.5, Fast x2.0 on both, spawn gap never under 0.6 s.
+   Choices are remembered on this device; the two settings switches are OFF by default. */
+const DK={cards:'ckPeriodBlitzCards',speed:'ckPeriodBlitzSpeed',pen:'ckPeriodBlitzPenalty',noc:'ckPeriodBlitzNextOnClear',hint:'ckPeriodBlitzNextHintSeen',best:'ckPeriodBlitzBestTimes'};
+if(TEST)Object.keys(DK).forEach(k=>DK[k]+='Test');
+const SPEEDS={slow:1,medium:1.5,fast:2},MIN_SPAWN_GAP=0.6;
+let cardChoice=lsGet(DK.cards)==='titles'?'titles':'pictures';
+let speedChoice=SPEEDS[lsGet(DK.speed)]?lsGet(DK.speed):'slow';
+let penaltyOn=lsGet(DK.pen)==='1',nextOnClear=lsGet(DK.noc)==='1';
+let runCards=cardChoice,runSpeed=speedChoice,runPenalty=penaltyOn,runNext=nextOnClear;
+let clockMs=0,penaltyMs=0,sinceSpawn=99,endTimeText='';
+const mysterySrc=c=>c.front.replace('/cards/front/','/cards/mystery/');
+const shownSrc=c=>runCards==='pictures'?mysterySrc(c):c.back;
+function speedMult(){return SPEEDS[runSpeed]||1}
+function fmtT(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function mistakesTxt(n){return n+' '+(n===1?'mistake':'mistakes')}
+function bestKey(){return runCards+'-'+runSpeed+(runPenalty?'-p2':'')}
+function bestMap(){try{const o=JSON.parse(lsGet(DK.best)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function drawClock(){$('#time').textContent=fmtT(clockMs+penaltyMs)}
+function penFlash(){const f=$('#penFlash');f.classList.remove('show');void f.offsetWidth;f.classList.add('show')}
+function paintPicks(){
+ const locked=phase!=='ready';
+ document.querySelectorAll('.pk[data-cards]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.cards===cardChoice?'true':'false');b.disabled=locked});
+ document.querySelectorAll('.pk[data-speed]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.speed===speedChoice?'true':'false');b.disabled=locked});
+ $('#pickNote').textContent=locked?'Choices are locked while a game is running':'';
+}
+document.querySelectorAll('.pk[data-cards]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(phase!=='ready')return;cardChoice=b.dataset.cards;lsSet(DK.cards,cardChoice);runCards=cardChoice;paintPicks();preloadAhead()}));
+document.querySelectorAll('.pk[data-speed]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(phase!=='ready')return;speedChoice=b.dataset.speed;lsSet(DK.speed,speedChoice);runSpeed=speedChoice;paintPicks()}));
+$('#picks').addEventListener('pointerdown',e=>e.stopPropagation());
+$('#playBtn').addEventListener('pointerdown',e=>e.stopPropagation());
+$('#playBtn').addEventListener('click',e=>{e.stopPropagation();if(phase==='ready'){unlockAudio();startPlay()}});
+{const t=DECK.find(c=>c.n===1)||DECK[0];if(t){$('#thumbPic').src=mysterySrc(t);$('#thumbTit').src=t.back}}
+
 /* ---------- 7 colour pads: every tap is an instant answer on the lowest card ---------- */
 const padsEl=$('#pads');
 PERIODS.forEach(p=>{
@@ -409,7 +492,7 @@ function warm(src){
  p=(im.decode?im.decode():new Promise(r=>{im.onload=r;im.onerror=r})).catch(()=>{});
  warmed.set(src,p);return p;
 }
-function preloadAhead(){for(let i=0;i<8&&i<deck.length;i++){warm(deck[i].front);warm(deck[i].back)}}
+function preloadAhead(){for(let i=0;i<8&&i<deck.length;i++){warm(deck[i].front);warm(shownSrc(deck[i]))}}
 function freshImg(src,alt){const im=document.createElement('img');im.alt=alt||'';im.decoding='async';im.draggable=false;im.src=src;return im}
 
 /* ---------- layout ---------- */
@@ -518,8 +601,8 @@ guardStreakPopup();
 
 /* ---------- spawning ---------- */
 /* spawn interval: starts slow (~2.6 s) and gets shorter toward the last card (~0.85 s) */
-function spawnInterval(){const p=clamp(spawned/51,0,1);return 2.6+(0.85-2.6)*p}
-function speedNow(){const p=clamp(spawned/51,0,1);return fallSpeed*(1+0.25*p)}
+function spawnInterval(){const p=clamp(spawned/51,0,1);return Math.max(MIN_SPAWN_GAP,(2.6+(0.85-2.6)*p)/speedMult())}
+function speedNow(){const p=clamp(spawned/51,0,1);return fallSpeed*(1+0.25*p)*speedMult()}
 /* a column is clear when its newest (highest) card has fallen far enough that a new card entering from the top cannot touch it */
 function colClear(c){
  let top=Infinity;
@@ -535,16 +618,16 @@ function pickColumn(){
 async function spawnIn(col){
  const myGen=gen;
  if(!deck.length)return;
- const card=deck.shift();spawned++;lastCol=col;
+ const card=deck.shift();spawned++;lastCol=col;sinceSpawn=0;
  const a={uid:++uid,card,col,y:-cardH,done:false,el:null};
  /* reserve the slot straight away so nothing else spawns into this column meanwhile */
  active.push(a);
- await Promise.all([warm(card.back),warm(card.front)]);
+ await Promise.all([warm(shownSrc(card)),warm(card.front)]);
  if(myGen!==gen){return}
  const el=document.createElement('div');el.className='pbcard';el.dataset.uid=String(a.uid);el.dataset.col=String(col);
  el.style.marginLeft=Math.round(colX[col]-cardW/2)+'px';
  el.innerHTML='<div class="mover"><div class="flip"><div class="face red"></div><div class="face pic"></div></div></div>';
- el.querySelector('.face.red').appendChild(freshImg(card.back,card.title));
+ el.querySelector('.face.red').appendChild(freshImg(shownSrc(card),card.title));
  el.querySelector('.face.pic').appendChild(freshImg(card.front,card.title+' ('+card.verse+')'));
  a.el=el;$('#arena').appendChild(el);drawPos(a);
  if(phase==='over'){removeCard(a)}
@@ -563,6 +646,7 @@ function markLowest(){
 /* ---------- resolving ---------- */
 function loseLife(c,txt){
  missed++;hardSet(c.id,true);streak=0;lives=Math.max(0,lives-1);
+ if(runPenalty&&phase==='play'){penaltyMs+=2000;drawClock();penFlash()}
  hud();chokeCatch();lowThud();flashCatch('flash-no');
  const pInfo=PERIODS[c.period-1];
  showVerdict(txt+' '+pInfo.id+' · '+pInfo.name,'no',1500);const v=$('#verdict');v.classList.add('pc');v.style.setProperty('--vc',pInfo.hex);v.dataset.period=pInfo.id;
@@ -600,6 +684,12 @@ function resolveCard(a,ok,picked){
  }
  markLowest();
  if(lives<=0){finish();return}
+ /* Next card on clear (settings switch, off by default): a cleared card brings the next one in now,
+    still obeying the column-clear rule and the 0.6 s minimum gap between spawns. */
+ if(runNext&&phase==='play'&&deck.length){
+  if(sinceSpawn>=MIN_SPAWN_GAP){const col=pickColumn();if(col>=0){spawnIn(col);spawnTimer=spawnInterval()}else spawnTimer=Math.min(spawnTimer,0.05)}
+  else spawnTimer=Math.min(spawnTimer,MIN_SPAWN_GAP-sinceSpawn);
+ }
 }
 function checkEnd(){
  if(phase!=='play')return;
@@ -613,6 +703,7 @@ function tick(now){
  if(!lastFrame)lastFrame=now;
  const dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;
  if(phase!=='play'||settingsOpen||pageHidden)return;
+ clockMs+=dt*1000;sinceSpawn+=dt;drawClock();
  const sp=speedNow();
  for(const a of active.slice()){
   if(a.done)continue;
@@ -626,8 +717,8 @@ function tick(now){
   spawnTimer-=dt;
   if(spawnTimer<=0){
    const col=pickColumn();
-   if(col>=0){spawnIn(col);spawnTimer=spawnInterval()}
-   else spawnTimer=0.05; /* no column clear yet: wait a moment */
+   if(col>=0&&sinceSpawn>=MIN_SPAWN_GAP){spawnIn(col);spawnTimer=spawnInterval()}
+   else spawnTimer=0.05; /* no column clear yet, or inside the 0.6 s minimum gap: wait a moment */
   }
  }
  markLowest();
@@ -645,6 +736,9 @@ function newGame(){
  score=0;streak=0;runBest=0;matched=0;missed=0;resolved=0;lives=LIVES;maxLives=LIVES;
  bestAtStart=bestStreak;bestCelebrated=false;newBestStreakThisRun=false;
  phase='ready';
+ runCards=cardChoice;runSpeed=speedChoice;runPenalty=penaltyOn;runNext=nextOnClear;
+ clockMs=0;penaltyMs=0;sinceSpawn=99;drawClock();$('#penFlash').classList.remove('show');
+ paintPicks();
  $('#end').hidden=true;$('#startOv').hidden=false;
  $('#prompt').textContent='Tap any colour to start';
  clearVerdict();$('#pops').innerHTML='';
@@ -653,7 +747,10 @@ function newGame(){
 function startPlay(){
  if(phase!=='ready')return;
  phase='play';$('#startOv').hidden=true;
+ runCards=cardChoice;runSpeed=speedChoice;runPenalty=penaltyOn;runNext=nextOnClear;
+ clockMs=0;penaltyMs=0;sinceSpawn=99;drawClock();paintPicks();
  $('#prompt').textContent='Tap the colour of the glowing card';
+ if(runNext&&lsGet(DK.hint)!=='1'){showVerdict('Clear a card to bring the next one sooner','hint',4200);lsSet(DK.hint,'1')}
  lastFrame=performance.now();spawnTimer=0;
 }
 function nbRow(id,on){const v=document.getElementById(id);if(!v)return;const row=v.closest('.erow');if(!row)return;row.classList.toggle('newbest',!!on);const bd=row.querySelector('.nbadge');if(bd)bd.hidden=!on}
@@ -671,6 +768,14 @@ function finish(){
  if(score>highScore){highScore=score;lsSet(K.hs,highScore)}
  if(runBest>bestStreak){bestStreak=runBest;lsSet(K.bs,bestStreak)}
  const isNewBestStreak=(newBestStreakThisRun&&runBest>0);
+ /* stopwatch: a best time is kept only for a finished deck, one per cards/speed combo (separate bucket while +2 s per mistake is on) */
+ const runMs=Math.round(clockMs+penaltyMs);
+ const bm=bestMap(),bk=bestKey();let best=bm[bk]&&isFinite(+bm[bk].t)?bm[bk]:null,newTimeBest=false;
+ if(clearedAll&&(!best||runMs<+best.t)){best={t:runMs,m:missed};bm[bk]=best;lsSet(DK.best,JSON.stringify(bm));newTimeBest=true}
+ const bestTxt=best?('best '+fmtT(+best.t)+' \u00b7 '+mistakesTxt(Math.max(0,Math.floor(+best.m||0)))):(clearedAll?'':'no best yet');
+ endTimeText='Your time '+fmtT(runMs)+' \u00b7 '+mistakesTxt(missed)+(bestTxt?' \u2014 '+bestTxt:'');
+ $('#eTime').innerHTML='';endTimeText.split(' \u2014 ').forEach((t,i)=>{if(i){$('#eTime').appendChild(document.createElement('br'));t='\u2014 '+t}$('#eTime').appendChild(document.createTextNode(t))});
+ nbRow('eTime',newTimeBest);
  hud();markLowest();
  if(clearedAll)playBuf('choral',{gain:.9,group:'end'});
  else{playBuf('end',{gain:.9,group:'end'});if(isNewBest)playBuf('best',{delay:.4,gain:.85,group:'best'})}
@@ -692,6 +797,8 @@ function settingsUI(){
  $('#mus-tog').setAttribute('aria-checked',mOn?'true':'false');$('#musr').value=mOn?musicVol:0;
  $('#pop-tog').setAttribute('aria-checked',streakPops?'true':'false');
  $('#pts-tog').setAttribute('aria-checked',pointPops?'true':'false');
+ $('#pen-tog').setAttribute('aria-checked',penaltyOn?'true':'false');
+ $('#noc-tog').setAttribute('aria-checked',nextOnClear?'true':'false');
 }
 function openSettings(){settingsOpen=true;settingsUI();$('#settings').hidden=false}
 function closeSettings(){settingsOpen=false;lastFrame=performance.now();$('#settings').hidden=true}
@@ -702,6 +809,8 @@ $('#volr').oninput=e=>{sfxVol=+e.target.value;if(sfxVol>0)sfxMuted=false;lsSet(S
 $('#mus-tog').onclick=()=>{musicOn=!(musicOn&&musicVol>0);if(musicOn&&musicVol<=0)musicVol=100;lsSet(SK.mus,musicOn?'1':'0');lsSet(SK.musVol,musicVol);settingsUI();startMusic();updateMusic()};
 $('#musr').oninput=e=>{musicVol=+e.target.value;if(musicVol>0)musicOn=true;lsSet(SK.musVol,musicVol);lsSet(SK.mus,musicOn?'1':'0');settingsUI();startMusic();updateMusic()};
 $('#pop-tog').onclick=()=>{streakPops=!streakPops;if(streakPops)pointPops=false;lsSet(SK.streakPops,streakPops?'1':'0');lsSet(SK.pointPops,pointPops?'1':'0');settingsUI()};
+$('#pen-tog').onclick=()=>{penaltyOn=!penaltyOn;lsSet(DK.pen,penaltyOn?'1':'0');settingsUI()};
+$('#noc-tog').onclick=()=>{nextOnClear=!nextOnClear;lsSet(DK.noc,nextOnClear?'1':'0');settingsUI()};
 $('#pts-tog').onclick=()=>{pointPops=!pointPops;if(pointPops)streakPops=false;lsSet(SK.streakPops,streakPops?'1':'0');lsSet(SK.pointPops,pointPops?'1':'0');settingsUI()};
 function goPortal(){stopAudio();
  const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
@@ -720,12 +829,14 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerdown',()=>unlockAudio(),{once:false,capture:true});
 
 if(TEST)window.__pb={
- state:()=>({phase,score,highScore,streak,runBest,bestStreak,games,lives,matched,missed,resolved,spawned,deckLeft:deck.length,cardW,cardH,bottomY,gap,selectedPeriod,
+ state:()=>({phase,clockMs:Math.round(clockMs),penaltyMs,runMs:Math.round(clockMs+penaltyMs),cardChoice,speedChoice,runCards,runSpeed,runPenalty,runNext,penaltyOn,nextOnClear,sinceSpawn:+sinceSpawn.toFixed(3),speedMult:speedMult(),spawnInterval:spawnInterval(),fallSpeed,endTimeText,bestTimes:bestMap(),phase,score,highScore,streak,runBest,bestStreak,games,lives,matched,missed,resolved,spawned,deckLeft:deck.length,cardW,cardH,bottomY,gap,selectedPeriod,
   cards:active.map(a=>({uid:a.uid,id:a.card.id,period:a.card.period,col:a.col,y:+a.y.toFixed(1),done:a.done,shown:!!a.el,low:!!(a.el&&a.el.classList.contains('low'))}))}),
  setDeck:nums=>{const by=n=>DECK.find(c=>c.n===n);deck=nums.map(by).filter(Boolean)},
  tap:p=>tapPeriod(p),
  dropAll:()=>{active.forEach(a=>{if(!a.done){a.y=bottomY-cardH}})},
- newGame,finish
+ newGame,finish,startPlay,
+ setChoices:(c,sp)=>{if(c)cardChoice=c;if(sp)speedChoice=sp;runCards=cardChoice;runSpeed=speedChoice;paintPicks()},
+ shown:()=>active.filter(a=>a.el).map(a=>({id:a.card.id,src:(a.el.querySelector('.face.red img')||{}).getAttribute('src')}))
 };
 newGame();
 
