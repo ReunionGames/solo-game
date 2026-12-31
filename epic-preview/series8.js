@@ -2392,7 +2392,7 @@
     v2.abStarted = true;
     v2.abEmptyPending = true;
     const mode = V2_AB;
-    fetch('./art/v2/ab/empty/tiles-manifest.json?v=' + encodeURIComponent(V2_ASSET_VERSION), { cache: 'no-cache' })
+    fetch('./art/v2/ab/empty/tiles-manifest.json?v=' + encodeURIComponent('9-3yw3'), { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('ab empty manifest: HTTP ' + r.status); return r.json(); })
       .then(function (m) {
         v2.abEmpty = m;
@@ -2406,8 +2406,8 @@
         scheduleMapRender();
       })
       .catch(function (err) { v2.abEmptyPending = false; v2Error(err); });
-    const markBase = './art/v2/ab/' + mode + '/';
-    fetch(markBase + 'manifest.json?v=' + encodeURIComponent(V2_ASSET_VERSION), { cache: 'no-cache' })
+    const markBase = './art/v2/ab/' + (mode === 'a' ? 'a-redraw' : mode) + '/';
+    fetch(markBase + 'manifest.json?v=' + encodeURIComponent('9-3yw3'), { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('ab marks manifest: HTTP ' + r.status); return r.json(); })
       .then(function (m) {
         const list = Array.isArray(m) ? m : (m.marks || []);

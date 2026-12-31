@@ -59,7 +59,7 @@
       "pixelW": 1024,
       "pixelH": 1024,
       "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c1_r1.webp",
-      "bytes": 109760
+      "bytes": 109450
     },
     {
       "col": 1,
@@ -72,7 +72,8 @@
       "pixelW": 1024,
       "pixelH": 1024,
       "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c1_r2.webp",
-      "bytes": 82040
+      "bytes": 82066
     }
-  ]
+  ],
+  "version": "9-3yw3"
 }

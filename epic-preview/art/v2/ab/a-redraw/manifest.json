@@ -1,0 +1,215 @@
+{
+  "marks": [
+    {
+      "markId": "birds",
+      "cardId": 5,
+      "src": "birds.png",
+      "worldX": 2241,
+      "worldY": 3427,
+      "w": 150,
+      "h": 78,
+      "z": 3499,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 0
+    },
+    {
+      "markId": "ark",
+      "cardId": 5,
+      "src": "ark.png",
+      "worldX": 2098,
+      "worldY": 3516,
+      "w": 258,
+      "h": 154,
+      "z": 3664,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 1
+    },
+    {
+      "markId": "animals-elephants-lions",
+      "cardId": 5,
+      "src": "animals-elephants-lions.png",
+      "worldX": 2107,
+      "worldY": 3685,
+      "w": 166,
+      "h": 71,
+      "z": 3745,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 2
+    },
+    {
+      "markId": "noah-family",
+      "cardId": 5,
+      "src": "noah-family.png",
+      "worldX": 2438,
+      "worldY": 3684,
+      "w": 178,
+      "h": 75,
+      "z": 3757,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 3
+    },
+    {
+      "markId": "altar-smoke",
+      "cardId": 5,
+      "src": "altar-smoke.png",
+      "worldX": 2512,
+      "worldY": 3653,
+      "w": 42,
+      "h": 110,
+      "z": 3761,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 4
+    },
+    {
+      "markId": "animals-camels",
+      "cardId": 5,
+      "src": "animals-camels.png",
+      "worldX": 2197,
+      "worldY": 3757,
+      "w": 118,
+      "h": 61,
+      "z": 3808,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 5
+    },
+    {
+      "markId": "animals-cattle-horses",
+      "cardId": 5,
+      "src": "animals-cattle-horses.png",
+      "worldX": 2065,
+      "worldY": 3805,
+      "w": 142,
+      "h": 63,
+      "z": 3862,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 6
+    },
+    {
+      "markId": "babel-city",
+      "cardId": 6,
+      "src": "babel-city.png",
+      "worldX": 2986,
+      "worldY": 3668,
+      "w": 564,
+      "h": 289,
+      "z": 3945,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 7
+    },
+    {
+      "markId": "animals-sheep-goats",
+      "cardId": 5,
+      "src": "animals-sheep-goats.png",
+      "worldX": 2135,
+      "worldY": 3887,
+      "w": 152,
+      "h": 72,
+      "z": 3953,
+      "nearestPt": {
+        "x": 2460,
+        "y": 3964
+      },
+      "zOrder": 8
+    },
+    {
+      "markId": "babel-group-1",
+      "cardId": 6,
+      "src": "babel-group-1.png",
+      "worldX": 3098,
+      "worldY": 3994,
+      "w": 104,
+      "h": 59,
+      "z": 4046,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 9
+    },
+    {
+      "markId": "babel-group-3",
+      "cardId": 6,
+      "src": "babel-group-3.png",
+      "worldX": 3432,
+      "worldY": 3998,
+      "w": 100,
+      "h": 62,
+      "z": 4056,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 10
+    },
+    {
+      "markId": "babel-group-2",
+      "cardId": 6,
+      "src": "babel-group-2.png",
+      "worldX": 3240,
+      "worldY": 4018,
+      "w": 118,
+      "h": 45,
+      "z": 4059,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 11
+    },
+    {
+      "markId": "babel-group-6",
+      "cardId": 6,
+      "src": "babel-group-6.png",
+      "worldX": 3546,
+      "worldY": 4074,
+      "w": 106,
+      "h": 64,
+      "z": 4133,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 12
+    },
+    {
+      "markId": "babel-group-5",
+      "cardId": 6,
+      "src": "babel-group-5.png",
+      "worldX": 3342,
+      "worldY": 4102,
+      "w": 104,
+      "h": 58,
+      "z": 4153,
+      "nearestPt": {
+        "x": 2775,
+        "y": 3757
+      },
+      "zOrder": 13
+    }
+  ],
+  "version": "9-3yw3"
+}
