@@ -1,5 +1,5 @@
 {
-  "patchId": "step7-ab-5-6-empty",
+  "patchId": "step9-flood-r1",
   "cardsCovered": [
     5,
     6
@@ -19,8 +19,8 @@
   "tileScale": 0.5,
   "tileSize": 1024,
   "colourMatch": "same saved params as step7 full patch",
-  "worldPng": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/empty-patch-world.png",
-  "worldWebp": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/empty-patch-world.webp",
+  "worldPng": null,
+  "worldWebp": "/workspace/epic-preview/v2-pipeline/step9-flood-r1/candidate/art/v2/ab/empty/empty-patch-world.webp",
   "replacedTiles": [
     {
       "col": 0,
@@ -32,8 +32,8 @@
       "worldH": 2048.0,
       "pixelW": 1024,
       "pixelH": 1024,
-      "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c0_r1.webp",
-      "bytes": 43588
+      "path": "/workspace/epic-preview/v2-pipeline/step9-flood-r1/candidate/art/v2/ab/empty/tiles/tile_c0_r1.webp",
+      "bytes": 185712
     },
     {
       "col": 0,
@@ -45,8 +45,8 @@
       "worldH": 1704.0,
       "pixelW": 1024,
       "pixelH": 1024,
-      "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c0_r2.webp",
-      "bytes": 15796
+      "path": "/workspace/epic-preview/v2-pipeline/step9-flood-r1/candidate/art/v2/ab/empty/tiles/tile_c0_r2.webp",
+      "bytes": 64796
     },
     {
       "col": 1,
@@ -58,8 +58,8 @@
       "worldH": 2048.0,
       "pixelW": 1024,
       "pixelH": 1024,
-      "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c1_r1.webp",
-      "bytes": 109450
+      "path": "/workspace/epic-preview/v2-pipeline/step9-flood-r1/candidate/art/v2/ab/empty/tiles/tile_c1_r1.webp",
+      "bytes": 405650
     },
     {
       "col": 1,
@@ -71,9 +71,9 @@
       "worldH": 1704.0,
       "pixelW": 1024,
       "pixelH": 1024,
-      "path": "/workspace/epic-preview/v2-pipeline/step7-ab-5-6/empty/tiles/tile_c1_r2.webp",
-      "bytes": 82066
+      "path": "/workspace/epic-preview/v2-pipeline/step9-flood-r1/candidate/art/v2/ab/empty/tiles/tile_c1_r2.webp",
+      "bytes": 331036
     }
   ],
-  "version": "9-3yw4"
+  "version": "9-3yw5"
 }
