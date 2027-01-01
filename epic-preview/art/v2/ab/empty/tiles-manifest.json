@@ -1,5 +1,5 @@
 {
-  "patchId": "step9-flood-r1",
+  "patchId": "step10-babel-r1",
   "cardsCovered": [
     5,
     6
@@ -59,7 +59,7 @@
       "pixelW": 1024,
       "pixelH": 1024,
       "path": "/workspace/epic-preview/v2-pipeline/step9-flood-r1/candidate/art/v2/ab/empty/tiles/tile_c1_r1.webp",
-      "bytes": 405650
+      "bytes": 416198
     },
     {
       "col": 1,
@@ -72,8 +72,8 @@
       "pixelW": 1024,
       "pixelH": 1024,
       "path": "/workspace/epic-preview/v2-pipeline/step9-flood-r1/candidate/art/v2/ab/empty/tiles/tile_c1_r2.webp",
-      "bytes": 331036
+      "bytes": 326766
     }
   ],
-  "version": "9-3yw8"
+  "version": "9-3yw9"
 }
