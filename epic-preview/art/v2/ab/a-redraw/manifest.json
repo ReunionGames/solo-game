@@ -64,11 +64,11 @@
       "markId": "flood-family-altar",
       "cardId": 5,
       "src": "flood-family-altar.png",
-      "worldX": 2465,
-      "worldY": 3571,
-      "w": 173,
-      "h": 156,
-      "z": 3715,
+      "worldX": 2499,
+      "worldY": 3634,
+      "w": 102,
+      "h": 91,
+      "z": 3714,
       "nearestPt": {
         "x": 2460,
         "y": 3964
@@ -181,5 +181,5 @@
       "zOrder": 13
     }
   ],
-  "version": "9-3yw6"
+  "version": "9-3yw7"
 }
