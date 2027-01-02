@@ -1,0 +1,53 @@
+/* The Temple Repairs: shared theme for Discovery (preview /discovery-next/).
+   Outer courtyard of Solomon's Temple, Jerusalem, in the repairs of 2 Kings 22 (late Iron Age II).
+   Standalone land (design principle P1). Conquest is a separate land and does not load this file.
+   Art (Oholiab, passed by GB 2 Jan 2027), 2x, framed for 390x844 phone and 1280x800 desktop:
+     discovery-next/art/temple-repairs-phone.png    780x1688
+     discovery-next/art/temple-repairs-desktop.png  2560x1600
+     discovery-next/art/lighting-phone.png, lighting-desktop.png  warm edge lighting, centre alpha 0
+   Paths are relative to this file. Layers sit behind #app, like the Scroll House and Courtyard themes. */
+
+body.temple-repairs{
+  --tr-room:url("../../discovery-next/art/temple-repairs-desktop.png");
+  --tr-light:url("../../discovery-next/art/lighting-desktop.png");
+  --tr-stone:#CDB892;
+  background-color:var(--tr-stone);
+  background-image:none;
+}
+@media (max-width:699px){
+  body.temple-repairs{
+    --tr-room:url("../../discovery-next/art/temple-repairs-phone.png");
+    --tr-light:url("../../discovery-next/art/lighting-phone.png");
+  }
+}
+
+/* Fixed land + lighting. Cover, anchored to the top. At 390x844 and 1280x800 the art matches the viewport aspect, so this is identical to the mock-ups.
+   On shorter or wider screens (320x568) anchoring to the top keeps the light sky behind the instruction line. */
+body.temple-repairs #trRoom,body.temple-repairs #trLight{position:fixed;inset:0;pointer-events:none}
+body.temple-repairs #trRoom{z-index:0;background:var(--tr-room) center top / cover no-repeat}
+body.temple-repairs #trLight{z-index:1;background:var(--tr-light) center top / cover no-repeat}
+body.temple-repairs #app{position:relative;z-index:2;background:transparent}
+body.temple-repairs #vs{z-index:2}
+
+/* The parchment page background gives way to the courtyard. Header stays parchment, as in the mock-ups. */
+body.temple-repairs #stage,body.temple-repairs #tlh,body.temple-repairs #tlw,body.temple-repairs #tl{background-color:transparent}
+
+/* Instruction line: dark burgundy text on the light sky, unchanged from live, no backing (art README). */
+
+/* Fonts: Cinzel and EB Garamond only, never Fredoka. */
+body.temple-repairs .ff,body.temple-repairs .ptpop{font-family:'Cinzel',serif !important}
+body.temple-repairs .zfly{font-family:'Cinzel',serif !important}
+body.temple-repairs #ckMsOv,body.temple-repairs #ckMsOv *{font-family:'EB Garamond',Georgia,serif}
+body.temple-repairs #ckMsOv h2,body.temple-repairs #ckMsOv .ms-btn{font-family:'Cinzel',serif}
+
+/* Play-again choice step: let the courtyard show through a light dim instead of a full parchment sheet. */
+body.temple-repairs #pastep{background:rgba(35,17,9,.38)}
+
+/* 320 px phones: the header wraps onto two lines, so the instruction line drops onto the hillside
+   instead of the light sky. Only at this width it gets a soft parchment backing so the dark text stays readable. */
+@media (max-width:359px){
+  body.temple-repairs #hint,body.temple-repairs #stage .vh{
+    background:rgba(251,243,222,.82);border-radius:10px;padding:2px 8px;width:fit-content;max-width:calc(100% - 16px);
+    margin-left:auto;margin-right:auto;box-shadow:0 0 12px 6px rgba(251,243,222,.6);
+  }
+}
