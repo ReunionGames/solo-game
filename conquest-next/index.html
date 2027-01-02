@@ -912,7 +912,7 @@ function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function setMsg(m) { S.msg = m || ''; if (m && gateShown()) toast(m); }
 var toastT = 0;
-function toast(m) { if (!ui.toast) return; ui.toast.textContent = m; ui.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { ui.toast.classList.remove('on'); }, 3500); }
+function toast(m) { if (!ui.toast) return; ui.toast.textContent = m; ui.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { ui.toast.classList.remove('on'); }, 3500 + (document.body.classList.contains('kg-sequence') ? 3000 : 0)); }
 function render() {
   if (!ui.row) return; var r = ui.row;
   if (!loggedIn()) {
@@ -981,8 +981,8 @@ function mount() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 
-</script><!--ckacct:end--><link rel="stylesheet" href="../shared/themes/kings-gate.css?v=1">
-<script src="../shared/themes/kings-gate.js?v=1"></script>
+</script><!--ckacct:end--><link rel="stylesheet" href="../shared/themes/kings-gate.css?v=2">
+<script src="../shared/themes/kings-gate.js?v=2"></script>
 </head><body class="kings-gate">
 <div id="kgStage" aria-hidden="true"><div id="kgRoom"></div><div id="kgDark"></div><div id="kgDL"></div><div id="kgDR"></div><div id="kgLight"></div><div id="kgShade"></div></div>
 
@@ -1919,7 +1919,7 @@ function cutScore(){scoreSrcs.forEach(s=>{try{s.stop(0)}catch(e){}});scoreSrcs=[
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>';
 const ICON_SCREEN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 /* end-of-run timers live in their own list so the test toggle (and Play again) can stop a sequence part-way */
-let endTimers=[],endTok=0,lastRun=null;
+let endTimers=[],endTok=0,lastRun=null,kgWinPending=false,kgWinReveal=null;
 function endLater(f,ms){const t=setTimeout(f,ms);endTimers.push(t);return t}
 function clearEnd(){endTok++;endTimers.forEach(clearTimeout);endTimers=[];cutScore();hideUnlock();const nh=$('#nhs');if(nh)nh.remove();clearTimeout(highScore.t);clearTimeout(highScore.u)}
 function loadRowBests(){try{const r=JSON.parse(localStorage.getItem(ROWBESTKEY)||'null');if(r&&typeof r==='object'&&!Array.isArray(r))return r}catch(e){}return{}}
@@ -1946,7 +1946,7 @@ function over(){if(phase==='over')return;   /* already on the score screen (e.g.
  try{if(!placedSession){noteModeBestTime(runBoard,score,runMs);noteModeBest(runBoard,score)}}catch(e){}
  try{stats()}catch(e){}   /* header High score shows a new best for this length straight away */
  window.__ev.push('over:'+nRight+'/'+nWrong+'/'+runBest+':pts'+score+(unlockCard?':unlock:'+unlockCard.id:''));
- renderEnd();try{window.KingsGateTheme&&window.KingsGateTheme.onEnd(!!perfect)}catch(e){}}
+ kgWinPending=!!(perfect&&window.KingsGateTheme);kgWinReveal=null;renderEnd();kgWinPending=false;try{window.KingsGateTheme&&window.KingsGateTheme.onEnd(!!perfect,kgWinReveal)}catch(e){try{window.KingsGateTheme&&window.KingsGateTheme.close()}catch(_){}if(kgWinReveal)kgWinReveal()}kgWinReveal=null;}
 /* TEST ONLY (Luke t331u): 'Scoreboard: old / new' toggle outside the panel. Choice kept in sessionStorage only. Strip renderEnd's
    style switch, endOld, countUpOld, #sbt and its CSS before Discovery goes on Wix. */
 const SBKEY='ckConqSbStyle';
@@ -2013,7 +2013,7 @@ function starDing(i){window.__ev&&window.__ev.push((quiet()?'muted:':'snd:')+'st
 function starBoard(){const d=window.__disc||{};return d.board||runBoard}
 function lightStars(shown,animate){const pts=$('#pts');if(!pts)return;const svgs=[...pts.querySelectorAll('.stars svg')],n=starsForScore(starBoard(),shown);svgs.forEach((sv,i)=>{if(i<n&&!sv.classList.contains('lit')){sv.classList.add('lit');if(animate&&!RM.matches){sv.classList.remove('pop');void sv.getBoundingClientRect();sv.classList.add('pop');starDing(i)}window.__ev.push('star:'+(i+1))}else if(i>=n)sv.classList.remove('lit','pop')});pts.dataset.stars=n}
 function showNextStar(){const el=$('#nextstar'),d=window.__disc;if(!el||!d)return;const g=nextStarGap(starBoard(),d.score);if(g>0){el.textContent=g+(g===1?' point':' points')+' to the next star';el.hidden=false}else{el.textContent='';el.hidden=true}}
-function countUp(){const tok=endTok,d=window.__disc||{},big=$('#end .big'),pts=$('#pts');if(!big)return;const v=+big.dataset.v||0,rows=[...document.querySelectorAll('#end .rows>div')];
+function countUp(){if(kgWinPending){kgWinPending=false;const tok=endTok;kgWinReveal=()=>{if(tok===endTok&&phase==='over')countUp()};return}const tok=endTok,d=window.__disc||{},big=$('#end .big'),pts=$('#pts');if(!big)return;const v=+big.dataset.v||0,rows=[...document.querySelectorAll('#end .rows>div')];
  let done=false;const ok=()=>tok===endTok&&!done&&phase==='over';
  const land=()=>{if(!ok())return;done=true;cutScore();rows.forEach(r=>{r.classList.add('on');r.querySelector('b').textContent=r.dataset.v});big.textContent=v;pts.classList.add('on','landed');const pers=$('#pers');if(pers)pers.classList.add('on');
   applyRowBests(!d.newHS);if(d.newHS){playScore(NEWBEST_SND);celebrate()}else playScore('endnote');
@@ -2073,7 +2073,7 @@ function highScore(){clearWordFlashes();let o=$('#nhs');if(o)o.remove();o=docume
 function fitNHS(o){const f=o.querySelector('.ff'),W=o.clientWidth-24,H=o.clientHeight-24;let fs=Math.min(130,W*.28,H/2.6);f.style.fontSize=Math.max(42,Math.floor(fs))+'px';
  let n=0;while(n++<30&&(f.scrollWidth>W||f.scrollHeight>H)&&fs>42){fs-=3;f.style.fontSize=Math.floor(fs)+'px'}}
 /* 'View the timeline' on the score: close it and show the finished timeline with a Play again button (Emily 26 Nov, Luke t397u: same words as the scoreboard) */
-function viewTimeline(){$('#end').style.display='none';clearEnd();hideSbt();phase='review';hideYc();applyFrame();
+function viewTimeline(){try{window.KingsGateTheme&&window.KingsGateTheme.review()}catch(e){}$('#end').style.display='none';clearEnd();hideSbt();phase='review';hideYc();applyFrame();
  const s=$('#stage');clearNextClick(s);s.innerHTML='';s.className='pan v';sizeStage('verdict');
  const p=document.createElement('div');p.className='panel vp';const hr=document.createElement('div');hr.className='vh';
  hr.innerHTML='<span class="big">Your timeline</span>';const b=document.createElement('button');b.className='btn';b.id='restart';b.textContent='Play again';b.onclick=()=>{ui('tap');if(CK_DEMO||placedSession)newRun();else openModePicker()};hr.appendChild(b);p.appendChild(hr);

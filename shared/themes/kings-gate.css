@@ -96,3 +96,225 @@ body.kings-gate.kg-open #kgLight{opacity:1;transform:scale(1)}
   body.kings-gate.kg-opening #kgDark{opacity:0}
   body.kings-gate.kg-opening #kgLight{transition:opacity .45s ease !important;opacity:1;transform:none !important}
 }
+
+
+/* Start screen: closed gate and its lighting remain visible behind a centred, framed parchment card. */
+body.kings-gate #modePick{
+  background:transparent;align-items:center;
+  padding:calc(var(--vt,0px) + 20px) 16px 22px;
+}
+body.kings-gate #modePick .mpin{
+  flex:0 0 auto;width:min(480px,100%);margin:auto;padding:24px 26px 14px;
+  background:radial-gradient(120% 80% at 50% 0,#fbf3de 0,#f4e8cb 62%,#ead8b1 100%);
+  border:3px solid #D8B66D;border-radius:14px;outline:2px solid #551309;
+  box-shadow:inset 0 0 0 4px #fbf3de,inset 0 0 0 5px rgba(85,19,9,.55),0 18px 50px rgba(35,17,9,.55);
+}
+body.kings-gate #modePick h2{font-family:'Cinzel',serif}
+body.kings-gate:has(#modePick:not([hidden])) > :is(#app,#cfx,#ptsfx,#yesbk,#sbk,#nhs,#end){visibility:hidden!important}
+@media (max-width:699px){
+  body.kings-gate #modePick{padding:calc(var(--vt,0px) + 16px) 14px 18px}
+  body.kings-gate #modePick .mpin{padding:20px 16px 12px;gap:10px}
+  body.kings-gate #modePick .mp-name{font-family:'Cinzel',serif;font-size:18px}
+}
+@media (max-width:359px),(max-height:620px){
+  body.kings-gate #modePick{padding:calc(var(--vt,0px) + 10px) 10px 12px}
+  body.kings-gate #modePick .mpin{padding:13px 10px 6px;gap:6px;border-width:2px}
+  body.kings-gate #modePick .mp-kicker{font-size:12px;letter-spacing:.03em}
+  body.kings-gate #modePick h2{font-size:21px}
+  body.kings-gate #modePick .mp-how{font-size:15px!important;line-height:1.2!important}
+  body.kings-gate #modePick .mp-sub{font-size:14px;line-height:1.2;margin:0}
+  body.kings-gate #modePick .mp-list{gap:7px}
+  body.kings-gate #modePick .mp-opt{min-height:52px;padding:7px 9px;border-radius:10px;column-gap:5px;row-gap:1px}
+  body.kings-gate #modePick .mp-name{font-size:17px}
+  body.kings-gate #modePick .mp-desc{font-size:13px;white-space:normal}
+  body.kings-gate #modePick .mp-best{font-size:12px;padding-right:0}
+  body.kings-gate #modePick .mp-bestr{gap:3px}
+  body.kings-gate #modePick .mp-stars svg{width:12px;height:12px}
+  body.kings-gate #modePick .mp-back{margin-top:0;padding:5px 8px;font-size:16px}
+}
+
+/* Perfect-run sequence: the board fades away before the doors open; the result follows the light. */
+body.kings-gate.kg-win > :not(#kgStage,#end,#ulock,#kgVerse,#kgSkip,#modePick,#cktoast,#ckov,#cgate){
+  opacity:var(--kg-board,0)!important;pointer-events:none!important;
+}
+body.kings-gate.kg-win.kg-review #app{opacity:1!important;pointer-events:auto!important}
+body.kings-gate.kg-sequence #end{visibility:hidden!important;pointer-events:none!important}
+body.kings-gate.kg-sequence #end *{visibility:hidden!important}
+body.kings-gate.kg-sequence :is(#cktoast,#ulock){visibility:hidden!important}
+body.kings-gate #kgSkip{position:fixed;inset:0;z-index:100001;cursor:pointer;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:none}
+body.kings-gate #kgVerse{
+  position:fixed;left:5%;right:5%;top:9%;z-index:35;pointer-events:none;text-align:center;
+  font-family:'Cinzel',serif!important;font-size:clamp(24px,3.2vw,40px);font-weight:700;line-height:1.25;
+  color:#4b160c;text-shadow:0 1px 0 rgba(255,246,215,.9),0 0 12px rgba(255,246,215,.95),0 0 28px rgba(255,239,190,.9);
+}
+body.kings-gate.kg-win #end{
+  align-items:flex-end;padding-bottom:14px;
+  background:linear-gradient(180deg,rgba(35,20,10,0) 0%,rgba(35,20,10,.04) 30%,rgba(35,20,10,.24) 100%);
+}
+body.kings-gate.kg-win #end::before{background:transparent}
+body.kings-gate.kg-win #end .ep{
+  animation:none!important;
+  transform:translateY(var(--kg-panel-y,0px));
+  max-height:100%;
+  border-color:#D8B66D;
+  box-shadow:0 0 28px rgba(255,232,164,.35),0 12px 35px rgba(35,17,9,.45);
+}
+
+/* Compact perfect-run result leaves the lit gateway visible above the panel. */
+@media (max-width:699px){
+  body.kings-gate #kgVerse{top:8%;font-size:27px}
+  body.kings-gate #end .ep .a2{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;width:100%;max-width:360px;align-items:stretch;
+  }
+  body.kings-gate #end .ep .a2 #ckEndMs,
+  body.kings-gate #end .ep .a2 > .ck-msbar{
+    grid-column:1 / -1;grid-row:1;width:100%;min-width:0;margin:0;
+    padding:5px 9px;align-self:center;
+  }
+  body.kings-gate #end .ep .a2 > .btn{
+    grid-row:2;width:100%;min-width:0;max-width:none;height:auto;min-height:44px;
+    padding:4px 6px;font-size:16px;line-height:1.1;white-space:normal;align-self:center;
+  }
+  body.kings-gate #end .ck-msbar .ms-txt{overflow-wrap:normal;word-break:normal}
+
+  body.kings-gate.kg-win #end{padding-top:64px;padding-left:12px;padding-right:12px;padding-bottom:10px}
+  body.kings-gate.kg-win #end .ep{padding:10px 12px 10px}
+  body.kings-gate.kg-win #end .sb .e1{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:10px;align-items:center}
+  body.kings-gate.kg-win #end .sb .pts{padding:0}
+  body.kings-gate.kg-win #end .sb .stars{height:22px;gap:3px;margin:0}
+  body.kings-gate.kg-win #end .sb .stars svg{width:21px;height:21px}
+  body.kings-gate.kg-win #end .sb .big{font-size:43px}
+  body.kings-gate.kg-win #end .sb .bigrow{flex-direction:column;align-items:center;gap:0}
+  body.kings-gate.kg-win #end .sb .ptl{font-size:14px;line-height:1}
+  body.kings-gate.kg-win #end .sb .ptmeta{margin-top:4px}
+  body.kings-gate.kg-win #end .sb .tml{font-size:13px}
+  body.kings-gate.kg-win #end .sb .elapsed{font-size:16px}
+  body.kings-gate.kg-win #end .sb .yb{font-size:13px;line-height:1.15;margin-top:3px}
+  body.kings-gate.kg-win #end .sb .newbest .nbt{height:20px;font-size:15px;margin-top:0}
+  body.kings-gate.kg-win #end .sb .rows{margin:0;min-width:0}
+  body.kings-gate.kg-win #end .sb .rows>div{padding:2px 3px;gap:4px;line-height:1.15}
+  body.kings-gate.kg-win #end .sb .rows>div.sub{padding:1px 3px 1px 10px}
+  body.kings-gate.kg-win #end .sb .rows>div.r1+.sub,
+  body.kings-gate.kg-win #end .sb .rows>div.subtot+.sub{margin-top:1px;padding-top:1px}
+  body.kings-gate.kg-win #end .sb .rows>div.subtot{margin-top:1px;padding-top:1px}
+  body.kings-gate.kg-win #end .sb .rows small{font-size:12px}
+  body.kings-gate.kg-win #end .sb .rows b{font-size:15px}
+  body.kings-gate.kg-win #end .rval{gap:3px}
+  body.kings-gate.kg-win #end .nbadge{font-size:11px}
+  body.kings-gate.kg-win #end .sb .acts{margin:8px 0 2px}
+  body.kings-gate.kg-win #end .sb .acts .backdash{margin-top:0;min-height:32px;padding:0 16px;font-size:15px}
+  body.kings-gate.kg-win #end .sb .acts{gap:5px}
+  body.kings-gate.kg-win #end .sb .e2{margin-top:7px;padding-top:7px;gap:4px}
+  body.kings-gate.kg-win #end .sb .cta{max-width:360px;min-height:42px;padding:4px 10px}
+  body.kings-gate.kg-win #end .sb .cta.boxb img{width:32px;height:32px}
+  body.kings-gate.kg-win #end .sb .cta .ct{font-size:15px}
+  body.kings-gate.kg-win #end .sb .pline{margin:2px 0 0}
+
+  /* Reserve the area above the end panel while a save notification is visible. */
+  body.kings-gate.kg-toast #end{padding-top:var(--kg-toast-space,68px)!important}
+  body.kings-gate.kg-toast #end .ep{max-height:100%;min-height:0;flex-shrink:1}
+  body.kings-gate.kg-toast #cktoast{
+    top:calc(var(--vt,0px) + 8px);bottom:auto;
+    width:calc(100% - 20px);max-width:420px;box-sizing:border-box;
+    padding:5px 10px;font-size:15px;line-height:1.15;border-radius:12px;pointer-events:none;
+  }
+}
+@media (max-width:359px){
+  body.kings-gate #kgVerse{top:6%;font-size:22px}
+  body.kings-gate #end .ep .a2 > .btn{font-size:14px;padding:4px 3px}
+  body.kings-gate.kg-win #end{padding-top:48px}
+  body.kings-gate.kg-win #end .ep{padding:7px 10px}
+  body.kings-gate.kg-win #end .sb .e1{grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:6px}
+  body.kings-gate.kg-win #end .sb .big{font-size:34px}
+  body.kings-gate.kg-win #end .sb .bigw{padding:0 3px}
+  body.kings-gate.kg-win #end .nbadge{font-size:10px}
+}
+
+@media (min-width:1000px){
+  body.kings-gate #kgVerse{top:5%}
+  body.kings-gate.kg-win #end .ep.dsc.sb{
+    max-width:1080px;grid-template-columns:.8fr 1.1fr 1.05fr;
+    grid-template-rows:1fr auto;gap:10px 24px;padding:16px 24px;
+  }
+  body.kings-gate.kg-win #end .sb .e1{display:contents}
+  body.kings-gate.kg-win #end .sb .e1 .pts{align-self:center}
+  body.kings-gate.kg-win #end .sb .pts{grid-column:1;grid-row:1 / 3}
+  body.kings-gate.kg-win #end .sb .rows{grid-column:2;grid-row:1 / 3;align-self:center;margin:0}
+  body.kings-gate.kg-win #end .sb .rows>div{padding-top:2px;padding-bottom:2px}
+  body.kings-gate.kg-win #end .sb .rows>div.sub{padding-top:0;padding-bottom:0}
+  body.kings-gate.kg-win #end .ep.dsc.sb .acts{grid-column:3;grid-row:1;margin:0;align-self:end}
+  body.kings-gate.kg-win #end .ep.dsc.sb .e2{grid-column:3;grid-row:2;border-left:0;padding-left:0;align-self:start}
+  body.kings-gate.kg-win #end .ep .a2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:100%;gap:8px}
+  body.kings-gate.kg-win #end .ep .a2 > .ck-msbar{grid-column:1 / -1;margin:0;padding:5px 9px}
+  body.kings-gate.kg-win #end .ep .a2 > .btn{width:100%;min-width:0;padding:4px 6px;min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.kings-gate.kg-win #end .ep{transform:none!important}
+}
+
+/* Save notifications sit above the result panel on desktop as well. */
+@media (min-width:700px){
+ body.kings-gate.kg-toast #cktoast{
+   top:calc(var(--vt,0px) + 12px);bottom:auto;border-radius:12px;
+   padding:6px 16px;line-height:1.2;pointer-events:none;
+ }
+}
+@media (max-width:699px){
+ body.kings-gate #kgVerse{left:10px;right:10px;font-size:21px;white-space:nowrap;text-wrap:balance}
+ body.kings-gate #end .rval{gap:5px}
+ body.kings-gate #end .ck-msbar{padding-left:7px;padding-right:7px}
+ body.kings-gate #end .ck-msbar .ms-top{gap:5px;font-size:13px}
+}
+@media (max-width:359px){
+ body.kings-gate #kgVerse{font-size:20px;white-space:normal;text-wrap:balance}
+ body.kings-gate.kg-win #end{padding-bottom:6px}
+ body.kings-gate.kg-win #end .ep{padding:6px 9px}
+ body.kings-gate.kg-win #end .sb .rows>div{padding-top:0;padding-bottom:0;line-height:1.05}
+ body.kings-gate.kg-win #end .sb .rows>div.sub{padding-top:0;padding-bottom:0;margin-top:0}
+ body.kings-gate.kg-win #end .sb .rows>div.subtot{padding-top:0}
+ body.kings-gate.kg-win #end .sb .rows small{font-size:11.5px}
+ body.kings-gate.kg-win #end .sb .rows b{font-size:13px}
+ body.kings-gate.kg-win #end .sb .acts{margin-top:5px;gap:3px}
+ body.kings-gate.kg-win #end .ep .a2{gap:5px}
+ body.kings-gate.kg-win #end .ck-msbar{padding-top:3px;padding-bottom:3px}
+ body.kings-gate.kg-win #end .ck-msbar .ms-track{margin-top:3px;height:4px}
+ body.kings-gate.kg-win #end .sb .e2{margin-top:4px;padding-top:4px}
+ body.kings-gate.kg-win #end .sb .cta{max-width:none;min-height:32px;padding:3px 7px}
+ body.kings-gate.kg-win #end .sb .cta.boxb img{width:24px;height:24px}
+ body.kings-gate.kg-win #end .sb .cta .ct{font-size:13px}
+ body.kings-gate.kg-win #end .sb .acts .backdash{min-height:28px;font-size:14px}
+}
+
+@media (max-width:359px){
+ body.kings-gate.kg-win #end .sb .e1{gap:10px;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+ body.kings-gate.kg-win #end .sb .yb{font-size:11.5px;line-height:1.1}
+ body.kings-gate.kg-win #end .sb .pts{min-width:0}
+ body.kings-gate.kg-win #end .sb .stars{height:18px}
+ body.kings-gate.kg-win #end .sb .stars svg{width:17px;height:17px}
+ body.kings-gate.kg-win #end .sb .bigrow{flex-direction:row;align-items:baseline;justify-content:center;gap:2px}
+ body.kings-gate.kg-win #end .sb .big{font-size:30px}
+ body.kings-gate.kg-win #end .sb .ptl{font-size:12px}
+ body.kings-gate.kg-win #end .sb .ptmeta{margin-top:1px}
+ body.kings-gate.kg-win #end .sb .tml{font-size:12px}
+ body.kings-gate.kg-win #end .sb .elapsed{font-size:14px}
+ body.kings-gate.kg-win #end .sb .newbest .nbt{height:16px;font-size:13px;line-height:16px}
+ body.kings-gate.kg-win #end .nbadge{font-size:9px}
+ body.kings-gate.kg-win #end .rval{gap:2px}
+
+ /* Keep the main actions and dashboard reachable on the shortest non-perfect screen. */
+ body.kings-gate:not(.kg-win) #end .ep{padding:9px 12px}
+ body.kings-gate:not(.kg-win) #end .sb .pts{padding:0}
+ body.kings-gate:not(.kg-win) #end .sb .stars{height:22px;margin:0}
+ body.kings-gate:not(.kg-win) #end .sb .stars svg{width:21px;height:21px}
+ body.kings-gate:not(.kg-win) #end .sb .big{font-size:40px}
+ body.kings-gate:not(.kg-win) #end .sb .rows>div{padding-top:1px;padding-bottom:1px}
+ body.kings-gate:not(.kg-win) #end .sb .acts{margin:8px 0 2px;gap:5px}
+ body.kings-gate:not(.kg-win) #end .sb .e2{margin-top:6px;padding-top:6px}
+ body.kings-gate:not(.kg-win):has(#end[style*="display: flex"]) #end .sb .cta{min-height:38px;padding:3px 8px}
+ body.kings-gate:not(.kg-win) #end .sb .cta.boxb img{width:28px;height:28px}
+ body.kings-gate:not(.kg-win) #end .sb .cta .ct{font-size:14px}
+}
+@media (max-width:359px){
+ body.kings-gate.kg-toast #cktoast{font-size:13px;padding:4px 6px;width:calc(100% - 12px)}
+}
