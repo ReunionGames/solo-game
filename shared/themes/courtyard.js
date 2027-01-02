@@ -9,7 +9,7 @@
     frame: { panel:'panel-frame.webp', button:'btn-gold.webp', seal:'seal-brass.webp', size:[720,1040] },
     sound: {
       sortDir: 'audio/',
-      /* Rush preview lives in /timeline-rush-next/ and plays the same Courtyard loops from Sort's folder */
+      /* Timeline Rush lives in /timeline-rush/ and plays the same Courtyard loops from Sort's folder */
       rushDir: '../tap-in-order/audio/',
       free: 'courtyard-free', timed: 'courtyard-timed',
       /* Sort's own levels, kept here for reference; Sort's code is unchanged apart from the folder above */

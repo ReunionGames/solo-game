@@ -24,13 +24,13 @@ body{background-color:#260D0C;background-image:var(--cy-bg-desktop);background-p
   background-position:center;background-size:100% 100%;background-repeat:no-repeat;
 }
 
-/* ===== Epic modifier: Timeline Rush (/timeline-rush-next/) =====
+/* ===== Epic modifier: Timeline Rush (/timeline-rush/) =====
    Same land as Timeline Sort. The epic feel comes mainly from the edge lighting and the fuller music
    (Oholiab: the frame is only a little grander than Sort's). Lighting sits on the margins only;
    the card area of both lighting files is fully transparent, and nothing moves behind the cards. */
-body.courtyard-epic{--epic-frame:url("../../timeline-rush-next/art/frame.png");--epic-light:url("../../timeline-rush-next/art/lighting.png");--epic-cele:url("../../timeline-rush-next/art/celebration.png")}
+body.courtyard-epic{--epic-frame:url("../../timeline-rush/art/frame.png");--epic-light:url("../../timeline-rush/art/lighting.png");--epic-cele:url("../../timeline-rush/art/celebration.png")}
 body.courtyard-epic #epicLight{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--epic-light) center center/cover no-repeat}
-@media (max-width:699px){body.courtyard-epic{--epic-light:url("../../timeline-rush-next/art/lighting-mobile.png")}}
+@media (max-width:699px){body.courtyard-epic{--epic-light:url("../../timeline-rush/art/lighting-mobile.png")}}
 body.courtyard-epic #app{z-index:1}
 body.courtyard-epic .ov{z-index:50}
 
@@ -75,4 +75,4 @@ body.courtyard-epic .pbtn.sec{border-radius:4px;font-family:'Cinzel',serif;lette
 body.courtyard-epic #modeOv{--ovbg:rgba(14,5,4,.93)}
 
 /* Small phones: frame variant with corners drawn for the 22px by 12px border */
-@media (max-width:340px){ body.courtyard-epic{--epic-frame:url("../../timeline-rush-next/art/frame-320.png")} }
+@media (max-width:340px){ body.courtyard-epic{--epic-frame:url("../../timeline-rush/art/frame-320.png")} }
