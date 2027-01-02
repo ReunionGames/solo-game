@@ -147,13 +147,13 @@ body.scroll-house #catchline{
 }
 body.scroll-house #periodBar{
   margin-top:6px;
-  margin-bottom:8px;
+  margin-bottom:20px;
 }
 @media (max-width:359px){
-  body.scroll-house #periodBar{margin-top:4px;margin-bottom:6px}
+  body.scroll-house #periodBar{margin-top:4px;margin-bottom:18px}
 }
 body.scroll-house #periodPill{
-  font-family:'Fredoka',sans-serif;
+  font-family:'Cinzel',serif;
   box-shadow:0 3px 12px rgba(0,0,0,.62), 0 0 14px var(--sel-glow);
 }
 
@@ -195,18 +195,31 @@ body.scroll-house .pad:focus-visible{
   border-radius:8px;
 }
 body.scroll-house .pad[aria-pressed="true"]{
-  transform:translateY(-4px);
+  transform:translateY(-8px);
   border-color:transparent;
   box-shadow:none;
   z-index:3;
 }
 body.scroll-house .pad.jar-ok{
-  transform:translateY(-6px) scale(1.04);
+  transform:translateY(-6px);
   z-index:4;
+}
+body.scroll-house .pad.jar-ok[aria-pressed="true"]{
+  transform:translateY(-10px);
 }
 body.scroll-house .pad.jar-no{
   animation:shJarShake .26s ease-in-out;
   z-index:4;
+}
+body.scroll-house .pad.jar-no[aria-pressed="true"]{
+  animation-name:shJarShakeSelected;
+}
+@keyframes shJarShakeSelected{
+  0%,100%{transform:translate(0,-8px)}
+  20%{transform:translate(-3px,-8px)}
+  45%{transform:translate(3px,-8px)}
+  70%{transform:translate(-2px,-8px)}
+  85%{transform:translate(2px,-8px)}
 }
 @keyframes shJarShake{
   0%,100%{transform:translateX(0)}
@@ -244,22 +257,22 @@ body.scroll-house .pad.jar-no .jar-art{background-image:var(--jar-wrong)}
 body.scroll-house .pad .jar-num{
   position:absolute;
   left:50%;
-  top:var(--num-y, 62%);
+  top:calc(var(--num-y, 62%) - 3%);
   transform:translate(-50%,-50%);
   color:#fff;
-  font-family:'Fredoka',sans-serif;
+  font-family:'Cinzel',serif;
   font-weight:700;
-  font-size:20px;
+  font-size:17px;
   line-height:1;
   text-shadow:0 1px 3px rgba(0,0,0,.72), 0 0 2px rgba(0,0,0,.55);
   pointer-events:none;
   z-index:2;
 }
 @media (min-width:700px){
-  body.scroll-house .pad .jar-num{font-size:24px}
+  body.scroll-house .pad .jar-num{font-size:21px}
 }
 @media (max-width:359px){
-  body.scroll-house .pad .jar-num{font-size:18px}
+  body.scroll-house .pad .jar-num{font-size:15px}
 }
 
 /* Non-colour-only right/wrong indicator badge on the jar */
@@ -271,7 +284,7 @@ body.scroll-house .pad .jar-mark{
   width:22px;height:22px;
   border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  font-family:'Fredoka',sans-serif;font-weight:700;font-size:14px;line-height:1;
+  font-family:'Cinzel',serif;font-weight:700;font-size:14px;line-height:1;
   color:#fff;
   opacity:0;
   pointer-events:none;
@@ -521,3 +534,117 @@ body.scroll-house.scroll-house-epic #playBtn{
   body.scroll-house #end .erow{font-size:14.5px;padding:3px 2px}
   body.scroll-house #end .pbtn{min-height:44px;margin-top:6px;font-size:15px}
 }
+
+/* Period colour covers the jar body; SVG filters retain the engraved shading. */
+body.scroll-house .pad{isolation:isolate}
+body.scroll-house .pad .jar-tint{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  -webkit-mask:url("scroll-house-jar-mask.webp") center/100% 100% no-repeat;
+  mask:url("scroll-house-jar-mask.webp") center/100% 100% no-repeat;
+}
+body.scroll-house .pad .jar-tint .jar-art{
+  filter:var(--jar-filter);
+}
+body.scroll-house #shJarFilters{
+  position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;
+}
+body.scroll-house .pad .jar-num{
+  text-shadow:0 1px 2px #100803,0 0 2px #100803,0 0 3px #100803;
+}
+body.scroll-house .pad .jar-name{
+  position:absolute;
+  left:50%;
+  top:calc(var(--num-y,62%) + 6%);
+  transform:translateX(-50%);
+  width:calc(var(--jar-w) + 4px);
+  color:#fffdf6;
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:12px;
+  font-weight:400;
+  line-height:1;
+  letter-spacing:-.2px;
+  text-align:center;
+  white-space:nowrap;
+  text-shadow:0 1px 2px #100803,0 0 2px #100803,0 0 3px rgba(16,8,3,.95);
+  pointer-events:none;
+  z-index:4;
+}
+body.scroll-house .pad .jar-name>span{display:block}
+@media(min-width:700px){
+  body.scroll-house .pad .jar-name{font-size:16px;font-weight:700;letter-spacing:0}
+}
+@media(max-width:359px){
+  body.scroll-house .pad .jar-name{
+    width:calc(var(--jar-w) + 1px);
+    font-size:11px;
+    font-weight:400;
+    line-height:1.04;
+    letter-spacing:-.2px;
+  }
+  body.scroll-house .pad .jar-num{
+    top:calc(var(--num-y,62%) - 5%);
+  }
+}
+
+/* Selected jar: raised position and a double outline, independent of period colour. */
+body.scroll-house .pad[aria-pressed="true"]::before{
+  content:"";
+  position:absolute;
+  inset:-3px -2px -3px;
+  box-sizing:border-box;
+  border:2px solid #ffe49a;
+  border-radius:14px 14px 12px 12px;
+  box-shadow:0 0 0 1px #2b1608,0 0 9px 2px rgba(255,211,102,.88),inset 0 0 5px rgba(255,226,150,.6);
+  pointer-events:none;
+  z-index:3;
+}
+
+/* Shared components also use only the approved scribal fonts on these previews. */
+body.scroll-house #end .ck-msbar,
+body.scroll-house #end .ck-msbar *,
+body.scroll-house .ck-msbar .ms-cta{
+  font-family:'Cinzel',serif!important;
+}
+body.scroll-house #ckLockOv,
+body.scroll-house #ckLockOv *{
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+body.scroll-house #cotkSP .w{
+  font-family:'Cinzel',serif!important;
+}
+body.scroll-house .pad[data-p="1"]{--jar-filter:url("#sh-tint-1")}
+body.scroll-house .pad[data-p="2"]{--jar-filter:url("#sh-tint-2")}
+body.scroll-house .pad[data-p="3"]{--jar-filter:url("#sh-tint-3")}
+body.scroll-house .pad[data-p="4"]{--jar-filter:url("#sh-tint-4")}
+body.scroll-house .pad[data-p="5"]{--jar-filter:url("#sh-tint-5")}
+body.scroll-house .pad[data-p="6"]{--jar-filter:url("#sh-tint-6")}
+body.scroll-house .pad[data-p="7"]{--jar-filter:url("#sh-tint-7")}
+
+
+/* Keep phone labels on the wider part of the jar, around and just below its band. */
+@media(max-width:699px){
+ body.scroll-house .pad .jar-name{
+   top:calc(var(--num-y,62%) + 1%);
+   font-weight:400;
+   letter-spacing:-.25px;
+ }
+ body.scroll-house .pad .jar-num{
+   top:calc(var(--num-y,62%) + 1%);
+   transform:translate(-50%,calc(-100% - 3px));
+ }
+}
+@media(min-width:360px) and (max-width:389px){
+ body.scroll-house .pad .jar-name{font-size:11px;font-weight:400;letter-spacing:-.1px}
+}
+@media(max-width:359px){
+ body.scroll-house .pad .jar-name{font-size:11px;font-weight:400;letter-spacing:-.25px}
+ body.scroll-house #stk{padding-left:8px;padding-right:8px;flex-shrink:0}
+ body.scroll-house #hud{padding-left:8px;padding-right:8px;gap:3px}
+ body.scroll-house .hs .k{font-family:'EB Garamond',Georgia,serif;font-size:11px;font-weight:600;letter-spacing:.02em}
+}
+
+/* Shadows extend below the jar bodies; keep them visible within the dock. */
+body.scroll-house #dock,
+body.scroll-house #pads{overflow:visible}
