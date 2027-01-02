@@ -1,0 +1,75 @@
+/* The Archivist's Courtyard: shared family theme for Timeline Sort (tap-in-order/) and Timeline Rush.
+   Palette, land background, limestone panel frame and gold button live here.
+   Image variables point at Timeline Sort's existing Courtyard art, relative to this file.
+   Timeline Sort loads this AFTER its own <style>, so these rules land exactly where they used to be in its cascade.
+   The epic modifier (body.courtyard-epic) is Timeline Rush's more epic version of the same land. */
+:root{
+  --cy-lea1:#260D0C;--cy-lea2:#3E1514;--cy-gold:#EDB344;--cy-gold2:#F6D58A;--cy-ivory:#F7EEDC;
+  --cy-brass:#C9A463;--cy-panel:#1E0A09;
+  --cy-font-display:'Cinzel',serif;--cy-font-body:'EB Garamond',Georgia,serif;
+  --cy-bg-desktop:url("../../tap-in-order/assets/bg-desktop.webp");--cy-bg-mobile:url("../../tap-in-order/assets/bg-mobile.webp");
+  --cy-frame:url("../../tap-in-order/assets/panel-frame.webp");--cy-btn:url("../../tap-in-order/assets/btn-gold.webp");
+}
+/* The Archivist's Courtyard: each device loads only its own native background */
+body{background-color:#260D0C;background-image:var(--cy-bg-desktop);background-position:center center;background-size:cover;background-repeat:no-repeat}
+@media (max-width:699px){
+  body{background-image:var(--cy-bg-mobile);background-position:center center}
+}
+.panel,.mpanel,.tutpanel{
+  background-image:var(--cy-frame);
+  background-position:center;background-size:100% 100%;background-repeat:no-repeat;
+}
+.pbtn.pri,#calmToast .ct-go{
+  background-image:var(--cy-btn);
+  background-position:center;background-size:100% 100%;background-repeat:no-repeat;
+}
+
+/* ===== Epic modifier: Timeline Rush (/timeline-rush-next/) =====
+   Same land as Timeline Sort. The epic feel comes mainly from the edge lighting and the fuller music
+   (Oholiab: the frame is only a little grander than Sort's). Lighting sits on the margins only;
+   the card area of both lighting files is fully transparent, and nothing moves behind the cards. */
+body.courtyard-epic{--epic-frame:url("../../timeline-rush-next/art/frame.png");--epic-light:url("../../timeline-rush-next/art/lighting.png");--epic-cele:url("../../timeline-rush-next/art/celebration.png")}
+body.courtyard-epic #epicLight{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--epic-light) center center/cover no-repeat}
+@media (max-width:699px){body.courtyard-epic{--epic-light:url("../../timeline-rush-next/art/lighting-mobile.png")}}
+body.courtyard-epic #app{z-index:1}
+body.courtyard-epic .ov{z-index:50}
+
+/* Panels: Oholiab's epic limestone frame as a border image, corners kept in proportion */
+body.courtyard-epic .panel,body.courtyard-epic .mpanel{
+  background-image:none;background-color:#1E0A09;
+  border-style:solid;border-color:transparent;border-width:44px 40px;
+  border-image:var(--epic-frame) 205 204 206 204 fill / 44px 40px / 0 stretch;
+  box-shadow:0 22px 60px rgba(0,0,0,.82),0 0 0 1px rgba(237,179,68,.18);
+}
+body.courtyard-epic .panel{padding:6px 4px 8px}
+body.courtyard-epic .mpanel{padding:4px 2px 6px}
+@media (max-width:420px){
+  body.courtyard-epic .panel,body.courtyard-epic .mpanel{border-width:34px 30px;border-image-width:34px 30px}
+}
+/* 320 px phones: keep the frame thin so every start-screen option fits as it does in live Rush */
+@media (max-width:340px){
+  body.courtyard-epic .panel,body.courtyard-epic .mpanel{border-width:22px 12px;border-image-width:22px 12px}
+  body.courtyard-epic .mpanel,body.courtyard-epic .panel{padding-left:2px;padding-right:2px}
+  body.courtyard-epic .ctb{padding-left:9px;padding-right:9px;font-size:13px;letter-spacing:.03em}
+  body.courtyard-epic .stb{padding-left:8px;padding-right:8px;font-size:12.5px;letter-spacing:.02em}
+  body.courtyard-epic .stog{flex-wrap:nowrap;gap:4px}
+}
+
+/* Celebration: Oholiab's seal and olive branches at the top of the end panel, only on a clear or a new best.
+   Timed and Time Trial get the bigger version with a warm glow; Free Play stays calm with a smaller, quieter seal. */
+body.courtyard-epic #epicCele{display:none;width:min(58%,210px);aspect-ratio:1;margin:0 auto 2px;pointer-events:none;background:var(--epic-cele) center/contain no-repeat;filter:drop-shadow(0 0 18px rgba(237,179,68,.55))}
+body.courtyard-epic #end.celebrate #epicCele{display:block;animation:epicCele 1.1s cubic-bezier(.2,.8,.3,1.1) both}
+body.courtyard-epic #end.celebrate.calmcele #epicCele{width:min(40%,130px);filter:none;animation:epicCeleCalm .9s ease-out both}
+@keyframes epicCele{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes epicCeleCalm{0%{opacity:0}100%{opacity:.9}}
+@media (max-height:700px){body.courtyard-epic #epicCele{width:min(46%,160px)}body.courtyard-epic #end.celebrate.calmcele #epicCele{width:min(32%,104px)}}
+@media (prefers-reduced-motion:reduce){body.courtyard-epic #end.celebrate #epicCele,body.courtyard-epic #end.celebrate.calmcele #epicCele{animation:none}}
+
+/* Primary button: Sort's gold plate with backlit ivory text */
+body.courtyard-epic .pbtn.pri,#calmToast .ct-go{position:relative;isolation:isolate;border:0;border-radius:0;color:#FFFDF6;font-family:'Cinzel',serif;letter-spacing:.1em;text-transform:uppercase;
+  text-shadow:0 0 3px rgba(255,248,220,1),0 0 8px rgba(255,214,110,.95),0 0 18px rgba(255,190,60,.8),0 1px 2px rgba(40,14,2,.95)}
+body.courtyard-epic .pbtn.pri{width:min(100%,260px);margin-left:auto;margin-right:auto}
+body.courtyard-epic .pbtn.sec{border-radius:4px;font-family:'Cinzel',serif;letter-spacing:.06em}
+
+/* Start chooser: the Courtyard behind is brighter than the old dark Rush background, so the dim is a little deeper and the HUD behind does not read through. */
+body.courtyard-epic #modeOv{--ovbg:rgba(14,5,4,.93)}

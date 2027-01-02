@@ -13,11 +13,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--lea1);color:var(--ivory);font-family:'EB Garamond',Georgia,serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-/* The Archivist's Courtyard: each device loads only its own native background */
-body{background-color:#260D0C;background-image:url("assets/bg-desktop.webp");background-position:center center;background-size:cover;background-repeat:no-repeat}
-@media (max-width:699px){
-  body{background-image:url("assets/bg-mobile.webp");background-position:center center}
-}
+/* The Archivist's Courtyard background now comes from ../shared/themes/courtyard.css (loaded after this block) */
 #app{position:absolute;left:0;right:0;top:0;height:var(--boardh,100%); /* 23 Dec 2026 (Luke t1438u): the whole game stays fixed in place on the page and scrolls off with it, instead of moving and shrinking with the visible Wix slice */display:flex;flex-direction:column;width:min(100%,1100px);margin:0 auto;overflow:hidden}
 #vs{position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none}
 
@@ -168,8 +164,7 @@ body.timedmode #tbar{display:block}
 
 .panel,.mpanel,.tutpanel{
   position:relative;container-type:inline-size;
-  background-color:#1E0A09;background-image:url("assets/panel-frame.webp");
-  background-position:center;background-size:100% 100%;background-repeat:no-repeat;
+  background-color:#1E0A09; /* limestone frame image: ../shared/themes/courtyard.css */
   border:0;border-radius:0;box-shadow:0 20px 50px rgba(0,0,0,.78);
   max-height:calc(var(--vh,100dvh) - 16px);overflow-y:auto;overscroll-behavior:contain;
   display:flex;flex-direction:column;align-items:center;text-align:center;
@@ -188,8 +183,7 @@ body.timedmode #tbar{display:block}
 .pbtn:active:not(:disabled){transform:translateY(1px) scale(.99);filter:brightness(.93)}
 .pbtn.pri,#calmToast .ct-go{
   position:relative;isolation:isolate;
-  background-color:#C9902B;background-image:url("assets/btn-gold.webp");
-  background-position:center;background-size:100% 100%;background-repeat:no-repeat;
+  background-color:#C9902B; /* gold button image: ../shared/themes/courtyard.css */
   color:#FFFDF6;
   text-shadow:0 0 3px rgba(255,248,220,1),0 0 8px rgba(255,214,110,.95),0 0 18px rgba(255,190,60,.8),0 1px 2px rgba(40,14,2,.95);
 }
@@ -378,6 +372,8 @@ body.timedmode #tbar{display:block}
   #table{padding:14px 20px 20px}
 }
 </style>
+<link rel="stylesheet" href="../shared/themes/courtyard.css">
+<script src="../shared/themes/courtyard.js"></script>
 <script src="../journey-milestone.js"></script>
 </head>
 <body>
@@ -561,7 +557,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 
 /* ================= AUDIO ENGINE (Spielberg Archivist's Courtyard, strictly fixed pitch) ================= */
 const AUD='../discovery/audio/';
-const THEME_DIR='audio/';
+const THEME_DIR=(window.CourtyardTheme&&window.CourtyardTheme.sound.sortDir)||'audio/';
 const OGG_OK=(()=>{try{const v=new Audio().canPlayType('audio/ogg; codecs="vorbis"');return v==='probably'||v==='maybe'}catch(e){return false}})();
 let actx=null,master=null,unlocked=false;
 let sfxOn=lsGet(K.mute)!=='1';
