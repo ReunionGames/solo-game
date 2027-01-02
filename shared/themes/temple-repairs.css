@@ -51,3 +51,8 @@ body.temple-repairs #pastep{background:rgba(35,17,9,.38)}
     margin-left:auto;margin-right:auto;box-shadow:0 0 12px 6px rgba(251,243,222,.6);
   }
 }
+
+/* Collection scripts inject their own font stacks; scope the override to this theme. */
+body.temple-repairs .ck-msbar,body.temple-repairs .ck-msbar *,
+body.temple-repairs #ckLockOv,body.temple-repairs #ckLockOv *{font-family:'EB Garamond',Georgia,serif !important}
+body.temple-repairs #ckLockOv h1,body.temple-repairs #ckLockOv h2,body.temple-repairs #ckLockOv h3{font-family:'Cinzel',serif !important}

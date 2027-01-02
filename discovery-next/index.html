@@ -755,7 +755,7 @@ html.short #ckMsOv.ms-ts p:not(.ms-kicker){margin-bottom:8px}
 html.short #ckMsOv.ms-ts .ms-rule{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){#ckMsOv.ms-ts.open .ms-lock{display:none}}
 @media (prefers-reduced-motion:reduce){#ckMsOv.rattle .ms-lock svg,#ckMsOv.open .ms-lock svg,#ckMsOv.open .ms-sparks i{animation:none}#ckMsOv.open .ms-lock{display:none}#ckMsOv .ms-emblem{transition:none}}
-</style><link rel="stylesheet" href="../shared/themes/temple-repairs.css?v=1">
+</style><link rel="stylesheet" href="../shared/themes/temple-repairs.css?v=2">
 <script src="../shared/themes/temple-repairs.js?v=1"></script>
 </head><body class="temple-repairs">
 <div id="trRoom" aria-hidden="true"></div><div id="trLight" aria-hidden="true"></div>
@@ -1663,7 +1663,7 @@ let NEWBEST_SND='ding',scoreLoading=false,scoreSrcs=[],chimeSrcs=[],pendChimes=n
 const SCORE_MUSIC_FADE=.5,CU_DELAY=600,CU_STEP=75,CU_RATE=1.06;
 function loadScoreSnds(){if(scoreLoading||!actx)return;scoreLoading=true;const a=document.createElement('audio'),ogg=!!(a.canPlayType&&a.canPlayType('audio/ogg; codecs=vorbis'));
  const fileSnds=Object.assign({streakpop:'../discovery/audio/streakpop-B'},SCORE_SND,CHIME_SND);
- Object.keys(fileSnds).forEach(k=>{const exts=ogg?['.ogg','.mp3']:['.mp3'];const next=list=>{if(!list.length)return;fetch(fileSnds[k]+list[0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>new Promise((res,rej)=>actx.decodeAudioData(buf,res,rej))).then(b=>{bufs[k]=b;flushPend(k);flushPendChimes()}).catch(()=>next(list.slice(1)))};next(exts)})}
+ Object.keys(fileSnds).forEach(k=>{const exts=ogg&&!Object.prototype.hasOwnProperty.call(CHIME_SND,k)?['.ogg','.mp3']:['.mp3'];   /* The three bonus chimes exist only as MP3: load that file directly. */const next=list=>{if(!list.length)return;fetch(fileSnds[k]+list[0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>new Promise((res,rej)=>actx.decodeAudioData(buf,res,rej))).then(b=>{bufs[k]=b;flushPend(k);flushPendChimes()}).catch(()=>next(list.slice(1)))};next(exts)})}
 function flushPendChimes(){if(!pendChimes)return;if(!pendChimes.kinds.every(k=>bufs[k]))return;const p=pendChimes;pendChimes=null;if(performance.now()-p.t<800&&!quiet())playBonusChimes(p.kinds)}
 function cutChimes(){chimeSrcs.forEach(s=>{try{s.stop(0)}catch(e){}});chimeSrcs=[];pendChimes=null}
 function playBonusChimes(kinds){window.__ev&&window.__ev.push((quiet()?'muted:':'snd:')+'chimes:'+(kinds||[]).join('+'));if(quiet()||!actx||!kinds||!kinds.length)return;
@@ -1727,13 +1727,22 @@ function endOld(r){const {nRight,perfect,stillLocked}=r,total=r.total,earned=(ty
  const missed=(r.placeLog||[]).filter(e=>!e.ok).map(e=>byId(e.id)).filter(Boolean);
  const b=t=>'<b>'+t+'</b>',names=missed.map(c=>b(c.title));
  const mline=missed.length?'<p class="mlist">Not in the right place: '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0])+'.</p>':'';
- const goal=stillLocked?'Place all '+total+' in the right order and you unlock a new card.':(earned?'Place all '+total+' in the right order for a perfect round.':'Place all '+total+' in the right order to unlock Conquest.');
- const boxLine=(gamesPlayed()>=5&&new Date()<new Date(2026,11,19))?'<p class="lead" id="boxline"><a href="'+BUY+'?utm_source=discovery&utm_content=run5" target="_blank" rel="noopener">Enjoying it? Play it round the table: get the box in time for Christmas</a></p>':'';
+   /* One-card round: explain with the real card titles and the order in the game data. */
+  let one='';
+  if(total===1&&missed.length===1){
+   const c=missed[0],others=tl.filter(x=>x.c&&x.c.id!==c.id).map(x=>x.c);
+   const k=tl.findIndex(x=>x.c&&x.c.id===c.id);
+   const anchor=others.length===1?others[0]:((tl[k+1]&&tl[k+1].c)||(tl[k-1]&&tl[k-1].c)||others[0]);
+   if(anchor)one='Not quite: '+c.title+' comes '+(key(c)<key(anchor)?'before':'after')+' '+anchor.title;
+  }
+  let goal=stillLocked?'Place all '+total+' in the right order and you unlock a new card.':(earned?'Place all '+total+' in the right order for a perfect round.':'Place all '+total+' in the right order to unlock Conquest.');
+   if(total===1)goal=stillLocked?'Place it in the right order to unlock a new card.':(earned?'Place it in the right order for a perfect round.':'Place it in the right order to unlock Conquest.');
+  const boxLine=(gamesPlayed()>=5&&new Date()<new Date(2026,11,19))?'<p class="lead" id="boxline"><a href="'+BUY+'?utm_source=discovery&utm_content=run5" target="_blank" rel="noopener">Enjoying it? Play it round the table: get the box in time for Christmas</a></p>':'';
  const end=$('#end');
  const pips=Array.from({length:total},(_,i)=>'<i'+(i<nRight?' class="on"':'')+'></i>').join('');
  end.innerHTML='<div class="ep dsc miss" role="dialog" aria-label="Have another go">'+
-  '<div class="mhead"><div class="mpips" role="img" aria-label="'+nRight+' of '+total+' in the right place">'+pips+'</div>'+
-  '<p class="scl"><b>Not quite this time.</b> '+nRight+' of '+total+' in the right place.</p>'+mline+'</div>'+
+  '<div class="mhead"><div class="mpips" role="img" aria-label="'+(one?one.replace(/&/g,'&amp;').replace(/"/g,'&quot;'):nRight+' of '+total+' in the right place')+'">'+pips+'</div>'+
+  '<p class="scl">'+(one||'<b>Not quite this time.</b> '+nRight+' of '+total+' in the right place.')+'</p>'+mline+'</div>'+
   '<div class="mmain"><div class="mrew"><div class="mq" aria-hidden="true"><span class="qm">?</span><span class="sh"></span></div><p class="goal">'+goal+'</p></div>'+
   '<button type="button" class="btn playagain" id="again">Have another go</button>'+
   '<p class="tryn">Your cards come in a new order each round.</p>'+
