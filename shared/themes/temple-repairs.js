@@ -1,4 +1,4 @@
-/* The Temple Repairs: shared theme helper for Discovery (preview /discovery-next/).
+/* The Temple Repairs: shared theme helper for Discovery (/discovery/).
    Adds the land and lighting layers if the page did not include them, and records the land name.
    No game logic, scoring, saved progress, sign-in or leaderboard code is touched here. */
 (function(){
@@ -8,10 +8,10 @@
     game: 'discovery',
     fonts: { display: "'Cinzel',serif", body: "'EB Garamond',Georgia,serif" },
     art: {
-      phone: '../discovery-next/art/temple-repairs-phone.png?v=2',
-      desktop: '../discovery-next/art/temple-repairs-desktop.png',
-      lightingPhone: '../discovery-next/art/lighting-phone.png',
-      lightingDesktop: '../discovery-next/art/lighting-desktop.png'
+      phone: '../discovery/art/temple-repairs-phone.png?v=2',
+      desktop: '../discovery/art/temple-repairs-desktop.png',
+      lightingPhone: '../discovery/art/lighting-phone.png',
+      lightingDesktop: '../discovery/art/lighting-desktop.png'
     }
   };
   function ensure(){

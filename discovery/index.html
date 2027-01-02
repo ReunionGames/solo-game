@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Game Mode: Discovery</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* v5.10.0 (13 Dec 2026) Luke 13 Dec (via GB): Discovery has no scoreboard any more. The missed-round end panel is now a have-another-go panel (what was wrong, what to do next, Have another go); the header High score, the count-up scoreboard, the New high score pop-up, View scoreboard and the portal's Discovery score boxes are gone. The Not quite explanation keeps 'comes after X and before Y' and adds the period: 'This event happens during the period of [Period]. This period happens after [earlier period on your timeline] and before [later period on your timeline].' Conquest and its scoreboard are untouched. */
 /* v5.9.10 (6 Dec 2026) Luke t726u: the green buy button on the free sign-up gate now reads 'Buy the boxed card game' (same shop link and green style). BUILD bumped. */
@@ -755,7 +755,10 @@ html.short #ckMsOv.ms-ts p:not(.ms-kicker){margin-bottom:8px}
 html.short #ckMsOv.ms-ts .ms-rule{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){#ckMsOv.ms-ts.open .ms-lock{display:none}}
 @media (prefers-reduced-motion:reduce){#ckMsOv.rattle .ms-lock svg,#ckMsOv.open .ms-lock svg,#ckMsOv.open .ms-sparks i{animation:none}#ckMsOv.open .ms-lock{display:none}#ckMsOv .ms-emblem{transition:none}}
-</style></head><body>
+</style><link rel="stylesheet" href="../shared/themes/temple-repairs.css?v=5">
+<script src="../shared/themes/temple-repairs.js?v=3"></script>
+</head><body class="temple-repairs">
+<div id="trRoom" aria-hidden="true"></div><div id="trLight" aria-hidden="true"></div>
 <div id="vs"></div>
 <div id="app">
 <header><div class="brand"><b>Game Mode: Discovery</b></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
@@ -1660,7 +1663,7 @@ let NEWBEST_SND='ding',scoreLoading=false,scoreSrcs=[],chimeSrcs=[],pendChimes=n
 const SCORE_MUSIC_FADE=.5,CU_DELAY=600,CU_STEP=75,CU_RATE=1.06;
 function loadScoreSnds(){if(scoreLoading||!actx)return;scoreLoading=true;const a=document.createElement('audio'),ogg=!!(a.canPlayType&&a.canPlayType('audio/ogg; codecs=vorbis'));
  const fileSnds=Object.assign({streakpop:'../discovery/audio/streakpop-B'},SCORE_SND,CHIME_SND);
- Object.keys(fileSnds).forEach(k=>{const exts=ogg?['.ogg','.mp3']:['.mp3'];const next=list=>{if(!list.length)return;fetch(fileSnds[k]+list[0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>new Promise((res,rej)=>actx.decodeAudioData(buf,res,rej))).then(b=>{bufs[k]=b;flushPend(k);flushPendChimes()}).catch(()=>next(list.slice(1)))};next(exts)})}
+ Object.keys(fileSnds).forEach(k=>{const exts=ogg&&!Object.prototype.hasOwnProperty.call(CHIME_SND,k)?['.ogg','.mp3']:['.mp3'];   /* The three bonus chimes exist only as MP3: load that file directly. */const next=list=>{if(!list.length)return;fetch(fileSnds[k]+list[0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>new Promise((res,rej)=>actx.decodeAudioData(buf,res,rej))).then(b=>{bufs[k]=b;flushPend(k);flushPendChimes()}).catch(()=>next(list.slice(1)))};next(exts)})}
 function flushPendChimes(){if(!pendChimes)return;if(!pendChimes.kinds.every(k=>bufs[k]))return;const p=pendChimes;pendChimes=null;if(performance.now()-p.t<800&&!quiet())playBonusChimes(p.kinds)}
 function cutChimes(){chimeSrcs.forEach(s=>{try{s.stop(0)}catch(e){}});chimeSrcs=[];pendChimes=null}
 function playBonusChimes(kinds){window.__ev&&window.__ev.push((quiet()?'muted:':'snd:')+'chimes:'+(kinds||[]).join('+'));if(quiet()||!actx||!kinds||!kinds.length)return;
@@ -1724,13 +1727,22 @@ function endOld(r){const {nRight,perfect,stillLocked}=r,total=r.total,earned=(ty
  const missed=(r.placeLog||[]).filter(e=>!e.ok).map(e=>byId(e.id)).filter(Boolean);
  const b=t=>'<b>'+t+'</b>',names=missed.map(c=>b(c.title));
  const mline=missed.length?'<p class="mlist">Not in the right place: '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0])+'.</p>':'';
- const goal=stillLocked?'Place all '+total+' in the right order and you unlock a new card.':(earned?'Place all '+total+' in the right order for a perfect round.':'Place all '+total+' in the right order to unlock Conquest.');
- const boxLine=(gamesPlayed()>=5&&new Date()<new Date(2026,11,19))?'<p class="lead" id="boxline"><a href="'+BUY+'?utm_source=discovery&utm_content=run5" target="_blank" rel="noopener">Enjoying it? Play it round the table: get the box in time for Christmas</a></p>':'';
+   /* One-card round: explain with the real card titles and the order in the game data. */
+  let one='';
+  if(total===1&&missed.length===1){
+   const c=missed[0],others=tl.filter(x=>x.c&&x.c.id!==c.id).map(x=>x.c);
+   const k=tl.findIndex(x=>x.c&&x.c.id===c.id);
+   const anchor=others.length===1?others[0]:((tl[k+1]&&tl[k+1].c)||(tl[k-1]&&tl[k-1].c)||others[0]);
+   if(anchor)one='Not quite: '+c.title+' comes '+(key(c)<key(anchor)?'before':'after')+' '+anchor.title;
+  }
+  let goal=stillLocked?'Place all '+total+' in the right order and you unlock a new card.':(earned?'Place all '+total+' in the right order for a perfect round.':'Place all '+total+' in the right order to unlock Conquest.');
+   if(total===1)goal=stillLocked?'Place it in the right order to unlock a new card.':(earned?'Place it in the right order for a perfect round.':'Place it in the right order to unlock Conquest.');
+  const boxLine=(gamesPlayed()>=5&&new Date()<new Date(2026,11,19))?'<p class="lead" id="boxline"><a href="'+BUY+'?utm_source=discovery&utm_content=run5" target="_blank" rel="noopener">Enjoying it? Play it round the table: get the box in time for Christmas</a></p>':'';
  const end=$('#end');
  const pips=Array.from({length:total},(_,i)=>'<i'+(i<nRight?' class="on"':'')+'></i>').join('');
  end.innerHTML='<div class="ep dsc miss" role="dialog" aria-label="Have another go">'+
-  '<div class="mhead"><div class="mpips" role="img" aria-label="'+nRight+' of '+total+' in the right place">'+pips+'</div>'+
-  '<p class="scl"><b>Not quite this time.</b> '+nRight+' of '+total+' in the right place.</p>'+mline+'</div>'+
+  '<div class="mhead"><div class="mpips" role="img" aria-label="'+(one?one.replace(/&/g,'&amp;').replace(/"/g,'&quot;'):nRight+' of '+total+' in the right place')+'">'+pips+'</div>'+
+  '<p class="scl">'+(one||'<b>Not quite this time.</b> '+nRight+' of '+total+' in the right place.')+'</p>'+(one?'':mline)+'</div>'+
   '<div class="mmain"><div class="mrew"><div class="mq" aria-hidden="true"><span class="qm">?</span><span class="sh"></span></div><p class="goal">'+goal+'</p></div>'+
   '<button type="button" class="btn playagain" id="again">Have another go</button>'+
   '<p class="tryn">Your cards come in a new order each round.</p>'+
@@ -1766,7 +1778,7 @@ function viewTimeline(){$('#end').style.display='none';clearEnd();hideSbt();phas
  hr.innerHTML='<span class="big">Your timeline</span>';const acts=document.createElement('div');acts.className='vacts';
   const b=document.createElement('button');b.className='btn';b.id='restart';b.textContent=(lastRun&&!lastRun.perfect)?'Have another go':'Play next round';b.onclick=()=>{ui('tap');newRun()};
  acts.appendChild(b);hr.appendChild(acts);p.appendChild(hr);
- const v=document.createElement('div');v.className='vb';v.innerHTML='<b>'+nRight+' of '+total+'</b> in the right place';p.appendChild(v);s.appendChild(p);
+ const v=document.createElement('div');v.className='vb';if(total!==1){v.innerHTML='<b>'+nRight+' of '+total+'</b> in the right place';p.appendChild(v)}s.appendChild(p);
  timeline();$('#tl').scrollTop=0;b.focus({preventScroll:true})}
 function relayout(){applyFrame();if(!phase||!hand&&phase==='choose')return;if(phase==='review'){sizeStage('verdict');timeline();syncConquerFx();return}if(phase==='choose')renderStage();else sizeStage('verdict');if(phase==='choose')applyHandBar();if(phase==='flipping')fitFF();timeline();positionS0();positionUnlock();fitZoom();if(ycFor)ycCheck(ycFor);syncConquerFx()}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(relayout,120)});

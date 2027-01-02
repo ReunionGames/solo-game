@@ -1,23 +1,23 @@
-/* The Temple Repairs: shared theme for Discovery (preview /discovery-next/).
+/* The Temple Repairs: shared theme for Discovery (/discovery/).
    Outer courtyard of Solomon's Temple, Jerusalem, in the repairs of 2 Kings 22 (late Iron Age II).
    Standalone land (design principle P1). Conquest is a separate land and does not load this file.
    Art (Oholiab, passed by GB 2 Jan 2027), 2x, framed for 390x844 phone and 1280x800 desktop:
-     discovery-next/art/temple-repairs-phone.png    780x1688
-     discovery-next/art/temple-repairs-desktop.png  2560x1600
-     discovery-next/art/lighting-phone.png, lighting-desktop.png  warm edge lighting, centre alpha 0
+     discovery/art/temple-repairs-phone.png    780x1688
+     discovery/art/temple-repairs-desktop.png  2560x1600
+     discovery/art/lighting-phone.png, lighting-desktop.png  warm edge lighting, centre alpha 0
    Paths are relative to this file. Layers sit behind #app, like the Scroll House and Courtyard themes. */
 
 body.temple-repairs{
-  --tr-room:url("../../discovery-next/art/temple-repairs-desktop.png");
-  --tr-light:url("../../discovery-next/art/lighting-desktop.png");
+  --tr-room:url("../../discovery/art/temple-repairs-desktop.png");
+  --tr-light:url("../../discovery/art/lighting-desktop.png");
   --tr-stone:#CDB892;
   background-color:var(--tr-stone);
   background-image:none;
 }
 @media (max-width:699px){
   body.temple-repairs{
-    --tr-room:url("../../discovery-next/art/temple-repairs-phone.png?v=2");
-    --tr-light:url("../../discovery-next/art/lighting-phone.png");
+    --tr-room:url("../../discovery/art/temple-repairs-phone.png?v=2");
+    --tr-light:url("../../discovery/art/lighting-phone.png");
   }
 }
 
