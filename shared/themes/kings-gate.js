@@ -201,14 +201,17 @@
     }
     pendingToast = '';
     clearTimeout(toastTimer);
-    b.classList.remove('kg-win','kg-sequence','kg-panel','kg-review');
+    b.classList.remove('kg-win','kg-sequence','kg-panel','kg-review','kg-passage');
     b.style.removeProperty('--kg-board');
     if(end) syncToast();
   }
 
-  function paint(t, rm){
+  function paint(t, rm, swinging){
     var dl = el('kgDL'), dr = el('kgDR'), dark = el('kgDark'), light = el('kgLight');
     var e = ease(t);
+    // From the first swing frame, remove the dark doorway fill so the painted passage shows.
+    // Phone side covers stay until the doors finish, because they hide the painted open leaves.
+    if(rm || swinging) document.body.classList.add('kg-passage');
     if(rm){
       var gone = String(1 - e);
       if(dl){ dl.style.opacity = gone; dl.style.transform = 'scaleX(1)'; }
@@ -219,7 +222,7 @@
       var sx = 1 - e * 0.98;
       if(dl) dl.style.transform = 'scaleX(' + sx + ')';
       if(dr) dr.style.transform = 'scaleX(' + sx + ')';
-      var lt = clamp((t - 0.15) / 0.80);
+      var lt = clamp(t / 0.95);
       if(light){
         light.style.opacity = String(lt);
         light.style.transform = 'scale(' + (0.92 + 0.08 * lt) + ')';
@@ -333,7 +336,17 @@
       reveal();
     });
     var verse = makeOverlay('kgVerse');
-    verse.textContent = 'Lift up your heads, O gates';
+    verse.textContent = '';
+    ['Lift up your heads, you gates …','that the King of glory may come in.'].forEach(function(text){
+      var line = document.createElement('span');
+      line.className = 'kg-verse-line';
+      line.textContent = text;
+      verse.appendChild(line);
+    });
+    var ref = document.createElement('span');
+    ref.className = 'kg-verse-ref';
+    ref.textContent = 'Psalm 24:7 (NIV)';
+    verse.appendChild(ref);
     verse.setAttribute('aria-live','polite');
     verse.style.opacity = '0';
     observeToasts();
@@ -357,7 +370,7 @@
       } else {
         setBoard(0);
         var q = clamp((elapsed-fade)/dur);
-        if(!opened) paint(q,false);
+        if(!opened) paint(q,false,true);
         verse.style.opacity = String(clamp((q-.55)/.40));
       }
       if(elapsed >= fade + dur){

@@ -981,8 +981,8 @@ function mount() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 
-</script><!--ckacct:end--><link rel="stylesheet" href="../shared/themes/kings-gate.css?v=2">
-<script src="../shared/themes/kings-gate.js?v=2"></script>
+</script><!--ckacct:end--><link rel="stylesheet" href="../shared/themes/kings-gate.css?v=3">
+<script src="../shared/themes/kings-gate.js?v=3"></script>
 </head><body class="kings-gate">
 <div id="kgStage" aria-hidden="true"><div id="kgRoom"></div><div id="kgDark"></div><div id="kgDL"></div><div id="kgDR"></div><div id="kgLight"></div><div id="kgShade"></div></div>
 
@@ -2013,12 +2013,13 @@ function starDing(i){window.__ev&&window.__ev.push((quiet()?'muted:':'snd:')+'st
 function starBoard(){const d=window.__disc||{};return d.board||runBoard}
 function lightStars(shown,animate){const pts=$('#pts');if(!pts)return;const svgs=[...pts.querySelectorAll('.stars svg')],n=starsForScore(starBoard(),shown);svgs.forEach((sv,i)=>{if(i<n&&!sv.classList.contains('lit')){sv.classList.add('lit');if(animate&&!RM.matches){sv.classList.remove('pop');void sv.getBoundingClientRect();sv.classList.add('pop');starDing(i)}window.__ev.push('star:'+(i+1))}else if(i>=n)sv.classList.remove('lit','pop')});pts.dataset.stars=n}
 function showNextStar(){const el=$('#nextstar'),d=window.__disc;if(!el||!d)return;const g=nextStarGap(starBoard(),d.score);if(g>0){el.textContent=g+(g===1?' point':' points')+' to the next star';el.hidden=false}else{el.textContent='';el.hidden=true}}
-function countUp(){if(kgWinPending){kgWinPending=false;const tok=endTok;kgWinReveal=()=>{if(tok===endTok&&phase==='over')countUp()};return}const tok=endTok,d=window.__disc||{},big=$('#end .big'),pts=$('#pts');if(!big)return;const v=+big.dataset.v||0,rows=[...document.querySelectorAll('#end .rows>div')];
+function countUp(kgInstant){if(kgWinPending){kgWinPending=false;const tok=endTok;kgWinReveal=()=>{if(tok===endTok&&phase==='over')countUp(true)};return}const tok=endTok,d=window.__disc||{},big=$('#end .big'),pts=$('#pts');if(!big)return;const v=+big.dataset.v||0,rows=[...document.querySelectorAll('#end .rows>div')];
  let done=false;const ok=()=>tok===endTok&&!done&&phase==='over';
  const land=()=>{if(!ok())return;done=true;cutScore();rows.forEach(r=>{r.classList.add('on');r.querySelector('b').textContent=r.dataset.v});big.textContent=v;pts.classList.add('on','landed');const pers=$('#pers');if(pers)pers.classList.add('on');
   applyRowBests(!d.newHS);if(d.newHS){playScore(NEWBEST_SND);celebrate()}else playScore('endnote');
   lightStars(v,false);showNextStar();
   d.counted=true;window.__ev.push('counted');scheduleUnlock()};
+ if(kgInstant===true){pts.classList.add('rm');land();return}
  if(RM.matches){pts.classList.add('rm');endLater(land,TEST?0:CU_DELAY);return}
  const e1=$('#end .e1');if(e1)e1.onclick=()=>{if(ok()){window.__ev.push('skip');land()}};
  let t=TEST?0:CU_DELAY;const RD=TEST?10:380,RG=TEST?5:170,RDS=TEST?8:220,RGS=TEST?4:80;
