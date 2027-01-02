@@ -699,3 +699,29 @@ body.scroll-house.scroll-house-epic #laneGlow{display:none!important}
 /* During answer feedback, show the correct/wrong sprite's own rim. */
 body.scroll-house .pad.jar-ok[aria-pressed="true"]::before,
 body.scroll-house .pad.jar-no[aria-pressed="true"]::before{display:none}
+
+/* Blitz only: restore period hues under the warm night lighting.
+   The existing multiply layer retains the engraved luminance. */
+body.scroll-house.scroll-house-epic .pad::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  -webkit-mask:url("scroll-house-jar-mask.webp") center/100% 100% no-repeat;
+  mask:url("scroll-house-jar-mask.webp") center/100% 100% no-repeat;
+  background-color:var(--jar-night-color,var(--jar-color));
+  mix-blend-mode:color;
+  opacity:var(--jar-night-opacity,.65);
+  z-index:1;
+}
+body.scroll-house.scroll-house-epic .pad.jar-ok::after,
+body.scroll-house.scroll-house-epic .pad.jar-no::after{
+  display:none;
+}
+body.scroll-house.scroll-house-epic .pad[data-p="1"]{--jar-night-color:#0A5ED9}
+body.scroll-house.scroll-house-epic .pad[data-p="2"]{--jar-night-color:#854DD9}
+body.scroll-house.scroll-house-epic .pad[data-p="3"]{--jar-night-color:#D93033}
+body.scroll-house.scroll-house-epic .pad[data-p="4"]{--jar-night-color:#D9660A}
+body.scroll-house.scroll-house-epic .pad[data-p="5"]{--jar-night-color:#D99D07}
+body.scroll-house.scroll-house-epic .pad[data-p="6"]{--jar-night-color:#36D946}
+body.scroll-house.scroll-house-epic .pad[data-p="7"]{--jar-night-color:#06A0D9}
