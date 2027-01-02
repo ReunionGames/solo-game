@@ -22,32 +22,32 @@
 
 /* Room backgrounds (relative to /shared/themes/scroll-house.css) */
 body.scroll-house{
-  --sh-room:url("../../period-catch-next/art/scroll-house-catch-desktop.webp");
-  --sh-light:url("../../period-catch-next/art/lighting-desktop.webp");
+  --sh-room:url("../../falling-cards/art/scroll-house-catch-desktop.webp");
+  --sh-light:url("../../falling-cards/art/lighting-desktop.webp");
   background-color:#1a0d08;
   background-image:none;
 }
 @media (max-width:699px){
   body.scroll-house{
-    --sh-room:url("../../period-catch-next/art/scroll-house-catch-phone.webp");
-    --sh-light:url("../../period-catch-next/art/lighting-phone.webp");
+    --sh-room:url("../../falling-cards/art/scroll-house-catch-phone.webp");
+    --sh-light:url("../../falling-cards/art/lighting-phone.webp");
   }
 }
 
 body.scroll-house.scroll-house-epic{
-  --sh-room:url("../../period-blitz-next/art/scroll-house-blitz-desktop.webp");
-  --sh-light:url("../../period-blitz-next/art/lighting-desktop.webp");
-  --sh-rain:url("../../period-blitz-next/art/anim/rain-desktop-scroll-tile.webp");
-  --sh-lightning:url("../../period-blitz-next/art/anim/lightning-flash-desktop.webp");
-  --sh-lamp:url("../../period-blitz-next/art/anim/lamp-flicker-desktop.webp");
+  --sh-room:url("../../period-blitz/art/scroll-house-blitz-desktop.webp");
+  --sh-light:url("../../period-blitz/art/lighting-desktop.webp");
+  --sh-rain:url("../../period-blitz/art/anim/rain-desktop-scroll-tile.webp");
+  --sh-lightning:url("../../period-blitz/art/anim/lightning-flash-desktop.webp");
+  --sh-lamp:url("../../period-blitz/art/anim/lamp-flicker-desktop.webp");
 }
 @media (max-width:699px){
   body.scroll-house.scroll-house-epic{
-    --sh-room:url("../../period-blitz-next/art/scroll-house-blitz-phone.webp");
-    --sh-light:url("../../period-blitz-next/art/lighting-phone.webp");
-    --sh-rain:url("../../period-blitz-next/art/anim/rain-phone-scroll-tile.webp");
-    --sh-lightning:url("../../period-blitz-next/art/anim/lightning-flash-phone.webp");
-    --sh-lamp:url("../../period-blitz-next/art/anim/lamp-flicker-phone.webp");
+    --sh-room:url("../../period-blitz/art/scroll-house-blitz-phone.webp");
+    --sh-light:url("../../period-blitz/art/lighting-phone.webp");
+    --sh-rain:url("../../period-blitz/art/anim/rain-phone-scroll-tile.webp");
+    --sh-lightning:url("../../period-blitz/art/anim/lightning-flash-phone.webp");
+    --sh-lamp:url("../../period-blitz/art/anim/lamp-flicker-phone.webp");
   }
 }
 
@@ -328,32 +328,32 @@ body.scroll-house .pad[data-p="6"]{--num-y:59.02%}
 body.scroll-house .pad[data-p="7"]{--num-y:65.04%}
 
 /* Catch (day) jar sprite URLs */
-body.scroll-house .pad[data-p="1"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-1.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-1-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-1-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-1-wrong.webp?v=4")}
-body.scroll-house .pad[data-p="2"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-2.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-2-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-2-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-2-wrong.webp?v=4")}
-body.scroll-house .pad[data-p="3"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-3.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-3-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-3-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-3-wrong.webp?v=4")}
-body.scroll-house .pad[data-p="4"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-4.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-4-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-4-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-4-wrong.webp?v=4")}
-body.scroll-house .pad[data-p="5"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-5.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-5-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-5-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-5-wrong.webp?v=4")}
-body.scroll-house .pad[data-p="6"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-6.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-6-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-6-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-6-wrong.webp?v=4")}
-body.scroll-house .pad[data-p="7"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-7.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-7-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-7-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-7-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="1"]{--jar-idle:url("../../falling-cards/art/buttons/jar-button-1.webp?v=4");--jar-active:url("../../falling-cards/art/buttons/jar-button-1-active.webp?v=4");--jar-correct:url("../../falling-cards/art/buttons/jar-button-1-correct.webp?v=4");--jar-wrong:url("../../falling-cards/art/buttons/jar-button-1-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="2"]{--jar-idle:url("../../falling-cards/art/buttons/jar-button-2.webp?v=4");--jar-active:url("../../falling-cards/art/buttons/jar-button-2-active.webp?v=4");--jar-correct:url("../../falling-cards/art/buttons/jar-button-2-correct.webp?v=4");--jar-wrong:url("../../falling-cards/art/buttons/jar-button-2-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="3"]{--jar-idle:url("../../falling-cards/art/buttons/jar-button-3.webp?v=4");--jar-active:url("../../falling-cards/art/buttons/jar-button-3-active.webp?v=4");--jar-correct:url("../../falling-cards/art/buttons/jar-button-3-correct.webp?v=4");--jar-wrong:url("../../falling-cards/art/buttons/jar-button-3-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="4"]{--jar-idle:url("../../falling-cards/art/buttons/jar-button-4.webp?v=4");--jar-active:url("../../falling-cards/art/buttons/jar-button-4-active.webp?v=4");--jar-correct:url("../../falling-cards/art/buttons/jar-button-4-correct.webp?v=4");--jar-wrong:url("../../falling-cards/art/buttons/jar-button-4-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="5"]{--jar-idle:url("../../falling-cards/art/buttons/jar-button-5.webp?v=4");--jar-active:url("../../falling-cards/art/buttons/jar-button-5-active.webp?v=4");--jar-correct:url("../../falling-cards/art/buttons/jar-button-5-correct.webp?v=4");--jar-wrong:url("../../falling-cards/art/buttons/jar-button-5-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="6"]{--jar-idle:url("../../falling-cards/art/buttons/jar-button-6.webp?v=4");--jar-active:url("../../falling-cards/art/buttons/jar-button-6-active.webp?v=4");--jar-correct:url("../../falling-cards/art/buttons/jar-button-6-correct.webp?v=4");--jar-wrong:url("../../falling-cards/art/buttons/jar-button-6-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="7"]{--jar-idle:url("../../falling-cards/art/buttons/jar-button-7.webp?v=4");--jar-active:url("../../falling-cards/art/buttons/jar-button-7-active.webp?v=4");--jar-correct:url("../../falling-cards/art/buttons/jar-button-7-correct.webp?v=4");--jar-wrong:url("../../falling-cards/art/buttons/jar-button-7-wrong.webp?v=4")}
 
 /* Blitz (night, desktop) jar sprite URLs */
-body.scroll-house.scroll-house-epic .pad[data-p="1"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-1.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-1-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-1-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-1-wrong.webp?v=4")}
-body.scroll-house.scroll-house-epic .pad[data-p="2"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-2.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-2-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-2-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-2-wrong.webp?v=4")}
-body.scroll-house.scroll-house-epic .pad[data-p="3"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-3.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-3-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-3-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-3-wrong.webp?v=4")}
-body.scroll-house.scroll-house-epic .pad[data-p="4"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-4.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-4-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-4-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-4-wrong.webp?v=4")}
-body.scroll-house.scroll-house-epic .pad[data-p="5"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-5.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-5-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-5-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-5-wrong.webp?v=4")}
-body.scroll-house.scroll-house-epic .pad[data-p="6"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-6.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-6-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-6-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-6-wrong.webp?v=4")}
-body.scroll-house.scroll-house-epic .pad[data-p="7"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-7.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-7-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-7-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-7-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="1"]{--jar-idle:url("../../period-blitz/art/buttons/jar-button-1.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/jar-button-1-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/jar-button-1-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/jar-button-1-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="2"]{--jar-idle:url("../../period-blitz/art/buttons/jar-button-2.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/jar-button-2-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/jar-button-2-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/jar-button-2-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="3"]{--jar-idle:url("../../period-blitz/art/buttons/jar-button-3.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/jar-button-3-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/jar-button-3-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/jar-button-3-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="4"]{--jar-idle:url("../../period-blitz/art/buttons/jar-button-4.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/jar-button-4-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/jar-button-4-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/jar-button-4-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="5"]{--jar-idle:url("../../period-blitz/art/buttons/jar-button-5.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/jar-button-5-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/jar-button-5-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/jar-button-5-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="6"]{--jar-idle:url("../../period-blitz/art/buttons/jar-button-6.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/jar-button-6-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/jar-button-6-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/jar-button-6-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="7"]{--jar-idle:url("../../period-blitz/art/buttons/jar-button-7.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/jar-button-7-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/jar-button-7-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/jar-button-7-wrong.webp?v=4")}
 
 /* Blitz (night, phone) jar sprite URLs — separate set for phone lamp position */
 @media (max-width:699px){
-  body.scroll-house.scroll-house-epic .pad[data-p="1"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-1.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-1-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-1-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-1-wrong.webp?v=4")}
-  body.scroll-house.scroll-house-epic .pad[data-p="2"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-2.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-2-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-2-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-2-wrong.webp?v=4")}
-  body.scroll-house.scroll-house-epic .pad[data-p="3"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-3.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-3-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-3-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-3-wrong.webp?v=4")}
-  body.scroll-house.scroll-house-epic .pad[data-p="4"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-4.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-4-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-4-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-4-wrong.webp?v=4")}
-  body.scroll-house.scroll-house-epic .pad[data-p="5"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-5.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-5-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-5-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-5-wrong.webp?v=4")}
-  body.scroll-house.scroll-house-epic .pad[data-p="6"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-6.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-6-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-6-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-6-wrong.webp?v=4")}
-  body.scroll-house.scroll-house-epic .pad[data-p="7"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-7.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-7-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-7-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-7-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="1"]{--jar-idle:url("../../period-blitz/art/buttons/phone/jar-button-1.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/phone/jar-button-1-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/phone/jar-button-1-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/phone/jar-button-1-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="2"]{--jar-idle:url("../../period-blitz/art/buttons/phone/jar-button-2.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/phone/jar-button-2-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/phone/jar-button-2-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/phone/jar-button-2-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="3"]{--jar-idle:url("../../period-blitz/art/buttons/phone/jar-button-3.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/phone/jar-button-3-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/phone/jar-button-3-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/phone/jar-button-3-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="4"]{--jar-idle:url("../../period-blitz/art/buttons/phone/jar-button-4.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/phone/jar-button-4-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/phone/jar-button-4-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/phone/jar-button-4-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="5"]{--jar-idle:url("../../period-blitz/art/buttons/phone/jar-button-5.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/phone/jar-button-5-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/phone/jar-button-5-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/phone/jar-button-5-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="6"]{--jar-idle:url("../../period-blitz/art/buttons/phone/jar-button-6.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/phone/jar-button-6-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/phone/jar-button-6-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/phone/jar-button-6-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="7"]{--jar-idle:url("../../period-blitz/art/buttons/phone/jar-button-7.webp?v=4");--jar-active:url("../../period-blitz/art/buttons/phone/jar-button-7-active.webp?v=4");--jar-correct:url("../../period-blitz/art/buttons/phone/jar-button-7-correct.webp?v=4");--jar-wrong:url("../../period-blitz/art/buttons/phone/jar-button-7-wrong.webp?v=4")}
 }
 
 /* Scroll House panels: carved limestone-and-timber scriptorium frame (distinct from Courtyard) */

@@ -44,8 +44,8 @@
   function preloadJarStates(){
     var epic = document.body && document.body.classList.contains('scroll-house-epic');
     var base = epic
-      ? ((window.innerWidth < 700) ? '../period-blitz-next/art/buttons/phone/' : '../period-blitz-next/art/buttons/')
-      : '../period-catch-next/art/buttons/';
+      ? ((window.innerWidth < 700) ? '../period-blitz/art/buttons/phone/' : '../period-blitz/art/buttons/')
+      : '../falling-cards/art/buttons/';
     var states = ['active', 'correct', 'wrong'];
     for(var p = 1; p <= 7; p++){
       for(var i = 0; i < states.length; i++){
