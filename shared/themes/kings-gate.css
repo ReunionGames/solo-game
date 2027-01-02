@@ -1,23 +1,23 @@
-/* The King's Gate: shared theme for Conquest (preview /conquest-next/).
+/* The King's Gate: shared theme for Conquest (/conquest/).
    Jerusalem's royal city gate, Iron Age II Judah. Conquest is Discovery's advanced partner
    and uses this separate land, not The Temple Repairs.
    Art (passed by GB), 2x, framed for 390x844 phone and 1280x800 desktop:
-     conquest-next/art/kings-gate-phone.png     780x1688
-     conquest-next/art/kings-gate-desktop.png   2560x1600
-     conquest-next/art/lighting-*.png           warm edge lighting, centre alpha 0
-     conquest-next/art/win/                     closed doors, dark fill, doorway light
+     conquest/art/kings-gate-phone.png     780x1688
+     conquest/art/kings-gate-desktop.png   2560x1600
+     conquest/art/lighting-*.png           warm edge lighting, centre alpha 0
+     conquest/art/win/                     closed doors, dark fill, doorway light
    Paths are relative to this file. The delivered paintings are already shifted down
    (phone 76 px, desktop 150 px, at 2x) so the instruction clears the merlons.
    #kgStage is sized in JS to the cover-fitted painting, anchored to the top, so the
    win layers stay registered with the background on every viewport, including 320x568. */
 
 body.kings-gate{
-  --kg-room:url("../../conquest-next/art/kings-gate-desktop.png");
-  --kg-lightbg:url("../../conquest-next/art/lighting-desktop.png");
-  --kg-dark:url("../../conquest-next/art/win/gate-dark-desktop.png");
-  --kg-dl:url("../../conquest-next/art/win/gate-door-left-desktop.png");
-  --kg-dr:url("../../conquest-next/art/win/gate-door-right-desktop.png");
-  --kg-glow:url("../../conquest-next/art/win/gate-light-desktop.png");
+  --kg-room:url("../../conquest/art/kings-gate-desktop.png");
+  --kg-lightbg:url("../../conquest/art/lighting-desktop.png");
+  --kg-dark:url("../../conquest/art/win/gate-dark-desktop.png");
+  --kg-dl:url("../../conquest/art/win/gate-door-left-desktop.png");
+  --kg-dr:url("../../conquest/art/win/gate-door-right-desktop.png");
+  --kg-glow:url("../../conquest/art/win/gate-light-desktop.png");
   --kg-stone:#CDB892;
   --kg-hl:33.203125%;
   --kg-hr:67.265625%;
@@ -26,12 +26,12 @@ body.kings-gate{
 }
 @media (max-width:699px){
   body.kings-gate{
-    --kg-room:url("../../conquest-next/art/kings-gate-phone.png");
-    --kg-lightbg:url("../../conquest-next/art/lighting-phone.png");
-    --kg-dark:url("../../conquest-next/art/win/gate-dark-phone.png");
-    --kg-dl:url("../../conquest-next/art/win/gate-door-left-phone.png");
-    --kg-dr:url("../../conquest-next/art/win/gate-door-right-phone.png");
-    --kg-glow:url("../../conquest-next/art/win/gate-light-phone.png");
+    --kg-room:url("../../conquest/art/kings-gate-phone.png");
+    --kg-lightbg:url("../../conquest/art/lighting-phone.png");
+    --kg-dark:url("../../conquest/art/win/gate-dark-phone.png");
+    --kg-dl:url("../../conquest/art/win/gate-door-left-phone.png");
+    --kg-dr:url("../../conquest/art/win/gate-door-right-phone.png");
+    --kg-glow:url("../../conquest/art/win/gate-light-phone.png");
     --kg-hl:34.102564%;
     --kg-hr:65.897436%;
   }

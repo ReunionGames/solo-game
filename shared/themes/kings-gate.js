@@ -1,4 +1,4 @@
-/* The King's Gate: shared theme helper for Conquest (preview /conquest-next/).
+/* The King's Gate: shared theme helper for Conquest (/conquest/).
    Sizes the land to the cover-fitted painting and plays the win moment.
    Game logic, scoring, saved progress, sign-in and leaderboards are not decided here.
    onEnd(perfect) is called from the existing end of over(), after renderEnd.

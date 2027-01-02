@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <title>Chronicles of the Kingdom: Game Mode: Conquest</title>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* v5.9.5 (23 Nov 2026, beta) Luke's sound pick: one card sound (existing clack) and one button sound (uitap = select_001) for every action that had no sound in v5.9.2; open/close/toggle sounds removed. */
 /* v5.9.4 (23 Nov 2026, beta) rebuilt from v5.9.2 + the v5.9.3 quiet sounds, ui() deferred to after the unlock path; iPhone silent switch inside the Wix iframe: silent <audio> loop now also runs there. */
@@ -55,7 +55,7 @@ header{flex:none;display:flex;justify-content:space-between;align-items:center;g
 .vb{font-size:16px;line-height:1.25;margin-top:1px}.vb b{color:var(--burg)}
 .nbst .lg{display:none}
 /* the flip words */
-.ff{display:inline-block;font-family:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;font-weight:700;font-size:60px;line-height:1.02;color:#fff;-webkit-text-stroke:max(5px,.09em) #28140E;paint-order:stroke fill;text-shadow:0 .06em .06em rgba(40,20,14,.55);letter-spacing:.5px;white-space:nowrap}
+.ff{display:inline-block;font-family:'Cinzel',serif;font-weight:700;font-size:60px;line-height:1.02;color:#fff;-webkit-text-stroke:max(5px,.09em) #28140E;paint-order:stroke fill;text-shadow:0 .06em .06em rgba(40,20,14,.55);letter-spacing:.5px;white-space:nowrap}
 .ff i{font-style:normal;display:inline-block;margin:0 .1em;opacity:0;transform:scale(.5);animation:ffpop .22s cubic-bezier(.34,1.9,.64,1) forwards}
 .ff.st i{display:block;margin:0}
 .ff.q i{animation-duration:.15s;animation-delay:.1s}
@@ -372,7 +372,7 @@ header{position:relative;z-index:7}
 #yesbk .ff i{display:inline-block;margin:0}
 @media (prefers-reduced-motion:reduce){#yesbk{transition:opacity .9s ease!important}#yesbk .ff i{animation:none;opacity:1;transform:none}}
 /* Luke t238u: a big 0 flies into the streak disc after Streak broken finishes */
-.zfly{position:fixed;z-index:41;pointer-events:none;font-family:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;font-weight:700;line-height:1;color:#9c1c14;-webkit-text-stroke:max(4px,.08em) #F4E8CB;paint-order:stroke fill;text-shadow:0 .06em .08em rgba(40,20,14,.45);transform:translate(-50%,-50%);white-space:nowrap}
+.zfly{position:fixed;z-index:41;pointer-events:none;font-family:'Cinzel',serif;font-weight:700;line-height:1;color:#9c1c14;-webkit-text-stroke:max(4px,.08em) #F4E8CB;paint-order:stroke fill;text-shadow:0 .06em .08em rgba(40,20,14,.45);transform:translate(-50%,-50%);white-space:nowrap}
 #end .ep.dsc{max-width:440px}
 /* Discovery v5 (Luke 24 Nov, t212u): no card-front strip; score is a stacked list; unlock sits under the score; New high score! over the top */
 #nhs{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);z-index:40;display:flex;align-items:center;justify-content:center;pointer-events:none;box-sizing:border-box;padding:12px;transition:opacity .4s;opacity:1}
@@ -540,7 +540,7 @@ header{position:relative;z-index:7}
 @keyframes ptstack{0%{opacity:1;transform:translate(-50%,-50%) translateY(0)}70%{opacity:1;transform:translate(-50%,-50%) translateY(-24px)}100%{opacity:0;transform:translate(-50%,-50%) translateY(-36px)}}
 .ptstack.rm{animation:ptstackFade 1.5s ease-out both}
 @keyframes ptstackFade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
-.ptpop{position:relative;left:auto;top:auto;transform:none;font-family:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;font-weight:700;font-size:31px;line-height:1.05;letter-spacing:.3px;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:max(3px,.11em) #28140E;text-shadow:0 .06em .06em rgba(40,20,14,.5);pointer-events:none;opacity:1;animation:ptline .28s ease-out var(--dl,0s) both}   /* ~1.4x the old 22px, dark outline kept (Luke t388u). Resting opacity is 1 so TEST (animation:none) still shows the stack. */
+.ptpop{position:relative;left:auto;top:auto;transform:none;font-family:'Cinzel',serif;font-weight:700;font-size:31px;line-height:1.05;letter-spacing:.3px;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:max(3px,.11em) #28140E;text-shadow:0 .06em .06em rgba(40,20,14,.5);pointer-events:none;opacity:1;animation:ptline .28s ease-out var(--dl,0s) both}   /* ~1.4x the old 22px, dark outline kept (Luke t388u). Resting opacity is 1 so TEST (animation:none) still shows the stack. */
 .ptpop .ff{font-size:inherit;line-height:inherit;-webkit-text-stroke:inherit;text-shadow:inherit;color:inherit;filter:none}
 .ptpop .ff i{opacity:1;transform:none;animation:none;margin:0}
 .ptpop.base{color:#FFFDF8;-webkit-text-stroke:max(3px,.12em) #28140E;text-shadow:0 1px 0 #28140E,0 .06em .08em rgba(40,20,14,.55)}
@@ -912,7 +912,7 @@ function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function setMsg(m) { S.msg = m || ''; if (m && gateShown()) toast(m); }
 var toastT = 0;
-function toast(m) { if (!ui.toast) return; ui.toast.textContent = m; ui.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { ui.toast.classList.remove('on'); }, 3500); }
+function toast(m) { if (!ui.toast) return; ui.toast.textContent = m; ui.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { ui.toast.classList.remove('on'); }, 3500 + (document.body.classList.contains('kg-sequence') ? 3000 : 0)); }
 function render() {
   if (!ui.row) return; var r = ui.row;
   if (!loggedIn()) {
@@ -981,7 +981,11 @@ function mount() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 
-</script><!--ckacct:end--></head><body>
+</script><!--ckacct:end--><link rel="stylesheet" href="../shared/themes/kings-gate.css?v=6">
+<script src="../shared/themes/kings-gate.js?v=6"></script>
+</head><body class="kings-gate">
+<div id="kgStage" aria-hidden="true"><div id="kgRoom"></div><div id="kgDark"></div><div id="kgDL"></div><div id="kgDR"></div><div id="kgLight"></div><div id="kgShade"></div></div>
+
 <div id="vs"></div>
 <div id="app">
 <header><div class="brand"><b>Conquest</b><span id="modeLen" class="mlen">52 cards</span><span id="demoTag" hidden style="display:none!important;margin-left:8px;font-size:14px;font-weight:600;padding:1px 9px;border:1.5px solid var(--gold,#E9D29E);border-radius:999px;white-space:nowrap">Demo &middot; 13 cards</span></div><div id="hr"><div id="stats" aria-live="polite"></div><button id="rst" type="button" title="Restart this run" aria-label="Restart" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rsl">Restart</span></button><button id="pzb" type="button" title="Pause and settings" aria-label="Pause and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="set" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="mute" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w w1" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w w2" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="fx"></div></header>
@@ -1423,7 +1427,7 @@ function watchImg(img,face,src,pri){let n=0;face.classList.remove('fail');
 let bootDone=false;
 function scrollGameIntoView(){try{if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:'cotk-game-start',source:'solo-game'},'*')}catch(e){}window.__ev&&window.__ev.push('gameStartMsg')}}catch(e){}}
 addEventListener('click',()=>{if(bootDone)scrollGameIntoView()},{capture:true,once:true});
-function newRun(){if(bootDone)scrollGameIntoView();hintRestart(false);musicBegin();clearT();cutChimes();clearEnd();hideSbt();lastRun=null;$('#end').style.display='none';hideUnlock();const nh=$('#nhs');if(nh)nh.remove();hideYc();closeRsq();clearConquerFx();conquerTestArmed=CONQUERTEST;
+function newRun(){try{window.KingsGateTheme&&window.KingsGateTheme.close()}catch(e){}if(bootDone)scrollGameIntoView();hintRestart(false);musicBegin();clearT();cutChimes();clearEnd();hideSbt();lastRun=null;$('#end').style.display='none';hideUnlock();const nh=$('#nhs');if(nh)nh.remove();hideYc();closeRsq();clearConquerFx();conquerTestArmed=CONQUERTEST;
  if(placedPending){placedPending=false;placedSession=true;preloadOwned();showPlacedBoard();return}
  placedSession=false;preloadOwned();
  const pool=ownedDeck(),mid=pool.filter(c=>MID.includes(c.period)),start=shuffle((mid.length?mid:pool).slice())[0];
@@ -1902,7 +1906,7 @@ let NEWBEST_SND='ding',scoreLoading=false,scoreSrcs=[],chimeSrcs=[],pendChimes=n
 const SCORE_MUSIC_FADE=.5,CU_DELAY=600,CU_STEP=75,CU_RATE=1.06;
 function loadScoreSnds(){if(scoreLoading||!actx)return;scoreLoading=true;const a=document.createElement('audio'),ogg=!!(a.canPlayType&&a.canPlayType('audio/ogg; codecs=vorbis'));
  const fileSnds=Object.assign({},SCORE_SND,CHIME_SND);
- Object.keys(fileSnds).forEach(k=>{const exts=ogg?['.ogg','.mp3']:['.mp3'];const next=list=>{if(!list.length)return;fetch(fileSnds[k]+list[0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>new Promise((res,rej)=>actx.decodeAudioData(buf,res,rej))).then(b=>{bufs[k]=b;flushPend(k);flushPendChimes()}).catch(()=>next(list.slice(1)))};next(exts)})}
+ Object.keys(fileSnds).forEach(k=>{const exts=ogg&&!Object.prototype.hasOwnProperty.call(CHIME_SND,k)?['.ogg','.mp3']:['.mp3'];   /* The three bonus chimes exist only as MP3: load that file directly. */const next=list=>{if(!list.length)return;fetch(fileSnds[k]+list[0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>new Promise((res,rej)=>actx.decodeAudioData(buf,res,rej))).then(b=>{bufs[k]=b;flushPend(k);flushPendChimes()}).catch(()=>next(list.slice(1)))};next(exts)})}
 function flushPendChimes(){if(!pendChimes)return;if(!pendChimes.kinds.every(k=>bufs[k]))return;const p=pendChimes;pendChimes=null;if(performance.now()-p.t<800&&!quiet())playBonusChimes(p.kinds)}
 function cutChimes(){chimeSrcs.forEach(s=>{try{s.stop(0)}catch(e){}});chimeSrcs=[];pendChimes=null}
 function playBonusChimes(kinds){window.__ev&&window.__ev.push((quiet()?'muted:':'snd:')+'chimes:'+(kinds||[]).join('+'));if(quiet()||!actx||!kinds||!kinds.length)return;
@@ -1915,7 +1919,7 @@ function cutScore(){scoreSrcs.forEach(s=>{try{s.stop(0)}catch(e){}});scoreSrcs=[
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>';
 const ICON_SCREEN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 /* end-of-run timers live in their own list so the test toggle (and Play again) can stop a sequence part-way */
-let endTimers=[],endTok=0,lastRun=null;
+let endTimers=[],endTok=0,lastRun=null,kgWinPending=false,kgWinReveal=null;
 function endLater(f,ms){const t=setTimeout(f,ms);endTimers.push(t);return t}
 function clearEnd(){endTok++;endTimers.forEach(clearTimeout);endTimers=[];cutScore();hideUnlock();const nh=$('#nhs');if(nh)nh.remove();clearTimeout(highScore.t);clearTimeout(highScore.u)}
 function loadRowBests(){try{const r=JSON.parse(localStorage.getItem(ROWBESTKEY)||'null');if(r&&typeof r==='object'&&!Array.isArray(r))return r}catch(e){}return{}}
@@ -1942,7 +1946,7 @@ function over(){if(phase==='over')return;   /* already on the score screen (e.g.
  try{if(!placedSession){noteModeBestTime(runBoard,score,runMs);noteModeBest(runBoard,score)}}catch(e){}
  try{stats()}catch(e){}   /* header High score shows a new best for this length straight away */
  window.__ev.push('over:'+nRight+'/'+nWrong+'/'+runBest+':pts'+score+(unlockCard?':unlock:'+unlockCard.id:''));
- renderEnd()}
+ kgWinPending=!!(perfect&&window.KingsGateTheme);kgWinReveal=null;renderEnd();kgWinPending=false;try{window.KingsGateTheme&&window.KingsGateTheme.onEnd(!!perfect,kgWinReveal)}catch(e){try{window.KingsGateTheme&&window.KingsGateTheme.close()}catch(_){}if(kgWinReveal)kgWinReveal()}kgWinReveal=null;}
 /* TEST ONLY (Luke t331u): 'Scoreboard: old / new' toggle outside the panel. Choice kept in sessionStorage only. Strip renderEnd's
    style switch, endOld, countUpOld, #sbt and its CSS before Discovery goes on Wix. */
 const SBKEY='ckConqSbStyle';
@@ -2009,12 +2013,13 @@ function starDing(i){window.__ev&&window.__ev.push((quiet()?'muted:':'snd:')+'st
 function starBoard(){const d=window.__disc||{};return d.board||runBoard}
 function lightStars(shown,animate){const pts=$('#pts');if(!pts)return;const svgs=[...pts.querySelectorAll('.stars svg')],n=starsForScore(starBoard(),shown);svgs.forEach((sv,i)=>{if(i<n&&!sv.classList.contains('lit')){sv.classList.add('lit');if(animate&&!RM.matches){sv.classList.remove('pop');void sv.getBoundingClientRect();sv.classList.add('pop');starDing(i)}window.__ev.push('star:'+(i+1))}else if(i>=n)sv.classList.remove('lit','pop')});pts.dataset.stars=n}
 function showNextStar(){const el=$('#nextstar'),d=window.__disc;if(!el||!d)return;const g=nextStarGap(starBoard(),d.score);if(g>0){el.textContent=g+(g===1?' point':' points')+' to the next star';el.hidden=false}else{el.textContent='';el.hidden=true}}
-function countUp(){const tok=endTok,d=window.__disc||{},big=$('#end .big'),pts=$('#pts');if(!big)return;const v=+big.dataset.v||0,rows=[...document.querySelectorAll('#end .rows>div')];
+function countUp(kgInstant){if(kgWinPending){kgWinPending=false;const tok=endTok;kgWinReveal=()=>{if(tok===endTok&&phase==='over')countUp(true)};return}const tok=endTok,d=window.__disc||{},big=$('#end .big'),pts=$('#pts');if(!big)return;const v=+big.dataset.v||0,rows=[...document.querySelectorAll('#end .rows>div')];
  let done=false;const ok=()=>tok===endTok&&!done&&phase==='over';
  const land=()=>{if(!ok())return;done=true;cutScore();rows.forEach(r=>{r.classList.add('on');r.querySelector('b').textContent=r.dataset.v});big.textContent=v;pts.classList.add('on','landed');const pers=$('#pers');if(pers)pers.classList.add('on');
   applyRowBests(!d.newHS);if(d.newHS){playScore(NEWBEST_SND);celebrate()}else playScore('endnote');
   lightStars(v,false);showNextStar();
   d.counted=true;window.__ev.push('counted');scheduleUnlock()};
+ if(kgInstant===true){pts.classList.add('rm');land();return}
  if(RM.matches){pts.classList.add('rm');endLater(land,TEST?0:CU_DELAY);return}
  const e1=$('#end .e1');if(e1)e1.onclick=()=>{if(ok()){window.__ev.push('skip');land()}};
  let t=TEST?0:CU_DELAY;const RD=TEST?10:380,RG=TEST?5:170,RDS=TEST?8:220,RGS=TEST?4:80;
@@ -2069,11 +2074,11 @@ function highScore(){clearWordFlashes();let o=$('#nhs');if(o)o.remove();o=docume
 function fitNHS(o){const f=o.querySelector('.ff'),W=o.clientWidth-24,H=o.clientHeight-24;let fs=Math.min(130,W*.28,H/2.6);f.style.fontSize=Math.max(42,Math.floor(fs))+'px';
  let n=0;while(n++<30&&(f.scrollWidth>W||f.scrollHeight>H)&&fs>42){fs-=3;f.style.fontSize=Math.floor(fs)+'px'}}
 /* 'View the timeline' on the score: close it and show the finished timeline with a Play again button (Emily 26 Nov, Luke t397u: same words as the scoreboard) */
-function viewTimeline(){$('#end').style.display='none';clearEnd();hideSbt();phase='review';hideYc();applyFrame();
+function viewTimeline(){try{window.KingsGateTheme&&window.KingsGateTheme.review()}catch(e){}$('#end').style.display='none';clearEnd();hideSbt();phase='review';hideYc();applyFrame();
  const s=$('#stage');clearNextClick(s);s.innerHTML='';s.className='pan v';sizeStage('verdict');
  const p=document.createElement('div');p.className='panel vp';const hr=document.createElement('div');hr.className='vh';
  hr.innerHTML='<span class="big">Your timeline</span>';const b=document.createElement('button');b.className='btn';b.id='restart';b.textContent='Play again';b.onclick=()=>{ui('tap');if(CK_DEMO||placedSession)newRun();else openModePicker()};hr.appendChild(b);p.appendChild(hr);
- const v=document.createElement('div');v.className='vb';v.innerHTML='<b>'+nRight+' of '+total+'</b> correct · Best streak <b>'+runBest+'</b>';p.appendChild(v);s.appendChild(p);
+ const v=document.createElement('div');v.className='vb';if(total===1){v.innerHTML='Best streak <b>'+runBest+'</b>'}else{v.innerHTML='<b>'+nRight+' of '+total+'</b> correct · Best streak <b>'+runBest+'</b>'}p.appendChild(v);s.appendChild(p);
  timeline();$('#tl').scrollTop=0;b.focus({preventScroll:true})}
 function relayout(){applyFrame();if(!phase||!hand&&phase==='choose')return;if(phase==='review'){sizeStage('verdict');timeline();syncConquerFx();return}if(phase==='choose')renderStage();else sizeStage('verdict');if(phase==='choose')applyHandBar();if(phase==='flipping')fitFF();timeline();positionS0();positionUnlock();fitZoom();if(ycFor)ycCheck(ycFor);syncConquerFx()}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(relayout,120)});
@@ -2148,7 +2153,7 @@ function openModePicker(){
  pauseDecide();closeVol();closeRsq();
  const mp=$('#modePick');if(!mp){newRun();return}
  $('#end').style.display='none';
- mp.hidden=false;
+ mp.hidden=false;try{window.KingsGateTheme&&window.KingsGateTheme.close()}catch(e){}
  renderModeBests();
  refreshPlayTimes();
  const first=mp.querySelector('.mp-opt');if(first)first.focus({preventScroll:true});
