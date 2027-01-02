@@ -1,0 +1,98 @@
+/* The King's Gate: shared theme for Conquest (preview /conquest-next/).
+   Jerusalem's royal city gate, Iron Age II Judah. Conquest is Discovery's advanced partner
+   and uses this separate land, not The Temple Repairs.
+   Art (passed by GB), 2x, framed for 390x844 phone and 1280x800 desktop:
+     conquest-next/art/kings-gate-phone.png     780x1688
+     conquest-next/art/kings-gate-desktop.png   2560x1600
+     conquest-next/art/lighting-*.png           warm edge lighting, centre alpha 0
+     conquest-next/art/win/                     closed doors, dark fill, doorway light
+   Paths are relative to this file. The delivered paintings are already shifted down
+   (phone 76 px, desktop 150 px, at 2x) so the instruction clears the merlons.
+   #kgStage is sized in JS to the cover-fitted painting, anchored to the top, so the
+   win layers stay registered with the background on every viewport, including 320x568. */
+
+body.kings-gate{
+  --kg-room:url("../../conquest-next/art/kings-gate-desktop.png");
+  --kg-lightbg:url("../../conquest-next/art/lighting-desktop.png");
+  --kg-dark:url("../../conquest-next/art/win/gate-dark-desktop.png");
+  --kg-dl:url("../../conquest-next/art/win/gate-door-left-desktop.png");
+  --kg-dr:url("../../conquest-next/art/win/gate-door-right-desktop.png");
+  --kg-glow:url("../../conquest-next/art/win/gate-light-desktop.png");
+  --kg-stone:#CDB892;
+  --kg-hl:33.203125%;
+  --kg-hr:67.265625%;
+  background-color:var(--kg-stone);
+  background-image:none;
+}
+@media (max-width:699px){
+  body.kings-gate{
+    --kg-room:url("../../conquest-next/art/kings-gate-phone.png");
+    --kg-lightbg:url("../../conquest-next/art/lighting-phone.png");
+    --kg-dark:url("../../conquest-next/art/win/gate-dark-phone.png");
+    --kg-dl:url("../../conquest-next/art/win/gate-door-left-phone.png");
+    --kg-dr:url("../../conquest-next/art/win/gate-door-right-phone.png");
+    --kg-glow:url("../../conquest-next/art/win/gate-light-phone.png");
+    --kg-hl:34.102564%;
+    --kg-hr:65.897436%;
+  }
+}
+
+body.kings-gate #kgStage{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+body.kings-gate #kgRoom,
+body.kings-gate #kgDark,
+body.kings-gate #kgDL,
+body.kings-gate #kgDR,
+body.kings-gate #kgLight,
+body.kings-gate #kgShade{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;background-position:center top;background-size:100% 100%}
+body.kings-gate #kgRoom{background-image:var(--kg-room)}
+body.kings-gate #kgDark{background-image:var(--kg-dark)}
+body.kings-gate #kgDL{background-image:var(--kg-dl);transform-origin:var(--kg-hl) 50%;transform:scaleX(1)}
+body.kings-gate #kgDR{background-image:var(--kg-dr);transform-origin:var(--kg-hr) 50%;transform:scaleX(1)}
+body.kings-gate #kgLight{background-image:var(--kg-glow);mix-blend-mode:screen;opacity:0;transform:scale(.92);transform-origin:50% 62%}
+body.kings-gate #kgShade{background-image:var(--kg-lightbg)}
+
+body.kings-gate #app{position:relative;z-index:2;background:transparent}
+body.kings-gate #vs{z-index:2}
+body.kings-gate #stage,body.kings-gate #tlh,body.kings-gate #tlw,body.kings-gate #tl{background-color:transparent}
+
+/* Fonts: Cinzel and EB Garamond only, never Fredoka. */
+body.kings-gate .ff,body.kings-gate .ptpop,body.kings-gate .zfly{font-family:'Cinzel',serif !important}
+body.kings-gate .ff::before,body.kings-gate .ff::after,
+body.kings-gate .ptpop::before,body.kings-gate .ptpop::after,
+body.kings-gate .zfly::before,body.kings-gate .zfly::after{font-family:'Cinzel',serif !important}
+body.kings-gate #ckMsOv,body.kings-gate #ckMsOv *{font-family:'EB Garamond',Georgia,serif}
+body.kings-gate #ckMsOv h2,body.kings-gate #ckMsOv .ms-btn{font-family:'Cinzel',serif}
+body.kings-gate .ck-msbar,body.kings-gate .ck-msbar *,
+body.kings-gate #ckLockOv,body.kings-gate #ckLockOv *{font-family:'EB Garamond',Georgia,serif !important}
+body.kings-gate #ckLockOv h1,body.kings-gate #ckLockOv h2,body.kings-gate #ckLockOv h3{font-family:'Cinzel',serif !important}
+body.kings-gate .ck-msbar::before,body.kings-gate .ck-msbar::after,
+body.kings-gate #ckLockOv::before,body.kings-gate #ckLockOv::after{font-family:'EB Garamond',Georgia,serif !important}
+
+/* End modal: dark scrim so the page heading does not show through. Hide the duplicate result behind it. */
+body.kings-gate #end{background:rgba(16,9,6,.94);z-index:30}
+body.kings-gate #end::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--vt,0px));height:var(--vt,0px);background:rgba(16,9,6,.94);pointer-events:none}
+body.kings-gate:has(#end[style*="display: flex"]) #stage{visibility:hidden}
+body.kings-gate:has(#end[style*="display: flex"]) header{visibility:hidden}
+
+/* Win moment. Closed while playing. On a perfect run the leaves narrow toward their hinges
+   (scaleX, the mid-swing approximation in gate-doors.json) and the doorway light pours through.
+   pointer-events stay none, and the layers sit behind #app, so the win panel and input are free. */
+body.kings-gate.kg-opening #kgDL,
+body.kings-gate.kg-opening #kgDR{transition:transform 1.4s cubic-bezier(.4,.05,.2,1)}
+body.kings-gate.kg-opening #kgDL,
+body.kings-gate.kg-opening #kgDR{transform:scaleX(.02)}
+body.kings-gate.kg-opening #kgLight{transition:opacity 1.1s ease .25s, transform 1.2s ease .2s;opacity:1;transform:scale(1)}
+body.kings-gate.kg-open #kgDark,
+body.kings-gate.kg-open #kgDL,
+body.kings-gate.kg-open #kgDR{opacity:0;visibility:hidden}
+body.kings-gate.kg-open #kgLight{opacity:1;transform:scale(1)}
+
+@media (prefers-reduced-motion:reduce){
+  body.kings-gate.kg-opening #kgDL,
+  body.kings-gate.kg-opening #kgDR,
+  body.kings-gate.kg-opening #kgDark{transition:opacity .45s ease !important;transform:none !important}
+  body.kings-gate.kg-opening #kgDL,
+  body.kings-gate.kg-opening #kgDR,
+  body.kings-gate.kg-opening #kgDark{opacity:0}
+  body.kings-gate.kg-opening #kgLight{transition:opacity .45s ease !important;opacity:1;transform:none !important}
+}

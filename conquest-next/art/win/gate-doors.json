@@ -1,0 +1,56 @@
+{
+  "units": "pixels on the 2x canvas",
+  "phone": {
+    "canvas": [
+      780,
+      1688
+    ],
+    "left": {
+      "file": "gate-door-left-phone.png",
+      "bbox": [
+        266,
+        802,
+        390,
+        1430
+      ],
+      "hinge_x": 266
+    },
+    "right": {
+      "file": "gate-door-right-phone.png",
+      "bbox": [
+        390,
+        802,
+        514,
+        1438
+      ],
+      "hinge_x": 514
+    }
+  },
+  "desktop": {
+    "canvas": [
+      2560,
+      1600
+    ],
+    "left": {
+      "file": "gate-door-left-desktop.png",
+      "bbox": [
+        850,
+        590,
+        1286,
+        1564
+      ],
+      "hinge_x": 850
+    },
+    "right": {
+      "file": "gate-door-right-desktop.png",
+      "bbox": [
+        1286,
+        590,
+        1722,
+        1564
+      ],
+      "hinge_x": 1722
+    }
+  },
+  "notes": "Hinge x is the outer edge of each leaf. Closed leaves meet at the centre. Hide gate-dark when the doors are fully open so the painted open doors and passage return. On phone, gate-dark also covers the painted open leaves with stone while the doors are closed or mid-swing."
+}
