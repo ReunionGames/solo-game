@@ -408,3 +408,6 @@ body.kings-gate #end .nbadge{color:#704600!important;text-shadow:none!important}
  body.kings-gate #stats .hv{font-size:15px;line-height:1.1}
  body.kings-gate #stats .ht{font-size:11px;margin:0;line-height:1.1}
 }
+
+/* Delay the save notification until the win verse is gone. Space remains reserved for it. */
+body.kings-gate.kg-verse-fade #cktoast{visibility:hidden!important;pointer-events:none!important}

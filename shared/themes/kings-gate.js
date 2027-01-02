@@ -201,7 +201,7 @@
     }
     pendingToast = '';
     clearTimeout(toastTimer);
-    b.classList.remove('kg-win','kg-sequence','kg-panel','kg-review','kg-passage');
+    b.classList.remove('kg-win','kg-sequence','kg-panel','kg-review','kg-passage','kg-verse-fade');
     b.style.removeProperty('--kg-board');
     if(end) syncToast();
   }
@@ -242,6 +242,8 @@
     var end = el('end');
     b.classList.remove('kg-sequence');
     b.classList.add('kg-panel');
+    // Keep the save notification hidden until the verse has completely faded.
+    if(el('kgVerse')) b.classList.add('kg-verse-fade');
     if(end){
       end.inert = false;
       end.style.setProperty('--kg-panel-opacity','0');
@@ -269,7 +271,10 @@
     if(again) again.focus({preventScroll:true});
     var start = performance.now();
     var dur = rm ? 200 : PANEL_MS;
+    var finished = false;
     function done(){
+      if(finished) return;
+      finished = true;
       if(panelRaf) cancelAnimationFrame(panelRaf);
       panelRaf = 0;
       if(end){
@@ -278,6 +283,13 @@
         end.style.setProperty('--kg-panel-y','0px');
       }
       var v = el('kgVerse'); if(v) v.remove();
+      b.classList.remove('kg-verse-fade');
+      syncToast();
+      var toast = el('cktoast');
+      if(toast && toast.classList.contains('on')){
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(dismissEndToast, 2500);
+      }
     }
     function frame(now){
       var p = clamp((now - start) / dur);
@@ -399,6 +411,7 @@
     if(!document.body.classList.contains('kg-win')) return;
     stopTimers();
     var v = el('kgVerse'); if(v) v.remove();
+    document.body.classList.remove('kg-verse-fade');
     document.body.classList.add('kg-review');
     var end = el('end');
     if(end) end.style.opacity = '';
