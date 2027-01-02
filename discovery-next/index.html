@@ -1778,7 +1778,7 @@ function viewTimeline(){$('#end').style.display='none';clearEnd();hideSbt();phas
  hr.innerHTML='<span class="big">Your timeline</span>';const acts=document.createElement('div');acts.className='vacts';
   const b=document.createElement('button');b.className='btn';b.id='restart';b.textContent=(lastRun&&!lastRun.perfect)?'Have another go':'Play next round';b.onclick=()=>{ui('tap');newRun()};
  acts.appendChild(b);hr.appendChild(acts);p.appendChild(hr);
- const v=document.createElement('div');v.className='vb';v.innerHTML='<b>'+nRight+' of '+total+'</b> in the right place';p.appendChild(v);s.appendChild(p);
+ const v=document.createElement('div');v.className='vb';if(total!==1){v.innerHTML='<b>'+nRight+' of '+total+'</b> in the right place';p.appendChild(v)}s.appendChild(p);
  timeline();$('#tl').scrollTop=0;b.focus({preventScroll:true})}
 function relayout(){applyFrame();if(!phase||!hand&&phase==='choose')return;if(phase==='review'){sizeStage('verdict');timeline();syncConquerFx();return}if(phase==='choose')renderStage();else sizeStage('verdict');if(phase==='choose')applyHandBar();if(phase==='flipping')fitFF();timeline();positionS0();positionUnlock();fitZoom();if(ycFor)ycCheck(ycFor);syncConquerFx()}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(relayout,120)});
