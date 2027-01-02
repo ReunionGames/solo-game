@@ -253,6 +253,12 @@ body.calmfree #prog{visibility:hidden}
 #calmToast .ct-x{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:#d9bf8a;font-size:14px;cursor:pointer}
 @keyframes calmIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#calmToast{animation:none}}
+/* 2 Jan 2027: placed cards show their order in a small corner pill, leaving the title and picture clear. */
+#board.d52 .slot.solved{z-index:2}
+#board.d52 .slot.solved .card{opacity:.92;filter:none}
+#board.d52 .slot.solved .card .med.tick{left:auto;right:-1px;top:-3px;width:auto;height:auto;min-width:0;max-width:none;max-height:none;transform:none;padding:0 2.5px;min-height:0;border:1px solid #b8cfb0;border-radius:999px;background:#234d36;color:#fff9e9;font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:clamp(11px,calc(var(--cw) * .17),15px);line-height:1;height:calc(clamp(11px,calc(var(--cw) * .17),15px) + 2px);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.4);animation:orderPill .16s ease-out}
+@keyframes orderPill{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#board.d52 .slot.solved .card .med.tick{animation:none}}
 </style>
 <link rel="stylesheet" href="../shared/themes/courtyard.css">
 <script src="../shared/themes/courtyard.js"></script>
@@ -434,7 +440,9 @@ const T_START=25,T_CAP=30,REFILL={2:3,3:4,4:5,6:7,8:9,52:4},SWEEP={2:5,3:7,4:10,
 const ULT_START=60,ULT_CAP=60,ULT_PENALTY=5;
 const SIZEK=TEST?'ckTimelineRushSizeTest':'ckTimelineRushSize';
 function sizeUnlocked(sz){if(!window.ckCollection)return true;if(sz===13)return window.ckCollection.isUnlocked('timelineRush13');if(sz===26)return window.ckCollection.isUnlocked('timelineRush26');return window.ckCollection.isUnlocked('timelineRush52')}
-let N=(()=>{if(window.__ckJourneyMilestone&&window.__ckJourneyMilestone.id==='timelineRush')return 13;const s=+(lsGet(SIZEK)||0);if((s===13||s===26||s===52)&&sizeUnlocked(s))return s;return sizeUnlocked(52)?52:(sizeUnlocked(26)?26:13)})();
+/* 2 Jan 2027: with no usable last choice, start with the smallest unlocked size. A stored last choice still wins. */
+function defaultSize(){return [13,26,52].find(sizeUnlocked)||13}
+let N=(()=>{if(window.__ckJourneyMilestone&&window.__ckJourneyMilestone.id==='timelineRush')return 13;const s=+(lsGet(SIZEK)||0);if((s===13||s===26||s===52)&&sizeUnlocked(s))return s;return defaultSize()})();
 let pickSize=N;
 const isUlt=()=>true;
 const tStart=()=>N===13?30:(N===26?45:ULT_START),tCap=()=>N===13?35:(N===26?50:ULT_CAP);   /* Timeline Rush is always the 52-card race (Luke t1050u, t1058u, 21 Dec 2026) */   /* 3 cards added back as an extra option (Luke t1039u/t1040u, 21 Dec 2026) */
@@ -982,7 +990,7 @@ $('#togTimed').onclick=()=>setPickClock('timed');$('#togFree').onclick=()=>setPi
 function closeChooser(){if(!chooserOpen)return;chooserOpen=false;if(window.ckCollection&&window.ckCollection.hideLockTooltip)window.ckCollection.hideLockTooltip();clockLast=performance.now();$('#modeOv').hidden=true}
 function paintSizeTog(){
  const dn=$('#deckNote');if(dn&&window.ckCollection)dn.textContent='Playing with the '+window.ckCollection.ownedCount()+' unlocked cards in your collection';
- if(!sizeUnlocked(pickSize))pickSize=sizeUnlocked(52)?52:(sizeUnlocked(26)?26:13);
+ if(!sizeUnlocked(pickSize))pickSize=defaultSize();
  document.querySelectorAll('#sizeTog .stb').forEach(b=>{
   const sz=+b.dataset.size,open=sizeUnlocked(sz);
   const nodeId=sz===52?'timelineRush52':(sz===26?'timelineRush26':'timelineRush');
