@@ -383,3 +383,28 @@ body.kings-gate #end .nbadge{color:#704600!important;text-shadow:none!important}
    box-shadow:0 0 10px 4px rgba(251,243,222,.55);
  }
 }
+
+/* Below 360 px, keep the whole title without pushing High score under the controls. */
+
+@media (max-width:359px){
+ body.kings-gate header .brand{flex:0 0 auto;min-width:0}
+ body.kings-gate header .brand b{font-size:11px!important;letter-spacing:-.025em!important}
+ body.kings-gate header .brand .mlen{width:0;min-width:100%;white-space:normal}
+
+ body.kings-gate #hr{flex:1 1 auto;justify-content:flex-end}
+ body.kings-gate #stats{flex:1 1 auto;justify-content:space-evenly;gap:3px;margin-right:3px}
+
+ body.kings-gate #stats .scw{column-gap:3px;flex:none}
+ body.kings-gate #stats .scw .stk{min-width:24px;height:24px;font-size:16px;padding:0 2px}
+ body.kings-gate #stats .scw .bl{max-width:40px;font-size:10px}
+
+ body.kings-gate #stats .hs{
+   display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:baseline;
+   flex:0 0 50px;width:50px;gap:2px 3px;
+ }
+ body.kings-gate #stats .hl{
+   width:100%;font-size:9px;letter-spacing:-.015em;text-align:center;white-space:nowrap;line-height:1.1;
+ }
+ body.kings-gate #stats .hv{font-size:15px;line-height:1.1}
+ body.kings-gate #stats .ht{font-size:11px;margin:0;line-height:1.1}
+}
