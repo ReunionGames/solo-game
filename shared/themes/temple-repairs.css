@@ -16,7 +16,7 @@ body.temple-repairs{
 }
 @media (max-width:699px){
   body.temple-repairs{
-    --tr-room:url("../../discovery-next/art/temple-repairs-phone.png");
+    --tr-room:url("../../discovery-next/art/temple-repairs-phone.png?v=2");
     --tr-light:url("../../discovery-next/art/lighting-phone.png");
   }
 }

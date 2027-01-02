@@ -8,7 +8,7 @@
     game: 'discovery',
     fonts: { display: "'Cinzel',serif", body: "'EB Garamond',Georgia,serif" },
     art: {
-      phone: '../discovery-next/art/temple-repairs-phone.png',
+      phone: '../discovery-next/art/temple-repairs-phone.png?v=2',
       desktop: '../discovery-next/art/temple-repairs-desktop.png',
       lightingPhone: '../discovery-next/art/lighting-phone.png',
       lightingDesktop: '../discovery-next/art/lighting-desktop.png'
