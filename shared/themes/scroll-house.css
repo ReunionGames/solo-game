@@ -17,7 +17,7 @@
   :root{--jar-w:80px}
 }
 @media (max-width:359px){
-  :root{--jar-w:clamp(44px, calc((100vw - 10px) / 7), 48px)}
+  :root{--jar-w:clamp(44px, calc((100vw - 12px) / 7), 48px)}
 }
 
 /* Room backgrounds (relative to /shared/themes/scroll-house.css) */
@@ -139,7 +139,7 @@ body.scroll-house #dock{
   padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));
 }
 @media (max-width:359px){
-  body.scroll-house #dock{padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px))}
+  body.scroll-house #dock{padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 }
 body.scroll-house #catchline{
   top:0;
@@ -170,7 +170,7 @@ body.scroll-house #pads{
   body.scroll-house #pads{gap:10px}
 }
 @media (max-width:359px){
-  body.scroll-house #pads{gap:1px}
+  body.scroll-house #pads{gap:0}
 }
 
 body.scroll-house .pad{
@@ -229,13 +229,13 @@ body.scroll-house .pad.jar-no[aria-pressed="true"]{
   85%{transform:translateX(2px)}
 }
 
-/* Sprite layer inside .pad: Catch (day, 531x1109, body bbox [96,59,434,1025] -> 339x967) */
+/* Sprite layer inside .pad: Catch (day, 731x1149, body bbox [296,59,634,1025] -> 339x967) */
 body.scroll-house .pad .jar-art{
   position:absolute;
-  left:-28.3186%;
+  left:-87.3156%;
   top:-6.1013%;
-  width:156.6372%;
-  height:114.6846%;
+  width:215.6342%;
+  height:118.8211%;
   background-image:var(--jar-idle);
   background-size:100% 100%;
   background-repeat:no-repeat;
@@ -247,6 +247,10 @@ body.scroll-house.scroll-house-epic .pad .jar-art{
   top:-6.1013%;
   width:239.2330%;
   height:133.2989%;
+}
+
+@media(max-width:699px){
+ body.scroll-house.scroll-house-epic .pad .jar-art{height:141.5719%}
 }
 
 body.scroll-house .pad[aria-pressed="true"] .jar-art{background-image:var(--jar-active)}
@@ -324,32 +328,32 @@ body.scroll-house .pad[data-p="6"]{--num-y:59.02%}
 body.scroll-house .pad[data-p="7"]{--num-y:65.04%}
 
 /* Catch (day) jar sprite URLs */
-body.scroll-house .pad[data-p="1"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-1.webp");--jar-active:url("../../period-catch-next/art/buttons/jar-button-1-active.webp");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-1-correct.webp");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-1-wrong.webp")}
-body.scroll-house .pad[data-p="2"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-2.webp");--jar-active:url("../../period-catch-next/art/buttons/jar-button-2-active.webp");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-2-correct.webp");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-2-wrong.webp")}
-body.scroll-house .pad[data-p="3"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-3.webp");--jar-active:url("../../period-catch-next/art/buttons/jar-button-3-active.webp");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-3-correct.webp");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-3-wrong.webp")}
-body.scroll-house .pad[data-p="4"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-4.webp");--jar-active:url("../../period-catch-next/art/buttons/jar-button-4-active.webp");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-4-correct.webp");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-4-wrong.webp")}
-body.scroll-house .pad[data-p="5"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-5.webp");--jar-active:url("../../period-catch-next/art/buttons/jar-button-5-active.webp");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-5-correct.webp");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-5-wrong.webp")}
-body.scroll-house .pad[data-p="6"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-6.webp");--jar-active:url("../../period-catch-next/art/buttons/jar-button-6-active.webp");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-6-correct.webp");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-6-wrong.webp")}
-body.scroll-house .pad[data-p="7"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-7.webp");--jar-active:url("../../period-catch-next/art/buttons/jar-button-7-active.webp");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-7-correct.webp");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-7-wrong.webp")}
+body.scroll-house .pad[data-p="1"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-1.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-1-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-1-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-1-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="2"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-2.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-2-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-2-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-2-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="3"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-3.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-3-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-3-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-3-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="4"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-4.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-4-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-4-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-4-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="5"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-5.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-5-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-5-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-5-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="6"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-6.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-6-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-6-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-6-wrong.webp?v=4")}
+body.scroll-house .pad[data-p="7"]{--jar-idle:url("../../period-catch-next/art/buttons/jar-button-7.webp?v=4");--jar-active:url("../../period-catch-next/art/buttons/jar-button-7-active.webp?v=4");--jar-correct:url("../../period-catch-next/art/buttons/jar-button-7-correct.webp?v=4");--jar-wrong:url("../../period-catch-next/art/buttons/jar-button-7-wrong.webp?v=4")}
 
 /* Blitz (night, desktop) jar sprite URLs */
-body.scroll-house.scroll-house-epic .pad[data-p="1"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-1.webp");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-1-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-1-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-1-wrong.webp")}
-body.scroll-house.scroll-house-epic .pad[data-p="2"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-2.webp");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-2-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-2-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-2-wrong.webp")}
-body.scroll-house.scroll-house-epic .pad[data-p="3"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-3.webp");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-3-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-3-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-3-wrong.webp")}
-body.scroll-house.scroll-house-epic .pad[data-p="4"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-4.webp");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-4-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-4-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-4-wrong.webp")}
-body.scroll-house.scroll-house-epic .pad[data-p="5"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-5.webp");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-5-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-5-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-5-wrong.webp")}
-body.scroll-house.scroll-house-epic .pad[data-p="6"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-6.webp");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-6-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-6-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-6-wrong.webp")}
-body.scroll-house.scroll-house-epic .pad[data-p="7"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-7.webp");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-7-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-7-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-7-wrong.webp")}
+body.scroll-house.scroll-house-epic .pad[data-p="1"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-1.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-1-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-1-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-1-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="2"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-2.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-2-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-2-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-2-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="3"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-3.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-3-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-3-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-3-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="4"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-4.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-4-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-4-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-4-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="5"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-5.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-5-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-5-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-5-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="6"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-6.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-6-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-6-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-6-wrong.webp?v=4")}
+body.scroll-house.scroll-house-epic .pad[data-p="7"]{--jar-idle:url("../../period-blitz-next/art/buttons/jar-button-7.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/jar-button-7-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/jar-button-7-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/jar-button-7-wrong.webp?v=4")}
 
 /* Blitz (night, phone) jar sprite URLs — separate set for phone lamp position */
 @media (max-width:699px){
-  body.scroll-house.scroll-house-epic .pad[data-p="1"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-1.webp");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-1-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-1-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-1-wrong.webp")}
-  body.scroll-house.scroll-house-epic .pad[data-p="2"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-2.webp");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-2-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-2-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-2-wrong.webp")}
-  body.scroll-house.scroll-house-epic .pad[data-p="3"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-3.webp");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-3-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-3-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-3-wrong.webp")}
-  body.scroll-house.scroll-house-epic .pad[data-p="4"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-4.webp");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-4-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-4-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-4-wrong.webp")}
-  body.scroll-house.scroll-house-epic .pad[data-p="5"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-5.webp");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-5-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-5-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-5-wrong.webp")}
-  body.scroll-house.scroll-house-epic .pad[data-p="6"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-6.webp");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-6-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-6-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-6-wrong.webp")}
-  body.scroll-house.scroll-house-epic .pad[data-p="7"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-7.webp");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-7-active.webp");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-7-correct.webp");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-7-wrong.webp")}
+  body.scroll-house.scroll-house-epic .pad[data-p="1"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-1.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-1-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-1-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-1-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="2"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-2.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-2-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-2-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-2-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="3"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-3.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-3-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-3-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-3-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="4"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-4.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-4-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-4-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-4-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="5"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-5.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-5-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-5-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-5-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="6"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-6.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-6-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-6-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-6-wrong.webp?v=4")}
+  body.scroll-house.scroll-house-epic .pad[data-p="7"]{--jar-idle:url("../../period-blitz-next/art/buttons/phone/jar-button-7.webp?v=4");--jar-active:url("../../period-blitz-next/art/buttons/phone/jar-button-7-active.webp?v=4");--jar-correct:url("../../period-blitz-next/art/buttons/phone/jar-button-7-correct.webp?v=4");--jar-wrong:url("../../period-blitz-next/art/buttons/phone/jar-button-7-wrong.webp?v=4")}
 }
 
 /* Scroll House panels: carved limestone-and-timber scriptorium frame (distinct from Courtyard) */
@@ -535,7 +539,7 @@ body.scroll-house.scroll-house-epic #playBtn{
   body.scroll-house #end .pbtn{min-height:44px;margin-top:6px;font-size:15px}
 }
 
-/* Period colour covers the jar body; SVG filters retain the engraved shading. */
+/* Texture-preserving period colour, masked to the jar body within body_bbox_on_sprite. */
 body.scroll-house .pad{isolation:isolate}
 body.scroll-house .pad .jar-tint{
   position:absolute;
@@ -543,13 +547,22 @@ body.scroll-house .pad .jar-tint{
   pointer-events:none;
   -webkit-mask:url("scroll-house-jar-mask.webp") center/100% 100% no-repeat;
   mask:url("scroll-house-jar-mask.webp") center/100% 100% no-repeat;
+  background-color:var(--jar-color);
+  mix-blend-mode:multiply;
+  opacity:var(--jar-tint-opacity,.8);
 }
-body.scroll-house .pad .jar-tint .jar-art{
-  filter:var(--jar-filter);
+body.scroll-house .pad .jar-tint .jar-art{display:none}
+body.scroll-house .pad.jar-ok .jar-tint,
+body.scroll-house .pad.jar-no .jar-tint{
+  display:none;
 }
-body.scroll-house #shJarFilters{
-  position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;
+/* Stronger outline keeps labels readable on the untinted answer sprites. */
+body.scroll-house .pad.jar-ok .jar-name,
+body.scroll-house .pad.jar-no .jar-name{
+  color:#fffdf6;
+  text-shadow:0 1px 1px #211209,0 0 2px #211209,0 -1px 1px #211209,1px 0 1px #211209,-1px 0 1px #211209;
 }
+
 body.scroll-house .pad .jar-num{
   text-shadow:0 1px 2px #100803,0 0 2px #100803,0 0 3px #100803;
 }
@@ -614,13 +627,6 @@ body.scroll-house #ckLockOv *{
 body.scroll-house #cotkSP .w{
   font-family:'Cinzel',serif!important;
 }
-body.scroll-house .pad[data-p="1"]{--jar-filter:url("#sh-tint-1")}
-body.scroll-house .pad[data-p="2"]{--jar-filter:url("#sh-tint-2")}
-body.scroll-house .pad[data-p="3"]{--jar-filter:url("#sh-tint-3")}
-body.scroll-house .pad[data-p="4"]{--jar-filter:url("#sh-tint-4")}
-body.scroll-house .pad[data-p="5"]{--jar-filter:url("#sh-tint-5")}
-body.scroll-house .pad[data-p="6"]{--jar-filter:url("#sh-tint-6")}
-body.scroll-house .pad[data-p="7"]{--jar-filter:url("#sh-tint-7")}
 
 
 /* Keep phone labels on the wider part of the jar, around and just below its band. */
@@ -648,3 +654,48 @@ body.scroll-house .pad[data-p="7"]{--jar-filter:url("#sh-tint-7")}
 /* Shadows extend below the jar bodies; keep them visible within the dock. */
 body.scroll-house #dock,
 body.scroll-house #pads{overflow:visible}
+
+/* Blitz play area: show the painted room without column guides. */
+body.scroll-house.scroll-house-epic .colguide,
+body.scroll-house.scroll-house-epic #laneGlow{display:none!important}
+
+/* Keep the complete selection ring and its glow on screen at small widths. */
+@media(max-width:359px){
+ body.scroll-house .pad[aria-pressed="true"]::before{
+   inset:-3px -1px -3px;
+   box-shadow:0 0 0 1px #2b1608,0 0 4px 0 rgba(255,211,102,.95),inset 0 0 5px rgba(255,226,150,.6);
+ }
+ body.scroll-house .pad:focus-visible{outline-offset:0}
+ body.scroll-house .pad[data-p="1"].jar-no{animation-name:shJarShakeInRight}
+ body.scroll-house .pad[data-p="7"].jar-no{animation-name:shJarShakeInLeft}
+ body.scroll-house .pad[data-p="1"].jar-no[aria-pressed="true"]{animation-name:shJarShakeSelectedInRight}
+ body.scroll-house .pad[data-p="7"].jar-no[aria-pressed="true"]{animation-name:shJarShakeSelectedInLeft}
+}
+@keyframes shJarShakeInRight{
+ 0%,100%{transform:translate(0,0px)}
+ 25%,75%{transform:translate(3px,0px)}
+ 50%{transform:translate(1.0px,0px)}
+}
+@keyframes shJarShakeInLeft{
+ 0%,100%{transform:translate(0,0px)}
+ 25%,75%{transform:translate(-3px,0px)}
+ 50%{transform:translate(-1.0px,0px)}
+}
+@keyframes shJarShakeSelectedInRight{
+ 0%,100%{transform:translate(0,-8px)}
+ 25%,75%{transform:translate(3px,-8px)}
+ 50%{transform:translate(1.0px,-8px)}
+}
+@keyframes shJarShakeSelectedInLeft{
+ 0%,100%{transform:translate(0,-8px)}
+ 25%,75%{transform:translate(-3px,-8px)}
+ 50%{transform:translate(-1.0px,-8px)}
+}
+@media(prefers-reduced-motion:reduce){
+ body.scroll-house .pad.jar-no,
+ body.scroll-house .pad.jar-no[aria-pressed="true"]{animation:none!important}
+}
+
+/* During answer feedback, show the correct/wrong sprite's own rim. */
+body.scroll-house .pad.jar-ok[aria-pressed="true"]::before,
+body.scroll-house .pad.jar-no[aria-pressed="true"]::before{display:none}

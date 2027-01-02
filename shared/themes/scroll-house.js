@@ -50,46 +50,13 @@
     for(var p = 1; p <= 7; p++){
       for(var i = 0; i < states.length; i++){
         var im = new Image();
-        im.src = base + 'jar-button-' + p + '-' + states[i] + '.webp';
+        im.src = base + 'jar-button-' + p + '-' + states[i] + '.webp?v=4';
       }
     }
   }
 
   function makeJarTints(periods){
-    if(document.getElementById('shJarFilters')) return;
-    var ns='http://www.w3.org/2000/svg';
-    var epic=document.body.classList.contains('scroll-house-epic');
-    var svg=document.createElementNS(ns,'svg');
-    svg.id='shJarFilters';
-    svg.setAttribute('aria-hidden','true');
-    svg.setAttribute('focusable','false');
-    var base=epic?0.42:0.36;
-    var slope=0.45;
-    var gain=epic?1.58:1.56;
-    function node(parent,tag,attrs){
-      var el=document.createElementNS(ns,tag);
-      Object.keys(attrs).forEach(function(k){el.setAttribute(k,attrs[k]);});
-      parent.appendChild(el);
-      return el;
-    }
-    var defs=node(svg,'defs',{});
-    periods.forEach(function(p){
-      var f=node(defs,'filter',{id:'sh-tint-'+p.id,'color-interpolation-filters':'sRGB'});
-      node(f,'feColorMatrix',{'in':'SourceGraphic',type:'matrix',values:'.3 .55 .15 0 0 .3 .55 .15 0 0 .3 .55 .15 0 0 0 0 0 0 1'});
-      var t=node(f,'feComponentTransfer',{result:'shade'});
-      ['feFuncR','feFuncG','feFuncB'].forEach(function(tag){
-        node(t,tag,{type:'linear',slope:String(slope),intercept:String(base)});
-      });
-      node(f,'feFlood',{'flood-color':p.hex,'flood-opacity':'1',result:'period'});
-      node(f,'feComposite',{'in':'period',in2:'shade',operator:'arithmetic',k1:String(gain),k2:'0',k3:'0',k4:'0',result:'coloured'});
-      node(f,'feComposite',{'in':'coloured',in2:'SourceGraphic',operator:'in'});
-    });
-    document.body.appendChild(svg);
     placeJars();
-    document.querySelectorAll('#pads .pad').forEach(function(b){
-      var tint=b.querySelector('.jar-tint .jar-art');
-      if(tint) tint.style.filter='url("#sh-tint-'+b.dataset.p+'")';
-    });
   }
 
   /* Inclusive body bounds from jar-buttons.json. The .pad is aligned to this body. */
@@ -97,8 +64,9 @@
     var epic=document.body.classList.contains('scroll-house-epic');
     var art=b.querySelector(':scope > .jar-art');
     var r=art.getBoundingClientRect();
-    var box=epic?[276,59,614,1025]:[96,59,434,1025];
-    var sw=epic?811:531, sh=epic?1289:1109;
+    var phone=(window.innerWidth||390)<700;
+    var box=epic?[276,59,614,1025]:[296,59,634,1025];
+    var sw=epic?811:731, sh=epic?(phone?1369:1289):1149;
     return {
       left:r.left+box[0]/sw*r.width,
       right:r.left+(box[2]+1)/sw*r.width,
@@ -150,7 +118,7 @@
     document.querySelectorAll('#pads .pad').forEach(function(b){
       var width=b.offsetWidth;
       if(!width) return;
-      var available=width-(window.innerWidth<700?5:8);
+      var available=width-(window.innerWidth<700?6:8);
       b.querySelectorAll('.jar-name > span').forEach(function(el){
         el.style.transform='';
         var range=document.createRange();
