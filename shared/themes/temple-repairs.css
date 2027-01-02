@@ -56,3 +56,8 @@ body.temple-repairs #pastep{background:rgba(35,17,9,.38)}
 body.temple-repairs .ck-msbar,body.temple-repairs .ck-msbar *,
 body.temple-repairs #ckLockOv,body.temple-repairs #ckLockOv *{font-family:'EB Garamond',Georgia,serif !important}
 body.temple-repairs #ckLockOv h1,body.temple-repairs #ckLockOv h2,body.temple-repairs #ckLockOv h3{font-family:'Cinzel',serif !important}
+
+/* End modal: dark scrim as in Scroll House; hide the duplicate result behind it. */
+body.temple-repairs #end{background:rgba(16,9,6,.82);z-index:30}
+body.temple-repairs #end::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--vt,0px));height:var(--vt,0px);background:rgba(16,9,6,.82);pointer-events:none}
+body.temple-repairs:has(#end[style*="display: flex"]) #stage{visibility:hidden}
