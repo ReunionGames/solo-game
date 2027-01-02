@@ -73,3 +73,6 @@ body.courtyard-epic .pbtn.sec{border-radius:4px;font-family:'Cinzel',serif;lette
 
 /* Start chooser: the Courtyard behind is brighter than the old dark Rush background, so the dim is a little deeper and the HUD behind does not read through. */
 body.courtyard-epic #modeOv{--ovbg:rgba(14,5,4,.93)}
+
+/* Small phones: frame variant with corners drawn for the 22px by 12px border */
+@media (max-width:340px){ body.courtyard-epic{--epic-frame:url("../../timeline-rush-next/art/frame-320.png")} }

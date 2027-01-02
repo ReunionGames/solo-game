@@ -265,6 +265,35 @@ body.calmfree #prog{visibility:hidden}
 #end .erow .ev{flex:none;gap:8px;margin-left:auto}
 #end .erow .nbadge,#end .erow .ev>b{flex:none}
 @media (max-width:359px){#end .erow .ev{gap:6px}}
+/* 2 Jan 2027: short phones. Keep every stat and both end buttons on one screen. */
+@media (max-width:340px){
+ #end{padding-top:8px;padding-bottom:8px}
+ #end .panel{padding-top:2px;padding-bottom:2px}
+ #end .panel{display:grid;grid-template-columns:minmax(0,1fr)}
+ #end.celebrate .panel{grid-template-columns:60px minmax(0,1fr);column-gap:8px;align-items:center}
+ #end .panel>*{grid-column:1 / -1}
+ body.courtyard-epic #end.celebrate #epicCele,body.courtyard-epic #end.celebrate.calmcele #epicCele{grid-column:1;width:60px;margin:0 auto}
+ #end .panel h2{margin:0;font-size:21px;line-height:1.12}
+ #end.celebrate #epicCele{grid-row:1}
+ #end.celebrate #endTitle{grid-column:2;grid-row:1;text-align:left}
+ #end #badgeWrap:empty,#end #endMsg:empty{display:none}
+ #end #endMsg{margin:4px 0;font-size:15px;line-height:1.15}
+ #end .erow{font-size:15px;line-height:1.15;padding-top:3px;padding-bottom:3px}
+ #end .erow.newbest{padding-top:3px;padding-bottom:3px;row-gap:1px}
+ #end #endNudge{margin-top:7px;margin-bottom:0;padding:5px 8px}
+ #end #endNudge .ms-top{gap:6px}
+ #end #endNudge .ms-txt{font-size:14px;line-height:1.1}
+ #end #endNudge .ms-track{margin-top:4px;height:4px}
+ #end #endNudge .ms-cta{padding-top:3px;padding-bottom:3px;min-height:28px}
+ #end #ttLb{margin-top:5px}
+ #end #ttLb h3{margin:2px 0 4px;font-size:13px;line-height:1.2}
+ #end #ttTabs{margin:2px 0 4px}
+ #end #ttTabs button{font-size:14px;padding:1px 12px}
+ #end #ttLb .lbmsg{margin:2px 0;font-size:14px;line-height:1.15}
+ #end #ttLbBody{max-height:64px;overflow-y:auto}
+ #end #ttLb td{padding:2px 4px;font-size:14px}
+ #end .pbtn{margin-top:6px;min-height:38px;padding-top:3px;padding-bottom:3px;font-size:15px;line-height:1.15}
+}
 </style>
 <link rel="stylesheet" href="../shared/themes/courtyard.css">
 <script src="../shared/themes/courtyard.js"></script>
